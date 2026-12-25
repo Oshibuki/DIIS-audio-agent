@@ -9,6 +9,7 @@
 ### 根目录
 
 - [CHANGELOG.md](../CHANGELOG.md)
+- [CODING_STANDARDS.md](../CODING_STANDARDS.md)
 - [README.md](../README.md)
 
 ### adr

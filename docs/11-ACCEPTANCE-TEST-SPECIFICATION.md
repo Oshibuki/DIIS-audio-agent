@@ -1,6 +1,6 @@
 # 验收测试规范
 
-> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
@@ -240,6 +240,8 @@
 | Evidence ID | EV-AUD-006 |
 
 ## ASR
+
+归一化与指标口径冻结在 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，脚本实现为 `scripts/acceptance/asr_normalize.py` 与 `scripts/acceptance/asr_metrics.py`（映射见 docs/19「脚本实现映射」）。ASR 的 CER、首字延迟与首字保留率只在目标机（E4）产生，沙箱 E3 不得冒充。
 
 ### TEST-ASR-001 Partial
 

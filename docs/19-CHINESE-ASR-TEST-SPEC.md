@@ -1,6 +1,6 @@
 # 中文 ASR 测试规范
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [脚本实现映射](#脚本实现映射) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
 
@@ -80,15 +80,15 @@
 | 去标点/空白、小写 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="keep")` |
 | 阿拉伯数字→汉字读法 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="hanzi")` / `int_to_hanzi(n)` |
 | CER（含 S/D/I 分解） | `scripts/acceptance/asr_metrics.py` → `units()`、`cer()`；CLI `cer --ref --hyp [--digits hanzi]` |
-| 首字延迟 | `scripts/acceptance/asr_metrics.py` → `first_partial_latency_ms()` |
+| 首字延迟 | `scripts/acceptance/asr_metrics.py` → `first_partial_latency_ms()`（单条）+ `summarize()`（p50/p95） |
 | 首 partial 时刻 | `scripts/acceptance/asr_metrics.py` → `first_partial_position_ms()` |
 | 首字保留率 | `scripts/acceptance/asr_metrics.py` → `first_char_retention()` |
-| RTF | `scripts/acceptance/asr_metrics.py` → `rtf(cpu_seconds, audio_seconds)`；均值与 p95 由目标机 harness 汇总 |
+| RTF | `scripts/acceptance/asr_metrics.py` → `rtf(cpu_seconds, audio_seconds)`（单条）+ `summarize()`（均值/p95） |
 | final 唯一性 | `scripts/acceptance/asr_metrics.py` → `final_uniqueness()` |
 | 串扰 | `scripts/acceptance/asr_metrics.py` → `crosstalk(events, claimed)` |
 | 一次汇总 | `scripts/acceptance/asr_metrics.py report --events --refs [--digits hanzi]`，输出内嵌 `normalizer_sha256` 与 `digits` |
 
-`asr_e4_run.sh` 只调用上述脚本，不内联另一套度量逻辑；`tests/python/test_asr_metrics.py` 覆盖归一化与各指标函数的边界（空参考、空 partial、错误 utterance）。
+`asr_e4_run.sh` 只调用上述脚本，不内联另一套度量逻辑；`tests/python/test_asr_metrics.py` 覆盖归一化与各指标函数的边界（空参考、空 partial、错误 utterance、空样本与分位插值）。
 
 ## 报告口径
 
