@@ -161,8 +161,8 @@
 | 量化通过条件 | 未标记缺口=0，xrun 如实记录 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4） |
+| Evidence ID | EV-AUD-001 |
 
 ### TEST-AUD-002 Sample Cursor 单调
 
@@ -176,8 +176,8 @@
 | 量化通过条件 | 违例=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4） |
+| Evidence ID | EV-AUD-002 |
 
 ### TEST-AUD-003 Discontinuity
 
@@ -191,8 +191,8 @@
 | 量化通过条件 | 每次缺口均标记 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3） |
+| Evidence ID | EV-AUD-003 |
 
 ### TEST-AUD-004 Hotplug
 
@@ -206,8 +206,8 @@
 | 量化通过条件 | 10/10 恢复且单次 ≤5 s；旧代帧隔离违例=0；非预期崩溃=0；测试后默认路由与快照一致且残留测试节点/模块=0。Profile V 通过须标注 `PASS (Profile V per ADR-017)` 及 `Profile U physical USB: NOT COVERED` |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | Profile U 必须（E4 物理 USB）；Profile V 为本机 PipeWire 实测（E4 本机证据，属虚拟节点级覆盖） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS (Profile V per ADR-017)；Profile U physical USB: NOT COVERED |
+| Evidence ID | EV-AUD-004 |
 
 ### TEST-AUD-005 Generation 递增
 
@@ -221,8 +221,8 @@
 | 量化通过条件 | 每次切换递增且旧帧拒绝 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3 佐证 + E4 本机 Profile V per ADR-017；Profile U physical USB: NOT COVERED） |
+| Evidence ID | EV-AUD-005 |
 
 ### TEST-AUD-006 Bounded Queue
 
@@ -236,8 +236,8 @@
 | 量化通过条件 | 队列长度≤上限，PSS 增量≤5 MB |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3） |
+| Evidence ID | EV-AUD-006 |
 
 ## ASR
 

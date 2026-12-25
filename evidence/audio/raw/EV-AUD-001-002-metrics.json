@@ -1,0 +1,15 @@
+{
+  "seconds": 1805.0,
+  "frames": 180503,
+  "xrun": 0,
+  "dropped": 0,
+  "discontinuity_frames": 1,
+  "unmarked_gaps": 0,
+  "cursor_violations": 0,
+  "old_generation_accepted": 0,
+  "first_t": "0.0123761",
+  "last_t": "1805",
+  "sample_rate": 48000,
+  "frame_samples": 480,
+  "expect_30min": true
+}

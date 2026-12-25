@@ -14,11 +14,11 @@ DIIS（Device-Independent Intelligent Speech System）0.3 研发文档包。**�
 
 ## 当前状态
 
-> 当前阶段状态：P0、P1、P2 已通过；P3（Linux Audio POC）进行中；P4–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3 已通过；P4、P5 可并行推进；P6–P13 未开始。
 
 | 项 | 状态 |
 |---|---|
-| 阶段 P0–P13 | P0、P1、P2 已通过（2026-12-25 人工签字，P1、P2 均已 commit + push）；P3 进行中；P4–P13 未开始 |
+| 阶段 P0–P13 | P0、P1、P2 已通过（2026-12-25 人工签字，P1、P2 均已 commit + push）；P3 已通过（2026-12-25 人工签字，本地 commit 不 push，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4、P5 可并行推进；P6–P13 未开始 |
 | 验收测试 | P2 `TEST-CON-001..008` 全部 PASS（证据 [EV-CON-004..011](evidence/contracts/EV-CON-004.md)，24/24 自动化测试）；其余全部 PLANNED |
 | Mock 冒烟 | 见 [EV-CON-001](evidence/contracts/EV-CON-001.md)，仅覆盖示例代码；P2 正式 Mock 与契约测试见 `src/testing/mocks/`、`tests/contract/`（证据 [EV-CON-012](evidence/contracts/EV-CON-012.md)） |
 | 目标设备 / 真实云 API | NOT RUN |

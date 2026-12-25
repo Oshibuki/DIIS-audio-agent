@@ -44,5 +44,16 @@ add_executable(diis_playback_cli cli/playback_cli.cpp)
 target_link_libraries(diis_playback_cli PRIVATE diis_audio_core)
 
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
-  message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend sources arrive in T8a")
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
+
+  add_library(diis_pipewire_backend STATIC core/pipewire_device_backend.cpp)
+  target_include_directories(diis_pipewire_backend PUBLIC core)
+  target_compile_features(diis_pipewire_backend PUBLIC cxx_std_20)
+  target_link_libraries(diis_pipewire_backend PUBLIC diis_audio_core PkgConfig::PIPEWIRE)
+
+  add_executable(diis_pipewire_capture_cli cli/pipewire_capture_cli.cpp)
+  target_link_libraries(diis_pipewire_capture_cli PRIVATE diis_pipewire_backend)
+
+  message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend + capture CLI enabled")
 endif()

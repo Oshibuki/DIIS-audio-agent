@@ -27,6 +27,7 @@
 | [adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -50,6 +51,12 @@
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/README.md](../evidence/asr/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-001.md](../evidence/audio/EV-AUD-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-002.md](../evidence/audio/EV-AUD-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-003.md](../evidence/audio/EV-AUD-003.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-004.md](../evidence/audio/EV-AUD-004.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-005.md](../evidence/audio/EV-AUD-005.md) | P0 起 | 执行者 | Draft |
+| [evidence/audio/EV-AUD-006.md](../evidence/audio/EV-AUD-006.md) | P0 起 | 执行者 | Draft |
 | [evidence/audio/README.md](../evidence/audio/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-001.md](../evidence/contracts/EV-CON-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-002.md](../evidence/contracts/EV-CON-002.md) | P0 起 | 执行者 | Draft |
