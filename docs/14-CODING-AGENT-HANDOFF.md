@@ -1,6 +1,6 @@
 # Coding Agent 交接
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[从哪里开始](#从哪里开始) · [当前状态](#当前状态) · [需要人决定](#需要人决定) · [验证本文档包](#验证本文档包)
 
@@ -30,4 +30,6 @@ Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)�
 
 `python3 scripts/validate.py`（需 jsonschema）；`npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts`。
 
-P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700；V1 的 `prime`/`release`/`reset` 返回 `UNSUPPORTED`，P4-V2 起已实现（见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，EV-ASR-006），引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY，非 TEST）。
+P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700。当前切片与测试状态以 [lifecycle/P4/03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)、[docs/11](11-ACCEPTANCE-TEST-SPECIFICATION.md)、[docs/18](18-ASR-PROVIDER-DESIGN.md) 为准；E3 ≠ E4。
+
+每个切片完成后：同步 `lifecycle/P*/00-PHASE-PLAN.md`、`02-IMPLEMENTATION-LOG.md`、`03-TEST-REPORT.md`、`04-DEVIATIONS-AND-DECISIONS.md`；评论并关闭对应 issue；跑 `scripts/finalize.py` 与 `npm run validate:docs`；再 push。
