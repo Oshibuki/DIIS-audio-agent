@@ -1,0 +1,29 @@
+{
+  "test": "TEST-ASR-001/003",
+  "mode": "realtime",
+  "digits": "keep",
+  "items": 10,
+  "clips": 10,
+  "partial_covered": 10,
+  "first_partial_latency_ms": {
+    "count": 10,
+    "mean": 1598.9,
+    "p50": 1694.0,
+    "p95": 2013.65
+  },
+  "first_partial_position_ms": {
+    "count": 0,
+    "mean": null,
+    "p50": null,
+    "p95": null
+  },
+  "first_partial_before_audio_end": 10,
+  "terminal_unique_ok": 10,
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "excluded_low_energy_zh_base": [
+    "zh-base-012",
+    "zh-base-044",
+    "zh-base-085",
+    "zh-base-131"
+  ]
+}

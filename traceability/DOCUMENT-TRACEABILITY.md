@@ -62,6 +62,15 @@
 | [evidence/asr/EV-ASR-007.md](../evidence/asr/EV-ASR-007.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/EV-ASR-008.md](../evidence/asr/EV-ASR-008.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/EV-ASR-010.md](../evidence/asr/EV-ASR-010.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-011.md](../evidence/asr/EV-ASR-011.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-012.md](../evidence/asr/EV-ASR-012.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-013.md](../evidence/asr/EV-ASR-013.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-014.md](../evidence/asr/EV-ASR-014.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-015.md](../evidence/asr/EV-ASR-015.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-016.md](../evidence/asr/EV-ASR-016.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-017.md](../evidence/asr/EV-ASR-017.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-018.md](../evidence/asr/EV-ASR-018.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-019.md](../evidence/asr/EV-ASR-019.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/README.md](../evidence/asr/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/corpus/README.md](../evidence/asr/corpus/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/audio/EV-AUD-001.md](../evidence/audio/EV-AUD-001.md) | P0 起 | 执行者 | Draft |

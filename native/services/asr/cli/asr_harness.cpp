@@ -428,7 +428,7 @@ struct ClipItem {
 };
 
 bool run_clip(const Options& o, const ClipItem& item, const std::string& wav_path,
-              std::uint64_t epoch) {
+              std::uint64_t epoch, FILE* events_fp) {
   std::vector<std::int16_t> pcm;
   std::string err;
   if (!load_wav(wav_path, pcm, err)) {
@@ -442,6 +442,7 @@ bool run_clip(const Options& o, const ClipItem& item, const std::string& wav_pat
   }
 
   Client c;
+  c.events = events_fp;
   c.fd = connect_control(o.socket_path);
   c.t0 = Clock::now();
   c.epoch = epoch;
@@ -689,7 +690,7 @@ int main(int argc, char** argv) {
 
   std::size_t ok_count = 0, blocked_count = manifest_blocked;
   for (std::size_t i = 0; i < clips.size(); ++i) {
-    if (run_clip(opt, clips[i], clips[i].audio_ref, i + 1)) {
+    if (run_clip(opt, clips[i], clips[i].audio_ref, i + 1, events_fp)) {
       ++ok_count;
     } else {
       ++blocked_count;

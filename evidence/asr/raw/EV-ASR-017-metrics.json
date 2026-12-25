@@ -1,0 +1,210 @@
+{
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "digits": "hanzi",
+  "first_partial_latency_ms": 26,
+  "first_partial_position_ms": 26,
+  "final_uniqueness": {
+    "zh-num-001": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-002": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-003": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-004": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-005": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-006": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-007": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-008": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-009": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-010": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-011": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-012": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-013": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-014": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-015": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-016": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-017": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-018": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-019": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-020": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-021": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-022": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-023": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-024": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-025": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-026": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-027": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-028": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-029": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-030": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-031": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-032": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-033": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-034": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-035": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-036": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-037": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-038": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-039": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-040": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-041": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-042": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-043": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-044": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-045": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-046": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-047": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-048": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-049": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-050": {
+      "final": 1,
+      "error": 0
+    }
+  },
+  "crosstalk": 0,
+  "first_char_retention": 0.94
+}

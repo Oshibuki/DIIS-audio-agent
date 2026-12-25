@@ -1,0 +1,53 @@
+{
+  "test": "TEST-ASR-009",
+  "engine_order": [
+    "fake",
+    "sherpa"
+  ],
+  "utterances": 10,
+  "terminal_unique": {
+    "zh-num-001": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-002": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-003": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-004": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-005": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-006": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-007": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-008": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-009": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-num-010": {
+      "final": 1,
+      "error": 0
+    }
+  },
+  "lost": [],
+  "duplicated": [],
+  "crosstalk": 0
+}

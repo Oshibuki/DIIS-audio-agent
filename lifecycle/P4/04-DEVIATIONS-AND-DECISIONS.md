@@ -1,6 +1,6 @@
 # P4 ASR Provider — Deviations And Decisions
 
-> 文档版本 0.4.3 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.4 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
 
@@ -36,3 +36,4 @@
 | DEC-P4-012 | V7 自测证据编号取 `EV-ASR-010`；修正 `docs/19` 与设备手册的 V9 证据映射：V9 正式 `TEST-ASR-001/002/003/004/009` 汇总证据用 `EV-ASR-011..015`，四子集分次运行用 `EV-ASR-016..019`，`EV-ASR-003/004` 停用；既有 `EV-ASR-001/002/005..008` 文件名不动（合并 V5 后由 008/009 顺延重编号避免冲突） | `EV-ASR-001/002` 已被 V1/V6 占用、`EV-ASR-005/006` 已被 V2/V3 E3 占用，旧映射（`TEST-ASR-00N`→`EV-ASR-00N` 与四子集 `003..006`）互相冲突；V7 自测无 `docs/11` Test ID 且不产 CER，不能占用正式 TEST 证据号 | 不新增 ADR | 实现代理按如实编号与既有占用事实执行（2026-12-25），留 V11 #53 复核 |
 | DEC-P4-013 | sherpa/ORT 链接采用共享 CMake 模块 `SherpaOnnxPrebuilt.cmake`：`DT_RPATH`（`--disable-new-dtags`）写死 `DIIS_SHERPA_LIB_DIR`（pub-cache 绝对路径），不用 `$ORIGIN` 也不依赖 `LD_LIBRARY_PATH` | 库位于 `~/.pub-cache/...` 而非二进制同级目录，`$ORIGIN` 无法直接指向；`DT_RPATH` 优先级高于 `LD_LIBRARY_PATH`，已用指向系统 ORT 1.21 的 hostile `LD_LIBRARY_PATH` 实测 `/proc/<pid>/maps` 仅映射单一 sherpa 1.13.8 + ORT 1.28.2（EV-ASR-010） | ADR-019 决策 4（细化 RPATH 形式） | 实现代理执行并经实测验证（2026-12-25） |
 | DEC-P4-014 | V8（#50）四子集清单与音频落盘：`zh-base` 200 条 Common Voice zh-CN clean（seed 20261225，165 说话人，≥10）、`zh-num` 50 与 `zh-mix` 50 由 LtVox 上游 `chain_host` 二进制直接合成（style 2、3 音色轮换、固定脚本，标注 `synthetic`）、`zh-proper` 50 条已授权 Genshin 真人专有名词（剔除 `带变量语音 - Placeholder` 与 `{NICKNAME}`/`#` 占位符）；**合成语料不经 P5 TTS 适配层**，仅四份清单入库，音频落盘目标机 `~/chotu_eval/diis_asr_corpus/` 不入库不上云 | 绕开 P5 避免 P4 被 P5 阻塞；CV `test.tsv` 无阿拉伯数字与拉丁词，真人来源不可得（`zh-num`/`zh-mix` 只能合成）；Genshin 语料仅本机非商业研究授权（RK-19）；许可证边界：CV CC0-1.0、LtVox 上游 Apache-2.0（权重含 AISHELL-3 CC BY-NC-ND 4.0 使全项目限非商业研究，ADR-010）、Genshin 仅本机非商业研究评测禁分发；`audio_ref` 用 `cv:` 与相对 `wav_root` 引用，不含硬编码用户名路径（ADR-016） | DEC-P4-003 / DEC-P4-005 / ADR-010 / ADR-016 | 实现代理按冻结口径与用户授权执行（2026-12-25），留 V11 #53 复核 |
+| DEC-P4-015 | V9（#51）`TEST-ASR-004` 按 `docs/19` 冻结字面口径（有 prime 首字保留率 ≥95%）实测 0.600 判 **FAIL**，不伪造 PASS、不放宽阈值、不换更易子集凑数；建议将口径修订为「有 prime 相对无 prime 基线不劣化（首字帧经 `replay_pre_roll()` 完整回放、两遍 final/partial 一致、delta ≥0）」，并单独报告 vs 参考首字符的模型首字准确率（不设 ≥95% PASS 线） | 实测有 prime 与无 prime 30/30 final 与 partial 数完全一致（delta=0.000），证明 prime 缓冲未丢失首字帧；0.600 来自模型对 CV 难句首字的同音字识别误差（战/占、台/他、次/四、夷/咦、尾/为），与 `zh-base` CER 0.21017 数量级一致；字面 95% 实测不可达且该阈值与 prime 机制可靠性无关 | 不新增 ADR（口径修订须项目负责人签字） | **待项目负责人裁决（2026-12-25）；签字前维持 FAIL，P4 门禁保持打开，留 V11 #53 复核** |

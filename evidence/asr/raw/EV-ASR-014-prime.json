@@ -1,0 +1,8 @@
+{
+  "test": "TEST-ASR-004",
+  "items": 30,
+  "preroll_ms": 300,
+  "with_prime_first_char_retention": 0.6,
+  "no_prime_first_char_retention": 0.6,
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1"
+}

@@ -18,6 +18,7 @@ CV_AUDIO_DIR=""
 PACE="offline"
 DIGITS="keep"
 ASSUME_YES=0
+HARNESS_EXTRA=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -31,6 +32,7 @@ while [ $# -gt 0 ]; do
     --cv-audio-dir) CV_AUDIO_DIR="$2"; shift 2 ;;
     --pace) PACE="$2"; shift 2 ;;
     --digits) DIGITS="$2"; shift 2 ;;
+    --harness-opt) HARNESS_EXTRA+=("$2"); shift 2 ;;
     --yes) ASSUME_YES=1; shift ;;
     -h|--help) sed -n '2,8p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
@@ -114,14 +116,44 @@ done
 HARNESS_ARGS=(--manifest "$MANIFEST" --socket "$SOCK" --events "$EVENTS" --pace "$PACE")
 [ -n "$WAV_ROOT" ] && HARNESS_ARGS+=(--wav-root "$WAV_ROOT")
 [ -n "$CV_AUDIO_DIR" ] && HARNESS_ARGS+=(--cv-audio-dir "$CV_AUDIO_DIR")
+[ "${#HARNESS_EXTRA[@]}" -gt 0 ] && HARNESS_ARGS+=("${HARNESS_EXTRA[@]}")
+# Sample service process CPU ticks (utime + stime) for RTF accounting.
+cpu_ticks() { awk '{print $14+$15}' "/proc/$1/stat" 2>/dev/null || echo 0; }
+TICKS_BEFORE=$(cpu_ticks "$SERVICE_PID")
 "$HARNESS" "${HARNESS_ARGS[@]}" >>"$STDOUT" 2>&1
 HARNESS_STATUS=$?
+TICKS_AFTER=$(cpu_ticks "$SERVICE_PID")
 cleanup
 SERVICE_PID=""
 trap - EXIT INT TERM
 set +x
 
 [ "$HARNESS_STATUS" -eq 0 ] || die "harness failed (status $HARNESS_STATUS); see $STDOUT"
+
+step "cpu / rtf"
+CPU_JSON="$OUT_DIR/$EVIDENCE_ID-cpu.json"
+python3 - "$TICKS_BEFORE" "$TICKS_AFTER" "$MANIFEST" \
+  <(grep '^CLIP_JSON' "$STDOUT" | sed 's/^CLIP_JSON //') "$CPU_JSON" <<'PY'
+import json, os, sys
+before, after, manifest, clips_txt, out = sys.argv[1:6]
+ticks = max(0, int(after) - int(before))
+clk = os.sysconf("SC_CLK_TCK")
+cpu_s = ticks / clk
+clips = [json.loads(l) for l in open(clips_txt, encoding="utf-8") if l.strip()]
+audio_s = sum(c.get("audio_ms", 0) for c in clips) / 1000.0
+m = json.load(open(manifest, encoding="utf-8"))
+ref_audio_s = sum(it.get("duration_ms", 0) for it in m["items"]) / 1000.0
+rtf = cpu_s / audio_s if audio_s > 0 else None
+payload = {
+    "clk_tck": clk, "cpu_ticks": ticks, "cpu_seconds": round(cpu_s, 4),
+    "audio_seconds": round(audio_s, 4), "ref_audio_seconds": round(ref_audio_s, 4),
+    "rtf": round(rtf, 5) if rtf is not None else None,
+    "num_threads": os.environ.get("DIIS_NUM_THREADS", "2"),
+    "rtf_mode": "offline",
+}
+open(out, "w", encoding="utf-8").write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+print(json.dumps(payload, ensure_ascii=False, indent=2))
+PY
 
 step "metrics"
 python3 "$REPO_ROOT/scripts/acceptance/asr_metrics.py" report \

@@ -1,0 +1,10 @@
+{
+  "clk_tck": 100,
+  "cpu_ticks": 1399,
+  "cpu_seconds": 13.99,
+  "audio_seconds": 118.309,
+  "ref_audio_seconds": 118.327,
+  "rtf": 0.11825,
+  "num_threads": "2",
+  "rtf_mode": "offline"
+}
