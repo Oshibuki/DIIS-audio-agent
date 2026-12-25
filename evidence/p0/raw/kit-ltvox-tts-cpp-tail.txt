@@ -1,0 +1,16 @@
+81: bool LtvoxTts::loaded() const { return impl_ != nullptr && impl_->ok; }
+82: 
+83: int LtvoxTts::speak(const std::string& text, std::uint64_t request_id,
+84:                     Sink sink, void* user) {
+85:     (void)request_id;
+86:     if (impl_ == nullptr || !impl_->ok) return -14;  // invalid model class
+87:     Thunk thunk{sink, user, impl_->rate};
+88:     Ch8Utterance stat{};
+89:     return ch8_say_utf8(&impl_->voice, text.data(), text.size(),
+90:                         impl_->cfg.style, impl_->arena, impl_->arena_bytes,
+91:                         &ch8_sink, &thunk, &stat);
+92: }
+93: 
+94: int LtvoxTts::rate() const { return impl_ != nullptr ? impl_->rate : 16000; }
+95: 
+96: }  // namespace chotu::turn

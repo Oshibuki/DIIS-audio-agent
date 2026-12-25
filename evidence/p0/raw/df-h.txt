@@ -1,0 +1,14 @@
+文件系统        大小  已用  可用 已用% 挂载点
+udev            6.1G     0  6.1G    0% /dev
+tmpfs           1.3G  2.9M  1.3G    1% /run
+/dev/nvme0n1p4   93G  8.3G   80G   10% /
+/dev/nvme0n1p5  825G  526G  258G   68% /persistent
+usr-overlay     825G  526G  258G   68% /usr
+opt-overlay     825G  526G  258G   68% /opt
+etc-overlay     825G  526G  258G   68% /etc
+tmpfs           6.3G   16M  6.3G    1% /dev/shm
+tmpfs           5.0M   12K  5.0M    1% /run/lock
+efivarfs        128K   43K   81K   35% /sys/firmware/efi/efivars
+tmpfs           3.0G   78M  3.0G    3% /tmp
+/dev/nvme0n1p2  3.9G  1.5G  2.2G   40% /boot
+tmpfs           1.3G  1.1M  1.3G    1% /run/user/1000

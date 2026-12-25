@@ -1,0 +1,15 @@
+NAME          SIZE TYPE FSTYPE MOUNTPOINTS        MODEL
+nvme0n1     953.9G disk                           YMTC PC300-1TB-B
+├─nvme0n1p1   300M part vfat   /boot/efi          
+├─nvme0n1p2     4G part ext4   /boot              
+├─nvme0n1p3    16G part swap   [SWAP]             
+├─nvme0n1p4    95G part ext4   /ostree            
+│                              /sysroot/ostree    
+│                              /sysroot           
+│                              /                  
+└─nvme0n1p5 838.6G part ext4   /root              
+                               /home              
+                               /usr/local         
+                               /var               
+                               /persistent/ostree 
+                               /persistent        

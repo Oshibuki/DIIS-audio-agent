@@ -1,0 +1,27 @@
+/home/chjlxxc/Downloads/Chotu-TTS 中文适配实施方案（7840HS 780M）.md
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_windows-1.13.8/windows/sherpa-onnx-cxx-api.dll
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_windows-1.13.8/windows/sherpa-onnx-c-api.dll
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_windows-1.13.8/windows/sherpa-onnx-cxx-api.dll
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_windows-1.13.8/windows/sherpa-onnx-c-api.dll
+/home/chjlxxc/.dsh/sessions/--home-chjlxxc-WorkBuddy-spaces-2026_12_22_21-18-52-ltvox-personal-voice--
+/home/chjlxxc/.cache/pnpm/v12/metadata/https%3A+registry.npmjs.org/sherpa-onnx-node.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-linux-x64.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-darwin-arm64.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-darwin-x64.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-linux-arm64.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-win-x64.jsonl
+/home/chjlxxc/.cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/sherpa-onnx-win-ia32.jsonl
+/home/chjlxxc/.omp/agent/sessions/-WorkBuddy-spaces-2026_12_22_21-18-52-ltvox-personal-voice
+/home/chjlxxc/.paseo/models/local-speech/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+/home/chjlxxc/.workbuddy/workspace/sessions/3178833a-5f23-4ccc-b8be-f6469b45c2a2/.modify_backup_meta/f12e2369.libonnxruntime.so.1.21.0
+/home/chjlxxc/.workbuddy/workspace/sessions/3178833a-5f23-4ccc-b8be-f6469b45c2a2/modify_backup/26.m.f12e2369.libonnxruntime.so.1.21.0
+/home/chjlxxc/.local/share/com.incrementalreading.reader/local-ocr/runtime/libonnxruntime.so
+/home/chjlxxc/.config/Qwen Audio Agent/cache/models/wake-word/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.hpp
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/adapters/ltvox_u16.cpp
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/adapters/ltvox_u16.hpp
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.cpp
+/home/chjlxxc/Applications/calibre-9.18.0-x86_64/lib/libonnxruntime.so.1
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01

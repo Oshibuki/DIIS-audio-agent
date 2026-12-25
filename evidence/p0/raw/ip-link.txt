@@ -1,0 +1,7 @@
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+wlp1s0           UP             4c:5f:70:d1:ea:e8 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+virbr0           DOWN           52:54:00:ef:7c:43 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+br-1ea6568a0398  DOWN           02:42:c8:ee:60:13 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+docker0          UP             02:42:f4:d9:11:bc <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth84f7324@if6  UP             e6:18:c0:c7:f1:e5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+FlClash          UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 

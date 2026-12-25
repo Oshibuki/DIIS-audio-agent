@@ -1,0 +1,10 @@
+	libwebrtc-audio-processing-1.so.3 (libc6,x86-64) => /lib/x86_64-linux-gnu/libwebrtc-audio-processing-1.so.3
+	libsndfile.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libsndfile.so.1
+	libpipewire-0.3.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libpipewire-0.3.so.0
+	libpipewire-0.3.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libpipewire-0.3.so
+	libopus.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libopus.so.0
+	libonnxruntime_providers_shared.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libonnxruntime_providers_shared.so
+	libonnxruntime_providers_dnnl.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libonnxruntime_providers_dnnl.so
+	libonnxruntime.so.1.21 (libc6,x86-64) => /lib/x86_64-linux-gnu/libonnxruntime.so.1.21
+	libasound.so.2 (libc6,x86-64) => /lib/x86_64-linux-gnu/libasound.so.2
+	libasound.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libasound.so

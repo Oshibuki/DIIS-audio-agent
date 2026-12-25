@@ -1,0 +1,25 @@
+{
+  "fields": [
+    "client_id",
+    "path",
+    "sentence_id",
+    "sentence",
+    "sentence_domain",
+    "up_votes",
+    "down_votes",
+    "age",
+    "gender",
+    "accents",
+    "variant",
+    "locale",
+    "segment"
+  ],
+  "total_rows": 10626,
+  "total_speakers": 2804,
+  "arabic_digit_rows": 0,
+  "arabic_digit_speakers": 0,
+  "latin_word_rows": 0,
+  "latin_word_speakers": 0,
+  "chinese_numeral_char_rows": 3538,
+  "chinese_numeral_char_speakers": 2072
+}

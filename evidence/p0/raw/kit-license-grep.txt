@@ -1,0 +1,8 @@
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/PROJECT_STATUS.md:30:  - 报告：`reports/PHASE_0_1_REPORT.md`、`ENVIRONMENT_BASELINE.md`、`CHOTU_BASELINE.md`、`ASR_RESEARCH.md`、`RISK_REGISTER.md`、`G1_CHOTU_BASELINE.md`、`G1_LICENSE_REVIEW.md`、`G2_ASR_BENCHMARK.md`、`G3_NORMALIZATION_REPORT.md`、`G4_TTS_REPORT.md`、`G6_RUNTIME_INTEGRATION.md`
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/PROJECT_STATUS.md:37:  - G1 训练数据许可证逐项取证，转 PASS 带保留条件，证据在 `reports/G1_LICENSE_REVIEW.md`
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/PROJECT_STATUS.md:47:- 保留条件：AISHELL-3 为 CC BY-NC-ND 4.0，商用受限；Chinese-Xinhua 与 CPP 语料逐镜像核实；Tatoeba 音频逐条许可，空许可证条目不得项目外复用
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/07_DATA_GOVERNANCE.md:56:## 6. AISHELL 等数据集注意事项
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/adr/0001-asr-model-selection.md:5:- 相关：`reports/ASR_RESEARCH.md`、`reports/G2_ASR_BENCHMARK.md`、`reports/G1_LICENSE_REVIEW.md`
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/adr/0001-asr-model-selection.md:23:- **许可**：模型仓库 Apache-2.0。训练语料为 multi-zh-hans 混合数据集（源自 icefall multi_zh-hans 训练），其中 AISHELL-3 条目为 CC BY-NC-ND 4.0——商用受限保留条件沿用 `reports/G1_LICENSE_REVIEW.md`，非商用原型不受影响。
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/adr/0001-asr-model-selection.md:24:- **代码**：sherpa-onnx Apache-2.0，G2 已在 x86_64 构建验证。
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/adr/0001-asr-model-selection.md:32:- CER 仍为 UNKNOWN：需在后续阶段建立带参考转写的固定中文测试集（可含 AISHELL-3 保留条件之外的公开语料，如 Common Voice CC0）。

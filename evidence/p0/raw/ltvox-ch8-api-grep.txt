@@ -1,0 +1,11 @@
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/flow_app.inc:212:            rc=ch8_say_utf8(&voice,text,length,3,work,C3_WORK_BYTES,push_pcm,NULL,&stat);
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/flow_app.inc:355:    ESP_ERROR_CHECK(ch8_sample_rate()==SAMPLE_HZ && ch8_voice_bytes()<=C3_WORK_BYTES
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/live8.h:21: * Callback receives mono PCM16 at ch8_sample_rate() Hz. Abort by returning nonzero. It must consume
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/live8.h:29:int ch8_say_utf8(const Ch8Voice* voice,const char* text,size_t size,int style,
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/live8.cpp:80:int ch8_say_utf8(const Ch8Voice* v,const char* text,size_t size,int style,
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.cpp:350:int ch8_sample_rate(void){return 16000;}
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.cpp:370:    // ch8_say_utf8 places the disposable plan in the arena prefix.
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.h:11:// Internally ch8_say_utf8 consumes its own disposable P8 prefix in place.
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.h:13:int ch8_sample_rate(void);
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/opt/flow_text/flow_text.inc:69:int ch8_say_utf8(const Ch8Voice* v,const char* text,size_t size,int style,
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/opt/flow_text/flow_text.h:20:/* Same style, arena, callback and status semantics as ch8_say_utf8().

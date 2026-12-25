@@ -1,0 +1,46 @@
+{
+  "speech16.lex": {
+    "sha256": "7a82455a7cdc9c6d7d877a0fbe4f5829ad3f3f2d0f1bf78131ce0cc091394c29",
+    "bytes": 1278993
+  },
+  "u16/acoustic.shared": {
+    "sha256": "c3d56b0296962ee856387dce62a1a34611ebac5c351892dbf5afb79057c75500",
+    "bytes": 867820
+  },
+  "u16/vocoder16.bin": {
+    "sha256": "043e487403eeed8593e82cd5df62a0ff341ae2ff8192461642cd70afa2f2a179",
+    "bytes": 135792
+  },
+  "u16/01.spk": {
+    "sha256": "72fa104c97ad0ee5647b893d77894a56e351bde7177fcbd11787fdfc775cca3b",
+    "bytes": 12784
+  },
+  "u16/02.spk": {
+    "sha256": "1f7e45126250daef3d87546b51e724fa7ef8af73a5c52e6c9888d2698b1d1b8c",
+    "bytes": 12784
+  },
+  "u16/03.spk": {
+    "sha256": "29e865bc05652e567527d2115fe91d3bdfe56328b88faa41edc5209b3b93bd63",
+    "bytes": 12784
+  },
+  "asr/bilingual-zh-en-int8/encoder-epoch-99-avg-1.int8.onnx": {
+    "sha256": "db6f51551762e40e549166fe041ea3e45464370b595e9ad23f06478ec3794fbb",
+    "bytes": 42980793
+  },
+  "asr/bilingual-zh-en-int8/decoder-epoch-99-avg-1.int8.onnx": {
+    "sha256": "4b618d383af304cfae281dbf0a53e8bf442c2f0502256cd5694bd6567ebdd834",
+    "bytes": 3486740
+  },
+  "asr/bilingual-zh-en-int8/joiner-epoch-99-avg-1.int8.onnx": {
+    "sha256": "bdda356d6f9b8c2d7cee9ee0e26075fa537490f7fd06520be408d287073667b9",
+    "bytes": 3228485
+  },
+  "asr/bilingual-zh-en-int8/tokens.txt": {
+    "sha256": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3",
+    "bytes": 56317
+  },
+  "silero_vad(onnx at ~/.dsh path)": {
+    "sha256": "a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28",
+    "bytes": 1807522
+  }
+}

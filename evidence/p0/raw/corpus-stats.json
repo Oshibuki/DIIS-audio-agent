@@ -1,0 +1,79 @@
+{
+  "clean": {
+    "header": [
+      "clip_id",
+      "wav_path",
+      "category",
+      "reference",
+      "arabic_original",
+      "sha256",
+      "source_client_id",
+      "source_path"
+    ],
+    "rows": 400,
+    "wav_files": 400,
+    "unique_speakers_col": null,
+    "unique_speakers": null,
+    "build_summary": {
+      "requested": 400,
+      "selected": 400,
+      "manifest": "/home/chjlxxc/chotu_eval/clean/clean_manifest.tsv",
+      "seed": "chotu-cer-v1",
+      "metadata": "/home/chjlxxc/chotu_eval/cache/test.tsv",
+      "metadata_sha256": "52f76e21956a2ff3efcb47b6e6a04dba2639c777f53d99c1df44cd781e9d1363",
+      "clips": 400,
+      "speakers": 267,
+      "genders": {
+        "male": 277,
+        "female": 123
+      }
+    }
+  },
+  "challenge": {
+    "header": [
+      "clip_id",
+      "wav_path",
+      "category",
+      "reference",
+      "arabic_original",
+      "sha256",
+      "source_client_id",
+      "source_path"
+    ],
+    "rows": 100,
+    "wav_files": 100,
+    "unique_speakers_col": null,
+    "unique_speakers": null,
+    "build_summary": {
+      "categories": {
+        "digits": 20,
+        "code-switch": 20,
+        "proper-noun": 20,
+        "polyphone": 20,
+        "noise": 20
+      },
+      "sources": {
+        "digits": {
+          "common_voice": 10,
+          "tts": 10
+        },
+        "code-switch": {
+          "tts": 20
+        },
+        "proper-noun": {
+          "tts": 20
+        },
+        "polyphone": {
+          "tts": 20
+        },
+        "noise": {
+          "common_voice": 20
+        }
+      },
+      "total": 100,
+      "manifest": "/home/chjlxxc/chotu_eval/challenge/challenge_manifest.tsv",
+      "seed": "chotu-cer-v1",
+      "noise_snr_db": 5.0
+    }
+  }
+}

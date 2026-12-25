@@ -1,0 +1,23 @@
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-cxx-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-c-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_linux-1.13.8/linux/aarch64/libsherpa-onnx-cxx-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.flutter-io.cn/sherpa_onnx_linux-1.13.8/linux/aarch64/libsherpa-onnx-c-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-cxx-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-c-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/aarch64/libsherpa-onnx-cxx-api.so
+/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/aarch64/libsherpa-onnx-c-api.so
+/home/chjlxxc/.dsh/bot/workspace/model_pkg/small-tokens.txt
+/home/chjlxxc/.dsh/speech-to-text/sensevoice/models/sensevoice-onnx/tokens.txt
+/home/chjlxxc/.paseo/models/local-speech/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/tokens.txt
+/home/chjlxxc/.paseo/models/local-speech/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/encoder.int8.onnx
+/home/chjlxxc/.workbuddy/workspace/sessions/165bd949-9270-463a-a642-9edbcf3bdf1b/.modify_backup_meta/b8cb5144.tokens.txt
+/home/chjlxxc/.workbuddy/workspace/sessions/165bd949-9270-463a-a642-9edbcf3bdf1b/.modify_backup_meta/0fb84ed6.tokens.txt
+/home/chjlxxc/.config/Qwen Audio Agent/cache/models/wake-word/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx
+/home/chjlxxc/.config/Qwen Audio Agent/cache/models/wake-word/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/tokens.txt
+/home/chjlxxc/CodeBuddy/dsh-Go/app/assets/wake_word/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+/home/chjlxxc/CodeBuddy/dsh-Go/app/assets/wake_word/tokens.txt
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/encoder-epoch-99-avg-1-chunk-16-left-64.onnx
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/encoder-epoch-99-avg-1-chunk-16-left-64.int8.onnx
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/encoder-epoch-12-avg-2-chunk-16-left-64.onnx
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+/home/chjlxxc/tmp/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/tokens.txt

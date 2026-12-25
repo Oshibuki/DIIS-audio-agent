@@ -4,7 +4,7 @@
 
 **目录**：[总览](#总览) · [P0 项目基线与只读调查](#p0-项目基线与只读调查) · [P1 架构和接口冻结](#p1-架构和接口冻结) · [P2 Contract 与 Mock](#p2-contract-与-mock) · [P3 Linux Audio POC](#p3-linux-audio-poc) · [P4 ASR Provider](#p4-asr-provider) · [P5 TTS Provider](#p5-tts-provider) · [P6 AEC 与 Barge-in](#p6-aec-与-barge-in) · [P7 Playback 与 Delivery](#p7-playback-与-delivery) · [P8 Conversation Orchestrator](#p8-conversation-orchestrator) · [P9 Gemini Live Adapter](#p9-gemini-live-adapter) · [P10 Provider Switching](#p10-provider-switching) · [P11 Agent Gateway](#p11-agent-gateway) · [P12 性能和稳定性](#p12-性能和稳定性) · [P13 发布验收](#p13-发布验收)
 
-阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前所有阶段状态：**未开始**。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
+阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态：**P0 已通过（2026-12-25 人工签字批准）**，**P1 进行中（架构与接口冻结文档审查）**，其余阶段均为 **未开始**。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -20,8 +20,8 @@ flowchart LR
 
 | 阶段 | 名称 | 依赖 | 状态 |
 |---|---|---|---|
-| P0 | 项目基线与只读调查 | 无 | 未开始 |
-| P1 | 架构和接口冻结 | P0 | 未开始 |
+| P0 | 项目基线与只读调查 | 无 | 已通过 |
+| P1 | 架构和接口冻结 | P0 | 进行中 |
 | P2 | Contract 与 Mock | P1 | 未开始 |
 | P3 | Linux Audio POC | P2 | 未开始 |
 | P4 | ASR Provider | P3 | 未开始 |
@@ -93,9 +93,9 @@ flowchart LR
 | Tasks (WBS) | P3.1 PipeWire Adapter；P3.2 连续采集与播放；P3.3 Audio Clock 与 Sample Cursor；P3.4 热插拔 |
 | Deliverables | PipeWire Adapter；Capture；Playback；Audio Clock；Hotplug；Audio POC Report |
 | Risks | 设备时钟漂移；权限 |
-| Acceptance Criteria | TEST-AUD-001..006 PASS |
+| Acceptance Criteria | TEST-AUD-001..006 PASS（其中 TEST-AUD-004 按 ADR-017 Profile V 替代口径验收并注明 Profile U 物理 USB 未覆盖） |
 | Automated Tests | ring buffer 单测 |
-| Device Tests | 30 分钟采集与热插拔实测 |
+| Device Tests | 30 分钟采集与热插拔实测（当前按 ADR-017 Profile V 虚拟节点断连重建实测；Profile U 物理 USB 待有硬件补测） |
 | Exit Criteria | 验收条件全部满足且 Documentation Gate 通过 |
 | Handoff | [P3 Handoff](../lifecycle/P3/06-NEXT-PHASE-HANDOFF.md) |
 

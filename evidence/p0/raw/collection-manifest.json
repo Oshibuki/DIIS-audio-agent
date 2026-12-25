@@ -1,0 +1,350 @@
+{
+  "generated_at": "2026-12-25T10:36:52.499440+08:00",
+  "root": "evidence/p0/raw",
+  "files": {
+    "agent-execs-check.txt": {
+      "bytes": 2426,
+      "sha256": "6ab20acf8efa992415c9ea239246f124f9daf28798eb1dd6ac5ec51e48090650"
+    },
+    "aplay-l.txt": {
+      "bytes": 496,
+      "sha256": "236ae33992b95ef10768bd8c907298655a407fa9d971bdf5a7fda0a253f9842b"
+    },
+    "arecord-l.txt": {
+      "bytes": 168,
+      "sha256": "2e830149ed9b13ee3636bff327ad1d4fb8aaf46958861b0811e7796b18a96332"
+    },
+    "asound-cards.txt": {
+      "bytes": 222,
+      "sha256": "0ef7f52102af5371c3ce363aaca264ae78a63ffa8530d31f815d1fb511023fdc"
+    },
+    "asound-pcm.txt": {
+      "bytes": 170,
+      "sha256": "f8db54d0979d813968a3043b8f07c2e697bf4a306054544afec2e12dcb237718"
+    },
+    "asr-model-weights-wide.txt": {
+      "bytes": 2213,
+      "sha256": "10aba39350342375285950fb432c144c83ea8c4e8c2437eb05bbb2b3e3a12c66"
+    },
+    "audio-nodes-summary.json": {
+      "bytes": 3374,
+      "sha256": "2705c37948487ec988d86a192562eda7e96ccf40b9eeb29ed1695bc512102089"
+    },
+    "chotu-adr-docs.txt": {
+      "bytes": 3180,
+      "sha256": "76b73b3e00d6192ba3468f802aad67dedd6405b16cbcf9086f43f6115b3ea198"
+    },
+    "chotu-cmake-grep-all.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "chotu-git-before.txt": {
+      "bytes": 652,
+      "sha256": "e7680695a4d466a2b7ad8bad827ace3cf08b3f2ecc138f2f6011c51035b6db89"
+    },
+    "chotu-git-head.txt": {
+      "bytes": 41,
+      "sha256": "efee8607e8dc9b658b82db73ae98825ff7d8c610a805d2eed0b2feea075b8de9"
+    },
+    "chotu-git-porcelain-after.txt": {
+      "bytes": 176,
+      "sha256": "a8ea65c640b58c4bc9c5413de8fd655c12cbff0d216ecdd2dec531358106bd25"
+    },
+    "chotu-git-porcelain-before.txt": {
+      "bytes": 176,
+      "sha256": "a8ea65c640b58c4bc9c5413de8fd655c12cbff0d216ecdd2dec531358106bd25"
+    },
+    "chotu-git-remotes.txt": {
+      "bytes": 137,
+      "sha256": "78a6a31f0599a29713b7518a1226e4854d18761bee36a357df025bcf4153031a"
+    },
+    "chotu-ort-cmake.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "chotu-project-status.txt": {
+      "bytes": 6836,
+      "sha256": "44eb74aaac4a509371739ff4d5a9af154c75398c90c54b37b856f440129f45a3"
+    },
+    "codebuddy-siblings.txt": {
+      "bytes": 1150,
+      "sha256": "403cb4a8cb6428e606e60bcdecc2205c7b8351729d9bafb016e43ddec9cb3c97"
+    },
+    "corpus-stats.json": {
+      "bytes": 1721,
+      "sha256": "388b7d5f270a269c5736a5d96f9a4f55ffefcbe033422169b4d02d6ec3de0f74"
+    },
+    "cv-clips-availability.json": {
+      "bytes": 373,
+      "sha256": "e68cb1822a95b0dedba55b0852826093127cf2e466f9e8f2fafb48ecf5d8e3f1"
+    },
+    "cv-corpus-inventory.txt": {
+      "bytes": 1578,
+      "sha256": "bc40db254ba9a1057d2919b90ce3f14fc0f66e215590a1f23c196667ae3fe4ab"
+    },
+    "cv-test-pool-stats.json": {
+      "bytes": 460,
+      "sha256": "00777b6d12ea0568cc2930a575b8720d4bd26cba260e8f10c4705dd3883a28fd"
+    },
+    "df-h.txt": {
+      "bytes": 678,
+      "sha256": "1629ec470630b8813a70ac155aea7d0fe256f9cbb32abcb0067a649b2736ae5e"
+    },
+    "dpkg-audio-pkgs.txt": {
+      "bytes": 1297,
+      "sha256": "b01e6d9023c425f36a4239a299c53cf2ce0fa250c4a4820b2663e0d02502e060"
+    },
+    "env-key-names-only.txt": {
+      "bytes": 128,
+      "sha256": "85025f91d9fa6728dc720f7184cae02d1b1f384529e16d8258fb4dc3ce7babd2"
+    },
+    "free-h.txt": {
+      "bytes": 227,
+      "sha256": "5f05b8ea3ce17fc73f0540bd52c163d6012ae1f1bf3a5a34f1983e4269032b34"
+    },
+    "git-status-diis-before.txt": {
+      "bytes": 16,
+      "sha256": "e8a4b5cea0a710b0a100e9e4751c024817366aef5c38af4702db398681ec3838"
+    },
+    "git-status-diis-during-p0.txt": {
+      "bytes": 16,
+      "sha256": "e8a4b5cea0a710b0a100e9e4751c024817366aef5c38af4702db398681ec3838"
+    },
+    "glxinfo-B.txt": {
+      "bytes": 1842,
+      "sha256": "c2efe5b10580e52b3ee6078f2b7b9b9086f6a76bf77e093e0a54041c0d11757f"
+    },
+    "gpu-sysfs.txt": {
+      "bytes": 1701,
+      "sha256": "d9198996b61800ddcc527c95e11c05ecf8549a0d326d078a21d35b5c2e9a6ae0"
+    },
+    "headers-check.txt": {
+      "bytes": 2428,
+      "sha256": "4f85c2c467c0451ea2a81302ae8c6a2e05d09243fc4d1054dc7f7eb436453fa1"
+    },
+    "ip-link.txt": {
+      "bytes": 578,
+      "sha256": "786a25e82a2f7c1ebf223ed2087487419ea7967e387df90a1eb08aad999c558d"
+    },
+    "ip-route.txt": {
+      "bytes": 451,
+      "sha256": "05197df999642b6d5dcb29ffdca01ae5e0ee4cd10a43e53e743459952afc4122"
+    },
+    "kit-build-and-model-details.txt": {
+      "bytes": 6843,
+      "sha256": "7aae1fe30db6d0c628edb7d4b3cfbc16ef2fe34295205ad8bedccf210c9a8a71"
+    },
+    "kit-build-system.txt": {
+      "bytes": 3221,
+      "sha256": "2611317831b9ebcdd2c8035bd479302b34881d9acc0fd1db5102a6d1230c7087"
+    },
+    "kit-cmake-files.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kit-file-tree.txt": {
+      "bytes": 15175,
+      "sha256": "734f71e99742a5a3e031d6f22f13f6626ada666fc047a19705e788484e6c1404"
+    },
+    "kit-license-grep.txt": {
+      "bytes": 1889,
+      "sha256": "0d55803875b6b5a3cfffacb3a31ce2e7198e16ea1bf20a4218ed216504e2ca23"
+    },
+    "kit-ltvox-tts-cpp-tail.txt": {
+      "bytes": 720,
+      "sha256": "6d6093500a3fd82c94d472b21087c5d2789c72088eebf0c5e2b6cb1c46c665db"
+    },
+    "kit-ltvox-tts-cpp.txt": {
+      "bytes": 3152,
+      "sha256": "ce71b1cce3117efc7a1bbf81be5b59dc33cb84ea78396e20f892e3fa2f5b2fc1"
+    },
+    "kit-ltvox-tts-hpp.txt": {
+      "bytes": 1145,
+      "sha256": "2521ac2960c682ee00cb366aee0b4dc3840b856bee6a8d32fdb5db1572e4c4a1"
+    },
+    "kit-ort-build.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kit-resident-grep.txt": {
+      "bytes": 4225,
+      "sha256": "268dbbb3374a272ef4e0704d1231d5384573e4d162249bb0940c2baf2b3c1465"
+    },
+    "kit-root-ls.txt": {
+      "bytes": 1433,
+      "sha256": "7dde577279aa5253be4cbee7b9e397c12eace8059763fb373ecfcb4c8ac5624a"
+    },
+    "kit-runtime-tree.txt": {
+      "bytes": 5527,
+      "sha256": "b3f6ab46a316a8668eedf0cc84bae71c71d2a58e23e5507cdff54c23fbf6bec4"
+    },
+    "kit-symbols-grep.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kit-symbols-runtime.txt": {
+      "bytes": 554,
+      "sha256": "da4701fcf26f85df983b8b0319ea6c2640f50fd632475a5f42417c499720c7fa"
+    },
+    "ldconfig-audio-ai.txt": {
+      "bytes": 854,
+      "sha256": "f09504cd4af2c77dcc215dad34ddf2e9cf520a3a69d8fb280df10dfd13d3dcbb"
+    },
+    "lsblk.txt": {
+      "bytes": 812,
+      "sha256": "15ecd96eddcb172a96f67f73ac5cf3a7914c1c39b54f16a64710ae9c39d44d12"
+    },
+    "lscpu.txt": {
+      "bytes": 3867,
+      "sha256": "863dc1b2e8f1e2fd79ae0131ef63ee2c1959d9226daff7260812069e7e354c11"
+    },
+    "lspci-k-media.txt": {
+      "bytes": 875,
+      "sha256": "24fc9e535f38bd46b22ed82ca32fe94d2d0ca9ac30ace47466caf06e8451d809"
+    },
+    "lspci-media.txt": {
+      "bytes": 333,
+      "sha256": "7c2fc3d09f0e528251fb5992f41b084cc021081a997d369c94c65e03c8a3afd6"
+    },
+    "lsusb.txt": {
+      "bytes": 742,
+      "sha256": "581918ed226ed8f71749af5229fd8a055032de954085e2e1fa576c927e47d2aa"
+    },
+    "ltvox-ch8-api-grep.txt": {
+      "bytes": 2101,
+      "sha256": "41aeb31918d09519224110d2a8e97491e5982f46a99af51a39c904244d3a0fe4"
+    },
+    "ltvox-libs-in-kit.txt": {
+      "bytes": 9938,
+      "sha256": "b9d1965399a3f11233cfe6e9c9f2a5bb8e851e76f4143b89c960cb273b53d13b"
+    },
+    "ltvox-license-content.txt": {
+      "bytes": 3465,
+      "sha256": "4b90e7c93099129a311d54785abc2f5f5bcc55fc257538cbd31086db72cb59a0"
+    },
+    "ltvox-model-blobs.txt": {
+      "bytes": 21484,
+      "sha256": "957409906cca68f1b621c5f08299e7177b54409e50a3938ccb845b66a15addab"
+    },
+    "ltvox-model-files-find.txt": {
+      "bytes": 11466,
+      "sha256": "b4767a6acb9b7edc2ac22543302717500f9ad2fffe33e52404c0aedf89ee20a9"
+    },
+    "ltvox-tools-assets.txt": {
+      "bytes": 11693,
+      "sha256": "54b047e7f3e388b90819f85179f87e39540250deef37c14890db15ee643d343a"
+    },
+    "ltvox-upstream-check.txt": {
+      "bytes": 1289,
+      "sha256": "e6a9e3932c1c63e933ee8b485a04709db92ff0b443029a407590fe7cc3f06d10"
+    },
+    "magpie-model-ids.json": {
+      "bytes": 90,
+      "sha256": "c3b480d8aedf17d6ce154edb1473d7eb6197df7451d4041610abc08cf95a754f"
+    },
+    "magpie-models.txt": {
+      "bytes": 101,
+      "sha256": "880af5145a0cc69149deb8f6c3335fbdd55a47eb9a9580331bfd9a8e79a7e93b"
+    },
+    "magpie-process.txt": {
+      "bytes": 5691,
+      "sha256": "68a738b7bcd33fdf97bb41aa59a20ce249db71ec0cc26001c9843b612890bdee"
+    },
+    "meminfo-head.txt": {
+      "bytes": 420,
+      "sha256": "15fc24f36e83ba6921f93a0ccf92ef7cea0b9c555d93318ae12c892e602f39e8"
+    },
+    "model-and-audio-extra-checks.json": {
+      "bytes": 1063,
+      "sha256": "16dca08897dcb8e53a3d96e96512f5c69d15b8e9af72f06ae7577976f14eebc5"
+    },
+    "model-file-search.txt": {
+      "bytes": 2570,
+      "sha256": "e9cd8f1863d09dd69965cf42765912a203098c89fdbb789df2a861cc0a8f9256"
+    },
+    "model-weights-sha256.json": {
+      "bytes": 1583,
+      "sha256": "e4db4ab07f258daa951789d695ef02ec2e7b973a5eada58ab5dfcc223f9d371b"
+    },
+    "os-release.txt": {
+      "bytes": 177,
+      "sha256": "5a3decde1a2d4a08d70f92668060b8b80bfa2c888cff2f0df1dab6f72bb1cdab"
+    },
+    "pactl-info.txt": {
+      "bytes": 512,
+      "sha256": "ed1fbe67d7d8398774719057e24d6077d13d3d283f42574c7d512dcc5341eef0"
+    },
+    "pactl-sample-specs.txt": {
+      "bytes": 1156,
+      "sha256": "5960972b93cfc10f9e6483569b8ddb4c90b19d5b3caabdeee921dd0e8a87f49e"
+    },
+    "pactl-sinks.txt": {
+      "bytes": 4390,
+      "sha256": "43db160edefc27809345711e6b371ef40773e582e56ab63ac7b1c6d991da5087"
+    },
+    "pactl-sources.txt": {
+      "bytes": 8872,
+      "sha256": "41647fec440afef8e12450228a5bd5bfa21f497661726d150dc6a81aa2fa5724"
+    },
+    "pipewire-version.txt": {
+      "bytes": 71,
+      "sha256": "6e329304b9c1a62fb1f92f41be15785b7c0885ca5b19bb41b2f9f7bee8f513e3"
+    },
+    "pw-dump.json": {
+      "bytes": 209426,
+      "sha256": "dc412e6b359e5fa4397a54247b2d037d1a7fc45ac9f155c27c003f71a9a7096c"
+    },
+    "sherpa-lib-deps.txt": {
+      "bytes": 2499,
+      "sha256": "9cc09a5c150fb7bcd75d1cdbb05ad87ae2ec5947e1f6d50bb1af7146a766f9dc"
+    },
+    "sherpa-so-global.txt": {
+      "bytes": 2456,
+      "sha256": "82a0abb765fda8250c677cb3f5253404dabe81ce6345a18cdf98b1f3e40d0925"
+    },
+    "ss-ltnp.txt": {
+      "bytes": 3038,
+      "sha256": "6206c3c0060c8e0b53de4f81327082d7f2b8614fa19e30fd76bb824e1ef11825"
+    },
+    "swapon.txt": {
+      "bytes": 80,
+      "sha256": "f7cd40ff57f0225d3c0da9bc472f8631fafb4eda6882ccc4eefeaa77c7788b31"
+    },
+    "system-copyrights.txt": {
+      "bytes": 6688,
+      "sha256": "2b45d1ec79aaa0534c16b93636ea0d8231fefa573431792be7486b4a74096f6a"
+    },
+    "toolchains.txt": {
+      "bytes": 641,
+      "sha256": "b322d96ec3424ef44f72bd6a6e0c6d1947731f1a5c18952f8937c273396d3211"
+    },
+    "uname.txt": {
+      "bytes": 126,
+      "sha256": "95e24cd1851dc42be84ac9502406103ec36e436372b4b21febac4d35a3e03810"
+    },
+    "uptime.txt": {
+      "bytes": 61,
+      "sha256": "0a2276ba079fc2fd7a3158fb98abee30e4fef671a0fde54834daadee66d77cec"
+    },
+    "wireplumber-version.txt": {
+      "bytes": 82,
+      "sha256": "ad7dda4ba082aae670dbc56f1dfd56d9248267d5f47d5a26399dc0b12d1e435f"
+    },
+    "wpctl-status-full.txt": {
+      "bytes": 1949,
+      "sha256": "eaa8e7c2830b87f891d89fb56c386451b626bab57380cf2a7e9cbfb1cd021c88"
+    },
+    "wpctl-status.txt": {
+      "bytes": 1949,
+      "sha256": "eaa8e7c2830b87f891d89fb56c386451b626bab57380cf2a7e9cbfb1cd021c88"
+    },
+    "genshin-corpus-inventory.json": {
+      "bytes": 4045,
+      "sha256": "670aa032edb470a54519a8b4dbf5e59deb96b6855849d49048ec0332d07f7c39"
+    },
+    "genshin-corpus-sample-checks.json": {
+      "bytes": 957,
+      "sha256": "7e7e928e6e1cd488756f79fbd5faab7047c1865a675abc51ecf1772ff0378f94"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+=== /tmp/g2 check ===
+ls: 无法访问 '/tmp/g2': 没有那个文件或目录
+ls: 无法访问 '/tmp/g2/sherpa-onnx/build/lib': 没有那个文件或目录
+
+=== kit prebuilt binaries & libs ===
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/scripts/check.sh
+
+=== g6_bridge.cpp head ===
+// G6 x86 bridge: symbols that the firmware's main.c provides via ESP-IDF
+// (ch8_wide_buf, ch8_voc_buf, ch8_preload, ch8_service, ch8_overflow,
+// ch8_acoustic_us, speaker assets). This file replaces those ESP-only
+// definitions with portable x86 equivalents so stream8.cpp's full staging
+// path compiles and links without modifying LtVox sources.
+#include "c3_arena.h"
+
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+extern "C" {
+uint8_t ch8_speaker01[12784];
+uint8_t ch8_speaker02[12784];
+uint8_t ch8_speaker03[12784];
+
+uint8_t* ch8_wide_buf = nullptr;
+alignas(16) uint8_t ch8_voc_buf[C3_WORK_OFFSET + C3_WORK_BYTES];
+// Firmware assets.S symbols referenced by pair16.inc's p16_a_base/p16_v_base.
+// Bound to the caller-loaded model blobs in g4_say_driver.cpp.
+const uint8_t* acoustic = nullptr;
+const uint8_t* vocoder = nullptr;
+int ch8_overflow = 0;
+int64_t ch8_acoustic_us = 0;
+
+// Firmware preload is an ESP32-C3 icache hint; no-op on x86.
+void ch8_preload(const void* data, unsigned bytes) {
+    (void)data;
+    (void)bytes;
+}
+
+void ch8_service(void) {}
+
+// Firmware passes `work = ch8_voc_buf + C3_WORK_OFFSET` to ch8_say_utf8;
+// the staging path requires the caller scratch to live in the same arena
+// that bind_panel() and ch8_stage_plan() use.
+extern "C" void* g6_work_arena(std::size_t* bytes) {
+    if (bytes) *bytes = C3_WORK_BYTES;
+    return ch8_voc_buf + C3_WORK_OFFSET;
+}
+
+void ch8_flow_stage(int kind, int n) {
+    (void)kind;
+    (void)n;
+}
+}  // extern "C"
+
+namespace {
+struct AssetFiller {
+    AssetFiller() {
+        const char* paths[] = {
+            "/persistent/home/chjlxxc/WorkBuddy/spaces/"
+            "2026_12_22_21-18-52/ltvox-personal-voice/source/"
+            "ltvox-esp32c3/models/u16/01.spk",
+            "/persistent/home/chjlxxc/WorkBuddy/spaces/"
+            "2026_12_22_21-18-52/ltvox-personal-voice/source/"
+            "ltvox-esp32c3/models/u16/02.spk",
+            "/persistent/home/chjlxxc/WorkBuddy/spaces/"
+            "2026_12_22_21-18-52/ltvox-personal-voice/source/"
+            "ltvox-esp32c3/models/u16/03.spk",
+        };
+        uint8_t* dst[] = {
+            const_cast<uint8_t*>(ch8_speaker01),
+            const_cast<uint8_t*>(ch8_speaker02),
+            const_cast<uint8_t*>(ch8_speaker03),
+        };
+        for (int i = 0; i < 3; ++i) {
+            FILE* f = std::fopen(paths[i], "rb");
+            if (!f || std::fread(dst[i], 1, 12784, f) != 12784) {
+                std::fprintf(stderr, "g6_bridge: cannot load %s\n", pa
+
+=== sherpa_asr.hpp & kws_sherpa.hpp ===
+#ifndef CHOTU_RUNTIME_ASR_SHERPA_ASR_HPP
+#define CHOTU_RUNTIME_ASR_SHERPA_ASR_HPP
+
+// Real AsrPort implementation over sherpa-onnx streaming Zipformer
+// (transducer, int8). Pimpl keeps the sherpa headers out of every consumer.
+// Chunked-200ms decode semantics carry over from the benchmark harness.
+#include "../turn/ports.hpp"
+
+#include <memory>
+#include <string>
+
+namespace chotu::turn {
+
+class SherpaAsr final : public AsrPort {
+   public:
+    struct Config {
+        std::string tokens;
+        std::string encoder;
+        std::string decoder;
+        std::string joiner;
+        int threads = 1;
+        // "cpu" or "cpu:<provider-config path>" (G7 arena arm).
+        std::string provider = "cpu";
+    };
+
+    explicit SherpaAsr(const Config& config);
+    ~SherpaAsr() override;
+
+    bool transcribe(const PcmClip& clip, std::string* text) override;
+
+    // False when the recognizer failed to construct (missing model files).
+    bool initialized() const;
+
+   private:
+    struct Impl;
+    Impl* impl_;
+};
+
+}  // namespace chotu::turn
+
+#endif  // CHOTU_RUNTIME_ASR_SHERPA_ASR_HPP
+
+
+=== kit model paths grep ===
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/RUNBOOK.md:10:export CHOTU_MODELS_DIR=/tmp/g6models       # 模型缓存（不入 git）
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/RUNBOOK.md:16:export CHOTU_FALLBACK_ASR_DIR=/tmp/asr_ab/models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/RUNBOOK.md:19:/tmp/g6/resident_loop configs/models.conf   # 前台运行，日志到 stdout
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/docs/RUNBOOK.md:26:- 遥测证据目录：`export CHOTU_TELEMETRY_DIR=<dir>`（默认 `/tmp/chotu-telemetry/<时间戳>/`）。
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:7:# Requires: sherpa-onnx build at /tmp/g2/sherpa-onnx (pkg-config via its
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:9:#   tools/turn/build_file_turn.sh            # OUT=/tmp/g6
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:10:#   OUT=/tmp/x tools/turn/build_file_turn.sh # custom engine object dir
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:13:OUT="${OUT:-/tmp/g6}"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:16:SHERPA_BUILD="/tmp/g2/sherpa-onnx/build"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:17:SHERPA_SRC="/tmp/g2/sherpa-onnx"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh:18:ORT_RPATH="/tmp/g2/ortpy/onnxruntime/capi"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:7:#   tools/turn/build_resident_loop.sh             # OUT=/tmp/g6
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:8:#   OUT=/tmp/x tools/turn/build_resident_loop.sh  # custom object dir
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:11:OUT="${OUT:-/tmp/g6}"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:14:SHERPA_BUILD="/tmp/g2/sherpa-onnx/build"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:15:SHERPA_SRC="/tmp/g2/sherpa-onnx"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:16:ORT_RPATH="/tmp/g2/ortpy/onnxruntime/capi"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh:51:compile "$REPO/runtime/models/session_config.cpp" "$OUT/session_config.o"
+
+=== sherpa headers search ===
+
+
+=== ltvox_ch8 sink abort return code ===
+192-        return accepted<2 || tick();
+195:    bool output(const Frame& f){
+369-    if(!arena || (uintptr_t(arena)&7) || room<ch8_stream_bytes() || !emit)return -3;
+371:    // Each 168-byte output token starts before its 212-byte input row.
+374-    if(plan==arena && plan_bytes>CH8_PLAN_MAX)return -1;

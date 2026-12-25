@@ -1,0 +1,32 @@
+/home/chjlxxc/chotu_eval/cache:
+总计 497492
+drwxrwxr-x 3 chjlxxc chjlxxc      4096 12月24日 00:50 .
+drwxrwxr-x 7 chjlxxc chjlxxc      4096 12月24日 02:20 ..
+drwxrwxr-x 2 chjlxxc chjlxxc     53248 12月24日 00:50 clips
+-rw-rw-r-- 1 chjlxxc chjlxxc   3176127 12月24日 00:50 test.tsv
+-rw-rw-r-- 1 chjlxxc chjlxxc 506185216 12月24日 00:47 zh-CN_test_0.tar
+
+/home/chjlxxc/chotu_eval/challenge:
+总计 44
+drwxrwxr-x 3 chjlxxc chjlxxc  4096 12月24日 02:20 .
+drwxrwxr-x 7 chjlxxc chjlxxc  4096 12月24日 02:20 ..
+drwxrwxr-x 2 chjlxxc chjlxxc  4096 12月24日 02:20 audio
+-rw-rw-r-- 1 chjlxxc chjlxxc   528 12月24日 02:20 challenge_build_summary.json
+-rw-rw-r-- 1 chjlxxc chjlxxc 26937 12月24日 02:20 challenge_manifest.tsv
+
+/home/chjlxxc/chotu_eval/clean:
+总计 176
+drwxrwxr-x 4 chjlxxc chjlxxc   4096 12月24日 00:55 .
+drwxrwxr-x 7 chjlxxc chjlxxc   4096 12月24日 02:20 ..
+drwxrwxr-x 2 chjlxxc chjlxxc  20480 12月24日 00:51 audio
+-rw-rw-r-- 1 chjlxxc chjlxxc    371 12月24日 00:51 clean_build_summary.json
+-rw-rw-r-- 1 chjlxxc chjlxxc 142598 12月24日 00:51 clean_manifest.tsv
+drwxrwxr-x 2 chjlxxc chjlxxc   4096 12月24日 02:20 cv_source
+/home/chjlxxc/chotu_eval/challenge/challenge_build_summary.json
+/home/chjlxxc/chotu_eval/challenge/challenge_manifest.tsv
+/home/chjlxxc/chotu_eval/results/result.json
+/home/chjlxxc/chotu_eval/clean/clean_build_summary.json
+/home/chjlxxc/chotu_eval/clean/clean_manifest.tsv
+/home/chjlxxc/chotu_eval/cache/test.tsv
+/home/chjlxxc/chotu_eval/results_matrix/result.json
+/home/chjlxxc/chotu_eval/results_matrix/verdict.json

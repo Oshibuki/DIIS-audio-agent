@@ -1,0 +1,33 @@
+{
+  "resolved_home": "/home/chjlxxc",
+  "resolved_dataset": "/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese",
+  "home_is_symlink": "drwxr-x--- 135 chjlxxc chjlxxc 4096 12月25日 07:55 /home/chjlxxc",
+  "df_home_and_dataset": "文件系统        大小  已用  可用 已用% 挂载点\n/dev/nvme0n1p5  825G  526G  258G   68% /home\n/dev/nvme0n1p5  825G  526G  258G   68% /home",
+  "wav_params_sample_n": 300,
+  "wav_params": {
+    "(48000, 1, 16)": 297,
+    "(48000, 2, 16)": 3
+  },
+  "lab_stats": {
+    "sampled_labs": 1082,
+    "empty_lab": 0,
+    "with_curly_brace": 94,
+    "with_angle_tag": 0,
+    "with_ascii_placeholder": 0
+  },
+  "tag_examples": [],
+  "top_dirs_count": 3764,
+  "playable_examples_present": {
+    "派蒙": true,
+    "荧": true,
+    "空": true,
+    "七七": true,
+    "万叶": true,
+    "胡桃": true,
+    "刻晴": true,
+    "神里绫华": true,
+    "雷电将军": true,
+    "钟离": true,
+    "芙宁娜": true
+  }
+}

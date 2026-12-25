@@ -1,0 +1,17 @@
+位于分支 feature/g7-g8-g9
+您的分支与上游分支 'origin/feature/g7-g8-g9' 一致。
+
+尚未暂存以备提交的变更：
+  （使用 "git add <文件>..." 更新要提交的内容）
+  （使用 "git restore <文件>..." 丢弃工作区的改动）
+	修改：     runtime/cloud/state_machine.cpp
+	修改：     runtime/turn/live_source.hpp
+	修改：     runtime/turn/wav_source.cpp
+	修改：     runtime/turn/wav_source.hpp
+	修改：     tools/turn/resident_loop.cpp
+
+未跟踪的文件:
+  （使用 "git add <文件>..." 以包含要提交的内容）
+	tools/soak/
+
+修改尚未加入提交（使用 "git add" 和/或 "git commit -a"）

@@ -31,7 +31,7 @@ CON-009|8|Context 只记录交付内容|级联链路|中途打断后检查 Conte
 AUD-001|3|连续采集 30 分钟|目标设备|采集并记录帧|无缺口或缺口被标记|未标记缺口=0，xrun 如实记录|y
 AUD-002|3|Sample Cursor 单调|采集中|检查 start/end|单调且连续|违例=0|y
 AUD-003|3|Discontinuity|注入慢消费者|阻塞 3 s 后恢复|下一帧置标记|每次缺口均标记|n
-AUD-004|3|Hotplug|USB 声卡|拔插 10 次|自动恢复|10/10 恢复，单次 ≤5 s|y
+AUD-004|3|Hotplug|按 ADR-017：Profile U=物理 USB 声卡；Profile V=专用 PipeWire 虚拟节点 diis-aud004-vsink|Profile U 物理拔插 10 次；Profile V 虚拟节点销毁/缺席≥2s/重建 10 循环|断连标记与旧代隔离后自动恢复|10/10 恢复且单次 ≤5 s，隔离违例=0；Profile V 通过须注明 PASS (Profile V per ADR-017) 及 Profile U NOT COVERED|y
 AUD-005|3|Generation 递增|可换设备|切换设备与格式|generation+1|每次切换递增且旧帧拒绝|y
 AUD-006|3|Bounded Queue|压测桩|生产快于消费|内存有界|队列长度≤上限，PSS 增量≤5 MB|n
 ASR-001|4|Partial|中文夹具|流式输入|产生 partial|每条长句≥1 个 partial，记录首字延迟|y

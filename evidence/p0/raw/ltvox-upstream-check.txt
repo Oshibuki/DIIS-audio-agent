@@ -1,0 +1,19 @@
+总计 148
+drwxrwxr-x 10 chjlxxc chjlxxc  4096 12月24日 11:28 .
+drwxrwxr-x  6 chjlxxc chjlxxc  4096 12月23日 22:36 ..
+-rw-rw-r--  1 chjlxxc chjlxxc   434 12月24日 00:23 AGENTS.md
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月23日 15:25 analysis
+drwxrwxr-x  2 chjlxxc chjlxxc  4096 12月23日 13:35 decisions
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 00:23 docs
+-rw-rw-r--  1 chjlxxc chjlxxc  1868 12月24日 11:28 GLOSSARY.md
+-rw-rw-r--  1 chjlxxc chjlxxc 96974 12月24日 16:36 PROJECT_STATUS.md
+-rw-rw-r--  1 chjlxxc chjlxxc  2013 12月22日 23:35 README.md
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 16:33 reports
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 11:25 .scratch
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月22日 23:26 source
+drwxrwxr-x  2 chjlxxc chjlxxc  4096 12月23日 11:43 specifications
+drwxrwxr-x 15 chjlxxc chjlxxc  4096 12月24日 14:50 tools
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/libonnxruntime.so.1
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/libonnxruntime.so.1.32.0
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/licenses
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/LICENSE

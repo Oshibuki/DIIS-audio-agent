@@ -1,0 +1,123 @@
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools:
+总计 160
+drwxrwxr-x 15 chjlxxc chjlxxc  4096 12月24日 14:50 .
+drwxrwxr-x 10 chjlxxc chjlxxc  4096 12月24日 11:28 ..
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 12:57 a7
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 15:14 a8
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 12:27 asr
+drwx------  3 chjlxxc chjlxxc  4096 12月23日 15:29 bnd_est
+drwx------  6 chjlxxc chjlxxc  4096 12月24日 12:20 cal
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 15:10 chain_host
+-rw-------  1 chjlxxc chjlxxc 20813 12月23日 12:57 encoder_model.py
+drwxr--r--  4 chjlxxc chjlxxc  4096 12月24日 00:30 extract39
+drwxrwxr-x  2 chjlxxc chjlxxc  4096 12月23日 12:52 fixtures
+drwxrwxr-x  4 chjlxxc chjlxxc  4096 12月23日 13:20 host
+-rw-rw-r--  1 chjlxxc chjlxxc     0 12月23日 08:25 __init__.py
+-rw-rw-r--  1 chjlxxc chjlxxc 17385 12月23日 07:57 lut_data.py
+-rw-------  1 chjlxxc chjlxxc 12309 12月23日 08:32 p8_builder.py
+drwxrwxr-x  2 chjlxxc chjlxxc  4096 12月23日 15:28 __pycache__
+-rw-------  1 chjlxxc chjlxxc 14039 12月23日 08:24 q8_core.py
+-rw-------  1 chjlxxc chjlxxc 11933 12月23日 08:25 schedule_model.py
+-rw-------  1 chjlxxc chjlxxc  8962 12月23日 10:18 schedule_replay.py
+drwxrwxr-x  4 chjlxxc chjlxxc  4096 12月24日 08:40 tests
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月24日 14:50 tools
+drwxrwxr-x  3 chjlxxc chjlxxc  4096 12月23日 17:55 voc_host
+
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr:
+总计 65464
+drwxrwxr-x  3 chjlxxc chjlxxc     4096 12月24日 12:27 .
+drwxrwxr-x 15 chjlxxc chjlxxc     4096 12月24日 14:50 ..
+-rwxrwxr-x  1 chjlxxc chjlxxc 10726616 12月24日 10:25 asr_bench
+-rw-rw-r--  1 chjlxxc chjlxxc    14336 12月24日 10:55 asr_bench.cpp
+-rwxrwxr-x  1 chjlxxc chjlxxc 10726616 12月24日 10:56 asr_bench_ts
+-rw-rw-r--  1 chjlxxc chjlxxc     4740 12月24日 10:25 asr_manifest.hpp
+lrwxrwxrwx  1 chjlxxc chjlxxc       24 12月24日 10:23 libonnxruntime.so.1 -> libonnxruntime.so.1.32.0
+-rwxrwxr-x  1 chjlxxc chjlxxc 34824680 12月24日 10:23 libonnxruntime.so.1.32.0
+-rw-rw-r--  1 chjlxxc chjlxxc      571 12月24日 12:26 Makefile
+drwxrwxr-x  4 chjlxxc chjlxxc     4096 12月24日 12:25 models
+-rwxrwxr-x  1 chjlxxc chjlxxc 10692064 12月24日 12:27 pa5_check
+-rw-rw-r--  1 chjlxxc chjlxxc     3689 12月24日 12:27 pa5_check.cpp
+-rw-rw-r--  1 chjlxxc chjlxxc     9469 12月24日 10:23 t_english.py
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/licenses/CMUdict.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/licenses/PYPINYIN.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/NOTICE
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/LICENSE
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/examples/dialogue.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/examples/flight.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/examples/three-voices.wav
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/examples/weather.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/sdkconfig.defaults
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/speech16.lex
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/u16/acoustic.shared
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/u16/01.spk
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/u16/03.spk
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/u16/vocoder16.bin
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/models/u16/02.spk
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.gitattributes
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.gitignore
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/serial_assistant/requirements.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/serial_assistant/flow_sender.py
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/serial_assistant/start.cmd
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/serial_assistant/monitor.py
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/serial_assistant/README.md
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/partitions.csv
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/tri_uart.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/main.c
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/assets.S
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/flow_app.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/live8.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/tri_terms_table.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/tri_voice.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/han.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/tile_decoder.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/live8.cpp
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/tri_live.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/cues16.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.cpp
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/tri_terms.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/text8.cpp
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/decoder_ring.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/eng.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/flags.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/normalize.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/stream8.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/assistant.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/engine/text8.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/CMakeLists.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/rt/render32.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/rt/panel.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/rt/c3_arena.h
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/rt/voice_wide.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/rt/mac32.S
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/main/tri_queue.inc
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/CMakeLists.txt
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/docs/protocol.md
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/docs/model.md
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/docs/quickstart-en.md
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/info/exclude
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/logs/HEAD
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/HEAD
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/push-to-checkout.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/post-update.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/applypatch-msg.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/fsmonitor-watchman.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-push.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-rebase.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-receive.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/prepare-commit-msg.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/commit-msg.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-commit.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/sendemail-validate.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-applypatch.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/pre-merge-commit.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/hooks/update.sample
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/description
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/index
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/config
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/.git/packed-refs
+/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/source/ltvox-esp32c3/README.md
+总计 16
+drwxrwxr-x 2 chjlxxc chjlxxc 4096 12月22日 23:26 .
+drwxrwxr-x 9 chjlxxc chjlxxc 4096 12月22日 23:26 ..
+-rw-rw-r-- 1 chjlxxc chjlxxc 1754 12月22日 23:26 CMUdict.txt
+-rw-rw-r-- 1 chjlxxc chjlxxc 1105 12月22日 23:26 PYPINYIN.txt

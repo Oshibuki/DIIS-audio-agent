@@ -6,6 +6,8 @@
 
 详情见 [验收规范](../docs/11-ACCEPTANCE-TEST-SPECIFICATION.md)。
 
+注：`TEST-AUD-004` 自 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 起拆分 Profile U（物理 USB 拔插）与 Profile V（无 USB 声卡时的专用 PipeWire 虚拟节点断连重建替代口径）；当前硬件无 USB 声卡，P3 采用 Profile V 判定时须在证据中注明 `PASS (Profile V per ADR-017)` 与 `Profile U NOT COVERED`，状态在实测前保持 `PLANNED`（2026-12-25）。
+
 注：`TEST-SEC-002` 自 [ADR-015](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) 起拆分为 Profile A（默认配置无音频外发 + 授权白名单上游）与 Profile B（纯本地离线 profile 公网出站连接=0）两条判据（2026-12-25，解决原文「无音频外发」与「云端连接=0」的矛盾）。
 
 ## 矩阵

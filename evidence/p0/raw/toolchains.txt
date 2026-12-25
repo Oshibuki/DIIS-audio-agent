@@ -1,0 +1,21 @@
+node        /home/chjlxxc/.workbuddy-ai/binaries/node/versions/22.12.0/bin/node
+python3     /home/chjlxxc/.workbuddy/binaries/python/envs/default/bin/python3
+g++         /usr/bin/g++
+gcc         /usr/bin/gcc
+clang       /usr/bin/clang
+clang++     /usr/bin/clang++
+cmake       /usr/bin/cmake
+ninja       /usr/bin/ninja
+pkg-config  /usr/bin/pkg-config
+make        /usr/bin/make
+git         /usr/bin/git
+uv          /home/chjlxxc/.local/share/../bin/uv
+rustc       /home/chjlxxc/.cargo/bin/rustc
+cargo       /home/chjlxxc/.cargo/bin/cargo
+v22.12.0
+v22.12.0
+Python 3.13.12
+g++ (Deepin 12.3.0-17deepin21) 12.3.0
+cmake version 3.31.4
+1.12.1
+2.5.1

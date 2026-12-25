@@ -26,5 +26,6 @@
 | [ADR-014 LLM 接入本地 Magpie 网关代理与隐私标签](ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md) | Accepted |
 | [ADR-015 修订 TEST-SEC-002 隐私验收口径](ADR-015-SEC-002-PRIVACY-CRITERIA.md) | Accepted |
 | [ADR-016 Agent Gateway 采用通用 ACP 协议与可移植配置 Profile](ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) | Accepted |
+| [ADR-017 修订 TEST-AUD-004 热插拔验收口径](ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | Proposed（路线已批准，判据随 P1 门禁签字生效） |
 
 补充约定：新 ADR 沿用本仓库 `adr/ADR-NNN-<UPPER-KEBAB>.md` 与十节正文模板（`finalize.py` 补版本头与目录），不另建 `docs/adr/0001-slug.md` 目录。领域术语见根目录 [GLOSSARY.md](../GLOSSARY.md)。

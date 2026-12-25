@@ -1,0 +1,78 @@
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/audio/build_audio_loopback.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/models/build_wrapper_cli.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/rv32_ref/build.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_file_turn.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/turn/build_resident_loop.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools/x86_bridge/build.sh
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts:
+总计 48
+drwxrwxr-x 4 chjlxxc chjlxxc 4096 12月24日 11:18 .
+drwxrwxr-x 8 chjlxxc chjlxxc 4096 12月24日 11:48 ..
+drwxrwxr-x 2 chjlxxc chjlxxc 4096 12月23日 01:31 adapters
+drwxrwxr-x 2 chjlxxc chjlxxc 4096 12月23日 14:23 kernels
+-rw-rw-r-- 1 chjlxxc chjlxxc 3152 12月24日 11:24 ltvox_tts.cpp
+-rw-rw-r-- 1 chjlxxc chjlxxc 1145 12月24日 11:18 ltvox_tts.hpp
+-rw-rw-r-- 1 chjlxxc chjlxxc  816 12月23日 01:31 model_bundle.hpp
+-rw-rw-r-- 1 chjlxxc chjlxxc 1379 12月23日 01:31 model_registry.cpp
+-rw-rw-r-- 1 chjlxxc chjlxxc  687 12月23日 01:31 model_registry.hpp
+-rw-rw-r-- 1 chjlxxc chjlxxc 4954 12月23日 17:32 normalize_extra.cpp
+-rw-rw-r-- 1 chjlxxc chjlxxc 1110 12月23日 17:29 normalize_extra.hpp
+
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/scripts:
+总计 20
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 10:02 .
+drwxrwxr-x 16 chjlxxc chjlxxc 4096 12月24日 13:39 ..
+-rwxrwxr-x  1 chjlxxc chjlxxc 4953 12月24日 13:46 check.sh
+-rw-r--r--  1 chjlxxc chjlxxc  802 12月22日 14:38 README.md
+
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/tools:
+总计 64
+drwxrwxr-x 16 chjlxxc chjlxxc 4096 12月24日 15:20 .
+drwxrwxr-x 16 chjlxxc chjlxxc 4096 12月24日 13:39 ..
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 00:17 asr_ab
+drwxrwxr-x  3 chjlxxc chjlxxc 4096 12月24日 08:34 asr_eval
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 11:54 audio
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 10:07 cloud
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 14:54 g7
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 08:34 kernel_ref
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 11:41 models
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 13:10 monitor
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 13:46 release
+drwxrwxr-x  3 chjlxxc chjlxxc 4096 12月24日 08:34 rv32_ref
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 13:45 smoke
+drwxrwxr-x  3 chjlxxc chjlxxc 4096 12月24日 17:12 soak
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 14:28 turn
+drwxrwxr-x  2 chjlxxc chjlxxc 4096 12月24日 08:34 x86_bridge
+# Runtime 目录结构建议
+
+```text
+runtime/
+  app/
+  audio/
+  kws/
+  vad/
+  asr/
+    asr_engine.hpp
+    adapters/
+  tts/
+    tts_engine.hpp
+    adapters/
+  cloud/
+  scheduler/
+  memory/
+  model_registry/
+  telemetry/
+  recovery/
+  common/
+  tests/
+```
+
+## 设计要求
+
+- 模块接口先于具体模型实现。
+- 音频线程不做网络请求和模型推理。
+- 每个请求有 request_id、deadline 和 cancellation token。
+- Adapter 统一错误码和音频格式描述。
+- 设备/模型可 mock，便于 CI 和故障注入。
+- Runtime 不直接访问训练目录；只读取经过验证的模型包。
+- 配置可追溯，日志脱敏。

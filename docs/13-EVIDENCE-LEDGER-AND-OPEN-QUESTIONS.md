@@ -13,6 +13,13 @@
 | EV-ENV-001 | 文档生成 | 仅沙箱 | E4(沙箱) | 文档生成环境，**非目标设备** | [记录](../evidence/environment/EV-ENV-001.md) |
 | EV-CON-001 | 文档生成 | SMOKE-001..010 | E3(Mock) | tsc 与示例冒烟 | [记录](../evidence/contracts/EV-CON-001.md) |
 | EV-CON-002 | 文档生成 | 文档与 Schema 校验 | E3 | validate.py 输出 | [记录](../evidence/contracts/EV-CON-002.md) |
+| EV-P0-001 | P0 | P0.1 / P0.2 环境与音频栈快照 | E4（目标机只读） | Deepin 25 / 内核 6.18.63、PipeWire 1.6.4、物理 Sink 60/Source 61、Magpie 未运行与端口/密钥名只读核查 | [环境调查报告](../evidence/p0/01-ENVIRONMENT-REPORT.md) |
+| EV-P0-002 | P0 | P0.3 Chotu 与 LtVox 源码审计（OQ-02） | E2（源码静态） | Chotu 无 CMake 用 shell 构建、`ports.hpp` 段级接口、LtVox 16kHz 流式与 `-15` 取消、`request_id` 忽略与全局 arena 非重入 | [源码调查报告](../evidence/p0/02-SOURCE-AUDIT-REPORT.md) |
+| EV-P0-003 | P0 | P0.4 依赖与许可证盘点（OQ-02/OQ-03） | E4（文件与包记录） | PipeWire/ALSA dev 就绪、WebRTC/sherpa/ORT 缺头文件；LtVox Apache-2.0、kit 无 LICENSE、AISHELL-3 CC BY-NC-ND 4.0 | [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md) |
+| EV-P0-004 | P0 | OQ-01 硬件能力裁决 | E4（目标机只读） | 7840HS 8C16T、RAM 可见 12.45 GiB（可用 5.63 GiB）/Swap 用 2.1 GiB、780M 显存预留 3 GiB、未插 USB 声卡 | [硬件能力报告](../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md) |
+| EV-P0-005 | P0 | 风险登记表扩充与分析 | E4+E2（综合评估） | RK-01..RK-10 复核与 RK-11..RK-19 新风险（语料子集缺口、内存余量、LtVox 非重入、sherpa 断档、TUN 归因等） | [风险分析报告](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)（登记表见 `lifecycle/P0/RISK-REGISTER.md`） |
+| EV-P0-006 | P0 | 项目基线与前后 git 一致性 | E4（git 实测） | DIIS 基线 `35f6afa`（未 push）、Chotu `2d7fea6` porcelain 前后逐字节一致、LtVox `811d669`、权重 SHA-256 清单 | [项目基线报告](../evidence/p0/06-PROJECT-BASELINE.md) |
+| EV-P0-007 | P0 | 用户授权 Genshin 中文训练语料只读盘点 | E4（目标机只读） | 用户授权可用于训练；193,353 对 wav+lab（约 91.0 GiB，48kHz 为主/约 1% 立体声），抽样 8.7% 含脚本占位符，商业版权仅限本机非商业研究 | [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md) |
 
 ## Open Questions
 
@@ -34,11 +41,11 @@
 
 ## Open Questions 进展（2026-12-25 设计评审）
 
-- **OQ-01（范围收窄）**：目标设备定为 7840HS / Deepin 25 / PipeWire 1.6.4 本机（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)）；待 P0 只读采集完整硬件清单并出报告后关闭。USB 声卡热插拔测试硬件待用户提供。
-- **OQ-02（预审有结论，待 P0 正式入档）**：只读审计确认本机 Chotu 为 LtVox（非 CosyVoice）x86 C++ 引擎，16 kHz 单声道 12.5 ms 流式回调，支持回调返回非零中止（-15）与进程信号取消；正式接口/许可证报告由 P0 出证据后关闭。
-- **OQ-03（已关闭，修正前提）**：本机 Chotu 与 CosyVoice 无关，0.3 不默认依赖 CosyVoice。真实许可证风险为 LtVox 权重训练语料含 AISHELL-3（CC BY-NC-ND 4.0）与 kit 仓库缺 `LICENSE` 文件，按非商业研究范围处理（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)），P0 许可证报告逐项核验。
+- **OQ-01（已关闭，P0 报告正式入档）**：目标设备为 7840HS / Deepin 25 / PipeWire 1.6.4 本机（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)）。P0 已完成全部只读硬件采集，OQ-01 要求的 OS、PipeWire、声卡（SN6140 Analog，Sink 60/Source 61）、CPU、RAM、GPU 六项均有 E4 实测答案，详见 [硬件能力报告](../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md)。衍生未决项转风险跟踪：确认无 USB 声卡硬件，经用户批准走 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 修订 `TEST-AUD-004` 验收口径（Profile V 替代、Profile U 物理覆盖缺口保留披露，RK-18），AEC 实际收敛效果待 P3/P6 实测（RK-01）。
+- **OQ-02（已关闭，P0 报告正式入档）**：本机 Chotu 使用 LtVox（非 CosyVoice）x86 C++ 引擎，上游源码 Apache-2.0，16 kHz 单声道流式回调，Sink 返回非零中止并返回 `-15`（模型无效 `-14`）。重要补充修正：kit `LtvoxTts` 封装忽略 `request_id`、覆盖进程全局 `acoustic`/`vocoder` 指针且共享全局 arena（同进程多实例不安全，TTS 双实例验收须用独立 OS 进程）；kit 仓库无 `LICENSE` 故 DIIS 不复制其源码、只编译 Apache-2.0 LtVox 上游源码。详见 [源码调查报告](../evidence/p0/02-SOURCE-AUDIT-REPORT.md) 与 [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md)。
+- **OQ-03（已关闭，修正前提）**：本机 Chotu 与 CosyVoice 无关，0.3 不默认依赖 CosyVoice。真实许可证风险为 LtVox 权重训练语料含 AISHELL-3（CC BY-NC-ND 4.0）与 kit 仓库缺 `LICENSE` 文件，按非商业研究范围处理（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)）。P0 已逐项核验（EV-P0-003）：LtVox 引擎源码 Apache-2.0、CMUdict BSD 风格、pypinyin MIT、系统 PipeWire/ALSA/WebRTC/ORT/sherpa 均为宽松许可证，非商业研究范围内无阻断性障碍。
 - **OQ-10（已关闭）**：`audio-worker` 语言定为 C++20，`voice-runtime` 为 TypeScript/Node 22+（[ADR-011](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)）。
 - **OQ-09（已关闭）**：ACP 纳入 AgentBackend 且作为主力协议——实现通用 ACP v1 stdio Adapter + 可移植 Agent Profile（Codex 走 `codex-acp`、Claude Code 走 `claude-agent-acp`、CodeBuddy 走原生 `codebuddy --acp`，原生 SDK/app-server 客户端降为偏差兜底），详见 [ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)（2026-12-25，Q19/Q20）。
-- **OQ-12（候选信息更新）**：本地 ASR 首选基线已有同机实测依据——sherpa-onnx streaming Zipformer zh int8（Chotu 仓库 ADR-0002 选定，实测 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089，构建须避免 CMake 自动拉取静态 ORT 与 GCC 12 ABI 冲突）。P4 在此基础上与至少一个其他候选同集对比。TTS 以 LtVox 为一候选，与另一候选同集对比。
+- **OQ-12（候选信息更新 + P0 实测存量修正）**：本地 ASR 历史基线依据为 kit ADR-0002 选定的 sherpa-onnx streaming Zipformer zh 14M int8（Chotu 仓库报告 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089，属外部仓库历史数据非 DIIS 实测）。**P0 实测发现该 14M 权重原存于 `/tmp` 已随重启清空，但本机持久盘有完整流式中英双语 Zipformer int8（`bilingual-zh-en-int8` 三件套+`tokens.txt` 齐）与 SenseVoice/Paraformer int8 等非流式对比候选**，故 P4 不被权重缺失卡死（14M 复现如需下载另行报批，见 RK-14）。同时 P0 语料盘点发现 Common Voice `test.tsv` **0 行阿拉伯数字、0 行拉丁词**（汉字数字字符 3,538 行/2,072 人），challenge 100 条中 70 条为 TTS 合成，故 `zh-num`/`zh-mix` 子集来源须在 P4 入口裁决（RK-11）。TTS 以 LtVox 为一候选（权重全部在本机就绪，已记录 SHA-256；LtVox 固定权重不假定可重训），与另一候选同集对比。另：**用户已明确授权本机 `/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese`（193,353 对 wav+lab，48kHz 为主）可用于训练**——限本机非商业训练与研究，可用于 P4 ASR 领域适配/微调及 `zh-proper` 真人专有名词补充源，以及 P5+ 可训练 TTS 候选的微调语料（使用前须剔除约 8.7% 含游戏脚本变量的文本；音频与衍生权重禁入 git、禁上云、禁分发，见 EV-P0-007 与 RK-19）。
 - **OQ-14（已关闭）**：`explicit_stop_only` 与高风险 Agent 审批的非语音确认入口确定为「仅绑定 `127.0.0.1` 且用 0600 token 鉴权的本地 Web 控制台 + 等价本地 CLI」，共用 `playback.explicit_stop` 与 `agent.approval_decision` 内部命令（[ADR-013](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md)）；P3 先用 CLI 内核，Web 控制台在 P6 前补齐、P11 扩展审批视图。
 - **LLM 路线决策（Q11/Q15/Q17，记入 ADR-014）**：弃用 Lemonade 常驻本地 LLM，默认 LLM 走本地回环上的 Magpie 网关（`location: "cloud"`、`needs_network: true`）；`model` 不设代码默认值，须由用户手动配置，缺失拒启。OQ-12 的 TTS 双实现验收口径按 Q18 明确：`TEST-TTS-007` 用两个独立 TTS 实例（或实例 + Mock 故障注入）验证无重叠切换，第二真实引擎选型对比留在 P5 同集评估。
