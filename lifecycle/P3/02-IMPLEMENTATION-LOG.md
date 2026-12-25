@@ -27,4 +27,5 @@
 | 2026-12-25 | P3-T1 可移植内核骨架 | `native/audio-worker/core/`、`native/audio-worker/tests/`、`native/CMakeLists.txt` | 建立零 PipeWire 内核与设备注入接缝 | 内核可在无 PipeWire 环境构建，6 个用例通过 | `1c22043` |
 | 2026-12-25 | P3-T2 控制面 IPC | `native/common/ipc/`、`src/audio/control-client.ts`、`tests/unit/control-client.test.ts` | 复用 TS 帧/握手并加 `SO_PEERCRED`/0700 | C++ 7 用例 + TS 3 用例通过 | `f4d845b` |
 | 2026-12-25 | P3-T3 采集数据面 | `native/common/ipc/fd_pass.*`、`native/audio-worker/core/shared_ring.*`、`native/audio-worker/tests/shared_ring_tests.cpp`、`src/audio/frame.ts` | memfd + SCM_RIGHTS + mmap，C++ 跨进程读取；TS 只校验描述符 | C++ 1 用例 + TS 4 用例通过；socket 文件权限按 `docs/04` 取 0600 | `e7593b1` |
-| 2026-12-25 | P3-T4 Audio Clock 与游标 | `native/audio-worker/core/audio_clock.*`、`native/audio-worker/tests/clock_tests.cpp` | 单调纳秒 + 采样游标 + 漂移 ppm 打点 | C++ 5 用例通过 | 待提交 |
+| 2026-12-25 | P3-T4 Audio Clock 与游标 | `native/audio-worker/core/audio_clock.*`、`native/audio-worker/tests/clock_tests.cpp` | 单调纳秒 + 采样游标 + 漂移 ppm 打点 | C++ 5 用例通过 | `5a7bb17` |
+| 2026-12-25 | P3-T5 TEST-AUD-003/006 E3 | `native/audio-worker/tests/aud_tests.cpp`、`evidence/audio/EV-AUD-003.md`、`evidence/audio/EV-AUD-006.md` | 阻塞/溢出缺口标记 + 有界队列 PSS 预算 | 2 用例 PASS；PSS 增量 4164 KB ≤ 5 MB | 待提交 |

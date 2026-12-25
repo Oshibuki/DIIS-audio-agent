@@ -30,6 +30,8 @@
 | EV-CON-010 | P2 | TEST-CON-007 Cancellation | E3（自动化测试） | ASR/TTS/Realtime cancel 后零后续事件且幂等 | [EV-CON-010](../evidence/contracts/EV-CON-010.md) |
 | EV-CON-011 | P2 | TEST-CON-008 Capability Negotiation | E3（自动化测试） | Registry.match 只认显式 yes，unknown 不匹配，禁静默上云 | [EV-CON-011](../evidence/contracts/EV-CON-011.md) |
 | EV-CON-012 | P2 | Mock 故障注入、配置路径与 IPC 补充单测 | E3（自动化测试） | 统一 FaultInjectionConfig 十类故障、可移植路径解析器、UDS 帧与握手单测 24/24 PASS | [EV-CON-012](../evidence/contracts/EV-CON-012.md) |
+| EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
+| EV-AUD-006 | P3 | TEST-AUD-006 Bounded Queue | E3（自动化测试） | 采集环容量 512 有界，PSS 增量 4164 KB ≤ 5 MB | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
 
 ## Open Questions
 

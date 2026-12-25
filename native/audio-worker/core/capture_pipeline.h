@@ -28,6 +28,7 @@ class CapturePipeline {
   bool have_last_ = false;
   std::uint64_t last_generation_ = 0;
   std::uint64_t last_sequence_ = 0;
+  std::uint64_t last_dropped_ = 0;
 };
 
 }  // namespace diis::audio

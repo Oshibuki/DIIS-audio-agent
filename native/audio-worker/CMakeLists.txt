@@ -23,6 +23,11 @@ target_include_directories(diis_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(diis_clock_tests PRIVATE diis_audio_core)
 add_test(NAME diis_clock_tests COMMAND diis_clock_tests)
 
+add_executable(diis_aud_tests tests/aud_tests.cpp)
+target_include_directories(diis_aud_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_aud_tests PRIVATE diis_audio_core)
+add_test(NAME diis_aud_tests COMMAND diis_aud_tests)
+
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend sources arrive in T8a")
 endif()
