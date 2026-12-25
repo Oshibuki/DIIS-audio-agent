@@ -1,0 +1,4 @@
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.hpp:4:// Real TtsPort over the LtVox ch8_say_utf8 engine (the bit-exact firmware
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.cpp:1:// Real TtsPort over ch8_say_utf8 (ticket #27). Blobs load on construction;
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.cpp:4:#include "ltvox_tts.hpp"
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/tts/ltvox_tts.cpp:89:    return ch8_say_utf8(&impl_->voice, text.data(), text.size(),

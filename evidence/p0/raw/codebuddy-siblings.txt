@@ -1,0 +1,18 @@
+总计 68
+drwxrwxr-x  17 chjlxxc chjlxxc 4096 12月25日 09:24 .
+drwxr-x--- 135 chjlxxc chjlxxc 4096 12月25日 07:55 ..
+drwxrwxr-x   3 chjlxxc chjlxxc 4096 12月24日 00:17 蜂群demo
+drwxrwxr-x   9 chjlxxc chjlxxc 4096 12月23日 01:49 chatgpt2api
+drwxrwxr-x  16 chjlxxc chjlxxc 4096 12月24日 13:39 chotu-cn-coding-agent-kit
+drwxrwxr-x   2 chjlxxc chjlxxc 4096 11月17日 19:16 Claw
+drwxr-xr-x  17 chjlxxc chjlxxc 4096 12月25日 09:51 DIIS-audio-agent
+drwxrwxr-x  17 chjlxxc chjlxxc 4096 12月19日 10:43 dsh-Go
+drwxr--r--  12 chjlxxc chjlxxc 4096 12月15日 01:24 Hentai-Park-main
+drwxr-xr-x  17 chjlxxc chjlxxc 4096 12月18日 06:40 kaishi-reading-quiz
+drwxr--r--  14 chjlxxc chjlxxc 4096 12月14日 23:00 langcore-live2d-studio-main
+drwxrwxr-x   8 chjlxxc chjlxxc 4096 11月30日 14:02 Notebook2Anki
+drwxrwxr-x  11 chjlxxc chjlxxc 4096 12月23日 14:53 pathfinder-enhanced
+drwxrwxr-x   5 chjlxxc chjlxxc 4096 12月16日 19:33 qwen-audio-waifu
+drwxrwxr-x   4 chjlxxc chjlxxc 4096 12月 3日 17:29 socialBooks
+drwxrwxr-x  11 chjlxxc chjlxxc 4096 12月 5日 12:27 speech-social-trainer
+drwxrwxr-x   2 chjlxxc chjlxxc 4096 12月21日 12:41 Tasks

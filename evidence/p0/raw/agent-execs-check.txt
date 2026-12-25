@@ -1,0 +1,21 @@
+lrwxrwxrwx 1 chjlxxc chjlxxc 46 12月18日 11:42 /home/chjlxxc/.npm-global/bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 chjlxxc chjlxxc 64 12月18日 19:31 /home/chjlxxc/.npm-global/bin/codex-acp -> ../lib/node_modules/@agentclientprotocol/codex-acp/dist/index.js
+MISSING: /home/chjlxxc/.npm-global/bin/claude-agent-acp
+lrwxrwxrwx 1 chjlxxc chjlxxc 60 12月25日 09:29 /home/chjlxxc/.local/bin/codebuddy -> ../lib/node_modules/@tencent-ai/codebuddy-code/bin/codebuddy
+lrwxrwxrwx 1 chjlxxc chjlxxc 71 12月25日 09:29 /home/chjlxxc/.local/bin/codebuddy-acp-server -> ../lib/node_modules/@tencent-ai/codebuddy-code/bin/codebuddy-acp-server
+-rwxr-xr-x 1 chjlxxc chjlxxc 270481584 1985年10月26日 /home/chjlxxc/.opencode/bin/opencode
+-rwxrwxr-x 1 chjlxxc chjlxxc 305488744 12月19日 11:11 /home/chjlxxc/.dsh-go/agents/claude-sdk/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude
+drwxrwxr-x 2 chjlxxc chjlxxc 4096 12月19日 11:11 /home/chjlxxc/.dsh-go/agents/claude-sdk/node_modules/@anthropic-ai/claude-agent-sdk
+codex-cli 0.179.0
+@agentclientprotocol/codex-acp 2.16.1
+2.191.9
+  -V, --version                                    output the version number
+  --permission-mode <mode>                         Default permission mode for this process (TUI, --serve Web, ACP). Choices: acceptEdits, bypassPermissions, default, plan, dontAsk, auto. Does not write settings.
+  -v, --version                                    Output the version number (default: false)
+  --serve                                          Start HTTP server (Web UI, REST API, ACP over HTTP SSE). Without --acp, ACP does not use stdio. (default: false)
+  --acp                                            Start in ACP (Agent Client Protocol) mode - enables communication via stdin/stdout using ndJsonStream (default: false)
+  --acp-transport <transport>                      ACP transport (only works with --acp): "stdio" (default) or "streamable-http" (default: "stdio")
+  --agent <agent>                                  Default main agent for this process (TUI, --print/headless, --serve Web, ACP). Headless tool use must be pre-authorized (for example with -y). Overrides lastUsed for new sessions; does not write settings.
+  install [target]                                 Install CodeBuddy Code native build. Use [target] to specify version (latest, or specific version)
+2.1.346 (Claude Code)
+opencode v2.6.4

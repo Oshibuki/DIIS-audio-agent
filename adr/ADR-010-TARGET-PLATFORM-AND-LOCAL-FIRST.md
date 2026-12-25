@@ -23,7 +23,7 @@ Accepted（设计评审通过；P1 基线复核）（日期 2026-12-25）
 ## 决策
 
 
-1. **Target Device**：0.3 的唯一目标设备即本机（7840HS / Deepin 25 / PipeWire 1.6.4）；所有 E4 设备测试在本机执行。测试音频固定绑定物理 HDA source/sink，`rnnoise` filter-chain 虚拟源不作为默认测试输入。USB 声卡热插拔（TEST-AUD-004）依赖用户提供 USB 声卡硬件，缺失时如实记录硬件缺口，不伪造 PASS。
+1. **Target Device**：0.3 的唯一目标设备即本机（7840HS / Deepin 25 / PipeWire 1.6.4）；所有 E4 设备测试在本机执行。测试音频固定绑定物理 HDA source/sink，`rnnoise` filter-chain 虚拟源不作为默认测试输入。USB 声卡热插拔（TEST-AUD-004）依赖用户提供 USB 声卡硬件，缺失时如实记录硬件缺口，不伪造 PASS；无 USB 硬件时的替代验收口径见 [ADR-017](ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md)（Profile V 替代与 Profile U 物理覆盖缺口分离）。
 2. **本地优先**：0.3 主路线与默认配置为全本地 Route A（`allow_cloud_audio=false`）。本地 LLM 优先走本机 OpenAI 兼容服务（如 Lemonade）；云端 LLM 仅作逐 Provider 显式授权的可选适配。
 3. **Gemini Live（Route B / P9）为可选支线**：照常实现 Adapter 与非云端回放测试，但若届时缺少可用 Key、地区网络或上传授权，真实 API 用例如实标 `BLOCKED`（不标 PASS），按 Roadmap 既有规则经批准以 Mock 进行 P10 并记入偏差表。
 4. **非商业研究范围**：0.3 定位为个人/非商业研究项目，允许使用 Chotu/LtVox 及 Zipformer 等含 AISHELL-3（CC BY-NC-ND 4.0）训练成分的权重；风险与 kit 仓库缺 `LICENSE` 文件事实必须写入许可证报告与 `RISK-REGISTER.md`，不得宣称可商用交付。

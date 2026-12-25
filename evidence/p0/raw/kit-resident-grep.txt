@@ -1,0 +1,29 @@
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.hpp:67:    // attempt; a cancelled call returns kCancelled immediately.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.hpp:68:    void set_cancel_probe(CancelProbe probe, void* user);
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.cpp:104:    if (cancelled.load(std::memory_order_relaxed)) {
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.cpp:105:        sm_.handle(Event::kCancel, request_id, "cancelled before cloud");
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.cpp:117:    if (cancelled.load(std::memory_order_relaxed) ||
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.cpp:120:        sm_.handle(Event::kCancel, request_id, "cancelled after cloud");
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.cpp:140:        // Playback-layer cancel observed mid-synthesis (ADR-0003):
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/adapter.hpp:4:// no token streaming; cancellation is abort-and-discard.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/adapter.hpp:64:// attempts and around transport calls; a cancelled call returns
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/adapter.hpp:82:    // Request cancellation of any in-flight or next chat() for this
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/adapter.hpp:83:    // request_id. Returns false when the implementation cannot cancel
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/adapter.hpp:85:    virtual bool cancel(RequestId request_id) { (void)request_id; return false; }
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.hpp:83:// utterance-level request_id cancellation and audio-thread isolation.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.hpp:104:    // when it was cancelled or degraded. Never throws: adapter errors are
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/state_machine.hpp:111:    std::atomic<bool> cancelled{false};
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:97:    CancelProbe cancel_probe = nullptr;       // polled before each attempt
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:98:    void* cancel_user = nullptr;
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:102:    bool cancelled(RequestId id) {
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:103:        return cancel_probe != nullptr && cancel_probe(cancel_user, id);
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:131:void OpenAiCompatAdapter::set_cancel_probe(CancelProbe probe, void* user) {
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:132:    impl_->cancel_probe = probe;
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:133:    impl_->cancel_user = user;
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:159:        if (impl_->cancelled(request.request_id)) {
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/cloud/openai_compat.cpp:161:                   "cancelled before attempt");
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/turn/turn_engine.hpp:36:    // wake, no speech, ASR failure, hard cloud failure or cancellation.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/turn/turn_engine.hpp:41:    // Barge-in / walk-away cancel: safe to set from the audio thread.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/turn/spoken_error.hpp:7:// signature is untouched (ADR-0003 rejects engine-level TTS cancellation and
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/turn/live_source.cpp:56:        // record a clean "no speech" cancel on what we have.
+/home/chjlxxc/CodeBuddy/chotu-cn-coding-agent-kit/runtime/turn/barge_guard.hpp:4:// BargeInGuard (ticket #31, ADR-0003): barge-in is a playback-layer cancel.

@@ -1,0 +1,8 @@
+{
+  "kws_qwen_dir": "总计 5344\ndrwx------ 2 chjlxxc chjlxxc    4096 12月18日 19:31 .\ndrwx------ 3 chjlxxc chjlxxc    4096 12月18日 19:31 ..\n-rw------- 1 chjlxxc chjlxxc  759829 12月18日 19:31 decoder-epoch-13-avg-2-chunk-8-left-64.onnx\n-rw------- 1 chjlxxc chjlxxc 4600657 12月18日 19:31 encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx\n-rw------- 1 chjlxxc chjlxxc   86629 12月18日 19:31 joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx\n-rw------- 1 chjlxxc chjlxxc      38 12月18日 19:31 keywords.txt\n-rw------- 1 chjlxxc chjlxxc    1928 12月18日 19:31 tokens.txt",
+  "silero_vad_search": "/home/chjlxxc/.dsh/speech-to-text/sensevoice/models/silero/silero_vad.onnx",
+  "zipformer_zh_search": "",
+  "pkg_config_pulse_simple": "17.0\n17.0",
+  "ltvox_git_head": "致命错误：不是 git 仓库（或者直至挂载点 / 的任何父目录）\n停止在文件系统边界（未设置 GIT_DISCOVERY_ACROSS_FILESYSTEM）。\n811d669b07eebcf96c9ad2b72fa022823eeef1c5",
+  "uptime": "10:24:37 up  2:30,  1 user,  load average: 1.83, 2.24, 2.24"
+}

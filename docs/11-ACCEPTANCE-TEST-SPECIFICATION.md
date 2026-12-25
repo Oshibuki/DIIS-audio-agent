@@ -199,13 +199,13 @@
 | 项 | 内容 |
 |---|---|
 | 目标 | Hotplug |
-| 前置条件 | USB 声卡 |
+| 前置条件 | 按 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 分 Profile：Profile U=物理 USB 声卡；Profile V=本机无 USB 声卡时，创建测试专用 PipeWire 虚拟节点 `diis-aud004-vsink`（严禁触碰默认物理 Sink 60/Source 61、RNNoise 节点与系统服务，若改默认路由须快照并在测试后恢复） |
 | 环境 | 目标设备（P3） |
-| 操作步骤 | 拔插 10 次 |
-| 预期结果 | 自动恢复 |
-| 量化通过条件 | 10/10 恢复，单次 ≤5 s |
+| 操作步骤 | Profile U：真实物理拔插 USB 声卡 10 次；Profile V：连续 10 个循环销毁专用虚拟节点 → 保持缺席 ≥2 s → 同名同参数重建 |
+| 预期结果 | 断连被检测并标记不连续/generation 递增，旧代帧被拒绝，进程不崩溃；无需人工干预自动恢复 |
+| 量化通过条件 | 10/10 恢复且单次 ≤5 s；旧代帧隔离违例=0；非预期崩溃=0；测试后默认路由与快照一致且残留测试节点/模块=0。Profile V 通过须标注 `PASS (Profile V per ADR-017)` 及 `Profile U physical USB: NOT COVERED` |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
-| 设备测试要求 | 必须（E4） |
+| 设备测试要求 | Profile U 必须（E4 物理 USB）；Profile V 为本机 PipeWire 实测（E4 本机证据，属虚拟节点级覆盖） |
 | 结果状态 | PLANNED |
 | Evidence ID | 待分配 |
 

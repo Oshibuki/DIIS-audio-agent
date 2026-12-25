@@ -1,0 +1,15 @@
+服务器字串：/run/user/1000/pulse/native
+程序库协议版本：35
+服务器协议版本：35
+是否本地服务器：是
+客户端索引：150
+区块大小: 65472
+用户名：chjlxxc
+主机名：chjlxxc-PC
+服务器名：PulseAudio (on PipeWire 1.6.4)
+服务器版本：15.0.0
+默认采样规格：float32le 2ch 48000Hz
+默认声道映射：front-left,front-right
+默认音频入口：alsa_output.pci-0000_03_00.6.analog-stereo
+默认信源： alsa_input.pci-0000_03_00.6.analog-stereo
+Cookie：d89c:4a56

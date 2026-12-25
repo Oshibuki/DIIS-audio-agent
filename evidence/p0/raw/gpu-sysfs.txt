@@ -1,0 +1,67 @@
+== /sys/class/drm/card0/device/vendor ==
+0x1002
+== /sys/class/drm/card0-DP-1/device/device ==
+== /sys/class/drm/card0-DP-2/device/device ==
+== /sys/class/drm/card0-DP-3/device/device ==
+== /sys/class/drm/card0-DP-4/device/device ==
+== /sys/class/drm/card0-DP-5/device/device ==
+== /sys/class/drm/card0-DP-6/device/device ==
+== /sys/class/drm/card0-HDMI-A-1/device/device ==
+== /sys/class/drm/card0-Writeback-1/device/device ==
+== /sys/class/drm/card0-eDP-1/device/device ==
+== /sys/class/drm/card0/device/device ==
+0x15bf
+== /sys/class/drm/card0/device/mem_info_vram_total ==
+3221225472
+== /sys/class/drm/card0-DP-1/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-DP-2/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-DP-3/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-DP-4/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-DP-5/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-DP-6/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-HDMI-A-1/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-Writeback-1/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0-eDP-1/device/uevent ==
+MAJOR=226
+MINOR=0
+DEVNAME=dri/card0
+DEVTYPE=drm_minor
+== /sys/class/drm/card0/device/uevent ==
+DRIVER=amdgpu
+PCI_CLASS=30000
+PCI_ID=1002:15BF
+PCI_SUBSYS_ID=1E50:8018
+PCI_SLOT_NAME=0000:03:00.0
+MODALIAS=pci:v00001002d000015BFsv00001E50sd00008018bc03sc00i00

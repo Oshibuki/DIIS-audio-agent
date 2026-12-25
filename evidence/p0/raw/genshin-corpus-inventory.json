@@ -1,0 +1,162 @@
+{
+  "root": "/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese",
+  "exists": true,
+  "file_count": 386706,
+  "total_bytes": 97702898150,
+  "ext_counts": {
+    ".wav": 193353,
+    ".lab": 193353
+  },
+  "subdir_count": 4854,
+  "subdir_sample": [
+    "#Unknown",
+    "#Unknown/其它语音 - Others",
+    "UGC (测试角色原型女)",
+    "UGC (测试角色原型男)",
+    "一封手写信",
+    "一平",
+    "一平/带变量语音 - Placeholder",
+    "一张字条",
+    "一弦",
+    "一柱",
+    "一正",
+    "一然",
+    "一道",
+    "一阔",
+    "七七",
+    "七七/带变量语音 - Placeholder",
+    "七七/战斗语音 - Battle",
+    "七叶寂照秘密主",
+    "七叶寂照秘密主/怪物语音 - Monster",
+    "七尾",
+    "七郎",
+    "万叶",
+    "万奎洛",
+    "万斛",
+    "万普纳",
+    "万普纳/带变量语音 - Placeholder",
+    "万杰鲁",
+    "万货通",
+    "三人",
+    "三人/其它语音 - Others"
+  ],
+  "sample_files": [
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_05.wav",
+      "bytes": 364716
+    },
+    {
+      "rel": "菜菜子/vo_npc_dq_f_nanako_02.wav",
+      "bytes": 301612
+    },
+    {
+      "rel": "菜菜子/vo_npc_dq_f_nanako_02.lab",
+      "bytes": 15
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_4_nanako_01.lab",
+      "bytes": 39
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_4_nanako_04.wav",
+      "bytes": 344236
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_07.wav",
+      "bytes": 752940
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_05.lab",
+      "bytes": 48
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_05.lab",
+      "bytes": 135
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_04.wav",
+      "bytes": 371756
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_04.lab",
+      "bytes": 27
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_04.lab",
+      "bytes": 69
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_03.wav",
+      "bytes": 310444
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_03.lab",
+      "bytes": 90
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_4_nanako_03.lab",
+      "bytes": 93
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_08.lab",
+      "bytes": 135
+    },
+    {
+      "rel": "菜菜子/vo_dialog_DQAQ007_nanako_01.wav",
+      "bytes": 265132
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_06.wav",
+      "bytes": 346668
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_06.lab",
+      "bytes": 57
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_4_nanako_01.wav",
+      "bytes": 353964
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_4_nanako_02.lab",
+      "bytes": 90
+    },
+    {
+      "rel": "菜菜子/vo_npc_dq_f_nanako_01.lab",
+      "bytes": 21
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_1_nanako_02.lab",
+      "bytes": 81
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_03.lab",
+      "bytes": 27
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_01.wav",
+      "bytes": 462124
+    },
+    {
+      "rel": "菜菜子/vo_DQAQ007_5_nanako_02.lab",
+      "bytes": 99
+    }
+  ],
+  "text_or_license_candidates": [
+    "荧/多人对话 - Conversation/vo_fetter_effortsVSreturn_heroine.wav",
+    "荧/多人对话 - Conversation/vo_fetter_effortsVSreturn_heroine.lab",
+    "空/多人对话 - Conversation/vo_fetter_effortsVSreturn_hero.wav",
+    "空/多人对话 - Conversation/vo_fetter_effortsVSreturn_hero.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_04.wav",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_02.wav",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_03.wav",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_02.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_05.wav",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_03.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_01.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_04.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_05.lab",
+    "派蒙/vo_paimon_mimitomo_effortsVSreturn_01.wav"
+  ],
+  "text_previews": {}
+}

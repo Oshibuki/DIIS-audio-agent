@@ -1,0 +1,41 @@
+name of display: :0
+display: :0  screen: 0
+direct rendering: Yes
+Extended renderer info (GLX_MESA_query_renderer):
+    Vendor: AMD (0x1002)
+    Device: AMD Radeon 780M Graphics (radeonsi, gfx1103_r1, LLVM 17.0.6, DRM 3.64, 6.18.63-amd64-desktop-rolling) (0x15bf)
+    Version: 24.3.0
+    Accelerated: yes
+    Video memory: 3072MB
+    Unified memory: no
+    Preferred profile: core (0x1)
+    Max core profile version: 4.6
+    Max compat profile version: 4.6
+    Max GLES1 profile version: 1.1
+    Max GLES[23] profile version: 3.2
+Memory info (GL_ATI_meminfo):
+    VBO free memory - total: 2119 MB, largest block: 2119 MB
+    VBO free aux. memory - total: 6195 MB, largest block: 6195 MB
+    Texture free memory - total: 2119 MB, largest block: 2119 MB
+    Texture free aux. memory - total: 6195 MB, largest block: 6195 MB
+    Renderbuffer free memory - total: 2119 MB, largest block: 2119 MB
+    Renderbuffer free aux. memory - total: 6195 MB, largest block: 6195 MB
+Memory info (GL_NVX_gpu_memory_info):
+    Dedicated video memory: 3072 MB
+    Total available memory: 9446 MB
+    Currently available dedicated video memory: 2119 MB
+OpenGL vendor string: AMD
+OpenGL renderer string: AMD Radeon 780M Graphics (radeonsi, gfx1103_r1, LLVM 17.0.6, DRM 3.64, 6.18.63-amd64-desktop-rolling)
+OpenGL core profile version string: 4.6 (Core Profile) Mesa 24.3.0-1deepin9
+OpenGL core profile shading language version string: 4.60
+OpenGL core profile context flags: (none)
+OpenGL core profile profile mask: core profile
+
+OpenGL version string: 4.6 (Compatibility Profile) Mesa 24.3.0-1deepin9
+OpenGL shading language version string: 4.60
+OpenGL context flags: (none)
+OpenGL profile mask: compatibility profile
+
+OpenGL ES profile version string: OpenGL ES 3.2 Mesa 24.3.0-1deepin9
+OpenGL ES profile shading language version string: OpenGL ES GLSL ES 3.20
+

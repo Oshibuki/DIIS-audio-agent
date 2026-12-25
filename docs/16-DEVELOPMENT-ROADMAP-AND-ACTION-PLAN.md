@@ -182,15 +182,15 @@ flowchart LR
 ### P3 Linux Audio POC
 
 
-- **入口条件**：P2 门禁通过；**硬件前置检查：USB 声卡（`TEST-AUD-004` 硬前置）**。
+- **入口条件**：P2 门禁通过；**硬件前置检查**：当前无 USB 声卡，按 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 采用 Profile V（专用 PipeWire 虚拟节点断连/重建）作为本机替代判据，物理 USB Profile U 记为未覆盖而非阻塞。
 - **关键行动**：
   1. P3.1–P3.2 实现 C++20 `audio-worker`（PipeWire 采集/播放、无锁/有界缓冲）与 TS 控制桥（UDS JSON + memfd SPSC ring，`SO_PEERCRED` 与 0700 socket 权限）；绑定物理 HDA source/sink。
   2. P3.3 实现 Audio Clock、单调 sample cursor、时间戳映射与漂移监测。
   3. P3.4 实现热插拔检测与自动重连恢复；实现 CLI 显式停止最小内核（ADR-013，供后续 `explicit_stop_only` 复用）。
   4. 在目标设备执行连续 30 分钟采集与热插拔实测，采集 E4 证据（日志与 JSON 指标入库，原始 `.wav`/`.pcm` 不入 Git）。
 
-- **交付物与验收**：`TEST-AUD-001..006` PASS（其中 `TEST-AUD-004` 要求 USB 声卡拔插 10 次、10/10 恢复且单次 ≤5 s，E4）。
-- **硬件阻塞预警与处理**：当前未插 USB 声卡。**用户需在 P3 入口前提供 USB 声卡**；若届时无法提供，`TEST-AUD-004` 不能标 PASS，必须由用户选择并书面批准：延期 P3 签字，或提交正式 ADR 修订 `TEST-AUD-004` 验收口径/允许带偏差进入 P4/P5（绝不偷偷跳过断言）。
+- **交付物与验收**：`TEST-AUD-001..006` PASS（其中 `TEST-AUD-004` 按 ADR-017 执行：当前硬件适用 Profile V 虚拟节点 10 循环断连重建，要求 10/10 恢复且单次 ≤5 s、旧代隔离违例=0、测试后默认路由还原且无残留测试节点；结果必须注明 `PASS (Profile V per ADR-017)` 与 `Profile U NOT COVERED`）。
+- **硬件缺口处理记录**：用户已于 2026-12-25 明确确认**没有 USB 声卡，需修订验收口径**，批准走 ADR 路线，由此立项 ADR-017。P3 不再因缺 USB 硬件阻塞；但物理 USB 热插拔覆盖缺口（Profile U）保持未覆盖状态并在 RK-18 与 P13 Known Issues 中披露，绝不把虚拟节点结果冒充物理 USB PASS。
 
 ### P4 ASR Provider（可与 P5 并行）
 
@@ -320,17 +320,18 @@ flowchart LR
 ## 6. 跨阶段外部资源与授权清单
 
 
-| 事项 | 最早需要阶段 | 当前存量/现状（待 P0 复核） | 需要用户提供的批准或输入 | 未获批时的处理 |
+| 事项 | 最早需要阶段 | 当前存量/现状（P0 已复核，2026-12-25） | 需要用户提供的批准或输入 | 未获批时的处理 |
 |---|---|---|---|---|
-| 基线本地 commit 与 14 个 GitHub Issues | 立即（P0 前） | `gh` 已登录 `Oshibuki`，有 `repo` scope，远端仓库 `Oshibuki/DIIS-audio-agent` 存在 | Q21 已原则批准；纲要最终确认后执行 | 若不想建远端 issue 或 commit，可在确认时声明省略 |
-| USB 声卡 | P3（影响 `TEST-AUD-004` 硬 PASS） | 未检测到已插 USB 声卡 | 物理提供 USB 声卡并配合插拔 10 次 | 未提供则 P3 阻塞；只能延期或书面 ADR 修订该测试口径，绝不伪造 PASS |
-| Zipformer zh int8 权重与 ORT 兼容库 | P4 | 早前 `/tmp` 下模型曾被清理，P0 盘点全盘存量 | 若本地缺失，批准下载模型与兼容共享 ORT（或源码构建） | 未批准下载则 P4 ASR 真实测试阻塞（如实报告） |
-| ASR 第二对比候选 | P4 | HF 缓存有 `faster-whisper-small`、`Qwen3-ASR-0.6B-GGUF` 等 | 优先复用本地缓存；如需下载新流式候选须报批 | 记录未测候选原因，如实给出已测候选对比 |
-| LtVox 权重与构建依赖 | P5 | kit 引擎代码在本机，权重路径由 P0 核实 | 仅在本机编译独立服务，不改 Chotu 仓库 | 若权重缺失须下载时另行报批 |
+| 基线本地 commit 与 14 个 GitHub Issues | 立即（P0 前） | 已完成：本地基线 commit `35f6afa`（未 push），GitHub Issues #1–#14 已建并配置原生 blocked-by（映射见附录） | 人工签字 P0 后做 P0 本地 commit 并关闭 #1 | 未签字前保持未提交、Issue 保持 OPEN |
+| USB 声卡 | P3 `TEST-AUD-004`（Profile U 物理覆盖）与 P6 耳机增量 | 用户已确认**没有 USB 声卡**（P0 `lsusb` 亦证实仅内置 SN6140 Analog），RK-18 保持 Open 追踪物理覆盖缺口 | 已批准走 ADR-017 口径修订路线；若未来获得 USB 声卡可补跑 Profile U | 当前按 ADR-017 Profile V 验收（判据随 P1 门禁签字生效），Evidence 强制注明 Profile U 未覆盖并在 P13 Known Issues 披露 |
+| Zipformer zh int8 权重与 ORT 兼容库 | P4 | P0 查实：原 14M 基线权重与 `/tmp/g2` sherpa 构建已随 tmpfs 重启清空；**本机持久盘有完整流式双语 Zipformer `bilingual-zh-en-int8`（int8 三件套+tokens.txt）**与 sherpa 1.13.8 预编译 `.so`（含配套 ORT），但**本机无 sherpa 头文件**（RK-14） | P4 入口批准补齐同版本 sherpa 官方头文件（或固定版本源码构建共享 ORT）；如需复现 14M 基线另行批准下载到持久目录（禁 `/tmp`） | 未批准补头文件则 P4 无法编译链接 sherpa 原生模块（可用 Python 绑定作为临时验证但仍须报批）；未下载 14M 时直接以本地双语 Zipformer 与本地其他候选对比，不阻塞架构验证 |
+| ASR 第二对比候选 | P4 | 本机持久盘已有 SenseVoice int8、Paraformer-zh int8（及标点模型）与 Parakeet 0.6B；另有 HF 缓存 `faster-whisper-small` 等 | 优先复用本地已有模型（核对各自模型卡许可）；如需下载新流式候选须报批 | 记录未测候选原因，如实给出已测候选对比 |
+| LtVox 权重与构建依赖 | P5 | P0 核实：LtVox 上游源码在独立目录 `ltvox-esp32c3`（commit `811d669`，Apache-2.0），三个模型 blob 与三个 `.spk` **全部存在且已记录 SHA-256**；但 kit 封装忽略 `request_id` 且共享全局 arena（RK-13），须用 DIIS 自有桥接 TU 独立进程编译，不改 Chotu 仓库 | 批准在 DIIS 仓库内为本机编译独立 TTS 服务（源码只读引用 LtVox 上游目录，不复制 kit 源码）；配置写可移植路径 | LtVox 权重已齐无需下载；若改引其他路径缺失须下载时另行报批 |
+| 用户授权的 Genshin 中文训练语料 | P4（领域微调/`zh-proper` 真人补充评测）及 P5+（可训练 TTS 候选微调） | P0 只读核实：`/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese` 有 **193,353 对 wav+lab（约 91.0 GiB，48kHz 为主、约 1% 立体声）**，位于 `/home` 持久盘（258 GB 可用）；约 8.7% 抽样文本含 `{NICKNAME}` 等脚本占位符须清洗；商业版权与配音人格权限定仅本机非商业研究 | 用户已于 2026-12-25 明确授权可用于训练（本地非商业范围）。后续开展具体训练任务前另报训练方案（模型、算力/显存预算、输出检查点本机路径） | 未经具体训练方案确认前不自动启动训练；严禁上传云端、严禁入 git 或公开分发衍生权重；仅用清洗后无变量文本子集 |
 | 第二 TTS 候选权重（选型对比） | P5 | HF 缓存有 Qwen3-TTS-GGUF 等，CPU 实时性待评估 | 如需额外下载权重须报批；`TEST-TTS-007` 用两实例/Mock 已足够 | 不下载重型权重时，`TEST-TTS-007` 仍可按 Q18 口径完成 |
-| WebRTC APM dev 头文件 / PipeWire 配置 | P6 入口 | 只有 `.so.3` 运行库与 PipeWire `echo-cancel` 模块，无 C++ dev 头文件 | 批准 `sudo` 安装 dev 包或源码构建；或批准调整 PipeWire 配置 | 未批准不 sudo；先用 PipeWire 模块对照 POC 并按 OQ-07 数据裁决 |
-| Magpie `model` 手动指定 | P8（P10 需两个） | Magpie 正在 `127.0.0.1:3425/v1` 运行，可用模型 11 个（如 `api/deepseek-flash`、`workbuddy/hy4.1-flash` 等） | 你在配置中手动填写 `model`（及必要时的 0600 凭证引用） | 未配置 `model` 时 DIIS 按设计拒启 |
-| Gemini API Key / 地区网络 / 上传授权 | P9 | 当前环境变量未见 Gemini Key（P0 复核存在性，不读明文） | 决定是否提供 Key 与云端音频上传授权 | 无授权则真实 API 标 BLOCKED；批准以 Mock 进 P10 并记偏差 |
+| WebRTC APM dev 头文件 / PipeWire 配置 | P6 入口 | P0 复核：只有 `.so.3` 运行库与 PipeWire `echo-cancel` 模块，无 C++ dev 头文件（PipeWire/ALSA/Pulse dev 均已装） | 批准 `sudo` 安装 dev 包或源码构建；或批准调整 PipeWire 配置 | 未批准不 sudo；先用 PipeWire 模块对照 POC 并按 OQ-07 数据裁决 |
+| Magpie `model` 手动指定 | P8（P10 需两个） | 设计评审时曾观测到运行（11 个模型如 `api/deepseek-flash`）；但 **P0 采集时（2026-12-25）`127.0.0.1:3425` 未监听、无 magpie 进程、连接拒绝**，模型清单未能在线快照（RK-15） | 你在 P8/P11 实测前启动 Magpie 网关，并在配置中手动填写 `model`（及必要时的 0600 凭证引用） | 网关未启动时 DIIS 连接失败并明确报错；未配置 `model` 时 DIIS 按设计拒启 |
+| Gemini API Key / 地区网络 / 上传授权 | P9 | P0 复核环境变量名（不读值）：**未见 Gemini/Google/OpenAI Key 变量** | 决定是否提供 Key 与云端音频上传授权 | 无授权则真实 API 标 BLOCKED；批准以 Mock 进 P10 并记偏差 |
 | `claude-agent-acp` npm 包与鉴权 | P11 入口 | 未安装；`codex-acp`、CodeBuddy、Claude 二进制均已在本机 | 批准 npm 安装 pin 版本包并确认 Claude 登录态可用 | 真实测试标 BLOCKED 停下报告；进 P12 须书面偏差批准 |
 
 ## 7. 工程治理、证据链与 Git / GitHub Issues 规则
@@ -359,7 +360,7 @@ flowchart LR
 | 风险编号/来源 | 触发场景 | 预案与回退边界 |
 |---|---|---|
 | RK-01 / AEC 不达标 | 扬声器外放回声消除不收敛或误触发超标 | 立即回落 `Explicit Stop Only`（仅非语音 Web/CLI 停止），绝不放宽裸 VAD 打断；P6 POC 数据决定 PipeWire 模块 vs 进程内 APM |
-| USB 声卡缺失 | P3 前用户未提供 USB 声卡 | `TEST-AUD-004` 如实标 BLOCKED；P3 延期或由用户批准 ADR 修订验收口径 |
+| USB 物理热插拔未实测（硬件缺失已确认） | 本机无 USB 声卡（用户已确认） | 采用 ADR-017 Profile V 替代验收并显式披露 Profile U 未覆盖；禁止伪造物理 USB PASS |
 | ORT ABI 冲突 | P4 构建 sherpa-onnx 自动拉静态 ORT 与 GCC 12 崩溃 | 固定使用共享 ORT 或同 GCC 工具链源码构建，P0 提前盘点系统 ORT 版本 |
 | RK-03 / 350 MB PSS 超预算 | Node + AEC 内存超 350 MB | P2/P3 早期实测 PSS 趋势；减 TS 堆/缓冲，不降测试采样率偷过；确需调整预算须提 ADR |
 | RK-04 / 许可证 | 把 LtVox/Zipformer 用于商业交付 | 坚守非商业研究定位（ADR-010）；P0 许可证报告逐项列明 AISHELL-3 CC BY-NC-ND 4.0 与 kit 无 LICENSE 风险 |
@@ -379,8 +380,8 @@ flowchart LR
 
 | 阶段 | Issue 编号 | 链接 | 状态 |
 |---|---|---|---|
-| P00 | #1 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/1](https://github.com/Oshibuki/DIIS-audio-agent/issues/1) | OPEN（未开始） |
-| P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | OPEN（未开始） |
+| P00 | #1 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/1](https://github.com/Oshibuki/DIIS-audio-agent/issues/1) | 已批准通过（2026-12-25 人工签字；本地 commit 后关闭，未 push） |
+| P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | OPEN（进行中：P1 架构与接口冻结文档审查） |
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | OPEN（未开始） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | OPEN（未开始） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | OPEN（可与 P5 并行，Blocked by #4） |

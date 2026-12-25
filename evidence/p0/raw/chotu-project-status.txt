@@ -1,0 +1,48 @@
+# PROJECT_STATUS
+
+- 当前阶段：Phase 0 取证完成，Phase 1 部分完成，x86 移植 P1/P2 完成，G1/G2/G3/G4 完成，G5 跳过，G6 完成，G7 测量完成（矩阵 + arena A/B）
+- 当前 Gate：G7 PASS（矩阵层，报告 `reports/G7_MEMORY_AND_PERFORMANCE.md`）：六场景进程组 PSS/RSS/USS/VmHWM/MemAvailable + 文件/匿名拆分全 PASS，全栈峰值 328.5MB < 470MB（v3 预算）；arena 两臂 A/B 差 ≤2%、质量平价 PASS → 保持 ORT 默认；lazy 卸载归还 278.3MB（含 idle_tick 修复）。8h soak 终判挂 G8（#37）。G6：TTS 数值一致性：x86_64 桥与 `qemu-riscv32` + `mac32.S` 逐样本一致，固件参考 70000/70000 逐字节，削波 0%，RTF 0.020–0.021，VmHWM ≈6.4MB。端到端集成（spec #26，票据 #27–#33 全关）：常驻进程 mic→KWS→VAD→ASR→云→TTS，九状态机全程约束，打断/取消/设备故障/模型失败全路径真栈证据，ADR-0004 逃生阀实测切换/滞回；快速门 CHECK_PASS（11 套件）+ `--smoke` INTEGRATION_SMOKE_PASS。G5 经项目方指示跳过
+- Chotu 中文化：https://github.com/lotsbiss/ltvox-esp32c3，提交 `811d669`，入口 `ch8_say_utf8`
+- 当前批准权限：P0 只读，加已批准的 P1 操作，加 P2 定点内核验证与 G2 原型构建基准
+- 最近更新：2026-12-24（G7 内存矩阵 + arena A/B 收官，工单 #34/#35）
+- 最近任务：TASK-20261224-011，G6 端到端 Runtime 集成（spec #26 票据 #27–#33 全部完成；操作手册 docs/RUNBOOK.md）
+- Git 基线：首次提交 `cdb5adc`，P1 提交 `b57c85a`，G1 提交 `4671660`，G2 提交 `ff59acd`，G3 提交 `277734a`，G4 提交 `e611220`，G6 提交 `02f0e38`、`be7f5c8`、`e6b3c27`；分支 feature/g6-runtime-integration：#27–#30 提交 `dab7654`..`f4296e5`，#31/#32 提交 `d6341fc`，#33 冒烟/清单/runbook
+- 项目方 2026-12-23 的决定：
+  - 允许只读 ASR 调研，已完成
+  - 允许 git 基线，占位符 `7fe5f7d7ae7094ea32f7d9af1f14dd37588e6aad67bf5c2e43d87a16191cdb72` 原样进入提交历史
+  - Chotu 运行方式为移植到 x86
+  - 只做推理，保持接入其他 Chotu 模型的能力
+  - 批准更新 `configs/resource_budget.yaml`
+  - 批准播放示例音频
+  - 确认物理 RAM 为 16GB，780M 核显预分配统一内存作显存
+  - 批准继续，含 P1 实现和 G2 原型准备
+  - 批准删除未验证草稿并完成 G1 全部项目
+  - 确认边界并批准进入 G2（ASR 原型）
+  - 允许提交 git，后续自行提交无需批准
+  - 批准进入 G3、G4；授权引入儿化/专名词表
+  - 批准移植 TU 图；跳过 G5，开启 G6
+  - 批准继续 G6 数值对齐
+  - 2026-12-24 授权 P2 模型下载与 ASR A/B 基准运行（「授权允许,你自己下载」）
+  - 2026-12-24 同意 retro 全部候选并批准整改
+  - 2026-12-24 合并 PR #20；#11 裁定：保持基线 ASR、门槛重校准 20%/40%、ASR 预算偏差 300MB（整机 470MB）、Vosk 出局（ADR-0002）
+  - 2026-12-24 #4 裁定：单进程、播放层 barge-in、九状态机、话语级取消、云桩先行（ADR-0003）
+- 已完成：
+  - 报告：`reports/PHASE_0_1_REPORT.md`、`ENVIRONMENT_BASELINE.md`、`CHOTU_BASELINE.md`、`ASR_RESEARCH.md`、`RISK_REGISTER.md`、`G1_CHOTU_BASELINE.md`、`G1_LICENSE_REVIEW.md`、`G2_ASR_BENCHMARK.md`、`G3_NORMALIZATION_REPORT.md`、`G4_TTS_REPORT.md`、`G6_RUNTIME_INTEGRATION.md`
+  - `configs/resource_budget.yaml` 版本 2
+  - `docs/X86_PORT_PLAN.md`
+  - P1 模型注册表与 U16 适配器，10 项测试通过，证据在 `reports/P1_MODEL_REGISTRY_TEST.md`
+  - 示例音频播放退出码 0，质量待项目方评价
+  - P2 全部 21 个 RV32 定点内核的标量 C 实现与逐字节验证，74 项断言 PASS，证据在 `reports/P2_ALL_KERNELS_VERIFICATION.md`；G6 扩展 k=104/n=32 回归向量后 78/78 PASS
+  - G1 中文回归：8 句固定中文文本通过 LtVox `ch8_text_plan()` 前端链路，49 PASS，证据在 `reports/G1_CHOTU_BASELINE.md`
+  - G1 训练数据许可证逐项取证，转 PASS 带保留条件，证据在 `reports/G1_LICENSE_REVIEW.md`
+  - G2 ASR 原型：sherpa-onnx streaming Zipformer zh int8 实测通过，RTF 中位 0.085–0.096（threads=1）、0.066（threads=4），峰值 RSS 315MB 不随时长增长，证据在 `reports/G2_ASR_BENCHMARK.md`，模型选择 ADR 在 `docs/adr/0001-asr-model-selection.md`
+  - G3 规范化：12 条固定中文用例（日期、时间、单位、温度、百分比、分数、英文混合、缩写、场合格式），74 断言五级优化全过，unknown_han 全 0，证据在 `reports/G3_NORMALIZATION_REPORT.md`
+  - G3 补充层：儿化闭环（一点/一块/好玩/玩意，排除时间度量）+ 专名词表（VS Code/OpenAI/DeepSeek/Midjourney/GitHub 口语漂移规范化），15 断言全过，见 `runtime/tts/normalize_extra.cpp`
+  - G4 TTS 原型：ch8_say_utf8 在 x86 以我方 P2 内核端到端跑通（3 文件 rc=0，引擎级 RTF 0.020，峰值 RSS <9MB）；G4 阶段 x86 全保真音频 BLOCKED，已由 G6 解除
+  - G6 x86 全保真音频：固件完整宏集与 TU 图在 x86 编译链接运行；通过 `qemu-riscv32` 逐阶段定位并修复 `ch8_single16`/`ch8_pair8`/`ch8_pair8_add` packed 权重 stride（原测试仅覆盖 k=4）。4 个示例文本与 RV32 参考逐样本 bit-exact，三音色示例与固件 WAV 70000/70000 逐字节一致、削波 0%，证据与复现命令见 `reports/G6_RUNTIME_INTEGRATION.md`
+  - ASR 四候选 A/B（2026-12-24）：同 sherpa-onnx 4e3b1c3 + ORT 1.32.0 构建、6 固定 WAV、200ms chunk、3 次中位数、进程组 PSS/RSS/USS/VmHWM/MemAvailable delta。baseline PSS 301.6/302.7MB（t1/t4），Vosk ONNX 327.9/334.8MB（磁盘 5.1× 小但内存更高），zh-14M all-INT8 74.7/75.6MB（≈1/4，RTF 0.025，但转写可见退化），small-bilingual INT8 108.1/108.6MB（中文退化明显）。CER UNKNOWN；ADR-0001 暂不变更。证据见 `reports/ASR_AB_MEMORY.md` 与 `reports/artifacts/asr_ab/`
+  - Retro 整改：统一检查 `scripts/check.sh`（pre-commit + CI 同源，含 `--full` RV32 一致性门禁）、外部路径单点 `configs/external_paths.env`、删除失效 `MANIFEST.md`、`AGENTS.md` 导航化与 `CODING_STANDARDS.md`；check 与 check --full 均 CHECK_PASS
+- 当前阻塞：基线尾部截断根因 UNKNOWN（已入档，不阻塞）；G4 主观听测 UNKNOWN
+- 下一步：PR #25 已合并（d040f37），规格 #5 关闭；工单 #22 真实端点往返 PASS（reports/CLOUD_LIVE_ROUND_TRIP.md）并关闭。frontier 移至 #6 内存策略、#7 G8 协议、#8 G9 部署
+- 保留条件：AISHELL-3 为 CC BY-NC-ND 4.0，商用受限；Chinese-Xinhua 与 CPP 语料逐镜像核实；Tatoeba 音频逐条许可，空许可证条目不得项目外复用
+- 未通过的 Gate：无（G4 阶段 x86 全保真音频子项已由 G6 转 PASS）

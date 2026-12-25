@@ -1,0 +1,41 @@
+# ADR 0002 — 主 ASR 确认：保持 Zipformer zh int8，ASR 内存预算偏差至 300MB
+
+- 日期：2026-12-24
+- 状态：Accepted
+- 相关：取代 ADR-0001 的「CER UNKNOWN」遗留；证据 `reports/ASR_CER_EVALUATION.md`、`reports/ASR_AB_MEMORY.md`、`reports/artifacts/cer_eval/matrix/`、决策工单 #11（grilling 两轮，项目方 2026-12-24 裁定）
+
+## Context
+
+ADR-0001 选定 `sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30` 时 CER 为 UNKNOWN，内存按 350MB 规划目标中 ASR=140MB 预留。G6 后建成固定参考集（清晰集 400 条 Common Voice 17.0 zh-CN + 挑战集 5×20，`docs/agents/domain.md` 术语）并完成四候选同构建 A/B：
+
+| 候选 | 清晰 CER | 挑战 CER | PSS | RTF |
+|---|---|---|---|---|
+| 基线 Zipformer zh int8 | 13.57% | 32.11% | 300.7MB | 0.089 |
+| Vosk small-cn ONNX INT8 | 40.01% | 42.51% | 513.4MB | 0.114 |
+| zh-14M all-INT8 | 30.27% | 41.70% | 71.1MB | 0.020 |
+| small-bilingual zh-en INT8 | 74.82% | 62.51% | 103.6MB | 0.028 |
+
+关键事实：原预设门槛（清晰 ≤8%、挑战 ≤15%）与语料分布不匹配——Common Voice zh-CN test 划分百科/专名偏重，基线自身也「未达标」。替换候选规则（不劣于基线 +1pp/+3pp）四臂无一通过。configs/resource_budget.yaml 政策「quality_gates_override_memory_target」。
+
+## Decision
+
+项目方 2026-12-24 裁定（grilling 两轮）：
+
+1. **保持 ADR-0001 主 ASR 不变**（基线 Zipformer zh int8）。zh-14M 的内存优势（PSS 1/4、RTF 快 4.5×）不抵清晰集 CER +16.7pp 与数字/指令词场景可见退化；双模维护成本暂不引入。
+2. **门槛域内重校准**：主 ASR 门槛改为清晰集 ≤20%、挑战集 ≤40%（基线实测上浮约 50%）。基线通过；zh-14M 清晰 30.27% 不通过。通用语料域内重测仍列 `docs/agents/domain.md`/工单 #3 遗留。
+3. **ASR 预算偏差批准**：`configs/resource_budget.yaml` v3，asr 140→300MB、extra_workspace 40→0 回收、normal_peak_mb 350→470 标记 `deviation_approved`；`is_measured` 保持 false，G7 实测回填。整机峰值 ~470MB 在 12.45GiB 物理内存可行。
+4. **Vosk 出局**：从候选与模型注册表删除（CER、内存双差；[unk] 占位符污染统计）。
+5. **基线尾部截断（358/400 条假设短于参考）保持 UNKNOWN 入档**：四臂同口径对比排序不变，不阻塞本决策；G6 端到端联调时顺带排查。
+
+## Consequences
+
+- G7 内存优化目标从 350MB 改为 470MB（偏差已批准，非隐性放宽）；ASR 组件仍可在未来以 zh-14M 作低内存模式（模型注册表支持多适配器），需重新 grilling。
+- 门槛数字写在评测配置中（`configs/asr_arms.json` 阈值需同步 20/40），不写死在报告里。
+- Vosk 相关基准脚本与 `reports/ASR_AB_MEMORY.md` 保留为历史证据，注册表不再注册 vosk 适配器。
+- 嵌入式目标（未来阶段）须重新预算：本偏差仅覆盖 7840HS 开发机。
+0001-asr-model-selection.md
+0002-asr-confirmation-and-memory-deviation.md
+0003-runtime-contract.md
+0004-asr-tts-memory-and-lazy-load.md
+0005-g8-stability-protocol.md
+0006-g9-deployment-rollback.md

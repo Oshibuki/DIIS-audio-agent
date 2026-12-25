@@ -1,0 +1,1 @@
+Linux chjlxxc-PC 6.18.63-amd64-desktop-rolling #25.01.01.42 SMP PREEMPT_DYNAMIC Sun Nov 15 22:42:33 CST 2026 x86_64 GNU/Linux

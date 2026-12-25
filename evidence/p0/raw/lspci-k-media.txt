@@ -1,0 +1,15 @@
+03:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Phoenix1 [1002:15bf] (rev c7)
+	Subsystem: IP3 Tech (HK) Limited Device [1e50:8018]
+	Kernel driver in use: amdgpu
+	Kernel modules: amdgpu
+03:00.1 Audio device [0403]: Advanced Micro Devices, Inc. [AMD/ATI] Radeon High Definition Audio Controller [1002:1640]
+	Subsystem: Advanced Micro Devices, Inc. [AMD/ATI] Radeon High Definition Audio Controller [1002:1640]
+	Kernel driver in use: snd_hda_intel
+	Kernel modules: snd_hda_intel
+03:00.2 Encryption controller [1080]: Advanced Micro Devices, Inc. [AMD] Phoenix CCP/PSP 3.0 Device [1022:15c7]
+--
+03:00.6 Audio device [0403]: Advanced Micro Devices, Inc. [AMD] Ryzen HD Audio Controller [1022:15e3]
+	DeviceName: OnBoard Audio
+	Subsystem: Conexant Systems, Inc. Device [14f1:036f]
+	Kernel driver in use: snd_hda_intel
+	Kernel modules: snd_hda_intel

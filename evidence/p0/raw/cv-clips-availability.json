@@ -1,0 +1,22 @@
+{
+  "clips_dir_wav_count": 0,
+  "tsv_cols": [
+    "client_id",
+    "path",
+    "sentence_id",
+    "sentence",
+    "sentence_domain",
+    "up_votes",
+    "down_votes",
+    "age",
+    "gender",
+    "accents",
+    "variant",
+    "locale",
+    "segment"
+  ],
+  "tsv_rows": 10626,
+  "tsv_present_in_clips": 852,
+  "tsv_missing_in_clips": 9774,
+  "present_unique_speakers": 622
+}

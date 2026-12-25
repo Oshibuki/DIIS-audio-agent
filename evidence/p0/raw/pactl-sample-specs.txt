@@ -1,0 +1,16 @@
+evidence/p0/raw/pactl-sinks.txt:		alsa.card_name = "HD-Audio Generic"
+evidence/p0/raw/pactl-sinks.txt:		device.profile.description = "模拟立体声"
+evidence/p0/raw/pactl-sinks.txt:		media.class = "Audio/Sink"
+evidence/p0/raw/pactl-sinks.txt:	描述：null-sink Audio/Sink sink
+evidence/p0/raw/pactl-sinks.txt:		media.class = "Audio/Sink"
+evidence/p0/raw/pactl-sinks.txt:		device.description = "null-sink Audio/Sink sink"
+evidence/p0/raw/pactl-sources.txt:		media.class = "Audio/Source"
+evidence/p0/raw/pactl-sources.txt:		alsa.card_name = "HD-Audio Generic"
+evidence/p0/raw/pactl-sources.txt:		device.profile.description = "模拟立体声"
+evidence/p0/raw/pactl-sources.txt:		media.class = "Audio/Sink"
+evidence/p0/raw/pactl-sources.txt:		alsa.card_name = "HD-Audio Generic"
+evidence/p0/raw/pactl-sources.txt:		device.profile.description = "模拟立体声"
+evidence/p0/raw/pactl-sources.txt:		media.class = "Audio/Source"
+evidence/p0/raw/pactl-sources.txt:	描述：Monitor of null-sink Audio/Sink sink
+evidence/p0/raw/pactl-sources.txt:		media.class = "Audio/Sink"
+evidence/p0/raw/pactl-sources.txt:		device.description = "null-sink Audio/Sink sink"

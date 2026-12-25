@@ -1,0 +1,43 @@
+#ifndef CHOTU_RUNTIME_TTS_LTVOX_TTS_HPP
+#define CHOTU_RUNTIME_TTS_LTVOX_TTS_HPP
+
+// Real TtsPort over the LtVox ch8_say_utf8 engine (the bit-exact firmware
+// entry, ADR-0003: signature untouched). Pimpl keeps live8.h out of every
+// consumer; the ESP-only firmware symbols come from the x86 bridge.
+#include "../turn/ports.hpp"
+
+#include <memory>
+#include <string>
+
+namespace chotu::turn {
+
+class LtvoxTts final : public TtsPort {
+   public:
+    struct Config {
+        std::string lexicon;
+        std::string acoustic;
+        std::string vocoder;
+        int style = 3;  // per-case style used by the G4 acceptance runs
+    };
+
+    explicit LtvoxTts(const Config& config);
+    ~LtvoxTts() override;
+
+    // False when the blobs failed to load (caller surfaces a classified
+    // error instead of hanging).
+    bool loaded() const;
+
+    int speak(const std::string& text, std::uint64_t request_id, Sink sink,
+              void* user) override;
+
+    // ch8_sample_rate() of the connected engine.
+    int rate() const;
+
+   private:
+    struct Impl;
+    Impl* impl_;
+};
+
+}  // namespace chotu::turn
+
+#endif  // CHOTU_RUNTIME_TTS_LTVOX_TTS_HPP

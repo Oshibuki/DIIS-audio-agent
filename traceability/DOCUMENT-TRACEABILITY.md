@@ -26,6 +26,7 @@
 | [adr/ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md](../adr/ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -53,6 +54,12 @@
 | [evidence/contracts/EV-CON-002.md](../evidence/contracts/EV-CON-002.md) | P0 起 | 执行者 | Draft |
 | [evidence/environment/EV-ENV-001.md](../evidence/environment/EV-ENV-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/gemini-live/README.md](../evidence/gemini-live/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/01-ENVIRONMENT-REPORT.md](../evidence/p0/01-ENVIRONMENT-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/02-SOURCE-AUDIT-REPORT.md](../evidence/p0/02-SOURCE-AUDIT-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md](../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/05-RISK-ASSESSMENT-REPORT.md](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/p0/06-PROJECT-BASELINE.md](../evidence/p0/06-PROJECT-BASELINE.md) | P0 起 | 执行者 | Draft |
 | [evidence/performance/README.md](../evidence/performance/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/provider-switching/README.md](../evidence/provider-switching/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/release/README.md](../evidence/release/README.md) | P0 起 | 执行者 | Draft |

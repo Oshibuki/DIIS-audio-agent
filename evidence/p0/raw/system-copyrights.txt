@@ -1,0 +1,184 @@
+=== /usr/share/doc/pipewire/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: pipewire
+Source: https://gitlab.freedesktop.org/pipewire/pipewire
+License: Expat and LGPL-2.1+
+
+Files: *
+Copyright: 2009 Lennart Poettering
+           2010 David Henningsson
+           2013 Inigo Quilez
+           2015-2022 Wim Taymans
+           2016-2021 Axis Communications
+           2018-2022 Collabora Ltd.
+           2020 Konsulko Group
+           2020 Sergey Bugaev
+           2020 Georges Basile Stavracas Neto
+           2021 jothepro
+           2019-2021 Red Hat, Inc.
+           2021 Arun Raghavan
+           2013 The Chromium OS Authors.
+           2010 Google Inc.
+           2017 HiFi-LoFi
+           2000-2002 Richard W.E. Furse, Paul Barton-Davis
+           2021 Sanchayan Maity
+           2021 Pauli Virtanen
+           2021 Florian Hülsmann
+=== /usr/share/doc/libpipewire-0.3-0/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: pipewire
+Source: https://gitlab.freedesktop.org/pipewire/pipewire
+License: Expat and LGPL-2.1+
+
+Files: *
+Copyright: 2009 Lennart Poettering
+           2010 David Henningsson
+           2013 Inigo Quilez
+           2015-2022 Wim Taymans
+           2016-2021 Axis Communications
+           2018-2022 Collabora Ltd.
+           2020 Konsulko Group
+           2020 Sergey Bugaev
+           2020 Georges Basile Stavracas Neto
+           2021 jothepro
+           2019-2021 Red Hat, Inc.
+           2021 Arun Raghavan
+           2013 The Chromium OS Authors.
+           2010 Google Inc.
+           2017 HiFi-LoFi
+           2000-2002 Richard W.E. Furse, Paul Barton-Davis
+           2021 Sanchayan Maity
+           2021 Pauli Virtanen
+           2021 Florian Hülsmann
+=== /usr/share/doc/libasound2/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: alsa-lib
+Upstream-Contact: Jarsolav Kysela <perex@suse.cz>
+Source: https://www.alsa-project.org/files/pub/lib
+Comment: This package was debianized by Wichert Akkerman 7 Jun 1998.
+         Masato Taruishi took over on 17 Oct 1999.
+         Since September 2002 it has been maintained by the participants in
+         the pkg-alsa project at alioth.debian.org.
+
+Files: *
+Copyright: 1998-2025 Jarsolav Kysela <perex@suse.cz> and others
+License: LGPL-2.1+
+
+Files: debian/*
+Copyright: 1998-1999 Wichert Akkerman
+           1999-2002 Masato Taruishi
+           2002-2025 Debian ALSA Maintainers
+License: LGPL-2.1+
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2.1 of
+ the License, or (at your option) any later version.
+ .
+=== /usr/share/doc/libasound2-dev/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: alsa-lib
+Upstream-Contact: Jarsolav Kysela <perex@suse.cz>
+Source: https://www.alsa-project.org/files/pub/lib
+Comment: This package was debianized by Wichert Akkerman 7 Jun 1998.
+         Masato Taruishi took over on 17 Oct 1999.
+         Since September 2002 it has been maintained by the participants in
+         the pkg-alsa project at alioth.debian.org.
+
+Files: *
+Copyright: 1998-2025 Jarsolav Kysela <perex@suse.cz> and others
+License: LGPL-2.1+
+
+Files: debian/*
+Copyright: 1998-1999 Wichert Akkerman
+           1999-2002 Masato Taruishi
+           2002-2025 Debian ALSA Maintainers
+License: LGPL-2.1+
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Lesser General Public License as
+ published by the Free Software Foundation; either version 2.1 of
+ the License, or (at your option) any later version.
+ .
+=== /usr/share/doc/wireplumber/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: wireplumber
+Upstream-Contact: George Kiagiadakis <george.kiagiadakis@collabora.com>
+Source: https://gitlab.freedesktop.org/pipewire/wireplumber/
+
+Files: *
+Copyright: 2019-2026 Collabora Ltd.
+License: Expat
+
+Files: modules/module-lua-scripting/wplua/sandbox.lua
+Copyright: 2013 Enrique García Cota,
+           2020 Collabora Ltd.
+License: Expat
+
+Files: docs/gen-api-gtkdoc.py
+Copyright: 2015 The Geany contributors
+           2021 Collabora Ltd.
+License: GPL-2+
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+=== libwebrtc-audio-processing1: not exact, matches [] ===
+=== onnxruntime: not exact, matches [] ===
+=== /usr/share/doc/libsndfile1/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: libsndfile
+Upstream-Contact: Erik de Castro Lopo <erikd@mega-nerd.com>
+Source: https://github.com/erikd/libsndfile/
+
+Files: *
+Copyright: 1999-2022, Erik de Castro Lopo <erikd@mega-nerd.com>
+ 2021-2022, David Seifert
+ 2021-2022, Arthur Taylor
+ 2021-2022, evpobr
+License: LGPL-2.1+
+
+Files: src/GSM610/*
+Copyright: 1992, Jutta Degener and Carsten Bormann, Technische Universität Berlin
+License: gsm
+  Any use of this software is permitted provided that this notice is not
+  removed and that neither the authors nor the Technische Universitaet Berlin
+  are deemed to have made any representations as to the suitability of this
+  software for any purpose nor are held responsible for any defects of
+  this software.  THERE IS ABSOLUTELY NO WARRANTY FOR THIS SOFTWARE.
+  .
+  As a matter of courtesy, the authors request to be informed about uses
+  this software has found, about bugs in this software, and about any
+  improvements that may be of general interest.
+
+=== /usr/share/doc/libopus0/copyright ===
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: opus
+Upstream-Contact: opus@xiph.org
+Source: https://www.opus-codec.org/
+License: BSD-3-clause
+
+Files: *
+Copyright: 2001-2024, Xiph.Org
+ 2001-2018, Skype Limited
+ 2001-2018, Octasic
+ 2001-2018, Jean-Marc Valin
+ 2001-2018, Timothy B. Terriberry
+ 2001-2018, CSIRO
+ 2001-2018, Gregory Maxwell
+ 2001-2018, Mark Borgerding
+ 2001-2018, Erik de Castro Lopo
+License: BSD-3-clause
+
+Files: celt/arm/celt_fft_ne10.c
+ celt/arm/celt_mdct_ne10.c
+ celt/arm/celt_neon_intr.c
+ celt/arm/fft_arm.h
+ celt/arm/mdct_arm.h
+ celt/celt_lpc.*
+ celt/tests/test_unit_dft.c

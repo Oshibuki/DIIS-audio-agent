@@ -1,0 +1,27 @@
+libasound-dev		
+libasound2	1.2.15.3-1deepin7	https://www.alsa-project.org/
+libasound2-data	1.2.15.3-1deepin7	https://www.alsa-project.org/
+libasound2-dev	1.2.15.3-1deepin7	https://www.alsa-project.org/
+libasound2-doc		
+libasound2-plugins	1.2.12-2	https://www.alsa-project.org/
+libasound2-plugins-extra		
+libasound2t64		
+libonnxruntime-dev		
+libonnxruntime-providers	1.21.0+dfsg-3deepin4	https://github.com/microsoft/onnxruntime
+libonnxruntime1.19.2		
+libonnxruntime1.20.1		
+libonnxruntime1.21	1.21.0+dfsg-3deepin4	https://github.com/microsoft/onnxruntime
+libopus0	1.5.2-2	http://www.opus-codec.org
+libpipewire-0.3-0	1.6.4-1deepin38	https://pipewire.org/
+libpipewire-0.3-common	1.6.4-1deepin38	https://pipewire.org/
+libpipewire-0.3-dev	1.6.4-1deepin38	https://pipewire.org/
+libpipewire-0.3-modules	1.6.4-1deepin38	https://pipewire.org/
+libsndfile1	1.2.2-4deepin1	https://libsndfile.github.io/libsndfile/
+libwebrtc-audio-processing-1-3	1.3-3	http://freedesktop.org/software/pulseaudio/webrtc-audio-processing/
+pipewire	1.6.4-1deepin38	https://pipewire.org/
+pipewire-bin	1.6.4-1deepin38	https://pipewire.org/
+pipewire-doc		
+pipewire-media-session		
+pipewire-pulse	1.6.4-1deepin38	https://pipewire.org/
+wireplumber	0.5.14-1deepin6	https://gitlab.freedesktop.org/pipewire/wireplumber
+wireplumber-doc		
