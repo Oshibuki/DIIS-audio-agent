@@ -6,7 +6,7 @@
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2、P3 已通过；P4、P5 可并行推进；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3 已通过；P4（ASR Provider）进行中；P5–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -26,8 +26,8 @@ flowchart LR
 | P1 | 架构和接口冻结 | P0 | 已通过 |
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
-| P4 | ASR Provider | P3 | 可并行推进 |
-| P5 | TTS Provider | P3 | 可并行推进 |
+| P4 | ASR Provider | P3 | 进行中 |
+| P5 | TTS Provider | P3 | 未开始（P4 完成后另行开工） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |
@@ -106,14 +106,14 @@ flowchart LR
 | 项 | 内容 |
 |---|---|
 | Goal | 中文流式识别可替换 |
-| Inputs | 中文测试集 |
+| Inputs | 中文测试集（[docs/19](19-CHINESE-ASR-TEST-SPEC.md) 口径：`zh-base` CV clean 200、`zh-num`/`zh-mix` LtVox 合成各 50、`zh-proper` Genshin 真人 50） |
 | Dependencies | P3 |
 | Tasks (WBS) | P4.1 ASR Adapter；P4.2 Registry；P4.3 至少一个本地候选与 Mock 对照；P4.4 CER 与延迟测量 |
 | Deliverables | ASR Adapter；中文流式识别；Provider Registry；ASR Test Report；准确率和延迟报告 |
-| Risks | 模型下载需批准；资源不足 |
-| Acceptance Criteria | TEST-ASR-001..009 PASS；CER 如实记录 |
-| Automated Tests | 契约测试与夹具回放 |
-| Device Tests | 目标设备实测 |
+| Risks | 模型下载需批准；资源不足；`zh-num`/`zh-mix` 仅合成来源（RK-11）；sherpa 头文件与 ORT 混链（RK-14） |
+| Acceptance Criteria | TEST-ASR-001..009 PASS；CER 如实记录（真人与合成分表） |
+| Automated Tests | 沙箱 E3：`FakeAsrEngine` + ASR 会话层单测 + 契约测试（TEST-ASR-005..008） |
+| Device Tests | 目标机 E4：sherpa 流式实测（TEST-ASR-001..004、009）+ CER/RTF/首字延迟 |
 | Exit Criteria | 验收条件全部满足且 Documentation Gate 通过 |
 | Handoff | [P4 Handoff](../lifecycle/P4/06-NEXT-PHASE-HANDOFF.md) |
 

@@ -32,7 +32,7 @@
 | 目标机（PipeWire 适配层 + E4） | `PipeWireDeviceBackend`（稳定 `node.name` 绑定、格式协商、registry 热插拔主动重连、xrun 如实记录）、`diis_pipewire_capture_cli`、Profile V 一键验收脚本与独立证据 Schema、30 分钟采集与 10 循环热插拔 E4 实测 | P3-T8a/T8b/T9（#25–#27） | E4（本机虚拟节点级） | 完成 |
 | 文档与门禁 | ADR-018、GLOSSARY、`docs/11/13`、三泳道计划/测试报告/验收/交接、Evidence Ledger、四份状态镜像同步、`finalize.py` + `validate.py`、人工签字 | P3-T10（#28） | Documentation Gate | 完成 |
 
-说明：目标机无物理 USB 声卡，`TEST-AUD-004` 按 [ADR-017](../../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 走 Profile V，标注 `PASS (Profile V per ADR-017)` 与 `Profile U physical USB: NOT COVERED (no hardware)`，RK-18 保持 Open；#17 作为 P3 总跟踪 issue 不关闭。
+说明：目标机无物理 USB 声卡，`TEST-AUD-004` 按 [ADR-017](../../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 走 Profile V，标注 `PASS (Profile V per ADR-017)` 与 `Profile U physical USB: NOT COVERED (no hardware)`，RK-18 保持 Open；#17 作为 P3 总跟踪 issue 在 P3 门禁签字后随阶段 issue #4 一并关闭（2026-12-25）。
 
 ## 任务
 

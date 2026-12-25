@@ -12,11 +12,11 @@
 
 ## 当前状态
 
-> 当前阶段状态：P0、P1、P2、P3 已通过；P4、P5 可并行推进；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3 已通过；P4（ASR Provider）进行中；P5–P13 未开始。
 
 - 已有：文档、接口、Schema、Mock 示例及其冒烟运行记录（[evidence](../evidence/README.md)）；P0 六份只读调查报告；P1 冻结契约与 `docs/17` 兼容性策略（已 commit + push 至 origin/main）；P2 正式契约内核、五类 Mock、配置路径解析器与契约测试套件（见 `lifecycle/P2/`，已 commit + push 至 origin/main）。
 - 没有：任何目标设备实测、任何真实模型服务或真实 API 调用。
-- 阶段进展：P0、P1、P2、P3 已于 2026-12-25 人工签字通过（P3 本地 commit 不 push，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4、P5 可并行推进；P6–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
+- 阶段进展：P0、P1、P2、P3 已于 2026-12-25 人工签字通过（P3 已合并至 `main`，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4（ASR Provider）进行中，设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)、设计见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、测试口径见 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，沙箱只产 E3、E4 在目标机执行；P5–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
 
 ## 需要人决定
 

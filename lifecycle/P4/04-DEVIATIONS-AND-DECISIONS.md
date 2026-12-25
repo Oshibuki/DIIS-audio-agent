@@ -1,6 +1,6 @@
 # P4 ASR Provider — Deviations And Decisions
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
 
@@ -12,7 +12,7 @@
 | 阶段编号 | P4 |
 | 创建日期 | 2026-12-25 |
 | 最后更新时间 | 2026-12-25 |
-| 执行者 | 未指派 |
+| 执行者 | OpenHands AI（P4 ASR Provider 实施执行者） |
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
@@ -20,6 +20,11 @@
 
 ## 偏差与决策
 
-| ID | 偏差 | 原因 | ADR | 批准人 |
+| ID | 决策/偏差 | 原因 | ADR | 批准人 |
 |---|---|---|---|---|
-| N/A | 无记录（阶段未开始） | N/A | N/A | N/A |
+| DEC-P4-001 | ASR 服务目录采用 `native/services/asr/`，同步修正 `docs/16` 布局基线中原写的 `native/models/asr-sherpa/` | P1 骨架已建 `native/services/asr/` 与 `native/services/tts-ltvox/`，保留双目录会造成实现位置歧义 | 不新增 ADR（目录对齐，非架构变更） | 项目负责人（2026-12-25 入口裁决） |
+| DEC-P4-002 | sherpa 依赖采用「仅补 v1.13.8 官方头文件 + 链接本机 pub-cache 预编译库与随附 ORT」，不做源码重建，不以 Python 绑定作为验收路径 | 改动最小、版本严格对齐，规避 CMake 自动拉静态 ORT 与 GCC 12 ABI 冲突 | [ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) 决策 4 | 项目负责人（2026-12-25 批准下载头文件） |
+| DEC-P4-003 | 语料构成：`zh-base` 用 Common Voice clean；`zh-num`/`zh-mix` 用 LtVox 合成并标注 `synthetic`；`zh-proper` 用已授权 Genshin 真人专有名词 | CV `test.tsv` 无阿拉伯数字与拉丁词，真人来源不可得；合成结果与真人 CER 分表报告 | 不新增 ADR（测试集构成） | 项目负责人（2026-12-25 裁决） |
+| DEC-P4-004 | 不下载 14M Zipformer zh 基线权重，报告如实注明未复现 kit ADR-0002 的 13.57%/32.11% | 架构验证不需该权重，且下载须单独报批 | 不新增 ADR | 项目负责人（2026-12-25 裁决） |
+| DEC-P4-005 | 第二对比候选选 Paraformer-zh int8（非流式），流式指标如实标 `N/A (non-streaming)` | 本机现成、与 sherpa-onnx 同栈同 ORT，避免新下载与依赖分叉 | 不新增 ADR | 项目负责人（2026-12-25 裁决） |
+| DEC-P4-006 | 归一化、CER、首字延迟与首字保留率口径冻结在 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)，不单独立 ADR | 度量口径属可迭代规范，随实测演进；但一旦用于出数须先冻结 | 不新增 ADR | 项目负责人（2026-12-25 同意） |
