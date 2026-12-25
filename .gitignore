@@ -4,6 +4,8 @@ __pycache__/
 *.wav
 *.pcm
 .venv/
-.workbuddy-ai/
+.workbuddy-ai/*
+!.workbuddy-ai/skills/
+.workbuddy-ai/memory/
 build/
 dist/
