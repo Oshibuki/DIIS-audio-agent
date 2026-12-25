@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/hotplug-evidence.schema.json",
+  "title": "P3 TEST-AUD-004 Profile V 热插拔验收证据（独立于 P1 冻结的 audio-frame.schema.json）",
+  "$comment": "承载 ADR-017 L66 的 hotplug_profile 区分字段与 T8b 验收元数据；E4 本机证据，不替代物理 USB Profile U。",
+  "type": "object",
+  "required": [
+    "test_id",
+    "hotplug_profile",
+    "level",
+    "target_node_name",
+    "cycles",
+    "recovery",
+    "isolation",
+    "route_restoration",
+    "result_status",
+    "profile_u_disclosure"
+  ],
+  "properties": {
+    "test_id": { "const": "TEST-AUD-004" },
+    "hotplug_profile": {
+      "enum": ["V_virtual_pipewire", "U_physical_usb"]
+    },
+    "level": { "const": "E4" },
+    "pipewire_version": { "type": "string" },
+    "target_node_name": { "type": "string", "minLength": 1 },
+    "virtual_node_name": { "type": "string" },
+    "module_name": { "type": "string" },
+    "module_params": { "type": "string" },
+    "absence_seconds": { "type": "number", "exclusiveMinimum": 0 },
+    "cycles": {
+      "type": "integer",
+      "minimum": 10,
+      "description": "循环次数（ADR-017 Profile V 要求 10）"
+    },
+    "recovery": {
+      "type": "object",
+      "required": ["recovered", "max_seconds", "per_cycle_seconds", "threshold_seconds"],
+      "properties": {
+        "recovered": { "type": "integer", "minimum": 0 },
+        "max_seconds": { "type": "number", "minimum": 0 },
+        "per_cycle_seconds": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "threshold_seconds": { "const": 5 }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "required": ["old_generation_accepted", "unexpected_crashes", "discontinuity_events"],
+      "properties": {
+        "old_generation_accepted": { "const": 0 },
+        "unexpected_crashes": { "const": 0 },
+        "discontinuity_events": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "route_restoration": {
+      "type": "object",
+      "required": ["default_sink_before", "default_sink_after", "default_source_before", "default_source_after", "residual_test_nodes"],
+      "properties": {
+        "default_sink_before": { "type": "string" },
+        "default_sink_after": { "type": "string" },
+        "default_source_before": { "type": "string" },
+        "default_source_after": { "type": "string" },
+        "residual_test_nodes": { "const": 0 }
+      }
+    },
+    "result_status": {
+      "type": "string",
+      "const": "PASS (Profile V per ADR-017)"
+    },
+    "profile_u_disclosure": {
+      "type": "string",
+      "const": "Profile U physical USB: NOT COVERED (no hardware)"
+    },
+    "raw_log": { "type": "string" },
+    "recorded_at": { "type": "string" }
+  }
+}

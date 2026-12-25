@@ -6,7 +6,7 @@
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2 已通过；P3（Linux Audio POC）进行中；P4–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3 已通过；P4、P5 可并行推进；P6–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -25,9 +25,9 @@ flowchart LR
 | P0 | 项目基线与只读调查 | 无 | 已通过 |
 | P1 | 架构和接口冻结 | P0 | 已通过 |
 | P2 | Contract 与 Mock | P1 | 已通过 |
-| P3 | Linux Audio POC | P2 | 进行中 |
-| P4 | ASR Provider | P3 | 未开始 |
-| P5 | TTS Provider | P3 | 未开始 |
+| P3 | Linux Audio POC | P2 | 已通过 |
+| P4 | ASR Provider | P3 | 可并行推进 |
+| P5 | TTS Provider | P3 | 可并行推进 |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |
@@ -96,9 +96,9 @@ flowchart LR
 | Deliverables | PipeWire Adapter；Capture；Playback；Audio Clock；Hotplug；Audio POC Report |
 | Risks | 设备时钟漂移；权限 |
 | Acceptance Criteria | TEST-AUD-001..006 PASS（其中 TEST-AUD-004 按 ADR-017 Profile V 替代口径验收并注明 Profile U 物理 USB 未覆盖） |
-| Automated Tests | ring buffer 单测 |
-| Device Tests | 30 分钟采集与热插拔实测（当前按 ADR-017 Profile V 虚拟节点断连重建实测；Profile U 物理 USB 待有硬件补测） |
-| Exit Criteria | 验收条件全部满足且 Documentation Gate 通过 |
+| Automated Tests | C++ ctest 7/7（core/ipc/shared_ring/clock/aud/source/playback）+ Node 单测 10/10 + `validate.py` TOTAL_FAIL 0 |
+| Device Tests | 30 分钟采集（EV-AUD-001/002，1805 s / 180503 帧，xrun=0）与热插拔（EV-AUD-004/005，按 ADR-017 Profile V 虚拟节点 10 循环断连重建，10/10 恢复、最大 0.0223 s；Profile U 物理 USB 未覆盖，RK-18 Open） |
+| Exit Criteria | 验收条件全部满足且 Documentation Gate 通过（2026-12-25 人工签字通过） |
 | Handoff | [P3 Handoff](../lifecycle/P3/06-NEXT-PHASE-HANDOFF.md) |
 
 ## P4 ASR Provider

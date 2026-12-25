@@ -1,0 +1,59 @@
+add_library(diis_audio_core STATIC
+  core/frame_ring.cpp
+  core/fake_device_backend.cpp
+  core/capture_pipeline.cpp
+  core/shared_ring.cpp
+  core/audio_clock.cpp
+  core/audio_source.cpp
+  core/playback_controller.cpp
+)
+target_include_directories(diis_audio_core PUBLIC core)
+target_compile_features(diis_audio_core PUBLIC cxx_std_20)
+
+add_executable(diis_audio_core_tests tests/core_tests.cpp)
+target_include_directories(diis_audio_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_audio_core_tests PRIVATE diis_audio_core)
+add_test(NAME diis_audio_core_tests COMMAND diis_audio_core_tests)
+
+add_executable(diis_shared_ring_tests tests/shared_ring_tests.cpp)
+target_include_directories(diis_shared_ring_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_shared_ring_tests PRIVATE diis_audio_core diis_ipc)
+add_test(NAME diis_shared_ring_tests COMMAND diis_shared_ring_tests)
+
+add_executable(diis_clock_tests tests/clock_tests.cpp)
+target_include_directories(diis_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_clock_tests PRIVATE diis_audio_core)
+add_test(NAME diis_clock_tests COMMAND diis_clock_tests)
+
+add_executable(diis_aud_tests tests/aud_tests.cpp)
+target_include_directories(diis_aud_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_aud_tests PRIVATE diis_audio_core)
+add_test(NAME diis_aud_tests COMMAND diis_aud_tests)
+
+add_executable(diis_source_tests tests/source_tests.cpp)
+target_include_directories(diis_source_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_source_tests PRIVATE diis_audio_core)
+add_test(NAME diis_source_tests COMMAND diis_source_tests)
+
+add_executable(diis_playback_tests tests/playback_tests.cpp)
+target_include_directories(diis_playback_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_playback_tests PRIVATE diis_audio_core)
+add_test(NAME diis_playback_tests COMMAND diis_playback_tests)
+
+add_executable(diis_playback_cli cli/playback_cli.cpp)
+target_link_libraries(diis_playback_cli PRIVATE diis_audio_core)
+
+if(DIIS_BUILD_PIPEWIRE_BACKEND)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
+
+  add_library(diis_pipewire_backend STATIC core/pipewire_device_backend.cpp)
+  target_include_directories(diis_pipewire_backend PUBLIC core)
+  target_compile_features(diis_pipewire_backend PUBLIC cxx_std_20)
+  target_link_libraries(diis_pipewire_backend PUBLIC diis_audio_core PkgConfig::PIPEWIRE)
+
+  add_executable(diis_pipewire_capture_cli cli/pipewire_capture_cli.cpp)
+  target_link_libraries(diis_pipewire_capture_cli PRIVATE diis_pipewire_backend)
+
+  message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend + capture CLI enabled")
+endif()

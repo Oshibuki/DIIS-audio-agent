@@ -22,4 +22,9 @@
 
 | ID | 偏差 | 原因 | ADR | 批准人 |
 |---|---|---|---|---|
-| N/A | 无记录（阶段未开始） | N/A | N/A | N/A |
+| DEC-P3-001 | 引入 `IDeviceBackend` 抽象与 `FakeDeviceBackend` 作为设备注入接缝 | 使重连与时钟逻辑可在 CI 确定性测试，PipeWire 适配层仅目标机构建 | 无（P3 决策） | 项目负责人（2026-12-25 按建议批准） |
+| DEC-P3-002 | 冻结采集 5 s、播放暂存 2 s、容量取 2 的幂；溢出丢最旧，缺口由消费端按 sequence/generation 置 discontinuity | 与资源预算初值一致，并使 TEST-AUD-003/006 可断言 | 无（P3 决策） | 项目负责人（2026-12-25 按建议批准） |
+| DEC-P3-003 | 沙箱内安装 cmake 构建内核；不在沙箱安装 libpipewire 头文件，PipeWire 适配层仅目标机编译 | 避免与目标机 PipeWire 1.6.4 版本不一致带来的假信心 | 无（P3 决策） | 项目负责人（2026-12-25 按建议批准） |
+| DEC-P3-004 | 证据分道：沙箱只产 E3，TEST-AUD-001/002/004/005 需目标机 E4 | 遵守 Evidence 规则，杜绝 E3 冒充 E4 | 无（P3 决策） | 项目负责人（2026-12-25 按建议批准） |
+| DEC-P3-005 | 数据面消费者为 C++ 进程（对齐 `docs/04` 的 `diis-asr-service`），P3 用 C++ 消费进程验证 SCM_RIGHTS + mmap；TS 只校验 AudioFrame 描述符 | Node 24 无 SCM_RIGHTS/mmap 公开 API，且 ADR-008 的数据面消费者本为 C++ ASR | 无（P3 决策，澄清 T3 口径） | 项目负责人（2026-12-25 按建议批准） |
+| DEC-P3-006 | `PipeWireDeviceBackend` 按稳定 `node.name` 绑定，registry 事件驱动主动重连；热插拔证据 Schema 独立于 P1 冻结的 `audio-frame.schema.json` | 数字 id 随重启变化违 docs/17；AUTOCONNECT 无法重解析 `*.monitor` 端口名；冻结契约不可改 | [ADR-018](../../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | 项目负责人（2026-12-25 Q1–Q4 确认） |

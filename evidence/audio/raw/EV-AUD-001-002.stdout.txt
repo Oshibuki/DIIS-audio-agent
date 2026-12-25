@@ -1,0 +1,2 @@
+{"seconds":"1805.001","frames":180503,"discontinuities":1,"gen":1,"xrun":0,"reconnect":0,"dropped":0}
+CAPTURE_DONE exit=0

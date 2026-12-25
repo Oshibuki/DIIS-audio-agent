@@ -22,11 +22,15 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 #   audio-worker/               -> diis-audio-worker（P3，PipeWire/Playback/AEC）
 #   services/asr/               -> diis-asr-service（P4，独立进程单一 sherpa+ORT ABI）
 #   services/tts-ltvox/         -> diis-tts-ltvox-service（P5，自有桥接 TU + LtVox 上游）
-option(DIIS_BUILD_AUDIO_WORKER "Build diis-audio-worker (enabled at P3)" OFF)
+enable_testing()
+
+option(DIIS_BUILD_AUDIO_WORKER "Build diis-audio-worker portable core (P3)" ON)
+option(DIIS_BUILD_PIPEWIRE_BACKEND "Build PipeWire device backend (target device only)" OFF)
 option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (enabled at P4/P5)" OFF)
 
 if(DIIS_BUILD_AUDIO_WORKER)
-  message(FATAL_ERROR "P1 skeleton only: diis-audio-worker sources are implemented in P3")
+  add_subdirectory(common/ipc)
+  add_subdirectory(audio-worker)
 endif()
 if(DIIS_BUILD_MODEL_SERVICES)
   message(FATAL_ERROR "P1 skeleton only: model service sources are implemented in P4/P5")

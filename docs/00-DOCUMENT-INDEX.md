@@ -30,6 +30,7 @@
 - [ADR-015-SEC-002-PRIVACY-CRITERIA.md](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md)
 - [ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)
 - [ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md)
+- [ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md)
 - [ADR-INDEX.md](../adr/ADR-INDEX.md)
 
 ### docs
@@ -71,6 +72,12 @@
 
 ### evidence/audio
 
+- [EV-AUD-001.md](../evidence/audio/EV-AUD-001.md)
+- [EV-AUD-002.md](../evidence/audio/EV-AUD-002.md)
+- [EV-AUD-003.md](../evidence/audio/EV-AUD-003.md)
+- [EV-AUD-004.md](../evidence/audio/EV-AUD-004.md)
+- [EV-AUD-005.md](../evidence/audio/EV-AUD-005.md)
+- [EV-AUD-006.md](../evidence/audio/EV-AUD-006.md)
 - [README.md](../evidence/audio/README.md)
 
 ### evidence/contracts
@@ -336,6 +343,8 @@
 - [schemas/event-envelope.schema.json](../schemas/event-envelope.schema.json)
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
+- [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
+- [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)
 - [scripts/validate.py](../scripts/validate.py)

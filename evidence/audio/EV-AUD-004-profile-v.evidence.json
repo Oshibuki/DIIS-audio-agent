@@ -1,0 +1,74 @@
+{
+  "test_id": "TEST-AUD-004",
+  "hotplug_profile": "V_virtual_pipewire",
+  "level": "E4",
+  "pipewire_version": "1.6.4",
+  "target_node_name": "diis-aud004-vsink.monitor",
+  "virtual_node_name": "diis-aud004-vsink",
+  "module_name": "module-null-sink",
+  "module_params": "sink_name=diis-aud004-vsink sink_properties=device.description=diis-aud004-vsink",
+  "absence_seconds": 2.2,
+  "cycles": 10,
+  "recovery": {
+    "recovered": 10,
+    "max_seconds": 0.0223,
+    "per_cycle_seconds": [
+      0.0158,
+      0.0157,
+      0.0143,
+      0.0142,
+      0.0223,
+      0.0151,
+      0.0136,
+      0.0173,
+      0.0195,
+      0.0121
+    ],
+    "threshold_seconds": 5
+  },
+  "isolation": {
+    "old_generation_accepted": 0,
+    "unexpected_crashes": 0,
+    "discontinuity_events": 11
+  },
+  "route_restoration": {
+    "default_sink_before": "alsa_output.pci-0000_03_00.6.analog-stereo",
+    "default_sink_after": "alsa_output.pci-0000_03_00.6.analog-stereo",
+    "default_source_before": "alsa_input.pci-0000_03_00.6.analog-stereo",
+    "default_source_after": "alsa_input.pci-0000_03_00.6.analog-stereo",
+    "residual_test_nodes": 0
+  },
+  "result_status": "PASS (Profile V per ADR-017)",
+  "profile_u_disclosure": "Profile U physical USB: NOT COVERED (no hardware)",
+  "raw_log": "raw/EV-AUD-004-profile-v.jsonl",
+  "recorded_at": "2026-12-25T06:07:07.845178+00:00",
+  "_diagnostics": {
+    "frames": 3580,
+    "generations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cursor_monotonic": true,
+    "route_identical": true,
+    "summary": {
+      "event": "summary",
+      "seconds": "36.0016",
+      "frames": 3580,
+      "discontinuities": 12,
+      "gen": 11,
+      "xrun": 0,
+      "reconnect": 10,
+      "emitted": 3580,
+      "dropped": 0
+    }
+  }
+}
