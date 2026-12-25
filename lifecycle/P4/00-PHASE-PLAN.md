@@ -28,25 +28,30 @@
 
 | 泳道 | 范围 | 工单 | 证据等级 | 状态 |
 |---|---|---|---|---|
-| A. Docker / CI（可移植内核） | ASR 服务骨架与控制面/数据面复用、`IAsrEngine` + `FakeAsrEngine`、ASR 会话层状态机（prime/claim/finalize 3 s/release/reset + epoch/generation 隔离 + 背压）、`src/asr/` TS 客户端与 Registry、评测脚本与语料清单 Schema | P4-T1..T5 | E3 | 未开始 |
-| B. 目标机（sherpa 引擎 + E4） | sherpa-onnx 1.13.8 头文件补齐与 ORT/RPATH 固定、`SherpaOnlineEngine` + 48k→16k 重采样、语料落盘与四子集清单、`TEST-ASR-001/002/003/004/009` E4 实测、第二候选同集对比（OQ-12） | P4-T6..T10 | E4 | 未开始 |
-| C. 文档与门禁 | ADR-019、`docs/18` ASR Provider 设计、`docs/19` 中文 ASR 测试规范、`docs/11/13` 回填、RK-11/RK-14 更新、四份状态镜像同步、`finalize.py` + `validate.py`、人工签字 | P4-T11 | Documentation Gate | 未开始 |
+| A. Docker / CI（可移植内核） | 帧环预重构（V0）、最小端到端链路 + 构建开关 + 重采样（V1）、会话生命周期（V2）、异常路径（V3）、评测与证据工具链（V4）、文档对齐（V5） | V0–V5（#42、#45、#46、#47、#43、#49） | E3 | 未开始 |
+| B. 目标机（sherpa 引擎 + E4） | sherpa 构建自检（V6）、真引擎接入与 endpoint 双轨（V7）、四子集语料（V8）、E4 实测（V9）、第二候选对比（V10） | V6–V10（#44、#48、#50、#51、#52） | E4 | 未开始 |
+| C. 文档与门禁 | `docs/11/13` 回填、RK-11/RK-14 更新、四份状态镜像同步、文档最终对齐、`finalize.py` + `validate.py`、人工签字 | V11（#53） | Documentation Gate | 未开始 |
 
 说明：沙箱（Docker）无目标机语料、模型与 sherpa 库，故泳道 A 只做可移植部分并产出目标机一键运行手册；E4 由项目负责人在目标机执行后回填证据，P4 门禁在此之前保持打开。
 
 ## 任务
 
-- [ ] P4-T1 ASR 服务进程骨架 + `IAsrEngine` 接缝 + `FakeAsrEngine` + 复用 P3 控制面帧/memfd 数据面（`native/services/asr/`）
-- [ ] P4-T2 ASR 会话层：`prime` 预滚、`claim` 归属、`push` 背压、`finalize` 3 s 超时、`release`/`reset`、epoch 与 generation 隔离 → `TEST-ASR-005/006/007/008` E3 PASS
-- [ ] P4-T3 `src/asr/` TS 客户端 + Provider Registry 与 `ProviderCapabilities` 如实填写 + P2 契约测试套件复用
-- [ ] P4-T4 评测与证据工具：CER/RTF/首字延迟脚本、语料清单 Schema、`evidence/asr/` 结构与目标机一键运行手册（`scripts/acceptance/`）
-- [ ] P4-T5 `docs/18` ASR Provider 设计与 `docs/19` 中文 ASR 测试规范（归一化、CER、首字保留率口径冻结）
-- [ ] P4-T6 目标机：sherpa-onnx 1.13.8 官方头文件补齐、固定单一 sherpa+ORT 组合（`$ORIGIN` RPATH、禁 `LD_LIBRARY_PATH` 混链、禁 `/tmp` 存模型）、`DIIS_BUILD_SHERPA_ASR=ON` 构建（RK-14）
-- [ ] P4-T7 `SherpaOnlineEngine` 流式推理 + 服务入口 48k/2ch → 16k/单声道下混重采样 + endpoint 与 `finalize` 双轨
-- [ ] P4-T8 语料落盘与四子集清单：`zh-base` 200 条（Common Voice clean，≥10 说话人）、`zh-num` 50 与 `zh-mix` 50（LtVox 合成，显式标注 synthetic）、`zh-proper` 50（Genshin 真人专有名词，本地评测不入库）
-- [ ] P4-T9 目标机 E4 实测 `TEST-ASR-001/002/003/004/009`，采集 CER、RTF、首字延迟与 PSS
-- [ ] P4-T10 第二候选同集对比（Paraformer-zh int8，非流式，流式指标标 N/A）→ OQ-12 选型数据
-- [ ] P4-T11 文档与门禁收尾：`03/04/05/06`、`docs/11` 结果状态与 Evidence ID、`docs/13` Evidence Ledger、风险登记表、状态镜像同步、`finalize.py` + `validate.py`、人工签字
+按纵向切片（tracer bullet）执行，规格见 GitHub Issue #41，切片与阻塞关系见 #42–#53：
+
+- [ ] V0 预重构：音频帧环与帧头提取为共享模块，audio-worker 保持全绿（#42，零阻塞）
+- [ ] V4 评测与证据工具链：归一化/CER/首字延迟/首字保留率/RTF、清单 Schema、证据目录、设备手册骨架（#43，零阻塞）
+- [ ] V6 目标机 sherpa 构建与独立推理自检，前置证伪 RK-14（#44，零阻塞）
+- [ ] V1 最小端到端识别链路（假引擎）+ 模型服务构建开关 + 48k→16k 重采样 + TS 客户端与 Registry + 契约套件（#45，依赖 V0）
+- [ ] V2 会话边界与生命周期：prime 预滚、claim 归属、release/reset/close 幂等、epoch/generation 隔离、背压与不连续 → `TEST-ASR-005/007/008` E3 PASS（#46，依赖 V1）
+- [ ] V3 异常路径：finalize 3 s 超时与引擎崩溃恢复 → `TEST-ASR-006` E3 PASS（#47，依赖 V2）
+- [ ] V7 真引擎接入与 endpoint 双轨（目标机，#48，依赖 V3、V6）
+- [ ] V5 文档与沙箱实现对齐（V1–V4 范围，#49，依赖 V1、V2、V3、V4）
+- [ ] V8 四子集语料落盘与可复现清单；`zh-num`/`zh-mix` 用 LtVox 上游二进制合成，绕开 P5（#50，依赖 V4）
+- [ ] V9 目标机 E4 实测 `TEST-ASR-001/002/003/004/009` + CER/RTF/首字延迟（#51，依赖 V7、V8）
+- [ ] V10 第二候选同集对比（Paraformer-zh int8，非流式）→ OQ-12（#52，依赖 V8、V9）
+- [ ] V11 阶段门禁收尾与文档最终对齐（#53，依赖 V5、V9、V10）
+
+前端三条可并行：V0（沙箱）、V4（沙箱工具链）、V6（目标机）。
 
 ## 交付物
 
