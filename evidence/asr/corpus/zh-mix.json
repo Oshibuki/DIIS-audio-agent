@@ -1,0 +1,477 @@
+{
+  "subset": "zh-mix",
+  "description": "50 synthetic Chinese-English mix clips from LtVox upstream binary (not via P5 TTS).",
+  "synthetic": true,
+  "source": {
+    "name": "ltvox-esp32c3 chain_host (upstream 811d669)",
+    "license": "Apache-2.0",
+    "retrieved_at": "2026-12-25",
+    "selection": {
+      "seed": 20261225,
+      "script": "frozen 50-sentence Chinese-English mix script in build_asr_corpus.py",
+      "style": 2,
+      "voices": [
+        "01.spk",
+        "02.spk",
+        "03.spk"
+      ],
+      "voice_rotation": "voice = (index - 1) % 3 + 1",
+      "binary": "~/WorkBuddy/spaces/*/ltvox-personal-voice/tools/chain_host/chain_host",
+      "upstream_commit": "811d669",
+      "digits_policy": "keep"
+    },
+    "seed": 20261225
+  },
+  "items": [
+    {
+      "id": "zh-mix-001",
+      "audio_ref": "zh-mix/zh-mix-001.wav",
+      "ref_text": "我用 Python 写了一个 demo 程序。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2800,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-002",
+      "audio_ref": "zh-mix/zh-mix-002.wav",
+      "ref_text": "这个 API 的 response 格式变了。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3612,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-003",
+      "audio_ref": "zh-mix/zh-mix-003.wav",
+      "ref_text": "请把 config 文件里的 timeout 调大一点。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3988,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-004",
+      "audio_ref": "zh-mix/zh-mix-004.wav",
+      "ref_text": "WiFi 信号在客厅比卧室强。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2625,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-005",
+      "audio_ref": "zh-mix/zh-mix-005.wav",
+      "ref_text": "今天的 standup 会议改到下午。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 2750,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-006",
+      "audio_ref": "zh-mix/zh-mix-006.wav",
+      "ref_text": "这个 bug 已经提了 issue。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 2500,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-007",
+      "audio_ref": "zh-mix/zh-mix-007.wav",
+      "ref_text": "我们需要先跑一遍 unit test。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2450,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-008",
+      "audio_ref": "zh-mix/zh-mix-008.wav",
+      "ref_text": "CPU 占用率比 GPU 低很多。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3612,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-009",
+      "audio_ref": "zh-mix/zh-mix-009.wav",
+      "ref_text": "把 README 里的 install 步骤补全。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3438,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-010",
+      "audio_ref": "zh-mix/zh-mix-010.wav",
+      "ref_text": "这个 model 的 checkpoint 太大了。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2538,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-011",
+      "audio_ref": "zh-mix/zh-mix-011.wav",
+      "ref_text": "请用 UTF-8 编码保存 text 文件。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3875,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-012",
+      "audio_ref": "zh-mix/zh-mix-012.wav",
+      "ref_text": "CI 流水线在 build 阶段失败了。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3525,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-013",
+      "audio_ref": "zh-mix/zh-mix-013.wav",
+      "ref_text": "他习惯用 Linux 而不是 Windows。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2812,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-014",
+      "audio_ref": "zh-mix/zh-mix-014.wav",
+      "ref_text": "这个 feature 还在 review 中。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 2925,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-015",
+      "audio_ref": "zh-mix/zh-mix-015.wav",
+      "ref_text": "数据库里的 index 需要重建。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3212,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-016",
+      "audio_ref": "zh-mix/zh-mix-016.wav",
+      "ref_text": "先 clone 仓库再切到 main 分支。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2800,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-017",
+      "audio_ref": "zh-mix/zh-mix-017.wav",
+      "ref_text": "这个 error 的 stack trace 很清楚。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3338,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-018",
+      "audio_ref": "zh-mix/zh-mix-018.wav",
+      "ref_text": "音频采样要用 16 kHz 的 PCM 数据。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 5212,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-019",
+      "audio_ref": "zh-mix/zh-mix-019.wav",
+      "ref_text": "请把 Docker 镜像 push 到 registry。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2900,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-020",
+      "audio_ref": "zh-mix/zh-mix-020.wav",
+      "ref_text": "新版的 UI 比旧版更简洁。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 2912,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-021",
+      "audio_ref": "zh-mix/zh-mix-021.wav",
+      "ref_text": "这个 token 的有效期是 24 小时。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3500,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-022",
+      "audio_ref": "zh-mix/zh-mix-022.wav",
+      "ref_text": "我们需要一个 mock server 做联调。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2550,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-023",
+      "audio_ref": "zh-mix/zh-mix-023.wav",
+      "ref_text": "日志级别设成 debug 方便排查。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3012,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-024",
+      "audio_ref": "zh-mix/zh-mix-024.wav",
+      "ref_text": "这个 patch 修复了 memory leak。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3100,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-025",
+      "audio_ref": "zh-mix/zh-mix-025.wav",
+      "ref_text": "请把 PR 的 description 写详细些。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3088,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-026",
+      "audio_ref": "zh-mix/zh-mix-026.wav",
+      "ref_text": "浏览器里的 cache 需要手动清一下。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3188,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-027",
+      "audio_ref": "zh-mix/zh-mix-027.wav",
+      "ref_text": "这个算法的时间复杂度是 O(N)。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3388,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-028",
+      "audio_ref": "zh-mix/zh-mix-028.wav",
+      "ref_text": "测试环境用的是 SQLite 数据库。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3238,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-029",
+      "audio_ref": "zh-mix/zh-mix-029.wav",
+      "ref_text": "请把 backup 文件放到 NAS 上。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3625,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-030",
+      "audio_ref": "zh-mix/zh-mix-030.wav",
+      "ref_text": "这个 service 监听在本地端口。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 2950,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-031",
+      "audio_ref": "zh-mix/zh-mix-031.wav",
+      "ref_text": "他的 GitHub 主页有很多开源项目。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 2675,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-032",
+      "audio_ref": "zh-mix/zh-mix-032.wav",
+      "ref_text": "这个参数默认值是 false。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 2438,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-033",
+      "audio_ref": "zh-mix/zh-mix-033.wav",
+      "ref_text": "我们需要更新 dependency 版本。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3175,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-034",
+      "audio_ref": "zh-mix/zh-mix-034.wav",
+      "ref_text": "请把 JSON 里的 timestamp 转成日期。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 4688,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-035",
+      "audio_ref": "zh-mix/zh-mix-035.wav",
+      "ref_text": "键盘的 Ctrl 键有点失灵。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3050,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-036",
+      "audio_ref": "zh-mix/zh-mix-036.wav",
+      "ref_text": "这个 pipeline 每天凌晨定时跑。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3075,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-037",
+      "audio_ref": "zh-mix/zh-mix-037.wav",
+      "ref_text": "音频设备走的是 PipeWire 而不是 PulseAudio。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3838,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-038",
+      "audio_ref": "zh-mix/zh-mix-038.wav",
+      "ref_text": "这个脚本用 bash 和 python 混写。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3312,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-039",
+      "audio_ref": "zh-mix/zh-mix-039.wav",
+      "ref_text": "请把 Makefile 里的 target 补齐。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 4600,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-040",
+      "audio_ref": "zh-mix/zh-mix-040.wav",
+      "ref_text": "这个 container 的内存限制是 2 GB。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3288,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-041",
+      "audio_ref": "zh-mix/zh-mix-041.wav",
+      "ref_text": "我们对比了 A/B 两组的 latency。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3225,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-042",
+      "audio_ref": "zh-mix/zh-mix-042.wav",
+      "ref_text": "这个 metric 的 p95 偏高。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3525,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-043",
+      "audio_ref": "zh-mix/zh-mix-043.wav",
+      "ref_text": "请把 schema 里的 required 字段标出来。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3275,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-044",
+      "audio_ref": "zh-mix/zh-mix-044.wav",
+      "ref_text": "他最近在学 Rust 和 Go 语言。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3250,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-045",
+      "audio_ref": "zh-mix/zh-mix-045.wav",
+      "ref_text": "这个 client 支持 streaming 模式。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 3512,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-046",
+      "audio_ref": "zh-mix/zh-mix-046.wav",
+      "ref_text": "请把 session 的 timeout 设置得保守些。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3275,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-047",
+      "audio_ref": "zh-mix/zh-mix-047.wav",
+      "ref_text": "这个 cache 命中率已经到 90% 了。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 3450,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-048",
+      "audio_ref": "zh-mix/zh-mix-048.wav",
+      "ref_text": "下载模型前先校验 SHA256。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-03",
+      "duration_ms": 4438,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-049",
+      "audio_ref": "zh-mix/zh-mix-049.wav",
+      "ref_text": "本地网关的地址是 127.0.0.1。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-01",
+      "duration_ms": 3862,
+      "status": "ok"
+    },
+    {
+      "id": "zh-mix-050",
+      "audio_ref": "zh-mix/zh-mix-050.wav",
+      "ref_text": "这个 release 的说明写得很完整。",
+      "synthetic": true,
+      "speaker_id": "ltvox-voice-02",
+      "duration_ms": 2738,
+      "status": "ok"
+    }
+  ]
+}

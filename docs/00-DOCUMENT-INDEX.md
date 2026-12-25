@@ -82,6 +82,10 @@
 - [EV-ASR-010.md](../evidence/asr/EV-ASR-010.md)
 - [README.md](../evidence/asr/README.md)
 
+### evidence/asr/corpus
+
+- [README.md](../evidence/asr/corpus/README.md)
+
 ### evidence/audio
 
 - [EV-AUD-001.md](../evidence/audio/EV-AUD-001.md)
@@ -359,6 +363,7 @@
 - [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
 - [scripts/acceptance/asr_metrics.py](../scripts/acceptance/asr_metrics.py)
 - [scripts/acceptance/asr_normalize.py](../scripts/acceptance/asr_normalize.py)
+- [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)

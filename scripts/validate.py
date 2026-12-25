@@ -29,6 +29,12 @@ del _broken['items'][0]['ref_text']
 check('asr-manifest-missing-ref-rejected',not _asr_v.is_valid(_broken))
 _bad_subset=json.loads(json.dumps(_manifest)); _bad_subset['subset']='zh-other'
 check('asr-manifest-unknown-subset-rejected',not _asr_v.is_valid(_bad_subset))
+# P4-V8 (#50): validate the four committed corpus manifests against the frozen schema.
+for _subset in ('zh-base','zh-num','zh-mix','zh-proper'):
+    _mp=f'evidence/asr/corpus/{_subset}.json'
+    if os.path.exists(_mp):
+        _cm=json.load(open(_mp,encoding='utf-8'))
+        check(f'asr-corpus-{_subset}-schema',_asr_v.is_valid(_cm) and _cm.get('subset')==_subset)
 md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith(('node_modules','.venv','.workbuddy-ai'))]
 no_header_exact=('AGENTS.md','GLOSSARY.md')
 broken=[]
