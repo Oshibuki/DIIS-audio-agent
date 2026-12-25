@@ -6,7 +6,7 @@
 
 ## 范围
 
-TEST-CON-001..009，对每个 Provider 实现（含 Mock 与真实 Adapter）运行同一套件。
+TEST-CON-001..008（P2 门禁；`TEST-CON-009` 属 P8），对每个 Provider 实现（含 Mock 与真实 Adapter）运行同一套件。
 
 ## 方法
 

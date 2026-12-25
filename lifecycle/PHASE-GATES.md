@@ -16,6 +16,7 @@
 - [ ] 文档链接有效
 - [ ] Roadmap 已更新
 - [ ] 下阶段 Handoff 完成
+- [ ] 阶段状态同步（`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的「当前阶段状态：」行逐字一致，且无过期措辞；见 [docs/15 阶段状态同步](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)，由 `validate.py` `phase-status-sync` / `no-stale-status-phrases` 强制）
 
 ## 各阶段 Entry / Exit
 

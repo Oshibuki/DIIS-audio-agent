@@ -4,7 +4,7 @@
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前**全部为 PLANNED**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**，其余全部为 PLANNED。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
 
 ## 通用约定
 
@@ -24,8 +24,8 @@
 | 量化通过条件 | tsc 0 错误，套件 100% 通过 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-004 |
 
 ### TEST-CON-002 Event Envelope
 
@@ -39,8 +39,8 @@
 | 量化通过条件 | 每个必填字段缺失各被拒 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-005 |
 
 ### TEST-CON-003 Idempotency
 
@@ -54,8 +54,8 @@
 | 量化通过条件 | 重复 100 次副作用计数=1 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-006 |
 
 ### TEST-CON-004 Generation 隔离
 
@@ -69,8 +69,8 @@
 | 量化通过条件 | 旧数据接受数=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-007 |
 
 ### TEST-CON-005 Epoch fencing
 
@@ -84,8 +84,8 @@
 | 量化通过条件 | 状态变化=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-008 |
 
 ### TEST-CON-006 Session Lifecycle
 
@@ -99,8 +99,8 @@
 | 量化通过条件 | 状态机表覆盖 100% |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-009 |
 
 ### TEST-CON-007 Cancellation
 
@@ -114,8 +114,8 @@
 | 量化通过条件 | 后续事件=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-010 |
 
 ### TEST-CON-008 Capability Negotiation
 
@@ -129,8 +129,8 @@
 | 量化通过条件 | 结果与期望集合一致 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS |
+| Evidence ID | EV-CON-011 |
 
 ### TEST-CON-009 Context 只记录交付内容
 

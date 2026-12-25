@@ -12,9 +12,11 @@
 
 ## 当前状态
 
-- 已有：文档、接口、Schema、Mock 示例及其冒烟运行记录（[evidence](../evidence/README.md)）。
-- 没有：任何产品实现、任何目标设备测试、任何真实 API 调用。
-- 所有阶段状态：未开始。P0 未执行。
+> 当前阶段状态：P0、P1、P2 已通过；P3（Linux Audio POC）进行中；P4–P13 未开始。
+
+- 已有：文档、接口、Schema、Mock 示例及其冒烟运行记录（[evidence](../evidence/README.md)）；P0 六份只读调查报告；P1 冻结契约与 `docs/17` 兼容性策略（已 commit + push 至 origin/main）；P2 正式契约内核、五类 Mock、配置路径解析器与契约测试套件（见 `lifecycle/P2/`，已 commit + push 至 origin/main）。
+- 没有：任何目标设备实测、任何真实模型服务或真实 API 调用。
+- 阶段进展：P0、P1、P2 已于 2026-12-25 人工签字通过；P3 进行中；P4–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
 
 ## 需要人决定
 

@@ -1,0 +1,65 @@
+import type { ASRProvider, ASRSession, AsrEvent, AudioFrame, OpenOptions } from "../../../schemas/diis-v0.3.schema.ts";
+import { BoundedQueue, PCM16K, caps } from "./support.ts";
+import { FaultRuntime, NO_FAULTS, type FaultInjectionConfig } from "./faults.ts";
+
+export class MockAsrProvider implements ASRProvider {
+  readonly kind = "asr";
+  readonly id: string;
+  readonly faults: FaultRuntime;
+  constructor(id = "mock-asr", faults: FaultInjectionConfig = NO_FAULTS) {
+    this.id = id; this.faults = new FaultRuntime(faults);
+  }
+  capabilities() {
+    return caps(this.id, "asr", {
+      partial_results: this.faults.partialResults ? "yes" : "no",
+      revision: "yes", timestamps: "yes", input_formats: [PCM16K],
+      streaming: "yes", cancellation: "yes",
+    });
+  }
+  async health() {
+    const err = this.faults.before("health");
+    return err ? { ok: false, detail: err.message } : { ok: true };
+  }
+  async open(o: OpenOptions): Promise<ASRSession> {
+    const err = this.faults.before("open");
+    if (err) throw new Error(`${err.code}: ${err.message}`);
+    const q = new BoundedQueue<AsrEvent>(this.faults.queueCapacity);
+    let frames: AudioFrame[] = []; let utt = ""; let rev = 0; let dead = false;
+    let lateInjected = false;
+    const emit = (type: "partial" | "final", text: string, epoch = o.epoch) => {
+      const a = frames[0]; const z = frames.at(-1);
+      if (!a || !z || dead) return;
+      const event: AsrEvent = {
+        type, utterance_id: utt, revision: rev++, text, epoch,
+        range: { source_id: a.source_id, generation: a.generation, start_sample: a.start_sample, end_sample: z.end_sample },
+      };
+      for (let i = 0; i < this.faults.duplicateEvents; i++) q.push(event);
+    };
+    const stop = async () => { dead = true; frames = []; q.abort(); };
+    return {
+      session_id: o.session_id, epoch: o.epoch,
+      prime: (f) => { frames = f.slice(-50); },
+      claim: (id) => { utt = id; rev = 0; },
+      push: (f) => {
+        const e = this.faults.before("push");
+        if (e) throw new Error(`${e.code}: ${e.message}`);
+        if (dead || frames.length >= 500) return "backpressure";
+        if (this.faults.shouldDrop()) return "backpressure";
+        frames.push(f);
+        if (utt && this.faults.partialResults) emit("partial", `部分结果${frames.length}`);
+        // 迟到/旧 epoch 事件注入：消费端须凭 epoch fencing 丢弃（TEST-CON-005）。
+        const late = this.faults.lateEvents();
+        if (!lateInjected && late.count > 0 && frames.length >= 2) {
+          lateInjected = true;
+          for (let i = 0; i < late.count; i++) emit("final", "迟到旧代", late.epoch ?? Math.max(0, o.epoch - 1));
+        }
+        return "accepted";
+      },
+      finalize: async (id) => { if (id === utt) emit("final", "你好，DIIS。"); },
+      release: (id) => { if (id === utt) { utt = ""; frames = []; } },
+      reset: async () => { utt = ""; frames = []; rev = 0; },
+      events: () => q[Symbol.asyncIterator](),
+      cancel: stop, close: async () => { dead = true; q.close(); },
+    };
+  }
+}

@@ -32,6 +32,6 @@
 P2 实施硬性提示（源自 P1 审查，务必遵守）：
 1. **正式 Mock 与源码落点**：在 `src/core/`、`src/ipc/`、`src/config/`、`src/testing/mocks/` 实现契约内核、UDS 编解码与五类故障注入 Mock；`examples/mock-*.ts` 改为指向 `src/testing/mocks/` 的轻量 re-export。修改后必须确保 `examples/mock-realtime-provider.ts` 不 import ASR/TTS（`validate.py` 的 `realtime-mock-no-asr-tts-import` 检查），且 `RealtimeSpeechProvider` 不继承 `ASRProvider`/`TTSProvider`、代码不 import 任何厂商 SDK（`validate.py` 检查）。
 2. **配置与路径校验位置**：配置 Schema 与 Agent Profile 校验代码写在 `src/config/`（TS），**禁止往 `schemas/` 新增第 6 个 `.json`**（`validate.py` 硬编码 `len(S)==5`）。必须实现可移植路径解析器单元测试（覆盖相对路径、`~`/`${HOME}`/`${DIIS_ROOT}` 白名单展开、`search_path` 裸命令 `X_OK` 查找、`realpath` 越界拒绝、`/home/<user>` 硬编码告警、拒绝模型缓存落 `/tmp`）。
-3. **测试框架**：使用 Node v22.12.0 内置 `node:test`（配合 `node --experimental-strip-types` 运行 TS 测试），测试文件放 `tests/contract/`（`.test.ts` 或 `.mjs`，若用 `.ts` 注意导入显式 `.ts` 扩展名与 `erasableSyntaxOnly`）。`TEST-CON-001` 至 `TEST-CON-009` 逐条对应真实测试与 Evidence，故障注入（超时、崩溃、乱序 epoch、重复幂等键、取消后迟到事件、Provider 切换回滚）必须有 PASS/FAIL 原始输出留档。
+3. **测试框架**：使用 Node v22.12.0 内置 `node:test`（配合 `node --experimental-strip-types` 运行 TS 测试），测试文件放 `tests/contract/`（`.test.ts` 或 `.mjs`，若用 `.ts` 注意导入显式 `.ts` 扩展名与 `erasableSyntaxOnly`）。`TEST-CON-001` 至 `TEST-CON-008`（P2 门禁；`TEST-CON-009` 属 P8）逐条对应真实测试与 Evidence，故障注入（超时、崩溃、乱序 epoch、重复幂等键、取消后迟到事件、Provider 切换回滚）必须有 PASS/FAIL 原始输出留档。
 4. **工具链约束**：保持 Node 原生 type stripping 兼容（不使用 TypeScript `enum`/参数属性等不可擦除语法），`import` 带 `.ts` 后缀；每次提交前跑 `./node_modules/.bin/tsc -p . --noEmit`、契约测试与 `.venv/bin/python scripts/validate.py`。
 

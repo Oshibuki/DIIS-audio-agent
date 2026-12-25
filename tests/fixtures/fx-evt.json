@@ -1,0 +1,11 @@
+{
+  "fixture_id": "FX-EVT",
+  "kind": "synthetic-event-sequence",
+  "description": "重复、乱序、旧 epoch 事件序列夹具，可入库。",
+  "contains_human_voice": false,
+  "sequences": [
+    { "name": "duplicate_event_id", "event_ids": ["e1", "e1", "e1"], "expected_side_effects": 1 },
+    { "name": "stale_epoch", "current_epoch": 2, "event_epochs": [1, 2, 0, 2], "expected_accepted": 2 },
+    { "name": "unknown_event_type", "types": ["turn.started", "future.unknown"], "expected_unknown_count": 1 }
+  ]
+}

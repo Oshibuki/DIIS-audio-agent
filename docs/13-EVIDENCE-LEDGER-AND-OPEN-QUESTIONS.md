@@ -21,6 +21,15 @@
 | EV-P0-006 | P0 | 项目基线与前后 git 一致性 | E4（git 实测） | DIIS 基线 `35f6afa`（未 push）、Chotu `2d7fea6` porcelain 前后逐字节一致、LtVox `811d669`、权重 SHA-256 清单 | [项目基线报告](../evidence/p0/06-PROJECT-BASELINE.md) |
 | EV-P0-007 | P0 | 用户授权 Genshin 中文训练语料只读盘点 | E4（目标机只读） | 用户授权可用于训练；193,353 对 wav+lab（约 91.0 GiB，48kHz 为主/约 1% 立体声），抽样 8.7% 含脚本占位符，商业版权仅限本机非商业研究 | [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md) |
 | EV-CON-003 | P1 | P1 文档审查与工具链自检（无独立 Test ID） | E3（自检）+ 文档审查 | TS 类型与 5 个 JSON Schema 零改动冻结，tsc/CMake/validate.py 自检通过；P1 已人工批准通过 | [EV-CON-003](../evidence/contracts/EV-CON-003.md) |
+| EV-CON-004 | P2 | TEST-CON-001 Provider Interface 一致性 | E3（自动化测试） | 五类正式 Mock 方法与事件符合契约，tsc 0 错误 | [EV-CON-004](../evidence/contracts/EV-CON-004.md) |
+| EV-CON-005 | P2 | TEST-CON-002 Event Envelope | E3（自动化测试） | 合法信封通过、每个必填字段缺失被拒、未知类型计数、UDS 帧与 `schema_revision=1` 握手 | [EV-CON-005](../evidence/contracts/EV-CON-005.md) |
+| EV-CON-006 | P2 | TEST-CON-003 Idempotency | E3（自动化测试） | 重复投递同 event_id 100 次副作用=1；重复 create/settle 幂等 | [EV-CON-006](../evidence/contracts/EV-CON-006.md) |
+| EV-CON-007 | P2 | TEST-CON-004 Generation 隔离 | E3（自动化测试） | 旧 generation 帧与反向代次证据拒绝，旧数据接受数=0 | [EV-CON-007](../evidence/contracts/EV-CON-007.md) |
+| EV-CON-008 | P2 | TEST-CON-005 Epoch fencing | E3（自动化测试） | 旧 epoch 事件丢弃并计数，状态变化=0；迟到旧代事件隔离 | [EV-CON-008](../evidence/contracts/EV-CON-008.md) |
+| EV-CON-009 | P2 | TEST-CON-006 Session Lifecycle | E3（自动化测试） | 11 张状态机表 + Barge-in 强制规则 = 12 类内核，表覆盖 100% | [EV-CON-009](../evidence/contracts/EV-CON-009.md) |
+| EV-CON-010 | P2 | TEST-CON-007 Cancellation | E3（自动化测试） | ASR/TTS/Realtime cancel 后零后续事件且幂等 | [EV-CON-010](../evidence/contracts/EV-CON-010.md) |
+| EV-CON-011 | P2 | TEST-CON-008 Capability Negotiation | E3（自动化测试） | Registry.match 只认显式 yes，unknown 不匹配，禁静默上云 | [EV-CON-011](../evidence/contracts/EV-CON-011.md) |
+| EV-CON-012 | P2 | Mock 故障注入、配置路径与 IPC 补充单测 | E3（自动化测试） | 统一 FaultInjectionConfig 十类故障、可移植路径解析器、UDS 帧与握手单测 24/24 PASS | [EV-CON-012](../evidence/contracts/EV-CON-012.md) |
 
 ## Open Questions
 
