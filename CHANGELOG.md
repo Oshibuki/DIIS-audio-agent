@@ -8,3 +8,7 @@
 
 - 首版文档包：需求、架构、接口、Schema、状态机、ADR 001–009、验收规范、P0–P13 生命周期、Prompt、Mock 示例与校验脚本。
 - 无产品实现，无目标设备或真实 API 测试。
+- 设计评审（grill-with-docs Round 1）：新增根目录 `GLOSSARY.md`、ADR-010（目标平台与本地优先）、ADR-011（C++20 audio-worker 与 Chotu 外部适配）、ADR-012（P4/P5 可并行的阶段门禁）；ADR-006/008/009 转 Accepted；更新 Open Questions 进展与交接说明。
+- 文档工具链治理：`generate.py` 移入 `scripts/bootstrap/` 并加防误跑保护（其产物已导入于 `4b4d514`，重跑会覆盖全部初始状态）；`finalize.py` 收窄扫描范围；`validate.py` 豁免非文档包 Markdown；新增 `.venv`（jsonschema/referencing）使 `validate.py` 恢复可执行。
+- 设计评审 Round 2/3：新增 ADR-013（回环 Web + CLI 非语音停止/审批入口，关闭 OQ-14）、ADR-014（默认 LLM 接本地 Magpie 网关，`location: "cloud"`，模型由用户手动指定、不预设默认值，弃用 Lemonade）、ADR-015（修订 `TEST-SEC-002` 为「默认无音频外发+白名单上游」与「离线 profile 公网连接=0」双判据，同步更新 `docs/11` 与 `tests/acceptance-test-matrix.md`）。`GLOSSARY.md` 补「非语音确认」术语。
+- 设计评审 Round 4（收尾）：新增 ADR-016（通用 ACP v1 Adapter + 可移植 Agent Profile，关闭 OQ-09；启动路径用相对路径/`~` 变量/`search_path` 解析，不硬编码用户名；权限只回 `allow_once`/`reject_once`；`model` 无代码默认值），同步更新 `docs/08`、`docs/10` P11 WBS 与总览并行图、`lifecycle/P11/00`、`prompts/PHASE-11-AGENT-GATEWAY.md`。新增总体路线文档 `docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md`（开发路线与行动纲要）并修正 ADR-010 旧 Lemonade/CLI 描述。

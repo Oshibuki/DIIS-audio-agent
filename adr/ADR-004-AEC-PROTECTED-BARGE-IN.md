@@ -6,7 +6,7 @@
 
 ## 状态
 
-Accepted（规则由需求强制）；AEC 实现选型 Proposed（日期 2026-12-25）
+Accepted（规则由需求强制）；AEC 实现选型 Proposed（OQ-07：系统 WebRTC APM 运行库已存在但无 dev 头文件，PipeWire libpipewire-module-echo-cancel.so 已内置；P6 双方案 POC 裁决，禁止擅自 sudo 安装 dev 包）（日期 2026-12-25）
 
 ## 背景
 

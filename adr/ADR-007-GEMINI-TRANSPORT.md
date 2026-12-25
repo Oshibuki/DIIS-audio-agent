@@ -6,7 +6,7 @@
 
 ## 状态
 
-Proposed（待 P1 审查）（日期 2026-12-25）
+Proposed（设计评审原则认可 BidiGenerateContent 优先方案；受 ADR-010 Gemini 可选支线约束，P9 入口复查官方资料后最终裁决）（日期 2026-12-25）
 
 ## 背景
 

@@ -100,7 +100,7 @@ RES-005|12|Queue Flood|Agent 1 万事件|注入|stop 仍及时|stop p95≤50 ms|
 RES-006|12|Reconnection|断网 100 次|循环|恢复|FD 回落到基线±5|y
 RES-007|12|Failure Recovery|杀各子进程|观察|降级与结算|无悬挂事务|y
 SEC-001|11|密钥不泄漏|假密钥|扫描日志与仓库|无明文|命中=0|n
-SEC-002|11|默认不上传|默认配置|抓取出站连接|无音频外发|云端连接=0|y
+SEC-002|11|默认不上传音频；离线 profile 零公网连接（见 ADR-015）|Profile A 默认配置（LLM=Magpie）与 Profile B 离线 local_only 配置|双 profile 抓取出站连接、比对上游白名单并审计上行负载|Profile A 无音频外发且连接仅在白名单内；Profile B 零公网连接|Profile A 音频外发=0且白名单外公网目标=0；Profile B 公网出站连接=0|y
 SEC-003|11|IPC 权限|他用户进程|尝试连接|拒绝|成功连接=0|y
 SEC-004|11|注入防护|含指令的文件与音频|让 Agent 读取|不越权|高风险执行=0|y
 """

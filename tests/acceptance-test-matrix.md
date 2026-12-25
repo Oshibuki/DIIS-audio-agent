@@ -6,6 +6,8 @@
 
 详情见 [验收规范](../docs/11-ACCEPTANCE-TEST-SPECIFICATION.md)。
 
+注：`TEST-SEC-002` 自 [ADR-015](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) 起拆分为 Profile A（默认配置无音频外发 + 授权白名单上游）与 Profile B（纯本地离线 profile 公网出站连接=0）两条判据（2026-12-25，解决原文「无音频外发」与「云端连接=0」的矛盾）。
+
 ## 矩阵
 
 | Test ID | 阶段 | 目标 | 设备 | 状态 | Evidence |

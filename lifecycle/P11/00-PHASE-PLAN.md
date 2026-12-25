@@ -24,16 +24,16 @@
 
 ## 任务
 
-- [ ] 先 Mock
-- [ ] Claude Code Adapter
-- [ ] Codex Adapter
-- [ ] 权限与审批
+- [ ] Mock Agent（对应原 P11.1）
+- [ ] 通用 ACP AgentBackend（ACP v1 stdio 客户端，对应原 P11.2/P11.3 协议实现）
+- [ ] 预置 Profile 集（Codex `codex-acp`、Claude Code `claude-agent-acp`、CodeBuddy 与扩展模板，见 ADR-016）
+- [ ] 权限与非语音审批（ADR-013）
 
 ## 交付物
 
 - [ ] Mock Agent
-- [ ] Claude Code Adapter
-- [ ] Codex Adapter
+- [ ] 通用 ACP Adapter
+- [ ] 预置 Agent Profile 集与配置模板
 - [ ] Permission System
 - [ ] Task Lifecycle
 - [ ] Agent Integration Report

@@ -4,13 +4,18 @@
 
 **目录**：[总览](#总览) · [P0 项目基线与只读调查](#p0-项目基线与只读调查) · [P1 架构和接口冻结](#p1-架构和接口冻结) · [P2 Contract 与 Mock](#p2-contract-与-mock) · [P3 Linux Audio POC](#p3-linux-audio-poc) · [P4 ASR Provider](#p4-asr-provider) · [P5 TTS Provider](#p5-tts-provider) · [P6 AEC 与 Barge-in](#p6-aec-与-barge-in) · [P7 Playback 与 Delivery](#p7-playback-与-delivery) · [P8 Conversation Orchestrator](#p8-conversation-orchestrator) · [P9 Gemini Live Adapter](#p9-gemini-live-adapter) · [P10 Provider Switching](#p10-provider-switching) · [P11 Agent Gateway](#p11-agent-gateway) · [P12 性能和稳定性](#p12-性能和稳定性) · [P13 发布验收](#p13-发布验收)
 
-阶段严格串行门禁；前置未通过不得进入后续阶段（例外须书面批准并记入偏差）。当前所有阶段状态：**未开始**。
+阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前所有阶段状态：**未开始**。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
+
+设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
 ## 总览
 
 ```mermaid
 flowchart LR
-  P0 --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9 --> P10 --> P11 --> P12 --> P13
+  P0 --> P1 --> P2 --> P3
+  P3 --> P4 --> P6
+  P3 --> P5 --> P6
+  P6 --> P7 --> P8 --> P9 --> P10 --> P11 --> P12 --> P13
 ```
 
 | 阶段 | 名称 | 依赖 | 状态 |
@@ -213,8 +218,8 @@ flowchart LR
 | Goal | 受控的后台 Agent |
 | Inputs | docs/08 |
 | Dependencies | P10 |
-| Tasks (WBS) | P11.1 先 Mock；P11.2 Claude Code Adapter；P11.3 Codex Adapter；P11.4 权限与审批 |
-| Deliverables | Mock Agent；Claude Code Adapter；Codex Adapter；Permission System；Task Lifecycle；Agent Integration Report |
+| Tasks (WBS) | P11.1 Mock Agent；P11.2 通用 ACP AgentBackend（ACP v1 stdio 客户端）；P11.3 预置 Profile 集（Codex `codex-acp`、Claude Code `claude-agent-acp`、CodeBuddy 及扩展模板）；P11.4 权限与非语音审批 |
+| Deliverables | Mock Agent；通用 ACP Adapter；预置 Agent Profile 集与配置模板；Permission System；Task Lifecycle；Agent Integration Report |
 | Risks | 提示注入；越权 |
 | Acceptance Criteria | TEST-AGT-001..009 与 TEST-SEC-001..004 PASS |
 | Automated Tests | 沙箱集成测试 |

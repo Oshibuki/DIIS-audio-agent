@@ -19,6 +19,13 @@
 | [adr/ADR-007-GEMINI-TRANSPORT.md](../adr/ADR-007-GEMINI-TRANSPORT.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-008-PROCESS-AND-IPC.md](../adr/ADR-008-PROCESS-AND-IPC.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-009-ROADMAP-GAPS.md](../adr/ADR-009-ROADMAP-GAPS.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-012-PHASE-GATE-PARALLELISM.md](../adr/ADR-012-PHASE-GATE-PARALLELISM.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md](../adr/ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -36,6 +43,7 @@
 | [docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md](../docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/14-CODING-AGENT-HANDOFF.md](../docs/14-CODING-AGENT-HANDOFF.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](../docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [evidence/README.md](../evidence/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |

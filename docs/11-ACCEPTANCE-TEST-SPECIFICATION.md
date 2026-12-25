@@ -1251,12 +1251,12 @@
 
 | 项 | 内容 |
 |---|---|
-| 目标 | 默认不上传 |
-| 前置条件 | 默认配置 |
+| 目标 | 默认不上传音频；离线 profile 零公网连接（口径修订见 ADR-015） |
+| 前置条件 | 分别准备 Profile A（默认 Route A 配置，LLM=Magpie，`allow_cloud_audio: false`）与 Profile B（显式 `offline_local_only` profile，`allow_cloud_upload: false`、`allow_cloud_audio: false`，LLM 指向本地回环服务或 Mock） |
 | 环境 | 目标设备（P11） |
-| 操作步骤 | 抓取出站连接 |
-| 预期结果 | 无音频外发 |
-| 量化通过条件 | 云端连接=0 |
+| 操作步骤 | 两个 profile 各跑一轮固定中文对话与 TTS 播放；抓取 DIIS、模型服务子进程及 Magpie 的出站连接快照与上行负载；比对授权上游白名单并审计负载中是否含音频帧特征 |
+| 预期结果 | Profile A 无任何音频外发，云端/公网连接仅指向已授权白名单上游；Profile B 无公网出站连接，调用云端 Provider 被拒绝或要求显式授权 |
+| 量化通过条件 | Profile A：音频外发样本=0、白名单外公网目标=0；Profile B：公网出站连接=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED |

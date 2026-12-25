@@ -18,7 +18,11 @@
 
 ## 需要人决定
 
-语言与仓库布局；audio-worker 实现语言；是否启用云端 Provider；Chotu 接入方式；Proposed ADR 的接受或否决。见 [Open Questions](13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)。
+已定（见 ADR-010 至 ADR-015）：目标设备为本机 7840HS（物理 HDA 为测试源/汇）；本地优先 Route A，Gemini Live 为允许 BLOCKED 的可选支线；`voice-runtime` TS/Node 22+（`src/` 布局）+ `audio-worker` C++20（`native/` 布局），测试用 Node 内置 `node:test`；Chotu 外部独立 TTS 服务适配；P4/P5 可并行；非语音停止/审批用回环 Web + CLI（ADR-013）；LLM 走本地 Magpie 网关（`location: "cloud"`，`model` 无默认值须手动指定，ADR-014），`TEST-SEC-002` 双 profile 口径（ADR-015）；测试素材复用本机 Common Voice 语料、插话/回放在真机实录；进程内 WebRTC APM 为 P6 首选倾向（安装 dev 包前单独报批）。
+
+Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)）：通用 ACP v1 Adapter 为主力 + 可移植 Agent Profile（相对路径/`~` 与 `${HOME}` 变量/`search_path` 裸名解析，禁硬编码用户名绝对路径），Codex 走 `codex-acp`、Claude Code 走 `claude-agent-acp`（P11 入口报批安装）、CodeBuddy 走 `codebuddy --acp`，权限只回 once 并走 ADR-013 非语音审批。
+
+仍待办或需届时批准/指定：P8/P10 由用户手动指定 Magpie `model` 并提供所需凭证引用；P6 若需安装系统 dev 包或改 PipeWire 配置须单独批准；P11 `claude-agent-acp` npm 包安装批准；ADR-007 在 P9 入口终裁；USB 声卡硬件（影响 `TEST-AUD-004`）；模型权重下载批准（若 P0 盘点确认本地缺失）。总体开发顺序与行动步骤见 [开发路线与行动纲要](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。见 [Open Questions](13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)。
 
 ## 验证本文档包
 
