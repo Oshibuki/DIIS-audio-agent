@@ -1,6 +1,6 @@
 # P4 ASR Provider — Deviations And Decisions
 
-> 文档版本 0.3.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
 
@@ -28,3 +28,4 @@
 | DEC-P4-004 | 不下载 14M Zipformer zh 基线权重，报告如实注明未复现 kit ADR-0002 的 13.57%/32.11% | 架构验证不需该权重，且下载须单独报批 | 不新增 ADR | 项目负责人（2026-12-25 裁决） |
 | DEC-P4-005 | 第二对比候选选 Paraformer-zh int8（非流式），流式指标如实标 `N/A (non-streaming)` | 本机现成、与 sherpa-onnx 同栈同 ORT，避免新下载与依赖分叉 | 不新增 ADR | 项目负责人（2026-12-25 裁决） |
 | DEC-P4-006 | 归一化、CER、首字延迟与首字保留率口径冻结在 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)，不单独立 ADR | 度量口径属可迭代规范，随实测演进；但一旦用于出数须先冻结 | 不新增 ADR | 项目负责人（2026-12-25 同意） |
+| DEC-P4-007 | 引擎崩溃重连只作为行为断言补充（EV-ASR-006-RECOVERY），不冒充 `docs/11` Test ID | `docs/11` 没有对应的崩溃恢复 TEST；如实记录能力边界，避免把补充断言算作验收 PASS | 不新增 ADR | 项目负责人（2026-12-25 审查口径） |

@@ -1,6 +1,6 @@
 # P4 ASR Provider — Implementation Log
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -12,16 +12,22 @@
 | 阶段编号 | P4 |
 | 创建日期 | 2026-12-25 |
 | 最后更新时间 | 2026-12-25 |
-| 执行者 | 未指派 |
+| 执行者 | OpenHands AI（P4 ASR Provider 实施执行者） |
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | N/A |
+| 相关 Commit | 0f837cc, ab839a5, 4e09fb3, d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08 |
 
 ## 记录
 
-本阶段尚未开始。
+P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐）待做。泳道 B 的 V6 已完成（EV-ASR-002，E4）；V7–V10 待目标机。泳道 C 的 V11 未开始。
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A |
+| 2026-12-25 | V0 帧环共享模块 | `native/common/frame_ring/`、`native/audio-worker/` | 预重构，供 audio-worker 与 ASR 复用 | audio-worker 全绿 | 0f837cc |
+| 2026-12-25 | V4 评测与证据工具链 | `scripts/acceptance/`、`schemas/asr/`、`tests/python/` | 冻结归一化/CER/延迟/清单口径 | E4 运行手册与工具就绪 | ab839a5 |
+| 2026-12-25 | V6 目标机 sherpa 自检 | `native/services/asr/selfcheck/`、`evidence/asr/EV-ASR-002.md` | 前置证伪 RK-14（头文件/ORT 混链） | 单一 sherpa 1.13.8 + ORT 1.28.2，独立自检输出非空文本 | 4e09fb3 |
+| 2026-12-25 | V1 最小端到端链路（假引擎） | `native/services/asr/`、`src/asr/`、`tests/contract/` | 打通 UDS + memfd、48k→16k、partial→final | `demo:asr` 可用；契约套件首次对真实客户端通过 | d7a35d9, 70df081, 70b0583 |
+| 2026-12-25 | V2 会话生命周期 | `src/asr/`、`native/services/asr/session.cpp`、`tests/contract/` | prime/claim/release/reset/close、epoch/generation、背压 | `TEST-ASR-005/007/008` E3 PASS | d383b16..0d9b7cf |
+| 2026-12-25 | V3 异常路径 | `src/asr/`、`native/services/asr/`、`tests/contract/` | finalize 超时与引擎崩溃单次重连 | `TEST-ASR-006` E3 PASS；崩溃恢复行为断言补充 | e415057, 2e21cff |
+| 2026-12-25 | 文档同步 | `docs/00`、`traceability/`、`docs/13`、`docs/18`、`evidence/asr/` | 索引、追踪矩阵、证据计数与验收措辞对齐 | `validate.py` TOTAL_FAIL 0 | 0709c08 |
