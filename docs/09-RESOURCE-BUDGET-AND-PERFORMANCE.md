@@ -20,7 +20,7 @@
 
 ## 单独统计
 
-ASR 服务、TTS 服务、LLM 服务、Gemini Live 客户端（若独立进程）、Agent 子进程、Audio Worker。模型服务不计入 350 MB。
+单独统计清单：独立 `diis-asr-service` 进程（sherpa+ORT 与模型权重）、独立 `diis-tts-ltvox-service` 进程（LtVox 模型 blob）、本地回环 LLM 服务（若用户自行配置；默认 Magpie 上游推理在远端云端，本机 Magpie 网关进程本身属外部进程另列观测）、Gemini Live 网络客户端（若独立进程）、ACP Agent 子进程组（`codex-acp`/`claude-agent-acp`/`codebuddy` 及其子进程）。**注意修正**：`audio-worker` 已纳入上方 350 MB PSS 合计（ADR-006），不再重复列入「不计入」清单；模型服务进程与 Agent 子进程**不计入 350 MB**，但必须纳入下方整机准入水位与单项 RSS 报告。
 
 ## 测量方法
 
@@ -50,7 +50,9 @@ ASR 服务、TTS 服务、LLM 服务、Gemini Live 客户端（若独立进程�
 
 ## 过载保护
 
-水位 300 MB：拒绝新 Agent 任务、降日志级别；350 MB：拒绝新会话并告警。音频与 stop 路径优先级最高。
+进程合计 PSS 水位（ADR-006 口径）：`voice-runtime + audio-worker` 合计 PSS 达 300 MB 时拒绝新 Agent 任务并降日志级别；达 350 MB 时拒绝新会话并告警。
+
+整机内存准入水位（P1 新增，应对 P0 实测 RK-12）：P0 实测本机标称 16 GB 内存扣除 780M 核显约 3 GiB 预分配后 Linux `MemTotal` 仅约 **12.45 GiB**，采集快照 `MemAvailable` 约 **5.63 GiB**、`Swap` 16 GiB 已用约 **2.1 GiB**。因此 Resource Guard 在启动独立模型服务或 ACP Agent 子进程前还须读取 `/proc/meminfo` 的 `MemAvailable`：当 `MemAvailable < 1.5 GiB`（初值，P12 实测校准）时拒绝拉起新的重型模型进程或并发 Agent 会话并返回 `OVERLOADED`，优先保护既有音频采集与 stop 路径不触发换页抖动。音频与 stop 路径永远优先级最高。
 
 ## 时延测量
 

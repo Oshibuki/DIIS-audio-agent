@@ -27,7 +27,7 @@ stateDiagram-v2
 | Timeout | open 5 s |
 | Retry | 退避 0.5→8 s，最多 6 次 |
 | Cancel | close 任意状态可达 |
-| Failure Recovery | 设备重现后新 generation；旧帧拒绝 |
+| Failure Recovery | 设备重现后新 generation；旧帧拒绝。P1 审查补充：PipeWire 节点重现事件（registry/global add 或目标 `node.name` 恢复）到达时**立即触发重连尝试**，退避计时器仅作无事件轮询兜底——确保 ADR-017 Profile V 缺席 ≥2 s 后的恢复延迟稳定 ≤5 s |
 | Test Cases | TEST-AUD-001, TEST-AUD-004, TEST-AUD-005 |
 
 ## ASR Session
@@ -122,8 +122,8 @@ stateDiagram-v2
 | 显式非法转换 | CANCELLED→GENERATING；已 SUBMITTED 段接受 revision |
 | Timeout | 首包 3 s；块间 2 s |
 | Retry | 仅未提交任何音频的段可重试 |
-| Cancel | cancel 后丢弃迟到块 |
-| Failure Recovery | 切备用 TTS 从下一段开始 |
+| Cancel | session 级 `cancel()` 返回后进入终止态并**零后续 `TtsEvent`**（幂等）；段内取消后已吐出的 PCM 块不回滚声称未播，由 Playback/Ledger 按已提交/已播放前沿结算 |
+| Failure Recovery | 切备用 TTS 从下一段开始。P1 审查补充（LtVox）：`ch8_say_utf8` 的 `-15`（Sink 非零返回）必须结合内部取消标志区分映射——DIIS 主动取消映射为进入 `CANCELLED` 且不额外发错误事件；非取消态的 `-15`（真实 Sink 故障）与 `-14`（模型无效）等映射为 `error` 事件进入 `FAILED`，重试仅限未向播放层提交任何音频的段 |
 | Test Cases | TEST-TTS-001, TEST-TTS-003, TEST-TTS-005 |
 
 ## Playback

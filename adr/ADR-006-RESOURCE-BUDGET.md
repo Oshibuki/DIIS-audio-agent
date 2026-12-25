@@ -6,7 +6,7 @@
 
 ## 状态
 
-Accepted（设计评审通过，P1 基线复核；PSS 合计口径按保守解释）（日期 2026-12-25）
+Accepted（设计评审通过；P1 基线复核通过：维持 voice-runtime + audio-worker PSS 合计 ≤350 MB，模型与 Agent 进程另计，另叠加整机 MemAvailable 准入水位见 docs/09）（日期 2026-12-25）
 
 ## 背景
 

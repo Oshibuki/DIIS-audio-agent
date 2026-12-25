@@ -381,7 +381,7 @@ flowchart LR
 | 阶段 | Issue 编号 | 链接 | 状态 |
 |---|---|---|---|
 | P00 | #1 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/1](https://github.com/Oshibuki/DIIS-audio-agent/issues/1) | 已批准通过（2026-12-25 人工签字；本地 commit 后关闭，未 push） |
-| P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | OPEN（进行中：P1 架构与接口冻结文档审查） |
+| P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | OPEN（未开始） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | OPEN（未开始） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | OPEN（可与 P5 并行，Blocked by #4） |

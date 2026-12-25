@@ -45,6 +45,7 @@
 | [docs/14-CODING-AGENT-HANDOFF.md](../docs/14-CODING-AGENT-HANDOFF.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](../docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/17-COMPATIBILITY-POLICY.md](../docs/17-COMPATIBILITY-POLICY.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [evidence/README.md](../evidence/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |
@@ -52,6 +53,7 @@
 | [evidence/audio/README.md](../evidence/audio/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-001.md](../evidence/contracts/EV-CON-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-002.md](../evidence/contracts/EV-CON-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-003.md](../evidence/contracts/EV-CON-003.md) | P0 起 | 执行者 | Draft |
 | [evidence/environment/EV-ENV-001.md](../evidence/environment/EV-ENV-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/gemini-live/README.md](../evidence/gemini-live/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/p0/01-ENVIRONMENT-REPORT.md](../evidence/p0/01-ENVIRONMENT-REPORT.md) | P0 起 | 执行者 | Draft |

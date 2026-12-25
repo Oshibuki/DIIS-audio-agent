@@ -51,6 +51,7 @@
 - [14-CODING-AGENT-HANDOFF.md](14-CODING-AGENT-HANDOFF.md)
 - [15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)
 - [16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)
+- [17-COMPATIBILITY-POLICY.md](17-COMPATIBILITY-POLICY.md)
 
 ### evidence
 
@@ -76,6 +77,7 @@
 
 - [EV-CON-001.md](../evidence/contracts/EV-CON-001.md)
 - [EV-CON-002.md](../evidence/contracts/EV-CON-002.md)
+- [EV-CON-003.md](../evidence/contracts/EV-CON-003.md)
 
 ### evidence/environment
 

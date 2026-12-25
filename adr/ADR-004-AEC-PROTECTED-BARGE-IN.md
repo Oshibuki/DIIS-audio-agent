@@ -6,7 +6,7 @@
 
 ## 状态
 
-Accepted（规则由需求强制）；AEC 实现选型 Proposed（OQ-07：系统 WebRTC APM 运行库已存在但无 dev 头文件，PipeWire libpipewire-module-echo-cancel.so 已内置；P6 双方案 POC 裁决，禁止擅自 sudo 安装 dev 包）（日期 2026-12-25）
+Accepted（插话保护规则 Accepted 且 P1 复核通过）；AEC 具体实现选型 Proposed —— P1 裁决为非本阶段阻塞性延期项，按原计划留 P6 双方案 POC 终裁（WebRTC APM 运行库在但缺 dev 头文件、PipeWire 内置 echo-cancel 模块，禁止擅自 sudo 安装；接口 `AECProvider` 已冻结，选型不影响 P1/P2 契约）（日期 2026-12-25）
 
 ## 背景
 
