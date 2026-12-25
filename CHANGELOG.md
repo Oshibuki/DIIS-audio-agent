@@ -6,7 +6,7 @@
 
 ## 0.3.0-draft（2026-12-25）
 
-- P4-V1（#45）：新增 `native/services/asr/` 的 `diis-asr-service`（`IAsrEngine` + `FakeAsrEngine`）、48 kHz/2ch→16 kHz 单声道下混/带限 FIR 重采样、UDS 控制面与 memfd 数据面（native `SCM_RIGHTS` + Node `/proc` 附着）、`src/asr/` 的 `ASRProvider`/`ASRSession` 客户端与 Registry 条目；`DIIS_BUILD_MODEL_SERVICES` 改为真实构建开关，新增默认 OFF 的 `DIIS_BUILD_SHERPA_ASR`；新增共享契约断言（Mock 与真实客户端同一套）、`npm run demo:asr` 与 E3 证据 EV-ASR-001。
+- P4-V1（#45）：新增 `native/services/asr/` 的 `diis-asr-service`（`IAsrEngine` + `FakeAsrEngine`）、48 kHz/2ch→16 kHz 单声道下混/带限 FIR 重采样、UDS 控制面与 memfd 数据面（native `SCM_RIGHTS` + Node `/proc` 附着）、`src/asr/` 的 `ASRProvider`/`ASRSession` 客户端与 Registry 条目；`DIIS_BUILD_MODEL_SERVICES` 改为真实构建开关，新增默认 OFF 的 `DIIS_BUILD_SHERPA_ASR`；新增共享契约断言（Mock 与真实客户端同一套）、`npm run demo:asr` 与 E3 证据 EV-ASR-001。评审修正：socket 父目录强制 0700，`prime`/`release`/`reset` 在 V1 返回 `UNSUPPORTED`，`src/asr/index.ts` 提供 `registerAsrServiceProvider`。
 - 首版文档包：需求、架构、接口、Schema、状态机、ADR 001–009、验收规范、P0–P13 生命周期、Prompt、Mock 示例与校验脚本。
 - 无产品实现，无目标设备或真实 API 测试。
 - 设计评审（grill-with-docs Round 1）：新增根目录 `GLOSSARY.md`、ADR-010（目标平台与本地优先）、ADR-011（C++20 audio-worker 与 Chotu 外部适配）、ADR-012（P4/P5 可并行的阶段门禁）；ADR-006/008/009 转 Accepted；更新 Open Questions 进展与交接说明。

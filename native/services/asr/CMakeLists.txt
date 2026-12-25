@@ -9,11 +9,13 @@ if(DIIS_BUILD_SHERPA_ASR)
 endif()
 
 add_library(diis_asr_core STATIC
+  connection.cpp
   fake_engine.cpp
   resampler.cpp
   ring_layout.cpp
-  session.cpp
   service.cpp
+  service_wire.cpp
+  session.cpp
 )
 target_include_directories(diis_asr_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(diis_asr_core PUBLIC diis_ipc diis_audio_core)

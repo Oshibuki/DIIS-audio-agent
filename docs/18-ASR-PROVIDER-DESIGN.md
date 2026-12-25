@@ -8,7 +8,7 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
-P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset` 的完整语义、finalize 超时兜底与引擎崩溃恢复分别属于 V2/V3，本切片只保留协议应答与状态迁移占位。沙箱只产 E3；E4 仍须目标设备。
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset` 的完整语义、finalize 超时兜底与引擎崩溃恢复分别属于 V2/V3。V1 对 `asr.prime` / `asr.release` / `asr.reset` 明确返回 `UNSUPPORTED`，不保留“看起来可用”的空实现。沙箱只产 E3；E4 仍须目标设备。
 
 ## 进程与拓扑
 
@@ -36,7 +36,9 @@ flowchart LR
 ```
 
 - `audio-worker` 对 ASR 完全无感知，只产出 48 kHz 帧；`voice-runtime` 持有 ASR 连接（ADR-019 决策 2）。
-- ASR 服务是独立 OS 进程，崩溃或重启不影响音频链路；`src/asr/` 客户端负责重建会话并用预滚缓冲 `prime`。
+- ASR 服务是独立 OS 进程，崩溃或重启不影响音频链路；`src/asr/` 客户端负责重建会话并用预滚缓冲 `prime`（V2）。
+- UDS socket 权限 `0700`；父目录必须同为 `0700`。服务启动时 `stat` 校验父目录，不满足即拒绝启动，避免 socket 落在他人可遍历目录。
+- `src/asr/index.ts` 导出 `registerAsrServiceProvider(registry, options)`，生产 composition root 用它把真实 provider 注册进 Registry；测试与生产共用同一条注册路径。
 
 ## 控制面协议
 
@@ -46,12 +48,12 @@ flowchart LR
 |---|---|---|
 | `asr.open` | `session_id`、`epoch`、`language` | `opened`（回显 `session_id`、`epoch`） |
 | `asr.ring` | `capacity`、`ring_bytes`、`has_fd`、`source_id`、`generation`、`sample_rate`、`channels`；`has_fd=true` 时 fd 随后经单独 `SCM_RIGHTS` 消息传递 | `ring_ok`（`ring_bytes`、`capacity`、`ring_pid`/`ring_fd` 或 0、完整 ring 布局） |
-| `asr.prime` | `frames`、`start_sample`、`end_sample`（V1 仅应答，无预滚） | `primed`（`preroll_frames: 0`） |
+| `asr.prime` | `frames`、`start_sample`、`end_sample` | V1 返回 `asr.rejected` / `UNSUPPORTED`；预滚属 V2 |
 | `asr.claim` | `utterance_id` | `claimed` |
-| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 的 `backpressure` 与 `STALE_EPOCH` 拒绝路径为 V3 占位 |
+| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 另以 `STALE_EPOCH` / `INVALID_ARGUMENT` 拒绝，背压属 V3 |
 | `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
-| `asr.release` | `utterance_id` | `released`（V1 仅状态迁移） |
-| `asr.reset` | — | `reset`（V1 仅状态迁移） |
+| `asr.release` | `utterance_id` | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
+| `asr.reset` | — | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
 | `asr.close` | — | `closed`，随后服务端关闭连接 |
 | `asr.stats` | — | 诊断计数（见「诊断指标」） |
 
@@ -97,7 +99,7 @@ class IAsrEngine {
 | FINALIZING | `finalize` | `final`→IDLE、超时→IDLE（丢弃 utterance + `error`） |
 | CLOSED | `close`/`cancel` | — |
 
-未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。P4-V1 的 `prime` 只做状态迁移；保留最近 2 s（200 帧 @10 ms）预滚缓冲属于 V2（`TEST-ASR-004`）。
+未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。P4-V1 不提供 `prime` 预滚，协议返回 `UNSUPPORTED`；`PRIMED` 迁移与最近 2 s（200 帧 @10 ms）预滚缓冲属于 V2（`TEST-ASR-004`）。
 
 ## 事件映射与身份
 
@@ -122,7 +124,7 @@ class IAsrEngine {
 | `timestamps` | `yes` | `SampleRange` 由会话层维护 |
 | `revision` | `yes` | partial revision 单调 |
 | `cancellation` | `yes` | `close`/`cancel` 后零后续事件 |
-| `session_resume` | `no` | P4 不实现跨进程断点续识别；重连靠 `prime` 预滚 |
+| `session_resume` | `no` | P4 不实现跨进程断点续识别；重连靠 V2 的 `prime` 预滚 |
 | `tool_calling` / `barge_in_signal` / `text_audio_alignment` | `no` | ASR 不适用 |
 | `languages` | `["zh-CN","en"]` | 本地 `bilingual-zh-en-int8` 权重语言覆盖 |
 | `input_formats` | PCM16K、48 kHz/2ch S16LE | 契约输入为 PCM16K；48 kHz 采集帧在服务入口归一化 |
@@ -133,13 +135,13 @@ class IAsrEngine {
 ## 错误、超时与恢复
 
 - `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、产出 `error`、要求复述；不产生迟到 `final`。
-- 背压：ring 满或引擎未取走结果时 `push` 返回 `backpressure`，由客户端丢弃最旧帧并置 `discontinuity`，不阻塞采集线程。
-- 引擎崩溃：服务进程退出，客户端按退避重连一次，用预滚缓冲 `prime` 后重新 `claim`；连续两次失败进入 `FAILED` 并如实报错。
+- 背压：ring 满或引擎未取走结果时 `push` 返回 `backpressure`，由客户端丢弃最旧帧并置 `discontinuity`，不阻塞采集线程（V3）。
+- 引擎崩溃：服务进程退出，客户端按退避重连一次，用预滚缓冲 `prime` 后重新 `claim`；连续两次失败进入 `FAILED` 并如实报错（V3）。
 - `close`/`cancel` 幂等：返回后不得再产出任何事件。
 
 ## 诊断指标
 
-`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`backpressure_count`、`ring_overflows`、`resample_ratio`、`engine_restarts`。E4 证据原样收录这些计数，不修饰。
+`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`ring_overflows`、`resample_ratio`、`engine_restarts`、`ignored_events`、`state`。V1 不含 `backpressure_count`，背压计数随 V3 背压路径一起加入。E4 证据原样收录这些计数，不修饰。
 
 ## 资源与配置
 

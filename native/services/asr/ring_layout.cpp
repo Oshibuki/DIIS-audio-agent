@@ -1,19 +1,14 @@
 #include "ring_layout.h"
 
 #include <cstddef>
+#include <type_traits>
 
 #include "frame_ring.h"
 
 namespace diis::asr {
 
-namespace {
-
-template <typename T, typename F>
-std::size_t member_offset(F T::*member) {
-  return reinterpret_cast<std::size_t>(&(reinterpret_cast<T*>(0)->*member));
-}
-
-}  // namespace
+static_assert(std::is_standard_layout_v<diis::audio::FrameSlot>);
+static_assert(std::is_standard_layout_v<diis::audio::FrameHeader>);
 
 RingLayout current_ring_layout() {
   using diis::audio::FrameHeader;
@@ -23,22 +18,32 @@ RingLayout current_ring_layout() {
   RingLayout layout{};
   layout.ctrl_size = sizeof(RingControl);
   layout.slot_bytes = sizeof(FrameSlot);
-  layout.seq_offset = member_offset(&FrameSlot::seq);
-  layout.generation_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::generation);
-  layout.frame_sequence_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::sequence);
-  layout.start_sample_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::start_sample);
-  layout.end_sample_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::end_sample);
+  layout.seq_offset = offsetof(diis::audio::FrameSlot, seq);
+  layout.generation_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, generation);
+  layout.frame_sequence_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, sequence);
+  layout.start_sample_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, start_sample);
+  layout.end_sample_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, end_sample);
   layout.monotonic_timestamp_ns_offset =
-      member_offset(&FrameSlot::header) + member_offset(&FrameHeader::monotonic_timestamp_ns);
-  layout.sample_rate_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::sample_rate);
-  layout.channels_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::channels);
-  layout.format_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::format);
-  layout.discontinuity_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::discontinuity);
-  layout.payload_bytes_offset = member_offset(&FrameSlot::header) + member_offset(&FrameHeader::payload_bytes);
-  layout.payload_offset = member_offset(&FrameSlot::payload);
-  layout.write_pos_offset = member_offset(&RingControl::write_pos);
-  layout.read_pos_offset = member_offset(&RingControl::read_pos);
-  layout.dropped_offset = member_offset(&RingControl::dropped);
+      offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, monotonic_timestamp_ns);
+  layout.sample_rate_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, sample_rate);
+  layout.channels_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, channels);
+  layout.format_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, format);
+  layout.discontinuity_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, discontinuity);
+  layout.payload_bytes_offset = offsetof(diis::audio::FrameSlot, header) +
+      offsetof(diis::audio::FrameHeader, payload_bytes);
+  layout.payload_offset = offsetof(diis::audio::FrameSlot, payload);
+  layout.write_pos_offset = offsetof(diis::audio::RingControl, write_pos);
+  layout.read_pos_offset = offsetof(diis::audio::RingControl, read_pos);
+  layout.dropped_offset = offsetof(diis::audio::RingControl, dropped);
   return layout;
 }
 

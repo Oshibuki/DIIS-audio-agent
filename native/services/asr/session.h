@@ -15,13 +15,13 @@ namespace diis::asr {
 
 enum class SessionState { IDLE, PRIMED, CLAIMED, FINALIZING, CLOSED };
 
-enum class PushResult { Accepted, Backpressure, Rejected, Ignored };
+enum class PushResult { Accepted, Rejected, Ignored };
 
 struct RingConfig {
   std::string source_id;
   std::uint64_t generation = 0;
-  int sample_rate = 48000;
-  int channels = 2;
+  int initial_sample_rate = 48000;
+  int initial_channels = 2;
 };
 
 struct FramePush {
@@ -56,7 +56,6 @@ struct SessionStats {
   std::uint64_t error_count = 0;
   std::uint64_t finalize_timeout_count = 0;
   std::uint64_t rejected_stale_frames = 0;
-  std::uint64_t backpressure_count = 0;
   std::uint64_t ring_overflows = 0;
   std::uint64_t engine_restarts = 0;
   int resample_ratio = 0;

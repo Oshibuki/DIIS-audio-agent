@@ -33,7 +33,7 @@ bool AsrSession::attach_ring(diis::audio::SharedRing ring, const RingConfig& con
     if (error) *error = "invalid ring mapping";
     return false;
   }
-  if (!resampler_.configure(config.sample_rate, config.channels, error)) return false;
+  if (!resampler_.configure(config.initial_sample_rate, config.initial_channels, error)) return false;
   ring_config_ = config;
   ring_ = std::move(ring);
   frames_ = std::make_unique<diis::audio::FrameRing>(ring_.region, ring_.capacity);

@@ -30,7 +30,7 @@
 | EV-CON-010 | P2 | TEST-CON-007 Cancellation | E3（自动化测试） | ASR/TTS/Realtime cancel 后零后续事件且幂等 | [EV-CON-010](../evidence/contracts/EV-CON-010.md) |
 | EV-CON-011 | P2 | TEST-CON-008 Capability Negotiation | E3（自动化测试） | Registry.match 只认显式 yes，unknown 不匹配，禁静默上云 | [EV-CON-011](../evidence/contracts/EV-CON-011.md) |
 | EV-CON-012 | P2 | Mock 故障注入、配置路径与 IPC 补充单测 | E3（自动化测试） | 统一 FaultInjectionConfig 十类故障、可移植路径解析器、UDS 帧与握手单测 24/24 PASS | [EV-CON-012](../evidence/contracts/EV-CON-012.md) |
-| EV-ASR-001 | P4 | P4-V1 最小端到端识别链路（FakeAsrEngine） | E3（进程边界 + 自动化） | 真实服务 UDS+memfd、48k/2ch→16k 单声道、partial→final、generation 范围、cancel 零事件、控制面 JSON 无 PCM；6/6 native + 30/30 contract PASS | [EV-ASR-001](../evidence/asr/EV-ASR-001.md) |
+| EV-ASR-001 | P4 | P4-V1 最小端到端识别链路（FakeAsrEngine） | E3（进程边界 + 自动化） | 真实服务 UDS+memfd、48k/2ch→16k 单声道、partial→final、generation 范围、cancel 零事件、控制面 JSON 无 PCM、socket 父目录 0700 强制、prime/release/reset 返回 UNSUPPORTED；7/7 native + 32/32 contract PASS | [EV-ASR-001](../evidence/asr/EV-ASR-001.md) |
 | EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
 | EV-AUD-006 | P3 | TEST-AUD-006 Bounded Queue | E3（自动化测试） | 采集环容量 512 有界，PSS 增量 4164 KB ≤ 5 MB | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
 | EV-AUD-005 | P3 | TEST-AUD-005 Generation 递增（E3 佐证 + E4 目标机） | E3 + E4（本机 Profile V） | Fake 10 循环 + 目标机 PipeWire 10 循环 generation 1→11、旧代接受数=0 | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |

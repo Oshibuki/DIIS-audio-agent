@@ -5,10 +5,15 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { AudioFrame, ProviderCapabilities } from "../../schemas/diis-v0.3.schema.ts";
 import { ProviderRegistryImpl } from "../../src/core/registry.ts";
+import { AsrControlConnection } from "../../src/asr/connection.ts";
+import { registerAsrServiceProvider } from "../../src/asr/index.ts";
+import { AsrControlError } from "../../src/asr/protocol.ts";
 import { AsrServiceProvider } from "../../src/asr/provider.ts";
 import { spawnAsrService, type AsrServiceProcess } from "../../src/asr/spawn.ts";
 import { asrCancellation, asrGenerationRange, asrInterfaceContract } from "./asr-conformance.ts";
@@ -88,15 +93,13 @@ const EXPECTED_CAPABILITIES: ProviderCapabilities = {
 
 test("TEST-CON-001 真实服务：握手、能力声明与 Registry 注册", async () => {
   await withService(async (service) => {
-    const provider = new AsrServiceProvider({ socketPath: service.socketPath });
+    const registry = new ProviderRegistryImpl();
+    const provider = registerAsrServiceProvider(registry, { socketPath: service.socketPath });
     assert.deepEqual(provider.capabilities(), EXPECTED_CAPABILITIES);
     assert.equal((await provider.health(new AbortController().signal)).ok, true);
 
     const socketMode = statSync(service.socketPath).mode & 0o777;
     assert.equal(socketMode, 0o700, "socket is owner-only 0700");
-
-    const registry = new ProviderRegistryImpl();
-    registry.register(provider);
     const matched = registry.match({
       kind: "asr",
       local_only: true,
@@ -106,6 +109,33 @@ test("TEST-CON-001 真实服务：握手、能力声明与 Registry 注册", asy
     assert.deepEqual(matched.map((entry) => entry.capabilities().provider_id), ["asr-local"]);
     assert.deepEqual(registry.match({ kind: "asr", need: ["session_resume"] }), []);
   });
+});
+
+test("P4-V1 范围：prime/release/reset 返回 UNSUPPORTED", async () => {
+  await withService(async (service) => {
+    const connection = await AsrControlConnection.connect(service.socketPath);
+    for (const type of ["asr.prime", "asr.release", "asr.reset"]) {
+      await assert.rejects(connection.request(type), (error: unknown) => {
+        assert.ok(error instanceof AsrControlError);
+        assert.equal(error.code, "UNSUPPORTED");
+        return true;
+      });
+    }
+    connection.close();
+  });
+});
+
+test("P4-V1 安全边界：拒绝非 0700 socket 父目录", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "diis-asr-public-"));
+  chmodSync(directory, 0o755);
+  try {
+    await assert.rejects(
+      spawnAsrService({ socketPath: join(directory, "asr.sock") }),
+      /socket parent dir must be 0700/,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("TEST-CON-001 真实服务：claim/push/finalize 产出 partial 与唯一 final", async () => {

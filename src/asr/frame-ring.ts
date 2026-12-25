@@ -22,11 +22,24 @@ export class AttachedFrameRing {
     this.capacity = capacity;
   }
 
-  static attach(ringPid: number, ringFd: number, layout: RingLayoutMessage, capacity: number): AttachedFrameRing {
+  static attach(
+    ringPid: number,
+    ringFd: number,
+    layout: RingLayoutMessage,
+    capacity: number,
+  ): AttachedFrameRing {
     // voice-runtime owns the service child; same-uid /proc/<pid>/fd is the only
     // memfd attach path available to Node (it cannot send SCM_RIGHTS).
-    const fd = fs.openSync(`/proc/${ringPid}/fd/${ringFd}`, "r+");
-    return new AttachedFrameRing(fd, layout, capacity);
+    try {
+      const fd = fs.openSync(`/proc/${ringPid}/fd/${ringFd}`, "r+");
+      return new AttachedFrameRing(fd, layout, capacity);
+    } catch (error) {
+      throw new Error(
+        `cannot attach ASR memfd via /proc/${ringPid}/fd/${ringFd}; ` +
+          "ensure the service is a child process and Yama ptrace_scope allows it: " +
+          (error as Error).message,
+      );
+    }
   }
 
   get dropped(): number {
