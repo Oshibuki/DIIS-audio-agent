@@ -84,6 +84,7 @@ P1 只冻结目录骨架、构建配置与模块职责边界，不实现产品�
 | 目录 | 阶段 | 目标二进制（拟定） | 职责与硬约束 |
 |---|---|---|---|
 | `native/common/ipc/` | P3 | 静态库 `diis_ipc`（内部） | UDS 帧、SCM_RIGHTS fd 传递、memfd SPSC ring、进程监督工具；零模型依赖 |
+| `native/common/frame_ring/` | P4 | 静态库 `diis_frame_ring`（内部） | 音频帧头与 SPSC 帧环布局（跨进程共享数据面 ABI）；零设备依赖、零模型依赖，可被 audio-worker 与模型服务共同复用 |
 | `native/audio-worker/` | P3 | 可执行文件 `diis-audio-worker` | PipeWire 采集/播放、Playback Controller（唯一写设备方）、Audio Clock、AEC Engine（P6 选型 POC，接口先行） |
 | `native/services/asr/` | P4 | 可执行文件 `diis-asr-service` | 独立 OS 进程加载单一自洽 sherpa-onnx + ONNX Runtime 组合，跑流式 Zipformer 并输出流式 partial/final；不链接第二个 ORT |
 | `native/services/tts-ltvox/` | P5 | 可执行文件 `diis-tts-ltvox-service` | **DIIS 自有桥接 TU** + 仅编译 Apache-2.0 LtVox 上游源码（pin commit `811d669b07eebcf96c9ad2b72fa022823eeef1c5`）；显式可配置 `.spk` 路径与 `realpath` 校验；每进程独占模型全局指针与 arena |

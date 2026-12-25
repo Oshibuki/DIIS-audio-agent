@@ -1,10 +1,14 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace diis::audio {
 
 enum class AudioFormat : std::uint16_t { S16LE = 0, F32LE = 1 };
+
+// Upper bound of one frame payload; the ring refuses anything larger.
+constexpr std::size_t kMaxPayloadBytes = 8192;
 
 // Descriptor carried by the control plane / data plane. PCM lives in the
 // payload, never in JSON (docs/03, ADR-008).

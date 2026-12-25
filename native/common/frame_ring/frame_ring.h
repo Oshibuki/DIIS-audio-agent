@@ -5,7 +5,6 @@
 #include <cstdint>
 
 #include "audio_frame.h"
-#include "constants.h"
 
 namespace diis::audio {
 

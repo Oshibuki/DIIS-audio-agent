@@ -1,5 +1,4 @@
 add_library(diis_audio_core STATIC
-  core/frame_ring.cpp
   core/fake_device_backend.cpp
   core/capture_pipeline.cpp
   core/shared_ring.cpp
@@ -8,6 +7,7 @@ add_library(diis_audio_core STATIC
   core/playback_controller.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
+target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
 target_compile_features(diis_audio_core PUBLIC cxx_std_20)
 
 add_executable(diis_audio_core_tests tests/core_tests.cpp)
