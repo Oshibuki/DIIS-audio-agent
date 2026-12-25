@@ -12,7 +12,8 @@ class UnixControlServer {
  public:
   ~UnixControlServer();
 
-  bool listen(const std::string& socket_path, std::string& error);
+  // Defaults to 0600 per docs/04 and docs/17; ADR-019 services may pass 0700.
+  bool listen(const std::string& socket_path, std::string& error, mode_t socket_mode = 0600);
   // Returns a connected fd only when the peer uid matches this process.
   int accept_peer(uid_t& peer_uid, gid_t& peer_gid, std::string& error);
   void close();

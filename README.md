@@ -21,6 +21,7 @@ DIIS（Device-Independent Intelligent Speech System）0.3 研发文档包。**�
 | 阶段 P0–P13 | P0、P1、P2 已通过（2026-12-25 人工签字，P1、P2 均已 commit + push）；P3 已通过（2026-12-25 人工签字并合并至 `main`，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4（ASR Provider）进行中（沙箱 E3 + 目标机 E4 分离）；P5–P13 未开始 |
 | 验收测试 | P2 `TEST-CON-001..008` 全部 PASS（证据 [EV-CON-004..011](evidence/contracts/EV-CON-004.md)，24/24 自动化测试）；其余全部 PLANNED |
 | Mock 冒烟 | 见 [EV-CON-001](evidence/contracts/EV-CON-001.md)，仅覆盖示例代码；P2 正式 Mock 与契约测试见 `src/testing/mocks/`、`tests/contract/`（证据 [EV-CON-012](evidence/contracts/EV-CON-012.md)） |
+| P4 ASR 沙箱链路（E3） | V1 已落地：真实 `diis-asr-service` + `FakeAsrEngine` 经 UDS 控制面 + memfd 数据面驱动，`src/asr/` 客户端通过同一套 P2 契约断言；证据 [EV-ASR-001](evidence/asr/EV-ASR-001.md)。E4 未跑 |
 | 目标设备 / 真实云 API | NOT RUN |
 
 ## 待人工决定
@@ -36,5 +37,10 @@ uv pip install --python .venv/bin/python jsonschema referencing
 .venv/bin/python scripts/validate.py
 
 npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts
+
+# P4 ASR（沙箱 E3；无 sherpa、无模型、无声卡）
+npm run test:native:model-services   # 构建 diis-asr-service + native 单测
+npm run test:contract                # P2 契约套件（Mock + 真实 ASR 客户端）
+npm run demo:asr                     # 一条命令输出 partial → final 文本
 ```
 Node 需 22.6 或更高。`scripts/bootstrap/generate.py` 为已完成使命的一次性骨架生成器，**禁止重跑**（有防误跑保护）。`scripts/finalize.py` 与 `scripts/validate.py` 已将 `AGENTS.md`、`GLOSSARY.md`、`docs/agents/`、`.workbuddy-ai/`、`.venv/` 排除在 DIIS 版本头强制规则之外（链接与代码围栏仍校验）。

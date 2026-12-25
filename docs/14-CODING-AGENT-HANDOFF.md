@@ -29,3 +29,5 @@ Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)�
 ## 验证本文档包
 
 `python3 scripts/validate.py`（需 jsonschema）；`npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts`。
+
+P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。

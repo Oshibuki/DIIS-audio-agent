@@ -26,13 +26,16 @@ enable_testing()
 
 option(DIIS_BUILD_AUDIO_WORKER "Build diis-audio-worker portable core (P3)" ON)
 option(DIIS_BUILD_PIPEWIRE_BACKEND "Build PipeWire device backend (target device only)" OFF)
-option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (enabled at P4/P5)" OFF)
+option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (P4/P5)" OFF)
+option(DIIS_BUILD_SHERPA_ASR "Build sherpa-onnx streaming engine (target device only)" OFF)
 
-if(DIIS_BUILD_AUDIO_WORKER)
+if(DIIS_BUILD_AUDIO_WORKER OR DIIS_BUILD_MODEL_SERVICES)
   add_subdirectory(common/ipc)
   add_subdirectory(common/frame_ring)
+  # Provides SharedRing / FrameRing ownership used by the ASR data plane.
   add_subdirectory(audio-worker)
 endif()
+
 if(DIIS_BUILD_MODEL_SERVICES)
-  message(FATAL_ERROR "P1 skeleton only: model service sources are implemented in P4/P5")
+  add_subdirectory(services/asr)
 endif()

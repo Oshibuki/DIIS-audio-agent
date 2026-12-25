@@ -1,0 +1,7 @@
+PARTIAL 部分结果 1600
+PARTIAL 部分结果 3200
+PARTIAL 部分结果 4800
+PARTIAL 部分结果 6400
+PARTIAL 部分结果 8000
+FINAL   你好，DIIS。
+STATS   partial=5 final=1

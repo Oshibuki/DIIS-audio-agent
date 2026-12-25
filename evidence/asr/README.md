@@ -6,7 +6,7 @@
 
 ## 状态
 
-NOT RUN：尚无记录。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
+E3 部分覆盖：P4-V1 的 fake 引擎端到端链路见 [EV-ASR-001](EV-ASR-001.md)；真实 sherpa 引擎、CER/准确率与目标机 E4 仍 **NOT RUN**。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
 
 ## 目录结构
 

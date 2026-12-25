@@ -8,6 +8,8 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset` 的完整语义、finalize 超时兜底与引擎崩溃恢复分别属于 V2/V3，本切片只保留协议应答与状态迁移占位。沙箱只产 E3；E4 仍须目标设备。
+
 ## 进程与拓扑
 
 ```mermaid
@@ -42,15 +44,15 @@ flowchart LR
 
 | 请求 | 载荷 | 响应 |
 |---|---|---|
-| `asr.open` | `session_id`、`epoch`、`language`、`engine`、`model_dir` | `session_id`、`epoch`、`caps` |
-| `asr.ring` | `fd_index`、`frame_samples`、`ring_bytes`、`source_id`、`generation`（fd 随 `SCM_RIGHTS` 传递） | `ring_ok` |
-| `asr.prime` | `frames`、`start_sample`、`end_sample` | `primed` |
+| `asr.open` | `session_id`、`epoch`、`language` | `opened`（回显 `session_id`、`epoch`） |
+| `asr.ring` | `capacity`、`ring_bytes`、`has_fd`、`source_id`、`generation`、`sample_rate`、`channels`；`has_fd=true` 时 fd 随后经单独 `SCM_RIGHTS` 消息传递 | `ring_ok`（`ring_bytes`、`capacity`、`ring_pid`/`ring_fd` 或 0、完整 ring 布局） |
+| `asr.prime` | `frames`、`start_sample`、`end_sample`（V1 仅应答，无预滚） | `primed`（`preroll_frames: 0`） |
 | `asr.claim` | `utterance_id` | `claimed` |
-| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted` 或 `backpressure` |
-| `asr.finalize` | `utterance_id`、`timeout_ms` | `final` 或 `timeout` |
-| `asr.release` | `utterance_id` | `released` |
-| `asr.reset` | — | `reset` |
-| `asr.close` | — | `closed` |
+| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 的 `backpressure` 与 `STALE_EPOCH` 拒绝路径为 V3 占位 |
+| `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
+| `asr.release` | `utterance_id` | `released`（V1 仅状态迁移） |
+| `asr.reset` | — | `reset`（V1 仅状态迁移） |
+| `asr.close` | — | `closed`，随后服务端关闭连接 |
 | `asr.stats` | — | 诊断计数（见「诊断指标」） |
 
 服务端事件经同一 socket 异步下发：`asr.partial`、`asr.final`、`asr.error`。PCM 字节永不进入这些帧（核心不变量 1），`asr.push` 只携带整数元数据与数据面引用。
@@ -58,9 +60,12 @@ flowchart LR
 ## 数据面与格式转换
 
 - 采集帧为 S16LE / 2ch / 48 kHz / 10 ms（480 帧采样/通道），与 `core/constants.h` 的帧几何一致。
-- 服务入口做**下混 + 重采样**：`(L+R)/2` → 单声道 → 16 kHz（48/16 = 3，整数倍抽取，用带限 FIR 抗混叠），对外呈现为 `AudioFrame` 的 PCM16K 契约。
+- 服务入口做**下混 + 重采样**：`(L+R)/2` → 单声道 → 16 kHz（48/16 = 3，整数倍抽取，用带限 FIR 抗混叠），对外呈现为 `AudioFrame` 的 PCM16K 契约。16 kHz 单声道输入按 1:1 直通，便于契约测试复用同一客户端。
 - 契约字段 `start_sample`/`end_sample` 以 **16 kHz 采样数**表达，与 `SampleRange` 一致；48 kHz 输入元数据仅用于诊断对齐，不写入事件。
-- ring 溢出策略沿用 P3：丢最旧并置 `discontinuity`，服务侧在缺口后首帧上传播该标记。
+- TS 客户端默认按 PCM16K 打开 ring；需要推送 48 kHz 采集帧时显式传 `input`，服务按每个 `FrameHeader` 的实际格式重新配置重采样器。
+- `generation: 0` 表示由首帧锁定 generation，之后不同的 generation 一律拒绝并计入 `rejected_stale_frames`。
+- ring 溢出策略沿用 P3：丢最旧并置 `discontinuity`；服务侧在缺口后首帧传播该标记属于 V3。
+- ring 的所有权有两种合法路径：native 客户端创建 memfd 并用 `SCM_RIGHTS` 随 `asr.ring` 传给服务；Node 无法发送/接收 `SCM_RIGHTS`，因此在父子进程拓扑下由服务创建 memfd，`asr.ring_ok` 返回 `ring_pid`/`ring_fd` 与完整字节布局，客户端经 `/proc/<pid>/fd/<fd>` 附着同一 memfd 后写入。两条路径使用同一 `FrameRing` 布局与同一 `asr.push` 元数据，PCM 均不进入 JSON。
 
 ## 引擎接缝
 
@@ -92,7 +97,7 @@ class IAsrEngine {
 | FINALIZING | `finalize` | `final`→IDLE、超时→IDLE（丢弃 utterance + `error`） |
 | CLOSED | `close`/`cancel` | — |
 
-未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。`prime` 保留最近 2 s（200 帧 @10 ms）预滚缓冲，用于重连后首字不丢（`TEST-ASR-004`）。
+未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。P4-V1 的 `prime` 只做状态迁移；保留最近 2 s（200 帧 @10 ms）预滚缓冲属于 V2（`TEST-ASR-004`）。
 
 ## 事件映射与身份
 
@@ -120,6 +125,8 @@ class IAsrEngine {
 | `session_resume` | `no` | P4 不实现跨进程断点续识别；重连靠 `prime` 预滚 |
 | `tool_calling` / `barge_in_signal` / `text_audio_alignment` | `no` | ASR 不适用 |
 | `languages` | `["zh-CN","en"]` | 本地 `bilingual-zh-en-int8` 权重语言覆盖 |
+| `input_formats` | PCM16K、48 kHz/2ch S16LE | 契约输入为 PCM16K；48 kHz 采集帧在服务入口归一化 |
+| `output_formats` | 空 | ASR 不产出音频 |
 | `max_session_seconds` | `null` | 未声明上限，由客户端会话生命周期管理 |
 | `resource_profile` | `expected_rss_mb: null`、`needs_gpu: false`、`needs_network: false` | PSS 由 P4 实测后填入报告，不预先虚报 |
 
