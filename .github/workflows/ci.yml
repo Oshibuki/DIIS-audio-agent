@@ -26,5 +26,8 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install jsonschema referencing ruff
       - run: npm ci
+      # tests/unit/playback-cli.test.ts drives build/native/audio-worker/diis_playback_cli,
+      # so the portable core (no PipeWire backend, no sherpa) must be built before check.
+      - run: npm run test:native
       - run: npm run check
       - run: npm run test:contract
