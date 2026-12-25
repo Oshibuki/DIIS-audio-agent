@@ -1,6 +1,6 @@
 # 文档生命周期管理
 
-> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[十五类文档](#十五类文档) · [阶段闭环](#阶段闭环) · [状态词汇](#状态词汇) · [Documentation Gate](#documentation-gate) · [阶段结束必更新](#阶段结束必更新) · [阶段状态同步](#阶段状态同步) · [Evidence 规则](#evidence-规则) · [切片收尾清单](#切片收尾清单)
 
@@ -36,7 +36,7 @@ Phase Plan → Input Review → Implementation → Log → Automated Tests → D
 
 ## Documentation Gate
 
-1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 外部资料未过期（超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成；11 阶段状态同步（见下节，由 `validate.py` 强制校验）；12 证据台账与证据记录一致（`validate.py` 的 `evidence-ledger-covers-records` / `evidence-references-exist`）；13 无硬编码用户家目录路径（`validate.py` 的 `no-hardcoded-user-home-paths`，ADR-016）。
+1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 技术资料未过期（外部资料超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成；11 阶段状态同步（见下节，由 `validate.py` 强制校验）；12 证据台账与证据记录一致（`validate.py` 的 `evidence-ledger-covers-records` / `evidence-references-exist`）；13 无硬编码用户家目录路径（`validate.py` 的 `no-hardcoded-user-home-paths`，ADR-016）。
 
 ## 阶段结束必更新
 

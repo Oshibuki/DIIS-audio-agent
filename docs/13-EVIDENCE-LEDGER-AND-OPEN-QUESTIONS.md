@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.4 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.5 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -71,7 +71,7 @@
 | OQ-10 | audio-worker 实现语言 | P3 前 ADR | P3 |
 | OQ-11 | 各延迟与误触发阈值 | P6/P12 实测后冻结 | P6 |
 | OQ-13 | 空闲关闭后按需重连的首响时延是否可接受 | P9 实测并与静音保活费用对比 | P9 |
-| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比（ASR 部分已由 `EV-ASR-020` 给出可裁决结论，TTS 部分留 P5） | P5 |
+| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比（ASR 部分已由 `EV-ASR-020` 给出可裁决结论并经 P4-V11 #53 复核确认，TTS 部分留 P5；整体保持 Open） | P5 |
 
 ## Open Questions 进展（2026-12-25 设计评审）
 
@@ -85,5 +85,6 @@
 - **OQ-09（已关闭）**：ACP 纳入 AgentBackend 且作为主力协议——实现通用 ACP v1 stdio Adapter + 可移植 Agent Profile（Codex 走 `codex-acp`、Claude Code 走 `claude-agent-acp`、CodeBuddy 走原生 `codebuddy --acp`，原生 SDK/app-server 客户端降为偏差兜底），详见 [ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)（2026-12-25，Q19/Q20）。
 - **OQ-12（候选信息更新 + P0 实测存量修正）**：本地 ASR 历史基线依据为 kit ADR-0002 选定的 sherpa-onnx streaming Zipformer zh 14M int8（Chotu 仓库报告 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089，属外部仓库历史数据非 DIIS 实测）。**P0 实测发现该 14M 权重原存于 `/tmp` 已随重启清空，但本机持久盘有完整流式中英双语 Zipformer int8（`bilingual-zh-en-int8` 三件套+`tokens.txt` 齐）与 SenseVoice/Paraformer int8 等非流式对比候选**，故 P4 不被权重缺失卡死（14M 复现如需下载另行报批，见 RK-14）。同时 P0 语料盘点发现 Common Voice `test.tsv` **0 行阿拉伯数字、0 行拉丁词**（汉字数字字符 3,538 行/2,072 人），challenge 100 条中 70 条为 TTS 合成，故 `zh-num`/`zh-mix` 子集来源须在 P4 入口裁决（RK-11）。TTS 以 LtVox 为一候选（权重全部在本机就绪，已记录 SHA-256；LtVox 固定权重不假定可重训），与另一候选同集对比。另：**用户已明确授权本机 `/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese`（193,353 对 wav+lab，48kHz 为主）可用于训练**——限本机非商业训练与研究，可用于 P4 ASR 领域适配/微调及 `zh-proper` 真人专有名词补充源，以及 P5+ 可训练 TTS 候选的微调语料（使用前须剔除约 8.7% 含游戏脚本变量的文本；音频与衍生权重禁入 git、禁上云、禁分发，见 EV-P0-007 与 RK-19）。
 - **OQ-12（P4-V10 同集对比更新，`EV-ASR-020`）**：同四子集清单/参考/归一化/计分下，第二候选 Paraformer-zh int8（非流式，权重 Apache-2.0，DEC-P4-016）CER 全面低于主候选：`zh-base` 0.10056 vs 0.21017、`zh-num` 0.04655 vs 0.13035、`zh-mix` 0.21298 vs 0.33671、`zh-proper` 0.04567 vs 0.33937（delta −0.0838 ～ −0.2937，350/350 解码成功）。但 Paraformer 为非流式，无 partial/endpoint/finalize 语义，流式指标一律 `N/A (non-streaming)` 且**不可与流式主候选横比**（按 `docs/17` 不得包装成伪流式）。**可裁决结论**：流式主链路维持主候选 sherpa-onnx streaming Zipformer `bilingual-zh-en-int8`（唯一满足 `streaming`+`partial_results` 能力契约并经 E4 `TEST-ASR-001/002/003/009` PASS）；Paraformer-zh int8 记为「离线/整段转写可选候选」（如实声明 `streaming: "no"`），是否做「流式主链路 + 离线精转」双后端留 P5/P6 交互体验设计再评估；需要流式高精度则须另行报批下载 streaming Paraformer（本机未装未下载）。OQ-12 含 TTS 选型，ASR 侧数据已落定、OQ-12 整体仍 Open 至 P5 补 TTS 侧。诊断观察（不替代冻结口径数字）：`zh-num` 的 `digits="hanzi"` 对小数/百分号/前导零不等价（5 条受影响），`zh-mix` 逐字母英文输出按词计分放大 insertions（6 条受影响），见 DEC-P4-017。
+- **OQ-12（P4-V11 复核确认，2026-12-25）**：ASR 侧结论维持不变——流式主链路维持主候选 sherpa-onnx streaming Zipformer `bilingual-zh-en-int8`（唯一满足 `streaming`+`partial_results` 能力契约且 `TEST-ASR-001/002/003/009` E4 PASS）；Paraformer-zh int8 记为「离线/整段转写可选候选」并如实声明 `streaming: "no"`；是否需要「流式主链路 + 离线精转」双后端留 P5/P6 交互体验设计再评估。DEC-P4-017 两处计分口径交互诊断（`zh-num` 的 `digits="hanzi"` 不等价 5 条、`zh-mix` 逐字母英文输出 6 条）经 V11 复核维持为诊断观察：不更改 V9/V10 已按冻结口径发布的数字（`zh-num` 0.13035/0.04655、`zh-mix` 0.33671/0.21298），是否修订归一化规则须由项目负责人另行决定并记 DEC；OQ-12 整体仍 Open 至 P5 补 TTS 侧。
 - **OQ-14（已关闭）**：`explicit_stop_only` 与高风险 Agent 审批的非语音确认入口确定为「仅绑定 `127.0.0.1` 且用 0600 token 鉴权的本地 Web 控制台 + 等价本地 CLI」，共用 `playback.explicit_stop` 与 `agent.approval_decision` 内部命令（[ADR-013](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md)）；P3 先用 CLI 内核，Web 控制台在 P6 前补齐、P11 扩展审批视图。
 - **LLM 路线决策（Q11/Q15/Q17，记入 ADR-014）**：弃用 Lemonade 常驻本地 LLM，默认 LLM 走本地回环上的 Magpie 网关（`location: "cloud"`、`needs_network: true`）；`model` 不设代码默认值，须由用户手动配置，缺失拒启。OQ-12 的 TTS 双实现验收口径按 Q18 明确：`TEST-TTS-007` 用两个独立 TTS 实例（或实例 + Mock 故障注入）验证无重叠切换，第二真实引擎选型对比留在 P5 同集评估。

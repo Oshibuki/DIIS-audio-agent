@@ -1,6 +1,6 @@
 # Phase Gates
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[Documentation Gate（每阶段）](#documentation-gate每阶段) · [各阶段 Entry / Exit](#各阶段-entry--exit)
 
@@ -17,6 +17,10 @@
 - [ ] Roadmap 已更新
 - [ ] 下阶段 Handoff 完成
 - [ ] 阶段状态同步（`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的「当前阶段状态：」行逐字一致，且无过期措辞；见 [docs/15 阶段状态同步](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)，由 `validate.py` `phase-status-sync` / `no-stale-status-phrases` 强制）
+- [ ] 证据台账与证据记录一致（`docs/13` 台账覆盖全部已提交 `EV-*.md`，正文引用的 Evidence ID 均可解析；由 `validate.py` `evidence-ledger-covers-records` / `evidence-references-exist` 强制）
+- [ ] 无硬编码用户家目录路径（代码、配置与机器可读证据不含 `/home/<用户名>`、`/Users/<用户名>` 等绝对路径；见 [ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) 与 [docs/17](../docs/17-COMPATIBILITY-POLICY.md)，由 `validate.py` `no-hardcoded-user-home-paths` 强制）
+
+> 门禁项以 [docs/15 Documentation Gate](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md) 为权威清单（当前 13 项）；本表与 `validate.py` 必须保持一致。
 
 ## 各阶段 Entry / Exit
 

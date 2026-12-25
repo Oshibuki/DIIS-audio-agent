@@ -65,7 +65,7 @@ native `diis-asr-harness` 关键 `CLIP_JSON` 摘录：
 | 4 线程模型加载后 / 识别后 | 119752 / 121044 | 116169 / 117397 | 131540 |
 | 抗混链 hostile `LD_LIBRARY_PATH` 运行后 | 119948 | 116319 | 130732 |
 
-换算：2 线程稳态 PSS ≈ 113.4 MiB（116135 KiB，约 118.9 MB），峰值 RSS HWM ≈ 127.7 MiB（130740 KiB），4 线程峰值 RSS HWM ≈ 128.5 MiB（131540 KiB）。代码评审后补充修复「endpoint Reset 后 `segment_final_emitted_` 未清零」并新增第 26 个 native 单测 `sherpa_engine_new_segment_after_endpoint_can_finalize`（`diis_asr_tests` 26/26 PASS），修复后完整 `sherpa-service-check.sh` 重跑全 PASS（上表即该次重跑数据）。按 docs/18 口径，ASR 服务 PSS 单独统计（不计入 ADR-006 350 MB 口径，留 P12 整机观察列出）；`ProviderCapabilities.expected_rss_mb` 仍保持 `null`，待 V9/V11 报告统一填入正式报告。
+换算：2 线程稳态 PSS ≈ 113.4 MiB（116135 KiB，约 118.9 MB），峰值 RSS HWM ≈ 127.7 MiB（130740 KiB），4 线程峰值 RSS HWM ≈ 128.5 MiB（131540 KiB）。代码评审后补充修复「endpoint Reset 后 `segment_final_emitted_` 未清零」并新增第 26 个 native 单测 `sherpa_engine_new_segment_after_endpoint_can_finalize`（`diis_asr_tests` 26/26 PASS），修复后完整 `sherpa-service-check.sh` 重跑全 PASS（上表即该次重跑数据）。按 docs/18 口径，ASR 服务 PSS 单独统计（不计入 ADR-006 350 MB 口径，留 P12 整机观察列出）；`ProviderCapabilities.expected_rss_mb` 仍保持 `null`（不虚报），PSS 实测值仅写入报告与证据。
 
 TS 客户端未修改测试（`tests/contract/asr-sherpa-service.test.ts`）：3/3 PASS（短句 partial+final；endpoint 先至 + 迟到 finalize 与 finalize 先至；4 轮 endpoint/finalize 竞争窗口）。CI 默认 `DIIS_SHERPA_ASR_TEST` 未设时这 3 条 SKIP（不依赖 sherpa/模型）。
 

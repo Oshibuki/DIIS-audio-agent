@@ -1,6 +1,6 @@
 # DIIS 0.3 开发路线与行动纲要
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[1. 总体定位与不可违背基线](#1-总体定位与不可违背基线) · [2. ADR 决策基线总表](#2-adr-决策基线总表) · [3. 目标运行拓扑与代码目录基线](#3-目标运行拓扑与代码目录基线) · [4. 阶段依赖、关键路径与并行窗口](#4-阶段依赖关键路径与并行窗口) · [5. 分阶段行动纲要（P0–P13）](#5-分阶段行动纲要p0p13) · [6. 跨阶段外部资源与授权清单](#6-跨阶段外部资源与授权清单) · [7. 工程治理、证据链与 Git / GitHub Issues 规则](#7-工程治理证据链与-git--github-issues-规则) · [8. 风险与回退预案汇总](#8-风险与回退预案汇总) · [9. 确认后的立即行动顺序（本轮最终确认后执行）](#9-确认后的立即行动顺序本轮最终确认后执行) · [附录：GitHub Issue 映射](#附录github-issue-映射)
 
@@ -346,9 +346,9 @@ flowchart LR
 3. **阶段生命周期 00–06 填写节奏**：
    - 阶段开始：更新 `00-PHASE-PLAN.md`（执行者、任务拆解、关联 ADR/测试）与 `01-INPUT-AND-DEPENDENCIES.md`（核对前置阶段签字与输入证据 ID）。
    - 实施中：实时追加 `02-IMPLEMENTATION-LOG.md`；任何架构/口径偏差或临时决定写入 `04-DEVIATIONS-AND-DECISIONS.md`（未记录偏差视为违规）。
-   - 验收时：填 `03-TEST-REPORT.md`（每个 Test ID 标 PASS/FAIL/BLOCKED/NOT RUN 并填真实 Evidence ID，严禁无证据写 PASS），同步 `docs/11` 对应测试的结果状态与 Evidence ID、`tests/acceptance-test-matrix.md`；填 `05-PHASE-ACCEPTANCE.md`（10 项 Documentation Gate 自检 + 人工签字栏）与 `06-NEXT-PHASE-HANDOFF.md`（给下一阶段的接口/配置/已知坑说明）。
+   - 验收时：填 `03-TEST-REPORT.md`（每个 Test ID 标 PASS/FAIL/BLOCKED/NOT RUN 并填真实 Evidence ID，严禁无证据写 PASS），同步 `docs/11` 对应测试的结果状态与 Evidence ID、`tests/acceptance-test-matrix.md`；填 `05-PHASE-ACCEPTANCE.md`（13 项 Documentation Gate 自检 + 人工签字栏）与 `06-NEXT-PHASE-HANDOFF.md`（给下一阶段的接口/配置/已知坑说明）。
    - 收尾：更新 `docs/10` 对应阶段状态、`traceability/REQUIREMENT-TRACEABILITY.md` 的 Evidence 列与 `docs/13` 的 Evidence Ledger / Open Questions，并**同步全部状态镜像文件**（`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的「当前阶段状态：」规范行逐字一致，清除过期措辞；见 `docs/15`「阶段状态同步」），再跑 `finalize.py` 与 `validate.py`。**人工签字通过前，下一阶段不得开工**；签字后在阶段内或合并到下一阶段启动提交中做本地 commit。
-4. **Documentation Gate 11 项标准清单**（来自 `lifecycle/PHASE-GATES.md`）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成、阶段状态同步（由 `validate.py` `phase-status-sync` / `no-stale-status-phrases` 强制）。
+4. **Documentation Gate 13 项标准清单**（来自 [docs/15 Documentation Gate](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)，`lifecycle/PHASE-GATES.md` 同步）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成、阶段状态同步（`phase-status-sync` / `no-stale-status-phrases`）、证据台账与证据记录一致（`evidence-ledger-covers-records` / `evidence-references-exist`）、无硬编码用户家目录路径（`no-hardcoded-user-home-paths`）；第 11、12、13 项由 `validate.py` 强制。
 5. **Evidence 规范**：等级为 E0 假设 / E1 官方声明 / E2 源码静态 / E3 自动化测试 / E4 目标设备实测。证据记录按 `templates/EVIDENCE-RECORD-TEMPLATE.md` 或现有 `EV-<域>-NNN.md` 表格格式写入 `evidence/<分类>/`，并在 `docs/13` 的 `## Evidence Ledger` 表登记 Evidence ID、阶段、对应项、等级、摘要与相对链接。录音/PCM 文件遵守 `.gitignore` 的 `*.wav`/`*.pcm` 不入库（只提交测试脚本、配置与 JSON 指标/转写文本）。
 6. **测试集来源（Q13）**：`zh-base`/`zh-num`/`zh-mix`/`zh-proper` 优先从本机 Common Voice zh-CN 筛选并核对 CC0；`zh-barge`（40 条插话）与 P6/P7 外放回采**必须在 P4/P6 阶段本机物理 HDA 现场实录**（P0 禁录音）。
 7. **Git 提交策略（Q21）**：仅做**本地 `git commit`** 形成可追溯里程碑（初始基线一次、每阶段门禁签字通过后一次）；任何 `git push` 都必须先单独征得你同意。
@@ -384,7 +384,7 @@ flowchart LR
 | P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
-| P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | 进行中（spec #41；纵向切片 #42–#53，沙箱泳道 A/C + 目标机泳道 B） |
+| P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | 执行者侧完成、门禁材料已齐待人工签字（spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
 | P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（未开始；用户裁决 P4 完成后另行开工，不再并行） |
 | P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |

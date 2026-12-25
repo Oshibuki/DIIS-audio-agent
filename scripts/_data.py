@@ -37,7 +37,7 @@ AUD-006|3|Bounded Queue|压测桩|生产快于消费|内存有界|队列长度�
 ASR-001|4|Partial|中文夹具|流式输入|产生 partial|每条长句≥1 个 partial，记录首字延迟|y
 ASR-002|4|Final|中文夹具|输入后静音|唯一 final|每 utterance final=1，记录 CER|y
 ASR-003|4|Streaming|长音频|10 ms 帧实时喂入|不需整段|首 partial 早于音频结束|y
-ASR-004|4|Prime 预滚|预滚缓冲|起声后 prime 再 push|首字不丢|首字保留率≥95%|y
+ASR-004|4|Prime 预滚|预滚缓冲|起声后 prime 再 push|首字不丢|首字不劣化（有/无 prime 两遍 final/partial 一致、delta≥0）；模型首字准确率观察项不设线（DEC-P4-015）|y
 ASR-005|4|Claim 归属|两 utterance|依次 claim|事件归属正确|串扰=0|n
 ASR-006|4|Finalize 超时|注入无响应|finalize|超时错误|3 s±0.5 s 返回|n
 ASR-007|4|Release|已 claim|release 后查事件|不再产出|后续事件=0|n

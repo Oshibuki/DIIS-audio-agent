@@ -1,6 +1,6 @@
 # P4 ASR Provider — Phase Plan
 
-> 文档版本 0.5.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.1 ｜ 状态：In Review ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [目标](#目标) · [三泳道执行计划](#三泳道执行计划) · [任务](#任务) · [交付物](#交付物) · [风险](#风险) · [本阶段文档](#本阶段文档)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | [ADR-008](../../adr/ADR-008-PROCESS-AND-IPC.md)、[ADR-011](../../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)、[ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)，索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | 0f837cc（V0）、ab839a5（V4）、4e09fb3（V6）、d7a35d9/70df081/70b0583（V1）、d383b16..0d9b7cf（V2）、e415057/2e21cff（V3）、0709c08（文档同步）、V5 文档对齐（#49）、b27d6e6/00b4d1e（V7）、6b07641（V8）、7b2c8dd（V9）、V10（#52，本切片） |
+| 相关 Commit | 0f837cc（V0）、ab839a5（V4）、4e09fb3（V6）、d7a35d9/70df081/70b0583（V1）、d383b16..0d9b7cf（V2）、e415057/2e21cff（V3）、0709c08（文档同步）、V5 文档对齐（#49）、b27d6e6/00b4d1e（V7）、6b07641（V8）、7b2c8dd（V9）、cd3ab26（V10）、ad84c94（DEC-P4-015 裁决）、V11（#53，本切片本地 commit） |
 
 ## 目标
 
@@ -29,8 +29,8 @@
 | 泳道 | 范围 | 工单 | 证据等级 | 状态 |
 |---|---|---|---|---|
 | A. Docker / CI（可移植内核） | 帧环预重构（V0）、最小端到端链路 + 构建开关 + 重采样（V1）、会话生命周期（V2）、异常路径（V3）、评测与证据工具链（V4）、文档对齐（V5） | V0–V5（#42、#45、#46、#47、#43、#49） | E3 | 完成：V0–V5 已完成，V5 已对齐控制面/状态/能力与脚本口径 |
-| B. 目标机（sherpa 引擎 + E4） | sherpa 构建自检（V6）、真引擎接入与 endpoint 双轨（V7）、四子集语料（V8）、E4 实测（V9）、第二候选对比（V10） | V6–V10（#44、#48、#50、#51、#52） | E4 | 进行中：V6、V7、V8、V9、V10 完成（EV-ASR-002、EV-ASR-010、EV-ASR-011..019、EV-ASR-020 与 corpus 清单）；V9 `TEST-ASR-004` 按 DEC-P4-015 修订口径判 PASS（原字面口径 FAIL 留痕）；V10 已产 OQ-12 ASR 选型数据（DEC-P4-016/017） |
-| C. 文档与门禁 | `docs/11/13` 回填、RK-11/RK-14 更新、四份状态镜像同步、文档最终对齐、`finalize.py` + `validate.py`、人工签字 | V11（#53） | Documentation Gate | 未开始 |
+| B. 目标机（sherpa 引擎 + E4） | sherpa 构建自检（V6）、真引擎接入与 endpoint 双轨（V7）、四子集语料（V8）、E4 实测（V9）、第二候选对比（V10） | V6–V10（#44、#48、#50、#51、#52） | E4 | 完成：V6、V7、V8、V9、V10 已完成（EV-ASR-002、EV-ASR-010、EV-ASR-011..019、EV-ASR-020 与 corpus 清单）；V9 `TEST-ASR-004` 按 DEC-P4-015 修订口径判 PASS（原字面口径 FAIL 留痕）；V10 已产 OQ-12 ASR 选型数据（DEC-P4-016/017） |
+| C. 文档与门禁 | `docs/11/13` 回填、RK-11/RK-14 更新、四份状态镜像同步、文档最终对齐、`finalize.py` + `validate.py`、人工签字 | V11（#53） | Documentation Gate | 完成执行者侧，待人工签字（`05` 自检十三项通过，人工签字栏待填） |
 
 说明：沙箱（Docker）无目标机语料、模型与 sherpa 库，故泳道 A 只做可移植部分并产出目标机一键运行手册；E4 由项目负责人在目标机执行后回填证据，P4 门禁在此之前保持打开。
 
@@ -49,18 +49,18 @@
 - [x] V8 四子集语料落盘与可复现清单；`zh-num`/`zh-mix` 用 LtVox 上游二进制合成，绕开 P5（#50，依赖 V4；清单见 `evidence/asr/corpus/`，DEC-P4-014）
 - [x] V9 目标机 E4 实测 `TEST-ASR-001/002/003/004/009` + CER/RTF/首字延迟（#51，依赖 V7、V8；证据 `EV-ASR-011..015` 汇总 / `016..019` 子集运行；001/002/003/004/009 PASS，004 按 DEC-P4-015 修订口径判 PASS，原字面口径 FAIL 留痕）
 - [x] V10 第二候选同集对比（Paraformer-zh int8，非流式）→ OQ-12（#52，依赖 V8、V9；证据 [EV-ASR-020](../../evidence/asr/EV-ASR-020.md)，OQ-12 给出 ASR 可裁决结论：流式主链路维持主候选，Paraformer 记为离线/整段候选；DEC-P4-016/017）
-- [ ] V11 阶段门禁收尾与文档最终对齐（#53，依赖 V5、V9、V10）
+- [x] V11 阶段门禁收尾与文档最终对齐（#53，依赖 V5、V9、V10；`05` 十三项自检与签字栏、`06` 交接已写入，`tests/acceptance-test-matrix.md` P3/P4 已回填，RK-11/RK-14 已更新；**等待项目负责人人工签字**）
 
-泳道 A 已完成 V0–V5，目标机侧 V6–V10 已完成（V9 的 `TEST-ASR-004` 已按 DEC-P4-015 修订口径判 PASS）；下一步 V11（阶段门禁收尾与文档最终对齐）。
+泳道 A 已完成 V0–V5，目标机侧 V6–V10 已完成（V9 的 `TEST-ASR-004` 已按 DEC-P4-015 修订口径判 PASS）；V11（阶段门禁收尾与文档最终对齐）执行者侧已完成，P4 门禁保持打开、等待项目负责人人工签字。
 
 ## 交付物
 
-- [ ] ASR Adapter（`src/asr/` + `native/services/asr/`）
-- [ ] 中文流式识别（sherpa-onnx 流式 Zipformer 基线 `bilingual-zh-en-int8`）
-- [ ] Provider Registry（ASR 条目与 capabilities）
-- [ ] ASR Test Report（[03-TEST-REPORT.md](03-TEST-REPORT.md) + `evidence/asr/EV-ASR-*.md`）
-- [ ] 准确率与延迟报告（CER/RTF/首字延迟，含真人 vs 合成分开报告）
-- [ ] [docs/18](../../docs/18-ASR-PROVIDER-DESIGN.md) 与 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)
+- [x] ASR Adapter（`src/asr/` + `native/services/asr/`）
+- [x] 中文流式识别（sherpa-onnx 流式 Zipformer 基线 `bilingual-zh-en-int8`）
+- [x] Provider Registry（ASR 条目与 capabilities）
+- [x] ASR Test Report（[03-TEST-REPORT.md](03-TEST-REPORT.md) + `evidence/asr/EV-ASR-*.md`）
+- [x] 准确率与延迟报告（CER/RTF/首字延迟，含真人 vs 合成分开报告）
+- [x] [docs/18](../../docs/18-ASR-PROVIDER-DESIGN.md) 与 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)
 
 ## 风险
 

@@ -1,6 +1,6 @@
 # P4 ASR Provider — Test Report
 
-> 文档版本 0.5.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.0 ｜ 状态：In Review ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, 2cd64b2, 1f84b13, b27d6e6, 00b4d1e, 6b07641, 7b2c8dd, V10（#52） |
+| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, 2cd64b2, 1f84b13, b27d6e6, 00b4d1e, 6b07641, 7b2c8dd, cd3ab26, ad84c94, V11（#53，本切片本地 commit） |
 
 ## 自动化测试
 

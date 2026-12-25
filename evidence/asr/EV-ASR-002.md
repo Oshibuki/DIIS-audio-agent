@@ -65,4 +65,4 @@ PASS sherpa self-check: single coherent sherpa+ORT ABI and non-empty streaming t
 
 ## 结论
 
-**PASS（E4）**：仅补官方 v1.13.8 头文件即完成构建，进程内只有一套自洽的 sherpa 1.13.8 + ORT 1.28.2（固定目录 `DT_RPATH`，不依赖 `LD_LIBRARY_PATH`），本地流式双语 Zipformer int8 权重对 5.1 s 短音频输出非空文本；头文件、库、权重均在持久盘且校验和入档。**RK-14 的技术前置已证伪**（状态收敛留 V11 门禁收尾）。
+**PASS（E4）**：仅补官方 v1.13.8 头文件即完成构建，进程内只有一套自洽的 sherpa 1.13.8 + ORT 1.28.2（固定目录 `DT_RPATH`，不依赖 `LD_LIBRARY_PATH`），本地流式双语 Zipformer int8 权重对 5.1 s 短音频输出非空文本；头文件、库、权重均在持久盘且校验和入档。**RK-14 的技术前置已证伪**（RK-14 状态与残余披露已由 P4-V11 #53 更新，仍保持 Open 并写明换机重建约束）。

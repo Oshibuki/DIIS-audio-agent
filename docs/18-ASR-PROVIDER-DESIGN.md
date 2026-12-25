@@ -1,6 +1,6 @@
 # ASR Provider 设计
 
-> 文档版本 0.6.3 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.4 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -10,7 +10,7 @@
 
 P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播；P4-V3（#47）补齐 `finalize` 3 s 超时兜底（`TEST-ASR-006`）与引擎崩溃后的单次退避重连/预滚恢复。P4-V5（#49）把本文的控制面消息表、字段、状态迁移、事件字段与能力表逐项对齐到 V1–V4 沙箱实现；P4-V6（#44）在目标机补齐 sherpa 1.13.8 头文件并独立自检（E4 `EV-ASR-002`）；P4-V7（#48）将 `SherpaOnlineEngine` 接入 `diis-asr-service` 并落地 endpoint/finalize 双轨自测（E4 `EV-ASR-010`，`src/asr/` 与公开 Schema 零改动）。
 
-沙箱只产 E3；V7 给出的是 #48 切片自测（E4 `EV-ASR-010`）而非四子集 CER；V8/V9 已产出四子集 E4 实测（`EV-ASR-011..019`，`TEST-ASR-001/002/003/004/009` PASS；`TEST-ASR-004` 按 DEC-P4-015 修订口径「首字不劣化」判 PASS，原字面口径 0.600<0.950 的 FAIL 留痕）；V10 产出第二候选同集对比（`EV-ASR-020`，Paraformer-zh int8 非流式，流式指标不适用、不改本文冻结的流式服务契约与 `IAsrEngine` 接缝）。P4 门禁前的最终文档对齐留 V11（#53）。
+沙箱只产 E3；V7 给出的是 #48 切片自测（E4 `EV-ASR-010`）而非四子集 CER；V8/V9 已产出四子集 E4 实测（`EV-ASR-011..019`，`TEST-ASR-001/002/003/004/009` PASS；`TEST-ASR-004` 按 DEC-P4-015 修订口径「首字不劣化」判 PASS，原字面口径 0.600<0.950 的 FAIL 留痕）；V10 产出第二候选同集对比（`EV-ASR-020`，Paraformer-zh int8 非流式，流式指标不适用、不改本文冻结的流式服务契约与 `IAsrEngine` 接缝）。P4-V11（#53）完成最终文档对齐：本文的设计语义与 V1–V10 实现/实测逐项一致（含 endpoint/finalize 双轨终态唯一与 3 s 超时兜底），P4 门禁材料已齐、待人工签字。
 
 ## 进程与拓扑
 
@@ -114,7 +114,7 @@ class IAsrEngine {
 
 未列出的组合一律忽略：`prime`、状态不允许的 `push`、非匹配 `release`、非匹配 `finalize` 计入 `ignored_events`（依次返回 `status:"ignored"`、`asr.rejected`、`released:false`、`asr.rejected`）；`claim` 在 CLAIMED/FINALIZING 直接返回 `asr.rejected INVALID_ARGUMENT` 且不计数。`cancel` 是客户端本地语义（不存在 `asr.cancel` 控制消息）：客户端立即丢弃未消费事件并关闭连接。
 
-P4-V2 实现 `PRIMED`：`prime` 清空并重新武装 2 s 预滚窗口（至多 200 帧；保留多于 1 帧时 16 kHz 采样数 ≤32000），PRIMED 下的 `push` 只入缓冲、不产出事件；`claim` 把预滚回灌引擎（预滚阶段的 partial 丢弃，仅作上下文）并从预滚首帧建立 `range`。CLAIMED 下的正常路径由引擎 endpoint 直接产出 `final` 并回到 IDLE；`finalize` 是强制路径。`release` 仅释放匹配的 CLAIMED utterance，之后该 utterance 不再产出事件；`reset` 从任意非 CLOSED 状态清空文本、预滚与 ring 残留；`close`/`cancel` 幂等且返回后零事件。真机首字保留率仍由 `TEST-ASR-004` 在 E4 判定。
+P4-V2 实现 `PRIMED`：`prime` 清空并重新武装 2 s 预滚窗口（至多 200 帧；保留多于 1 帧时 16 kHz 采样数 ≤32000），PRIMED 下的 `push` 只入缓冲、不产出事件；`claim` 把预滚回灌引擎（预滚阶段的 partial 丢弃，仅作上下文）并从预滚首帧建立 `range`。CLAIMED 下的正常路径由引擎 endpoint 直接产出 `final` 并回到 IDLE；`finalize` 是强制路径。`release` 仅释放匹配的 CLAIMED utterance，之后该 utterance 不再产出事件；`reset` 从任意非 CLOSED 状态清空文本、预滚与 ring 残留；`close`/`cancel` 幂等且返回后零事件。真机首字不劣化（`TEST-ASR-004` 通过条件，DEC-P4-015 修订口径）与模型首字准确率（观察项，不设通过线）由 `TEST-ASR-004` 在 E4 判定与单报。
 
 ## 事件映射与身份
 
@@ -150,7 +150,7 @@ P4-V2 实现 `PRIMED`：`prime` 清空并重新武装 2 s 预滚窗口（至多 
 | `output_formats` | 空 | ASR 不产出音频 |
 | `max_session_seconds` | `null` | 未声明上限，由客户端会话生命周期管理 |
 | `context_limit_tokens` | `null` | ASR 不使用 token 上下文 |
-| `resource_profile` | `expected_rss_mb: null`、`needs_gpu: false`、`needs_network: false` | PSS 由 P4 实测后填入报告，不预先虚报 |
+| `resource_profile` | `expected_rss_mb: null`、`needs_gpu: false`、`needs_network: false` | PSS 由 P4 实测后填入报告（2 线程稳态 ≈113.4 MiB，`EV-ASR-010`），能力声明不预先虚报、保持 `null` |
 
 ## 错误、超时与恢复
 

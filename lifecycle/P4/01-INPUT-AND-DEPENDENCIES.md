@@ -1,6 +1,6 @@
 # P4 ASR Provider — Input And Dependencies
 
-> 文档版本 0.3.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：In Review ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [输入](#输入) · [入口裁决与授权记录](#入口裁决与授权记录) · [依赖](#依赖) · [Entry Criteria](#entry-criteria) · [审查结果](#审查结果)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | [ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)，索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | N/A（进行中） |
+| 相关 Commit | V0–V10 见 [02-IMPLEMENTATION-LOG.md](02-IMPLEMENTATION-LOG.md)；V11（#53）本切片本地 commit |
 
 ## 输入
 
@@ -44,7 +44,7 @@
 | 第二对比候选 | **Paraformer-zh int8**（sherpa-onnx 同栈、中文强）；非流式，故仅比 CER，流式指标如实标 N/A |
 | 数据面与重采样 | 采用 [ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)：独立 ASR 服务进程 + 复用 P3 控制面/数据面；下混与 48k→16k 重采样归属服务入口 |
 | `final` 产出 | endpoint 规则产出 `final`（正常路径）+ 会话层 `finalize()` 3 s 超时兜底（异常路径），保证每 utterance 恰好一个 `final` 或一个 `error` |
-| 度量口径 | 归一化/CER/首字不劣化口径冻结于 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md) |
+| 度量口径 | 归一化/CER/首字不劣化口径冻结于 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)；`TEST-ASR-004` 首字口径按 DEC-P4-015 修订（2026-12-25 批准，原字面口径 FAIL 留痕） |
 | P5 排期 | P5 待 P4 完成后另开会话，不在本阶段并行 |
 
 ## 依赖

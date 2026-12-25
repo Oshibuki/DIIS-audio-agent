@@ -1,12 +1,12 @@
 # 中文 ASR 测试规范
 
-> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [脚本实现映射](#脚本实现映射) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
 
 ## 范围
 
-本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。P4-V5（#49）已把本文的归一化与指标定义逐项对齐到 `scripts/acceptance/` 的脚本实现（见「脚本实现映射」）；引擎语义（sherpa endpoint 真机断句行为）与 E4 数字留 P4-V11（#53）最终对齐。
+本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。P4-V5（#49）已把本文的归一化与指标定义逐项对齐到 `scripts/acceptance/` 的脚本实现（见「脚本实现映射」）；引擎语义（sherpa endpoint 真机断句行为）与 E4 数字已由 P4-V7/V9/V10 产出、P4-V11（#53）完成最终对齐（`TEST-ASR-001..009` 全 PASS，CER/首字延迟/RTF 数字见 [EV-ASR-011](../evidence/asr/EV-ASR-011.md) 与 `EV-ASR-016..020`）。
 
 ## 测试集构成
 
@@ -108,15 +108,15 @@ ASR 报告须包含以下表格，缺一不可：
 
 | 测试 | 环境 | 度量方法 | 证据 |
 |---|---|---|---|
-| TEST-ASR-001 | 目标机（E4） | 长句流式输入，统计每句 partial 数与首字延迟 | `evidence/asr/EV-ASR-011.md`（V9 填写） |
-| TEST-ASR-002 | 目标机（E4） | 输入后静音，校验 final=1 并计 CER | `evidence/asr/EV-ASR-012.md`（V9 填写） |
-| TEST-ASR-003 | 目标机（E4） | 10 ms 帧实时喂入长音频，首 partial 早于音频结束 | `evidence/asr/EV-ASR-013.md`（V9 填写） |
-| TEST-ASR-004 | 目标机（E4） | prime / 无 prime 对照，首字不劣化（两遍 final/partial 一致、delta ≥ 0）；模型首字准确率单报不设线 | `evidence/asr/EV-ASR-014.md`（V9 填写） |
+| TEST-ASR-001 | 目标机（E4） | 长句流式输入，统计每句 partial 数与首字延迟 | `evidence/asr/EV-ASR-011.md`（V9 已填写） |
+| TEST-ASR-002 | 目标机（E4） | 输入后静音，校验 final=1 并计 CER | `evidence/asr/EV-ASR-012.md`（V9 已填写） |
+| TEST-ASR-003 | 目标机（E4） | 10 ms 帧实时喂入长音频，首 partial 早于音频结束 | `evidence/asr/EV-ASR-013.md`（V9 已填写） |
+| TEST-ASR-004 | 目标机（E4） | prime / 无 prime 对照，首字不劣化（两遍 final/partial 一致、delta ≥ 0）；模型首字准确率单报不设线 | `evidence/asr/EV-ASR-014.md`（V9 已填写） |
 | TEST-ASR-005 | CI（E3） | 两 utterance 依次 claim，串扰=0 | `evidence/asr/EV-ASR-005.md` |
 | TEST-ASR-006 | CI（E3） | 注入引擎无响应，finalize 3 s±0.5 s 返回 `error` | `evidence/asr/EV-ASR-006.md` |
 | TEST-ASR-007 | CI（E3） | release 后继续 push，后续事件=0 | `evidence/asr/EV-ASR-007.md` |
 | TEST-ASR-008 | CI（E3） | reset 后新 utterance，残留文本=0 | `evidence/asr/EV-ASR-008.md` |
-| TEST-ASR-009 | 目标机（E4） | utterance 边界切换两个实现，丢失=0、重复=0 | `evidence/asr/EV-ASR-015.md`（V9 填写） |
+| TEST-ASR-009 | 目标机（E4） | utterance 边界切换两个实现，丢失=0、重复=0 | `evidence/asr/EV-ASR-015.md`（V9 已填写） |
 
 证据编号口径（P4-V7 修正，DEC-P4-012）：`EV-ASR-001`（V1 E3）、`EV-ASR-002`（V6 自检）、`EV-ASR-005..008`（V2/V3 E3）已被占用，不再指向本表对应 E4 TEST；原留给 V9 的 `EV-ASR-003/004` 及与 `005/006` 冲突的旧四子集区间 `EV-ASR-003..006` 废止，V9 四子集分次原始运行改用 `--evidence-id EV-ASR-016..019`（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`），汇总证据写 `EV-ASR-011..015.md`（不存在的文件在 V9 执行前不建空壳）。`final` 双轨口径下「final 唯一性」指该 utterance 终态事件总数（endpoint 自发 `final` + `finalize` 兜底产生的 `final`/`error` 合计）恰为 1。`EV-ASR-010` 是 V7 切片自测（E4），不对应任何正式 TEST ID。P4-V10（#52）的第二候选同集对比记录在 `EV-ASR-020`，不是 TEST ID 证据、不改变 `TEST-ASR-001/002/003/004/009` 的既有判定。`TEST-ASR-004` 的口径已按 DEC-P4-015（2026-12-25 批准）修订为「首字不劣化」，按修订口径本轮判 PASS，原字面口径（首字一致率 ≥95%）实测 0.600 的 FAIL 事实与根因在 [EV-ASR-014](../evidence/asr/EV-ASR-014.md) 保留留痕。
 

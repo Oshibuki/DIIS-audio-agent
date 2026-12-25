@@ -1,4 +1,4 @@
-> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[定位](#定位) [前置条件](#前置条件) [一次性构建](#一次性构建) [P4-V7 切片自测](#p4-v7-切片自测) [执行](#执行) [产出与回填](#产出与回填) [禁止事项](#禁止事项)
 
@@ -67,7 +67,7 @@ scripts/acceptance/asr_e4_run.sh \
 | 服务 stdout | `evidence/asr/raw/*.stdout.txt` | 是（小） |
 | 证据记录 `EV-ASR-00N.md` | `evidence/asr/` | 是 |
 
-证据记录按 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md) 写，必须包含：执行命令、指标 JSON 摘要、判定结果（PASS/FAIL/BLOCKED）、以及"本次为 E4"的说明。首字保留率要给出有 prime 与无 prime 两组数字；CER 真人/合成分表。
+证据记录按 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md) 写，必须包含：执行命令、指标 JSON 摘要、判定结果（PASS/FAIL/BLOCKED）、以及"本次为 E4"的说明。首字不劣化要给出有/无 prime 两遍的 final 文本一致数、partial 事件数一致数与 delta；模型首字准确率（观察项，不设通过线）给出有 prime 与无 prime 各一次数字；CER 真人/合成分表。
 
 ## 禁止事项
 

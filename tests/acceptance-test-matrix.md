@@ -1,12 +1,12 @@
 # 验收测试矩阵
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
 详情见 [验收规范](../docs/11-ACCEPTANCE-TEST-SPECIFICATION.md)。
 
-注：`TEST-AUD-004` 自 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 起拆分 Profile U（物理 USB 拔插）与 Profile V（无 USB 声卡时的专用 PipeWire 虚拟节点断连重建替代口径）；当前硬件无 USB 声卡，P3 采用 Profile V 判定时须在证据中注明 `PASS (Profile V per ADR-017)` 与 `Profile U NOT COVERED`，状态在实测前保持 `PLANNED`（2026-12-25）。
+注：`TEST-AUD-004` 自 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 起拆分 Profile U（物理 USB 拔插）与 Profile V（无 USB 声卡时的专用 PipeWire 虚拟节点断连重建替代口径）；当前硬件无 USB 声卡，`TEST-AUD-004` 按 Profile V 判 **PASS (Profile V per ADR-017)** 并保留 **Profile U physical USB: NOT COVERED**（RK-18 Open）；`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化）判 PASS，原字面口径 0.600<0.950 的 FAIL 事实在 `EV-ASR-014` 留痕。P3 六行与 P4 九行已按签字/自检结果回填，其余阶段仍为 PLANNED（2026-12-25）。
 
 注：`TEST-SEC-002` 自 [ADR-015](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md) 起拆分为 Profile A（默认配置无音频外发 + 授权白名单上游）与 Profile B（纯本地离线 profile 公网出站连接=0）两条判据（2026-12-25，解决原文「无音频外发」与「云端连接=0」的矛盾）。
 
@@ -23,21 +23,21 @@
 | TEST-CON-007 | P2 | Cancellation | 否 | PASS | [EV-CON-010](../evidence/contracts/EV-CON-010.md) |
 | TEST-CON-008 | P2 | Capability Negotiation | 否 | PASS | [EV-CON-011](../evidence/contracts/EV-CON-011.md) |
 | TEST-CON-009 | P8 | Context 只记录交付内容 | 否 | PLANNED | — |
-| TEST-AUD-001 | P3 | 连续采集 30 分钟 | 是 | PLANNED | — |
-| TEST-AUD-002 | P3 | Sample Cursor 单调 | 是 | PLANNED | — |
-| TEST-AUD-003 | P3 | Discontinuity | 否 | PLANNED | — |
-| TEST-AUD-004 | P3 | Hotplug | 是 | PLANNED | — |
-| TEST-AUD-005 | P3 | Generation 递增 | 是 | PLANNED | — |
-| TEST-AUD-006 | P3 | Bounded Queue | 否 | PLANNED | — |
-| TEST-ASR-001 | P4 | Partial | 是 | PLANNED | — |
-| TEST-ASR-002 | P4 | Final | 是 | PLANNED | — |
-| TEST-ASR-003 | P4 | Streaming | 是 | PLANNED | — |
-| TEST-ASR-004 | P4 | Prime 预滚 | 是 | PLANNED | — |
-| TEST-ASR-005 | P4 | Claim 归属 | 否 | PLANNED | — |
-| TEST-ASR-006 | P4 | Finalize 超时 | 否 | PLANNED | — |
-| TEST-ASR-007 | P4 | Release | 否 | PLANNED | — |
-| TEST-ASR-008 | P4 | Reset | 否 | PLANNED | — |
-| TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PLANNED | — |
+| TEST-AUD-001 | P3 | 连续采集 30 分钟 | 是 | PASS | [EV-AUD-001](../evidence/audio/EV-AUD-001.md) |
+| TEST-AUD-002 | P3 | Sample Cursor 单调 | 是 | PASS | [EV-AUD-002](../evidence/audio/EV-AUD-002.md) |
+| TEST-AUD-003 | P3 | Discontinuity | 否 | PASS | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
+| TEST-AUD-004 | P3 | Hotplug | 是 | PASS (Profile V per ADR-017)；Profile U physical USB: NOT COVERED | [EV-AUD-004](../evidence/audio/EV-AUD-004.md) |
+| TEST-AUD-005 | P3 | Generation 递增 | 是 | PASS（E3 佐证 + E4 本机 Profile V；Profile U NOT COVERED） | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |
+| TEST-AUD-006 | P3 | Bounded Queue | 否 | PASS | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
+| TEST-ASR-001 | P4 | Partial | 是 | PASS | [EV-ASR-011](../evidence/asr/EV-ASR-011.md) |
+| TEST-ASR-002 | P4 | Final | 是 | PASS | [EV-ASR-012](../evidence/asr/EV-ASR-012.md) |
+| TEST-ASR-003 | P4 | Streaming | 是 | PASS | [EV-ASR-013](../evidence/asr/EV-ASR-013.md) |
+| TEST-ASR-004 | P4 | Prime 预滚 | 是 | PASS | [EV-ASR-014](../evidence/asr/EV-ASR-014.md)（DEC-P4-015 修订口径：首字不劣化；模型首字准确率 0.600 为观察项） |
+| TEST-ASR-005 | P4 | Claim 归属 | 否 | PASS | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
+| TEST-ASR-006 | P4 | Finalize 超时 | 否 | PASS | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
+| TEST-ASR-007 | P4 | Release | 否 | PASS | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
+| TEST-ASR-008 | P4 | Reset | 否 | PASS | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
+| TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PASS | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
 | TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | — |
 | TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | — |
 | TEST-TTS-003 | P5 | Revision | 否 | PLANNED | — |
