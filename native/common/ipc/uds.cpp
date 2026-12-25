@@ -64,7 +64,7 @@ bool UnixControlServer::listen(const std::string& socket_path, std::string& erro
     ::close(fd);
     return false;
   }
-  ::chmod(socket_path.c_str(), 0700);
+  ::chmod(socket_path.c_str(), 0600);
   if (::listen(fd, 4) != 0) {
     error = std::string("listen failed: ") + std::strerror(errno);
     ::close(fd);

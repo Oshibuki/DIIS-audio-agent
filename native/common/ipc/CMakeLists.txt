@@ -3,6 +3,7 @@ add_library(diis_ipc STATIC
   json_lite.cpp
   handshake.cpp
   uds.cpp
+  fd_pass.cpp
 )
 target_include_directories(diis_ipc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(diis_ipc PUBLIC cxx_std_20)
