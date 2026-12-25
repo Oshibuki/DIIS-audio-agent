@@ -324,6 +324,8 @@ void AsrSession::emit_hypotheses(const std::vector<Hypothesis>& hypotheses) {
       events_.push_back(std::move(event));
       ++stats_.final_count;
       state_ = SessionState::IDLE;
+      // A final is terminal for the utterance; never emit later hypotheses.
+      break;
     }
   }
 }

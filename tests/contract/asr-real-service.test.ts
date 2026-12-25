@@ -1,6 +1,6 @@
 /**
  * TEST-CON-001/004/007/008 run against the real diis-asr-service binary through
- * the UDS control plane + memfd data plane. This is the P4-V1 E3 process-boundary
+ * the UDS control plane + memfd data plane. This is the P4-V1/V2 E3 process-boundary
  * evidence; it does not claim target-device accuracy (E4).
  */
 import test from "node:test";
@@ -24,6 +24,7 @@ import {
   asrGenerationRange,
   asrInterfaceContract,
   asrPrimePreRoll,
+  asrPrimeSampleCap,
   asrRelease,
   asrReset,
 } from "./asr-conformance.ts";
@@ -61,6 +62,24 @@ function frame16k(index: number): AudioFrame {
     sequence: index,
     start_sample: index * 160,
     end_sample: (index + 1) * 160,
+    discontinuity: false,
+    monotonic_timestamp_ns: "0",
+    data,
+  };
+}
+
+function frame16k20ms(index: number): AudioFrame {
+  const data = new Uint8Array(320 * 2);
+  data.fill(0xff);
+  return {
+    sample_rate: 16000,
+    channels: 1,
+    format: "s16le",
+    source_id: "mic",
+    generation: 1,
+    sequence: index,
+    start_sample: index * 320,
+    end_sample: (index + 1) * 320,
     discontinuity: false,
     monotonic_timestamp_ns: "0",
     data,
@@ -149,6 +168,16 @@ test("prime 预滚：claim 后首个事件 range 从预滚首帧开始", async (
       input: { sample_rate: 16000, channels: 1, format: "s16le" },
     });
     await asrPrimePreRoll(provider, (index) => frame16k(index));
+  });
+});
+
+test("prime 预滚按 2 s 采样上限截断（20 ms 帧）", async () => {
+  await withService(async (service) => {
+    const provider = new AsrServiceProvider({
+      socketPath: service.socketPath,
+      input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    });
+    await asrPrimeSampleCap(provider, (index) => frame16k20ms(index));
   });
 });
 

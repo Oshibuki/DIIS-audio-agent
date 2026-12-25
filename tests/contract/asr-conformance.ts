@@ -150,6 +150,24 @@ export async function asrPrimePreRoll(provider: ASRProvider, makeFrame: FrameFac
   }
 }
 
+/** The pre-roll window is capped by samples (2 s @16 kHz), not only by frame count. */
+export async function asrPrimeSampleCap(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  const pre = Array.from({ length: 200 }, (_, i) => makeFrame(i));
+  session.prime(pre);
+  session.claim("u");
+  session.push(makeFrame(200));
+  await session.finalize("u");
+  await session.close();
+
+  const samplesPerFrame = pre[0].data.byteLength / 2;
+  const expectedStart = Math.max(0, 200 * samplesPerFrame - 32000);
+  const events = await drain(session.events());
+  const first = events.find((event) => event.type === "partial" || event.type === "final");
+  assert.ok(first && (first.type === "partial" || first.type === "final"), "ranged event was produced");
+  assert.equal(first.range.start_sample, expectedStart, "pre-roll keeps only the most recent 32000 samples");
+}
+
 /** close/cancel are idempotent and silent. */
 export async function asrCloseIdempotent(provider: ASRProvider): Promise<void> {
   const session = await provider.open(O0);

@@ -625,4 +625,38 @@ TEST(session_claim_discards_frames_left_from_previous_utterance) {
   CHECK_EQ(events[0].end_sample, 3u * 160u);
 }
 
+
+namespace {
+
+class FinalThenPartialEngine : public diis::asr::IAsrEngine {
+ public:
+  bool init(const diis::asr::EngineConfig&) override { return true; }
+  void accept(const std::int16_t*, std::size_t, bool) override {}
+  std::vector<diis::asr::Hypothesis> take() override {
+    return {{diis::asr::Hypothesis::Kind::Final, "final"},
+            {diis::asr::Hypothesis::Kind::Partial, "late partial"}};
+  }
+  void reset() override {}
+  diis::asr::EngineStats stats() const override { return {}; }
+};
+
+}  // namespace
+
+TEST(session_final_is_terminal) {
+  FinalThenPartialEngine engine;
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Final);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK(events[0].kind == diis::asr::SessionEvent::Kind::Final);
+  CHECK_EQ(events[0].text, std::string("final"));
+}
+
+
 int main() { return diis::test::run_all(); }

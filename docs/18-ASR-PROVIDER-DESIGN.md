@@ -143,6 +143,8 @@ class IAsrEngine {
 
 `asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`rejected_stale_epochs`、`ring_overflows`、`backpressure_count`、`discontinuity_count`、`resample_ratio`、`engine_restarts`、`ignored_events`、`prime_frames`、`state`。E4 证据原样收录这些计数，不修饰。
 
+客户端侧诊断：`stale_epoch_count`、`rejected_push_count`、`discontinuity_count`、`unknown_event_type_count`；未知事件类型按 [docs/17](17-COMPATIBILITY-POLICY.md) 忽略并计数。
+
 ## 资源与配置
 
 - 模型目录、线程数、语言由配置引用，路径经 P2 路径解析器（相对路径、`~`、`${HOME}`、`${DIIS_ROOT}`）解析；禁硬编码 `/home/<用户名>`（[docs/17](17-COMPATIBILITY-POLICY.md)）。

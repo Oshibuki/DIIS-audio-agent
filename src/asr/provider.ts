@@ -136,6 +136,7 @@ class AsrServiceSession implements ASRSession {
   #staleEpochCount = 0;
   #rejectedPushCount = 0;
   #discontinuityCount = 0;
+  #unknownEventCount = 0;
   #providerId: string;
 
   constructor(connection: AsrControlConnection, frames: AttachedFrameRing, options: OpenOptions, providerId: string) {
@@ -157,6 +158,10 @@ class AsrServiceSession implements ASRSession {
 
   get discontinuity_count(): number {
     return this.#discontinuityCount;
+  }
+
+  get unknown_event_type_count(): number {
+    return this.#unknownEventCount;
   }
 
   prime(frames: AudioFrame[]): void {
@@ -301,6 +306,9 @@ class AsrServiceSession implements ASRSession {
         provider_id: this.#providerId,
       };
       this.#queue.push({ type: "error", error, epoch });
+    } else {
+      // docs/17: unknown event types are ignored but must be counted.
+      this.#unknownEventCount++;
     }
   }
 }

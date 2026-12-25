@@ -28,7 +28,7 @@ native `diis_asr_tests`：
 ```text
 PASS session_reset_clears_residual_text
 PASS session_reset_discards_unconsumed_ring_frames
-19 cases, 0 failed
+20 cases, 0 failed
 ```
 
 契约套件（Mock 与真实服务同一套断言）：
@@ -36,8 +36,8 @@ PASS session_reset_discards_unconsumed_ring_frames
 ```text
 ✔ TEST-ASR-008 Mock：reset 后新 utterance 无残留文本
 ✔ TEST-ASR-008 真实服务：reset 后新 utterance 无残留文本
-ℹ tests 45
-ℹ pass 45
+ℹ tests 47
+ℹ pass 47
 ℹ fail 0
 ```
 
