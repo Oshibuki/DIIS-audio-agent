@@ -30,12 +30,12 @@ P4-V7（[#48](https://github.com/Oshibuki/DIIS-audio-agent/issues/48)）目标�
 | #48 验收标准 | 结果 | 实测依据 |
 |---|---|---|
 | 服务以真引擎运行，短句识别产出 partial 与 final | PASS | 默认 2 线程下 `1.wav` 产出 9 个 partial（`这是` → … → `这是第一种第二种叫呃与 ALWAYS什么`）与 1 个非空 `final`；`src/asr/` 未修改客户端同样取得 partial + final |
-| endpoint 产出 final 与 finalize 兜底并存；竞争时 final 恰一个 | PASS | 纯 endpoint（不发 `finalize`）在 5533 ms 自行产出 1 个 final；endpoint 先出后迟到 `finalize` 返回幂等 ack 且 `final=1`；`finalize` 先到时 `final=1`；规则阈值收紧后 4 轮近同时竞争每轮 `final=1, error=0`；native 单测覆盖同批 `[Endpoint, Final, Partial]` 与重复 finalize |
+| endpoint 产出 final 与 finalize 兜底并存；竞争时 final 恰一个 | PASS | 纯 endpoint（不发 `finalize`）在约 5532 ms 自行产出 1 个 final；endpoint 先出后迟到 `finalize` 返回幂等 ack 且 `final=1`；`finalize` 先到时 `final=1`；规则阈值收紧后 4 轮近同时竞争每轮 `final=1, error=0`；native 单测覆盖同批 `[Endpoint, Final, Partial]`、重复 finalize 与多 segment 复位 |
 | 首 partial 早于音频结束（设备侧自测，正式判定留 E4 切片） | PASS（自测） | 10 ms 实时喂入：`1.wav` 首 partial 在 1374 ms（音频结束 5095 ms，差 −3721 ms）、`2.wav` 在 415 ms（音频结束 4685 ms，差 −4270 ms）；`3.wav` 首 partial 在 1055 ms（见注 1） |
 | 引擎可被注入接缝替换，客户端与 IPC 无需改动 | PASS | 同一 `src/asr/` `AsrServiceProvider`、同一 `schemas/` 与 `src/asr/spawn.ts` 未改一字，用 `args` 传入 `--engine sherpa --model-dir ...` 即可驱动真引擎；CI 切回 `FakeAsrEngine` 同一套契约断言全绿；native 测试自定义 `IAsrEngine` 子类直接注入 |
 | 推理线程数默认保守且可配置，进程内存记录入证据 | PASS | `EngineConfig.num_threads` 默认 2（不传 flag 实测 stderr `ENGINE sherpa num_threads=2`）；`--num-threads 4` 实测 stderr `num_threads=4` 且识别正常；`/proc` RSS/PSS/HWM 采样见下表 |
 
-注 1：`3.wav` 音频总长 8830 ms，内部停顿触发 endpoint（在 6815 ms 产出 final），harness 依终态语义停止继续喂该 utterance 的后续帧，`audio_end_t_ms` 记为停止喂入时刻 6815 ms（首 partial 1055 ms 仍远早于两者）。离线加速喂入时 sherpa endpoint 按音频内静音样本时长触发（`v7-endpoint-late-fin` 在墙钟 139 ms 内完成识别并产出 endpoint final）。
+注 1：`3.wav` 音频总长 8830 ms，内部停顿触发 endpoint，`audio_end_t_ms` 记为停止喂入时刻 6817 ms（首 partial 1055 ms 仍远早于音频自然结束）。离线加速喂入时 sherpa endpoint 按音频内静音样本时长触发（`v7-endpoint-late-fin` 在约 143 ms 喂入完成时刻前即产出 endpoint final）。
 
 ## 原始结果与内存
 
@@ -51,21 +51,21 @@ native `diis-asr-harness` 关键 `CLIP_JSON` 摘录：
 |---|---|---|---|---|---|---|---|---|
 | `v7-finalize-1` | 1.wav，realtime + finalize | 9 | 1 | 0 | 1 | 0 | −3721 | 默认 2 线程、默认 endpoint 阈值 |
 | `v7-stream-2` | 2.wav，10 ms realtime + finalize | 12 | 1 | 0 | 1 | 0 | −4270 | 首 partial 早 4.27 s |
-| `v7-stream-3` | 3.wav，10 ms realtime | 13 | 1 | 0 | 1 | 0 | −5760 | 喂至 6815 ms 时内部停顿触发 endpoint（注 1） |
-| `v7-endpoint-only` | 2.wav + 静音，realtime，不发 finalize | 12 | 1 | 0 | 1 | 0 | −5119 | 纯 endpoint 路径，5533 ms 出 final |
-| `v7-endpoint-late-fin` | 2.wav + 静音，offline，后补 finalize | 12 | 1 | 0 | 1 | 0 | −125 | endpoint 先出，迟到 finalize 无第二 final |
-| `v7-threads-custom` | 46.wav，offline，`--num-threads 4` | 6 | 1 | 0 | 1 | 0 | −54 | 自定义 4 线程识别正常 |
+| `v7-stream-3` | 3.wav，10 ms realtime | 13 | 1 | 0 | 1 | 0 | −5762 | 喂至约 6815 ms 时内部停顿触发 endpoint（注 1） |
+| `v7-endpoint-only` | 2.wav + 静音，realtime，不发 finalize | 12 | 1 | 0 | 1 | 0 | −5117 | 纯 endpoint 路径 |
+| `v7-endpoint-late-fin` | 2.wav + 静音，offline，后补 finalize | 12 | 1 | 0 | 1 | 0 | −128 | endpoint 先出，迟到 finalize 无第二 final |
+| `v7-threads-custom` | 46.wav，offline，`--num-threads 4` | 6 | 1 | 0 | 1 | 0 | −51 | 自定义 4 线程识别正常 |
 
-进程内存（`/proc/<pid>/status` VmRSS、`/proc/<pid>/smaps_rollup` Pss、`VmHWM`，单位 KiB；仅 ASR 服务进程本身，不含客户端）：
+进程内存（`/proc/<pid>/status` VmRSS、`/proc/<pid>/smaps_rollup` Pss、`VmHWM`，单位 KiB；仅 ASR 服务进程本身，不含客户端；下表为本文件最终代码重跑后的原始数值）：
 
 | 采样点 | RSS (KiB) | PSS (KiB) | HWM 峰值 RSS (KiB) |
 |---|---|---|---|
-| 2 线程模型加载后 | 118932 | 115349 | 130436 |
-| 2 线程多轮识别后（finalize / streaming / endpoint / late finalize） | 120480 | 116833 | 130436 |
-| 4 线程模型加载后 / 识别后 | 119620 / 121276 | 116055 / 117647 | 131612 |
-| 抗混链 hostile `LD_LIBRARY_PATH` 运行后 | 121104 | 117422 | 131576 |
+| 2 线程模型加载后 | 118552 | 114987 | 130740 |
+| 2 线程多轮识别后（finalize / streaming / endpoint / late finalize） | 119764 | 116135 | 130740 |
+| 4 线程模型加载后 / 识别后 | 119752 / 121044 | 116169 / 117397 | 131540 |
+| 抗混链 hostile `LD_LIBRARY_PATH` 运行后 | 119948 | 116319 | 130732 |
 
-换算：2 线程稳态 PSS ≈ 114.1 MiB（116833 KiB，约 119.6 MB），峰值 RSS HWM ≈ 127.4 MiB（130436 KiB），4 线程峰值 RSS HWM ≈ 128.5 MiB（131612 KiB）。按 docs/18 口径，ASR 服务 PSS 单独统计（不计入 ADR-006 350 MB 口径，留 P12 整机观察列出）；`ProviderCapabilities.expected_rss_mb` 仍保持 `null`，待 V9/V11 报告统一填入正式报告。
+换算：2 线程稳态 PSS ≈ 113.4 MiB（116135 KiB，约 118.9 MB），峰值 RSS HWM ≈ 127.7 MiB（130740 KiB），4 线程峰值 RSS HWM ≈ 128.5 MiB（131540 KiB）。代码评审后补充修复「endpoint Reset 后 `segment_final_emitted_` 未清零」并新增第 26 个 native 单测 `sherpa_engine_new_segment_after_endpoint_can_finalize`（`diis_asr_tests` 26/26 PASS），修复后完整 `sherpa-service-check.sh` 重跑全 PASS（上表即该次重跑数据）。按 docs/18 口径，ASR 服务 PSS 单独统计（不计入 ADR-006 350 MB 口径，留 P12 整机观察列出）；`ProviderCapabilities.expected_rss_mb` 仍保持 `null`，待 V9/V11 报告统一填入正式报告。
 
 TS 客户端未修改测试（`tests/contract/asr-sherpa-service.test.ts`）：3/3 PASS（短句 partial+final；endpoint 先至 + 迟到 finalize 与 finalize 先至；4 轮 endpoint/finalize 竞争窗口）。CI 默认 `DIIS_SHERPA_ASR_TEST` 未设时这 3 条 SKIP（不依赖 sherpa/模型）。
 

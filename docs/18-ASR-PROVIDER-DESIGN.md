@@ -150,7 +150,7 @@ class IAsrEngine {
 
 - 模型目录、线程数、语言由配置引用，路径经 P2 路径解析器（相对路径、`~`、`${HOME}`、`${DIIS_ROOT}`）解析；禁硬编码 `/home/<用户名>`（[docs/17](17-COMPATIBILITY-POLICY.md)）。
 - 模型与依赖只放持久盘，禁 `/tmp`（引擎 `init` 与服务启动均拒绝 `/tmp` 下的模型路径）；sherpa 与 ORT 固定单一组合：`SherpaOnnxPrebuilt.cmake` 用 `-Wl,--disable-new-dtags` 写入指向 `DIIS_SHERPA_LIB_DIR` 的 `DT_RPATH`（默认 `${HOME}/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64`，可在持久盘内改指），`DT_RPATH` 优先于 `LD_LIBRARY_PATH`，禁混链（已在 `EV-ASR-010` 用 hostile `LD_LIBRARY_PATH` 验证 `/proc/<pid>/maps`）。
-- 推理线程数 `num_threads` 默认 2（受 RK-12 内存余量约束），通过服务 `--num-threads N`（1–64）配置；V7 目标机实测 2 线程稳态 PSS ≈ 114.1 MiB（116833 KiB），峰值 RSS HWM ≈ 127.4 MiB，详见 [EV-ASR-010](../evidence/asr/EV-ASR-010.md)。
+- 推理线程数 `num_threads` 默认 2（受 RK-12 内存余量约束），通过服务 `--num-threads N`（1–64）配置；V7 目标机实测 2 线程稳态 PSS ≈ 113.4 MiB（116135 KiB），峰值 RSS HWM ≈ 127.7 MiB，详见 [EV-ASR-010](../evidence/asr/EV-ASR-010.md)。
 - ASR 服务 PSS 单独统计，不计入 ADR-006 的 350 MB 口径，但须在 P12 整机观察中如实列出。
 
 ## 与后续阶段的衔接

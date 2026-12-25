@@ -29,11 +29,11 @@ npm run demo:asr                    # partial → final 文本演示
 npm run check                       # typecheck + unit + python + docs/schema
 ```
 
-当前结果：native `ctest` **9/9**（其中 `diis_asr_tests` **25/25**）、contract TS **53 pass / 3 skipped / 0 fail**（3 skipped 为目标机 opt-in 真引擎测试 `asr-sherpa-service.test.ts`，未设 `DIIS_SHERPA_ASR_TEST=1` 时按设计 SKIP）、`check` TOTAL_FAIL 0、`demo:asr` PASS。目标机开 `DIIS_BUILD_SHERPA_ASR=ON` 后 `ctest` 同为 9/9，opt-in TS 真引擎测试 **3/3 PASS**（`npm run test:sherpa:target`）。
+当前结果：native `ctest` **9/9**（其中 `diis_asr_tests` **26/26**；`DIIS_BUILD_SHERPA_ASR=OFF` 时多 segment 真引擎用例不编译）、contract TS **53 pass / 3 skipped / 0 fail**（3 skipped 为目标机 opt-in 真引擎测试 `asr-sherpa-service.test.ts`，未设 `DIIS_SHERPA_ASR_TEST=1` 时按设计 SKIP）、`check` TOTAL_FAIL 0、`demo:asr` PASS。目标机开 `DIIS_BUILD_SHERPA_ASR=ON` 后 `ctest` 同为 9/9，opt-in TS 真引擎测试 **3/3 PASS**（`npm run test:sherpa:target`）。
 
 ## 设备测试
 
-目标机 E4 已执行 V6 sherpa 独立自检（[EV-ASR-002](../../evidence/asr/EV-ASR-002.md)）与 V7 真引擎接入/endpoint 双轨自测（[EV-ASR-010](../../evidence/asr/EV-ASR-010.md)，`scripts/acceptance/sherpa-service-check.sh` 全 PASS：短句 partial+final、纯 endpoint final、迟到 finalize 幂等、4 轮竞争恰 1 final、首 partial 早于音频结束自测、默认 2 线程可配 4、稳态 PSS ≈114.1 MiB、`DT_RPATH` 单一 ORT 抗混链）。V7 不产 CER，正式四子集 E4 实测仍待 V8/V9；本报告不把自测或沙箱 E3 结果冒充正式 E4 TEST PASS。
+目标机 E4 已执行 V6 sherpa 独立自检（[EV-ASR-002](../../evidence/asr/EV-ASR-002.md)）与 V7 真引擎接入/endpoint 双轨自测（[EV-ASR-010](../../evidence/asr/EV-ASR-010.md)，`scripts/acceptance/sherpa-service-check.sh` 全 PASS：短句 partial+final、纯 endpoint final、迟到 finalize 幂等、4 轮竞争恰 1 final、首 partial 早于音频结束自测、默认 2 线程可配 4、稳态 PSS ≈113.4 MiB、`DT_RPATH` 单一 ORT 抗混链）。V7 不产 CER，正式四子集 E4 实测仍待 V8/V9；本报告不把自测或沙箱 E3 结果冒充正式 E4 TEST PASS。
 
 ## 结果
 

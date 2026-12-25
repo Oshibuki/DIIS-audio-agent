@@ -149,11 +149,15 @@ void SherpaOnlineEngine::accept(const std::int16_t* pcm, std::size_t samples, bo
         ++stats_.finals;
         segment_final_emitted_ = true;
       }
-      // Start a clean sherpa segment after endpoint; the DIIS session moves to
-      // IDLE and resets the engine on the next claim.
+      // Start a clean sherpa segment after endpoint. Reset also clears the
+      // segment-final latch: if endpoint fired during pre-roll, the session
+      // discards this final without engine->reset(), and the next segment on
+      // this stream must still be able to emit its own final.
       SherpaOnnxOnlineStreamReset(recognizer_, stream_);
       last_text_.clear();
       input_finished_ = false;
+      segment_final_emitted_ = false;
+      if (endpoint_hint) return;
     }
   }
 

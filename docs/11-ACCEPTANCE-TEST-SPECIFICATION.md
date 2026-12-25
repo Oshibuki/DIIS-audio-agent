@@ -1,6 +1,6 @@
 # 验收测试规范
 
-> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
@@ -265,7 +265,7 @@
 | 环境 | 目标设备（P4） |
 | 操作步骤 | 输入后静音 |
 | 预期结果 | 唯一 final |
-| 量化通过条件 | 每 utterance final=1，记录 CER |
+| 量化通过条件 | 每 utterance 终态事件=1（endpoint 正常 final 与 finalize 兜底双轨竞争后恰一个，迟到 finalize 幂等不产第二 final；正常完成时 final=1、error=0），记录 CER |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED |

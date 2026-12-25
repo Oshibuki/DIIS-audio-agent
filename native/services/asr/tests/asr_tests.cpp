@@ -1,5 +1,6 @@
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -11,6 +12,9 @@
 #include "session.h"
 #include "shared_ring.h"
 #include "test_framework.h"
+#ifdef DIIS_ASR_HAS_SHERPA
+#include "sherpa_engine.h"
+#endif
 
 namespace {
 
@@ -885,5 +889,60 @@ TEST(session_endpoint_and_finalize_competition_emits_exactly_one_final) {
   CHECK(session.drain_events().empty());
   CHECK_EQ(session.stats().final_count, 1u);
 }
+
+#ifdef DIIS_ASR_HAS_SHERPA
+TEST(sherpa_engine_new_segment_after_endpoint_can_finalize) {
+  const char* model_dir = std::getenv("DIIS_SHERPA_MODEL_DIR");
+  if (model_dir == nullptr || model_dir[0] == '\0') {
+    std::fprintf(stderr, "[SKIP] DIIS_SHERPA_MODEL_DIR not set for sherpa segment-reset test\n");
+    return;
+  }
+  diis::asr::EngineConfig cfg{};
+  cfg.model_dir = model_dir;
+  cfg.num_threads = 2;
+  cfg.enable_endpoint = true;
+  // Rule 3 cuts purely by utterance length so a synthetic tone deterministically
+  // triggers endpoint without relying on recognition text or trailing silence.
+  cfg.rule1_trailing_silence_s = 5.0f;
+  cfg.rule2_trailing_silence_s = 5.0f;
+  cfg.rule3_utterance_length_s = 0.3f;
+  diis::asr::SherpaOnlineEngine engine;
+  CHECK(engine.init(cfg));
+
+  std::vector<std::int16_t> chunk(1600);  // 100 ms at 16 kHz mono
+  for (std::size_t i = 0; i < chunk.size(); ++i) {
+    chunk[i] = static_cast<std::int16_t>(
+        std::lround(8000.0 * std::sin(2.0 * kPi * 220.0 * static_cast<double>(i) / 16000.0)));
+  }
+
+  // Phase A: endpoint fires during pre-roll; AsrSession::replay_pre_roll discards
+  // engine->take() and does NOT reset the engine afterwards.
+  int discarded_finals = 0;
+  for (int i = 0; i < 10 && discarded_finals == 0; ++i) {
+    engine.accept(chunk.data(), chunk.size(), false);
+    for (const auto& h : engine.take()) {
+      if (h.kind == diis::asr::Hypothesis::Kind::Final) ++discarded_finals;
+    }
+  }
+  CHECK_EQ(discarded_finals, 1);
+
+  // Phase B: subsequent utterance segment on the same engine must still be able
+  // to emit a final via endpoint or the finalize endpoint_hint fallback.
+  int segment_finals = 0;
+  for (int i = 0; i < 10 && segment_finals == 0; ++i) {
+    engine.accept(chunk.data(), chunk.size(), false);
+    for (const auto& h : engine.take()) {
+      if (h.kind == diis::asr::Hypothesis::Kind::Final) ++segment_finals;
+    }
+  }
+  if (segment_finals == 0) {
+    engine.accept(nullptr, 0, true);
+    for (const auto& h : engine.take()) {
+      if (h.kind == diis::asr::Hypothesis::Kind::Final) ++segment_finals;
+    }
+  }
+  CHECK_EQ(segment_finals, 1);
+}
+#endif
 
 int main() { return diis::test::run_all(); }

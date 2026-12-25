@@ -167,7 +167,7 @@ run_all() {
     -DDIIS_BUILD_MODEL_SERVICES=ON \
     -DDIIS_BUILD_SHERPA_ASR=ON
   cmake --build "${BUILD_DIR}"
-  ctest --test-dir "${BUILD_DIR}" --output-on-failure
+  DIIS_SHERPA_MODEL_DIR="${MODEL_DIR}" ctest --test-dir "${BUILD_DIR}" --output-on-failure
 
   echo
   echo "=== RPATH and ldd single sherpa + ORT verification ==="

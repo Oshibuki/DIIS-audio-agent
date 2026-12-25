@@ -54,7 +54,7 @@
       "stopped_on_endpoint": false
     },
     {
-      "audio_end_t_ms": 6815,
+      "audio_end_t_ms": 6817,
       "audio_ms": 8830,
       "blocked": false,
       "endpoint_timeout": false,
@@ -64,7 +64,7 @@
       "final_events": 1,
       "final_text": "第一句是个什么时态加了 ES是一般现在时对后面它时态上",
       "first_partial_before_audio_end": true,
-      "first_partial_rel_ms": -5760,
+      "first_partial_rel_ms": -5762,
       "first_partial_t_ms": 1055,
       "id": "v7-stream-3",
       "partial_events": 13,
@@ -75,7 +75,7 @@
       "stopped_on_endpoint": true
     },
     {
-      "audio_end_t_ms": 5533,
+      "audio_end_t_ms": 5532,
       "audio_ms": 4690,
       "blocked": false,
       "endpoint_timeout": false,
@@ -85,8 +85,8 @@
       "final_events": 1,
       "final_text": "这是频繁的啊不认识记下来 FREQUENTLY平凡的",
       "first_partial_before_audio_end": true,
-      "first_partial_rel_ms": -5119,
-      "first_partial_t_ms": 414,
+      "first_partial_rel_ms": -5117,
+      "first_partial_t_ms": 415,
       "id": "v7-endpoint-only",
       "partial_events": 12,
       "service_error_count": 0,
@@ -96,7 +96,7 @@
       "stopped_on_endpoint": true
     },
     {
-      "audio_end_t_ms": 139,
+      "audio_end_t_ms": 143,
       "audio_ms": 4690,
       "blocked": false,
       "endpoint_timeout": false,
@@ -106,8 +106,8 @@
       "final_events": 1,
       "final_text": "这是频繁的啊不认识记下来 FREQUENTLY平凡的",
       "first_partial_before_audio_end": true,
-      "first_partial_rel_ms": -125,
-      "first_partial_t_ms": 14,
+      "first_partial_rel_ms": -128,
+      "first_partial_t_ms": 15,
       "id": "v7-endpoint-late-fin",
       "partial_events": 12,
       "service_error_count": 0,
@@ -117,7 +117,7 @@
       "stopped_on_endpoint": true
     },
     {
-      "audio_end_t_ms": 101,
+      "audio_end_t_ms": 96,
       "audio_ms": 3900,
       "blocked": false,
       "endpoint_timeout": false,
@@ -127,8 +127,8 @@
       "final_events": 1,
       "final_text": "你好石头把厨房扫脱下",
       "first_partial_before_audio_end": true,
-      "first_partial_rel_ms": -54,
-      "first_partial_t_ms": 47,
+      "first_partial_rel_ms": -51,
+      "first_partial_t_ms": 45,
       "id": "v7-threads-custom",
       "partial_events": 6,
       "service_error_count": 0,
@@ -141,59 +141,59 @@
   "memory_samples_kb": [
     {
       "phase": "after_model_init_1",
-      "pid": "346023",
-      "rss_kb": "118932",
-      "pss_kb": "115349",
-      "hwm_kb": "130436"
+      "pid": "353061",
+      "rss_kb": "118552",
+      "pss_kb": "114987",
+      "hwm_kb": "130740"
     },
     {
       "phase": "after_finalize_1_default2",
-      "pid": "346023",
-      "rss_kb": "120480",
-      "pss_kb": "116833",
-      "hwm_kb": "130436"
+      "pid": "353061",
+      "rss_kb": "119764",
+      "pss_kb": "116135",
+      "hwm_kb": "130740"
     },
     {
       "phase": "after_streaming_selftest",
-      "pid": "346023",
-      "rss_kb": "120480",
-      "pss_kb": "116833",
-      "hwm_kb": "130436"
+      "pid": "353061",
+      "rss_kb": "119764",
+      "pss_kb": "116135",
+      "hwm_kb": "130740"
     },
     {
       "phase": "after_endpoint_only",
-      "pid": "346023",
-      "rss_kb": "120480",
-      "pss_kb": "116833",
-      "hwm_kb": "130436"
+      "pid": "353061",
+      "rss_kb": "119764",
+      "pss_kb": "116135",
+      "hwm_kb": "130740"
     },
     {
       "phase": "after_endpoint_late_finalize",
-      "pid": "346023",
-      "rss_kb": "120480",
-      "pss_kb": "116833",
-      "hwm_kb": "130436"
+      "pid": "353061",
+      "rss_kb": "119764",
+      "pss_kb": "116135",
+      "hwm_kb": "130740"
     },
     {
       "phase": "after_model_init_2",
-      "pid": "346274",
-      "rss_kb": "119620",
-      "pss_kb": "116055",
-      "hwm_kb": "131612"
+      "pid": "353334",
+      "rss_kb": "119752",
+      "pss_kb": "116169",
+      "hwm_kb": "131540"
     },
     {
       "phase": "after_custom_threads",
-      "pid": "346274",
-      "rss_kb": "121276",
-      "pss_kb": "117647",
-      "hwm_kb": "131612"
+      "pid": "353334",
+      "rss_kb": "121044",
+      "pss_kb": "117397",
+      "hwm_kb": "131540"
     },
     {
       "phase": "after_hostile_ld_library_path",
-      "pid": "346311",
-      "rss_kb": "121104",
-      "pss_kb": "117422",
-      "hwm_kb": "131576"
+      "pid": "353380",
+      "rss_kb": "119948",
+      "pss_kb": "116319",
+      "hwm_kb": "130732"
     }
   ]
 }
