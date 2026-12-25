@@ -28,7 +28,11 @@ ADR-006 至 ADR-009 为 Proposed；见 [Open Questions](docs/13-EVIDENCE-LEDGER-
 ## 验证命令
 
 ```bash
-pip install jsonschema && python3 scripts/validate.py
+# 首次校验环境（仓库内已建 .venv 可跳过前两步）
+uv venv .venv --python /usr/bin/python3
+uv pip install --python .venv/bin/python jsonschema referencing
+.venv/bin/python scripts/validate.py
+
 npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts
 ```
-Node 需 22.6 或更高。
+Node 需 22.6 或更高。`scripts/bootstrap/generate.py` 为已完成使命的一次性骨架生成器，**禁止重跑**（有防误跑保护）。`scripts/finalize.py` 与 `scripts/validate.py` 已将 `AGENTS.md`、`GLOSSARY.md`、`docs/agents/`、`.workbuddy-ai/`、`.venv/` 排除在 DIIS 版本头强制规则之外（链接与代码围栏仍校验）。

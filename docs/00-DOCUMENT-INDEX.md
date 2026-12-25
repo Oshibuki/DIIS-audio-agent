@@ -22,6 +22,13 @@
 - [ADR-007-GEMINI-TRANSPORT.md](../adr/ADR-007-GEMINI-TRANSPORT.md)
 - [ADR-008-PROCESS-AND-IPC.md](../adr/ADR-008-PROCESS-AND-IPC.md)
 - [ADR-009-ROADMAP-GAPS.md](../adr/ADR-009-ROADMAP-GAPS.md)
+- [ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)
+- [ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)
+- [ADR-012-PHASE-GATE-PARALLELISM.md](../adr/ADR-012-PHASE-GATE-PARALLELISM.md)
+- [ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md)
+- [ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md](../adr/ADR-014-MAGPIE-LLM-GATEWAY-AND-PRIVACY.md)
+- [ADR-015-SEC-002-PRIVACY-CRITERIA.md](../adr/ADR-015-SEC-002-PRIVACY-CRITERIA.md)
+- [ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)
 - [ADR-INDEX.md](../adr/ADR-INDEX.md)
 
 ### docs
@@ -42,6 +49,7 @@
 - [13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md](13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)
 - [14-CODING-AGENT-HANDOFF.md](14-CODING-AGENT-HANDOFF.md)
 - [15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)
+- [16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)
 
 ### evidence
 
@@ -307,6 +315,6 @@
 - [schemas/event-envelope.schema.json](../schemas/event-envelope.schema.json)
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
+- [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)
-- [scripts/generate.py](../scripts/generate.py)
 - [scripts/validate.py](../scripts/validate.py)

@@ -22,16 +22,16 @@
 
 ## 任务（按序，一次一个验收目标）
 
-1. 先 Mock
-2. Claude Code Adapter
-3. Codex Adapter
-4. 权限与审批
+1. Mock Agent（先跑通状态机、幂等与审批流）
+2. 通用 ACP AgentBackend（ACP v1 stdio JSON-RPC 客户端，实现 AgentBackendPort）
+3. 预置 Agent Profile 集（Codex 经 `codex-acp`、Claude Code 经 `claude-agent-acp`——安装前须向用户报批、CodeBuddy 经 `codebuddy --acp`，以及 OpenCode/Gemini CLI/Qwen/Kimi 配置模板；路径用 ADR-016 的可移植解析规则）
+4. 权限与非语音审批（ADR-013；`request_permission` 只回 `allow_once`/`reject_once`）
 
 ## 交付物
 
 - Mock Agent
-- Claude Code Adapter
-- Codex Adapter
+- 通用 ACP Adapter
+- 预置 Agent Profile 集与配置模板
 - Permission System
 - Task Lifecycle
 - Agent Integration Report

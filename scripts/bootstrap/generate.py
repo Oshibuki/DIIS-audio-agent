@@ -1,4 +1,13 @@
-import sys,os; sys.path.insert(0,'scripts'); from _data import *
+"""ARCHIVED one-shot skeleton generator (already executed for the 0.3.0 import, commit 4b4d514).
+Re-running overwrites docs/10, docs/11, tests/, lifecycle/P*/00-06, templates/ with hardcoded initial states.
+Requires --force-bootstrap-overwrite and only runs for deliberate full-skeleton reconstruction.
+"""
+import sys,os
+if "--force-bootstrap-overwrite" not in sys.argv:
+    sys.exit("REFUSED: scripts/bootstrap/generate.py 是一次性骨架生成器且已执行完毕。重跑会覆盖 Roadmap、lifecycle、测试矩阵与模板的当前状态。如需重建空骨架须显式传 --force-bootstrap-overwrite。")
+root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+os.chdir(root)
+sys.path.insert(0, os.path.join(root, "scripts")); from _data import *
 def w(p,s):
     os.makedirs(os.path.dirname(p) or '.',exist_ok=True); open(p,'w').write(s)
 def bl(xs): return "".join(f"- {x}\n" for x in xs)

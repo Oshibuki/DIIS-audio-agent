@@ -1,6 +1,11 @@
 """给手写文档补版本/状态/目录，并生成文档索引与文档追踪。"""
-import re,glob,os
-files=sorted(f for f in glob.glob('**/*.md',recursive=True) if not f.startswith('node_modules'))
+import re,glob,os,datetime
+DOC_DIRS=('docs/','adr/','lifecycle/','evidence/','tests/','traceability/','templates/','prompts/')
+def in_scope(f):
+    if f.startswith('docs/agents/') or f.startswith('.workbuddy-ai/') or f.startswith('.venv/'):
+        return False
+    return f.startswith(DOC_DIRS) or f in ('README.md','CHANGELOG.md')
+files=sorted(f for f in glob.glob('**/*.md',recursive=True) if in_scope(f))
 gen={'docs/00-DOCUMENT-INDEX.md','traceability/DOCUMENT-TRACEABILITY.md'}
 files=sorted(set(files)|gen)
 def status(f):
@@ -21,7 +26,7 @@ for f in files:
     d=os.path.dirname(f) or '根目录'
     if d!=cur: idx+=f"### {d}\n"; cur=d
     idx+=f"- [{os.path.basename(f)}]({os.path.relpath(f,'docs')})\n"
-idx+="### 非 Markdown\n"+"".join(f"- [{f}](../{f})\n" for f in sorted(glob.glob('schemas/*')+glob.glob('examples/*.ts')+glob.glob('scripts/*.py')))
+idx+="### 非 Markdown\n"+"".join(f"- [{f}](../{f})\n" for f in sorted(glob.glob('schemas/*')+glob.glob('examples/*.ts')+glob.glob('scripts/**/*.py',recursive=True)))
 open('docs/00-DOCUMENT-INDEX.md','w').write(idx)
 dt="# 文档追踪\n## 矩阵\n| 文档 | 生成阶段 | 更新责任 | 状态 |\n|---|---|---|---|\n"+"".join(f"| [{f}](../{f}) | {owner(f)[0]} | {owner(f)[1]} | {status(f)} |\n" for f in files)
 os.makedirs('traceability',exist_ok=True); open('traceability/DOCUMENT-TRACEABILITY.md','w').write(dt)
@@ -34,7 +39,8 @@ for f in files:
         if l.startswith('```'): infence=not infence
         elif not infence and l.startswith('## '): hs.append(l[3:].strip())
     anchor=lambda h:re.sub(r'[^\w\- ]','',h.lower()).replace(' ','-')
-    head=f"{first}\n\n> 文档版本 0.3.0 ｜ 状态：{status(f)} ｜ 更新：2026-12-25 ｜ [索引]({os.path.relpath('docs/00-DOCUMENT-INDEX.md',os.path.dirname(f) or '.')})\n\n**目录**："+" · ".join(f"[{h}](#{anchor(h)})" for h in hs)+"\n\n"
+    today=datetime.date.today().isoformat()
+    head=f"{first}\n\n> 文档版本 0.3.0 ｜ 状态：{status(f)} ｜ 更新：{today} ｜ [索引]({os.path.relpath('docs/00-DOCUMENT-INDEX.md',os.path.dirname(f) or '.')})\n\n**目录**："+" · ".join(f"[{h}](#{anchor(h)})" for h in hs)+"\n\n"
     # 标题与表格前留空行，保证渲染
     out=[];infence=False
     for l in rest.split('\n'):

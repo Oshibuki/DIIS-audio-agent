@@ -15,7 +15,8 @@ env=dict(protocol_version="0.3",event_id="e",correlation_id="c",session_id="s",e
 check('sample-valid',V('event-envelope.schema.json').is_valid(env) and V('conversation-events.schema.json').is_valid(env))
 check('sample-missing-field-rejected',all(not V('event-envelope.schema.json').is_valid({k:x for k,x in env.items() if k!=m}) for m in env))
 check('sample-bad-payload-rejected',not V('conversation-events.schema.json').is_valid({**env,"payload":{}}))
-md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith('node_modules')]
+md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith(('node_modules','.venv','.workbuddy-ai'))]
+no_header_exact=('AGENTS.md','GLOSSARY.md')
 broken=[]
 for f in md:
     s=re.sub(r'```.*?```','',open(f).read(),flags=re.S)
@@ -23,6 +24,7 @@ for f in md:
         if l.startswith(('http','#')): continue
         if not os.path.exists(os.path.join(os.path.dirname(f),l.split('#')[0])): broken.append((f,l))
     if open(f).read().count('```')%2: broken.append((f,'unclosed fence'))
+    if f.startswith('docs/agents/') or f in no_header_exact: continue
     if '> 文档版本' not in open(f).read() or '**目录**' not in open(f).read(): broken.append((f,'header'))
 check('markdown-links-fences-headers',not broken,f'{len(md)} files {broken[:5]}')
 ids={t['id'] for t in TESTS}; check('test-ids-unique',len(ids)==len(TESTS),str(len(ids)))
