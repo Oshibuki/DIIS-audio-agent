@@ -17,6 +17,18 @@ env=dict(protocol_version="0.3",event_id="e",correlation_id="c",session_id="s",e
 check('sample-valid',V('event-envelope.schema.json').is_valid(env) and V('conversation-events.schema.json').is_valid(env))
 check('sample-missing-field-rejected',all(not V('event-envelope.schema.json').is_valid({k:x for k,x in env.items() if k!=m}) for m in env))
 check('sample-bad-payload-rejected',not V('conversation-events.schema.json').is_valid({**env,"payload":{}}))
+
+# P4 ASR corpus manifest: lives in schemas/asr/ so the frozen five stay frozen.
+_asr_schema=json.load(open('schemas/asr/corpus-manifest.schema.json'))
+Draft202012Validator.check_schema(_asr_schema)
+_asr_v=Draft202012Validator(_asr_schema)
+_manifest=json.load(open('tests/fixtures/asr/manifest-sample.json'))
+check('asr-manifest-sample-valid',_asr_v.is_valid(_manifest))
+_broken=json.loads(json.dumps(_manifest))
+del _broken['items'][0]['ref_text']
+check('asr-manifest-missing-ref-rejected',not _asr_v.is_valid(_broken))
+_bad_subset=json.loads(json.dumps(_manifest)); _bad_subset['subset']='zh-other'
+check('asr-manifest-unknown-subset-rejected',not _asr_v.is_valid(_bad_subset))
 md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith(('node_modules','.venv','.workbuddy-ai'))]
 no_header_exact=('AGENTS.md','GLOSSARY.md')
 broken=[]
