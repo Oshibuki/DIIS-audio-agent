@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/conversation-events.schema.json",
+  "title": "Conversation / Playback Events",
+  "allOf": [
+    {
+      "$ref": "event-envelope.schema.json"
+    }
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "turn.started"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "turn_id"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "turn.cancelled"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "turn_id",
+            "reason"
+          ],
+          "properties": {
+            "turn_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "bargein.decided"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "interrupt",
+            "reason",
+            "reverse_generation"
+          ],
+          "properties": {
+            "interrupt": {
+              "type": "boolean"
+            },
+            "reason": {
+              "enum": [
+                "OK",
+                "NOT_PLAYING",
+                "AEC_UNAVAILABLE",
+                "AEC_NOT_CONVERGED",
+                "REFERENCE_GAP",
+                "NEAR_END_UNKNOWN",
+                "NO_NEAR_END",
+                "REVERSE_GENERATION_MISMATCH",
+                "TOO_SHORT"
+              ]
+            },
+            "reverse_generation": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "playback.stop_accepted"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "playback_tx_id",
+            "submitted_frontier"
+          ],
+          "properties": {
+            "playback_tx_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "submitted_frontier": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "playback.physical_silence"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "playback_tx_id",
+            "method"
+          ],
+          "properties": {
+            "playback_tx_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "enum": [
+                "device_reported",
+                "external_loopback"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "delivery.settled"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "playback_tx_id",
+            "heard",
+            "uncertain",
+            "unheard"
+          ],
+          "properties": {
+            "playback_tx_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "heard": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uncertain": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unheard": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "provider.switched"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "kind",
+            "from_id",
+            "to_id",
+            "new_epoch"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "asr",
+                "tts",
+                "llm",
+                "realtime",
+                "agent"
+              ]
+            },
+            "from_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "to_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "new_epoch": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    }
+  ]
+}

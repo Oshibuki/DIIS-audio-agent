@@ -1,0 +1,96 @@
+# 验收测试矩阵
+
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+
+**目录**：[矩阵](#矩阵)
+
+详情见 [验收规范](../docs/11-ACCEPTANCE-TEST-SPECIFICATION.md)。
+
+## 矩阵
+
+| Test ID | 阶段 | 目标 | 设备 | 状态 | Evidence |
+|---|---|---|---|---|---|
+| TEST-CON-001 | P2 | Provider Interface 一致性 | 否 | PLANNED | — |
+| TEST-CON-002 | P2 | Event Envelope | 否 | PLANNED | — |
+| TEST-CON-003 | P2 | Idempotency | 否 | PLANNED | — |
+| TEST-CON-004 | P2 | Generation 隔离 | 否 | PLANNED | — |
+| TEST-CON-005 | P2 | Epoch fencing | 否 | PLANNED | — |
+| TEST-CON-006 | P2 | Session Lifecycle | 否 | PLANNED | — |
+| TEST-CON-007 | P2 | Cancellation | 否 | PLANNED | — |
+| TEST-CON-008 | P2 | Capability Negotiation | 否 | PLANNED | — |
+| TEST-CON-009 | P8 | Context 只记录交付内容 | 否 | PLANNED | — |
+| TEST-AUD-001 | P3 | 连续采集 30 分钟 | 是 | PLANNED | — |
+| TEST-AUD-002 | P3 | Sample Cursor 单调 | 是 | PLANNED | — |
+| TEST-AUD-003 | P3 | Discontinuity | 否 | PLANNED | — |
+| TEST-AUD-004 | P3 | Hotplug | 是 | PLANNED | — |
+| TEST-AUD-005 | P3 | Generation 递增 | 是 | PLANNED | — |
+| TEST-AUD-006 | P3 | Bounded Queue | 否 | PLANNED | — |
+| TEST-ASR-001 | P4 | Partial | 是 | PLANNED | — |
+| TEST-ASR-002 | P4 | Final | 是 | PLANNED | — |
+| TEST-ASR-003 | P4 | Streaming | 是 | PLANNED | — |
+| TEST-ASR-004 | P4 | Prime 预滚 | 是 | PLANNED | — |
+| TEST-ASR-005 | P4 | Claim 归属 | 否 | PLANNED | — |
+| TEST-ASR-006 | P4 | Finalize 超时 | 否 | PLANNED | — |
+| TEST-ASR-007 | P4 | Release | 否 | PLANNED | — |
+| TEST-ASR-008 | P4 | Reset | 否 | PLANNED | — |
+| TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PLANNED | — |
+| TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | — |
+| TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | — |
+| TEST-TTS-003 | P5 | Revision | 否 | PLANNED | — |
+| TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
+| TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | — |
+| TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | — |
+| TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | — |
+| TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
+| TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | — |
+| TEST-BRG-003 | P6 | AEC Unavailable | 是 | PLANNED | — |
+| TEST-BRG-004 | P6 | Reference Gap | 否 | PLANNED | — |
+| TEST-BRG-005 | P6 | Near-end Unknown | 否 | PLANNED | — |
+| TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PLANNED | — |
+| TEST-BRG-007 | P6 | Stop Accepted | 是 | PLANNED | — |
+| TEST-BRG-008 | P6 | Physical Silence | 是 | PLANNED | — |
+| TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | — |
+| TEST-BRG-010 | P6 | Missed Interruption Rate | 是 | PLANNED | — |
+| TEST-DLV-001 | P7 | Heard | 是 | PLANNED | — |
+| TEST-DLV-002 | P7 | Uncertain | 是 | PLANNED | — |
+| TEST-DLV-003 | P7 | Unheard | 否 | PLANNED | — |
+| TEST-DLV-004 | P7 | Exactly Once | 否 | PLANNED | — |
+| TEST-DLV-005 | P7 | Partial Playback | 是 | PLANNED | — |
+| TEST-DLV-006 | P7 | Old Playback Settlement | 否 | PLANNED | — |
+| TEST-LIVE-001 | P9 | Connect | 是 | PLANNED | — |
+| TEST-LIVE-002 | P9 | Disconnect | 是 | PLANNED | — |
+| TEST-LIVE-003 | P9 | Resume | 是 | PLANNED | — |
+| TEST-LIVE-004 | P9 | Audio Input | 是 | PLANNED | — |
+| TEST-LIVE-005 | P9 | Audio Output | 是 | PLANNED | — |
+| TEST-LIVE-006 | P9 | Transcript | 是 | PLANNED | — |
+| TEST-LIVE-007 | P9 | Tool Calling | 是 | PLANNED | — |
+| TEST-LIVE-008 | P9 | Interruption | 是 | PLANNED | — |
+| TEST-LIVE-009 | P9 | Fallback | 是 | PLANNED | — |
+| TEST-SW-001 | P10 | ASR A→B | 是 | PLANNED | — |
+| TEST-SW-002 | P10 | TTS A→B | 是 | PLANNED | — |
+| TEST-SW-003 | P10 | LLM A→B | 否 | PLANNED | — |
+| TEST-SW-004 | P10 | Realtime A→B | 否 | PLANNED | — |
+| TEST-SW-005 | P10 | Context Migration | 否 | PLANNED | — |
+| TEST-SW-006 | P10 | Session Boundary | 否 | PLANNED | — |
+| TEST-SW-007 | P10 | Late Events | 否 | PLANNED | — |
+| TEST-SW-008 | P10 | Rollback | 否 | PLANNED | — |
+| TEST-AGT-001 | P11 | Background Task | 否 | PLANNED | — |
+| TEST-AGT-002 | P11 | Progress | 否 | PLANNED | — |
+| TEST-AGT-003 | P11 | Information | 否 | PLANNED | — |
+| TEST-AGT-004 | P11 | Terminal | 否 | PLANNED | — |
+| TEST-AGT-005 | P11 | Idempotency | 否 | PLANNED | — |
+| TEST-AGT-006 | P11 | Old Epoch | 否 | PLANNED | — |
+| TEST-AGT-007 | P11 | Permission | 是 | PLANNED | — |
+| TEST-AGT-008 | P11 | Approval | 是 | PLANNED | — |
+| TEST-AGT-009 | P11 | Cancel 与 Timeout | 是 | PLANNED | — |
+| TEST-RES-001 | P12 | 350 MB Runtime | 是 | PLANNED | — |
+| TEST-RES-002 | P12 | RSS/PSS 采样 | 是 | PLANNED | — |
+| TEST-RES-003 | P12 | 30 分钟 Soak | 是 | PLANNED | — |
+| TEST-RES-004 | P12 | 60 分钟 Soak | 是 | PLANNED | — |
+| TEST-RES-005 | P12 | Queue Flood | 是 | PLANNED | — |
+| TEST-RES-006 | P12 | Reconnection | 是 | PLANNED | — |
+| TEST-RES-007 | P12 | Failure Recovery | 是 | PLANNED | — |
+| TEST-SEC-001 | P11 | 密钥不泄漏 | 否 | PLANNED | — |
+| TEST-SEC-002 | P11 | 默认不上传 | 是 | PLANNED | — |
+| TEST-SEC-003 | P11 | IPC 权限 | 是 | PLANNED | — |
+| TEST-SEC-004 | P11 | 注入防护 | 是 | PLANNED | — |

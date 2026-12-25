@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/audio-frame.schema.json",
+  "title": "AudioFrame 描述符（不含 PCM）",
+  "$comment": "PCM 经 buffer_ref 指向数据面；end_sample>start_sample 由运行时校验。",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "event_id",
+    "correlation_id",
+    "session_id",
+    "epoch",
+    "monotonic_timestamp_ns",
+    "source_id",
+    "generation",
+    "sequence",
+    "start_sample",
+    "end_sample",
+    "sample_rate",
+    "channels",
+    "format",
+    "discontinuity",
+    "buffer_ref"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.3"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "monotonic_timestamp_ns": {
+      "type": "string",
+      "pattern": "^[0-9]{1,20}$"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "start_sample": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end_sample": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sample_rate": {
+      "type": "integer",
+      "minimum": 8000,
+      "maximum": 384000
+    },
+    "channels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "format": {
+      "enum": [
+        "s16le",
+        "f32le"
+      ]
+    },
+    "discontinuity": {
+      "type": "boolean"
+    },
+    "buffer_ref": {
+      "type": "object",
+      "required": [
+        "ring_id",
+        "offset",
+        "length"
+      ],
+      "properties": {
+        "ring_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

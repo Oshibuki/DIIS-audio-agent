@@ -1,0 +1,37 @@
+# Phase Gates
+
+> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+
+**目录**：[Documentation Gate（每阶段）](#documentation-gate每阶段) · [各阶段 Entry / Exit](#各阶段-entry--exit)
+
+## Documentation Gate（每阶段）
+
+- [ ] 交付文件齐全
+- [ ] 必填字段无缺失
+- [ ] 接口与代码一致
+- [ ] Test ID 真实存在
+- [ ] 测试状态有证据
+- [ ] 无未记录的架构变化
+- [ ] 技术资料未过期
+- [ ] 文档链接有效
+- [ ] Roadmap 已更新
+- [ ] 下阶段 Handoff 完成
+
+## 各阶段 Entry / Exit
+
+| 阶段 | Entry | Exit |
+|---|---|---|
+| P0 | 依赖：无；输入就绪 | 六份报告齐全且每条结论有证据；仓库 git status 调查前后一致；OQ-01、OQ-02 已回答或标 BLOCKED |
+| P1 | 依赖：P0；输入就绪 | 审查记录有签字人；无未裁决的阻塞性 ADR |
+| P2 | 依赖：P1；输入就绪 | TEST-CON-001..008 全部 PASS；Mock 支持故障注入 |
+| P3 | 依赖：P2；输入就绪 | TEST-AUD-001..006 PASS |
+| P4 | 依赖：P3；输入就绪 | TEST-ASR-001..009 PASS；CER 如实记录 |
+| P5 | 依赖：P3；输入就绪 | TEST-TTS-001..007 PASS |
+| P6 | 依赖：P4, P5；输入就绪 | TEST-BRG-001..010 PASS；五项指标有实测值 |
+| P7 | 依赖：P6；输入就绪 | TEST-DLV-001..006 PASS |
+| P8 | 依赖：P7；输入就绪 | TEST-CON-006、TEST-CON-009 与端到端级联用例 PASS |
+| P9 | 依赖：P8；输入就绪 | TEST-LIVE-001..009 PASS 或如实 BLOCKED |
+| P10 | 依赖：P9（P9 若 BLOCKED 须经批准以 Mock 进行并记录偏差）；输入就绪 | TEST-SW-001..008 PASS |
+| P11 | 依赖：P10；输入就绪 | TEST-AGT-001..009 与 TEST-SEC-001..004 PASS |
+| P12 | 依赖：P11；输入就绪 | TEST-RES-001..007 PASS |
+| P13 | 依赖：P12；输入就绪 | 所有发布阻断用例 PASS；需求矩阵无空 Evidence |
