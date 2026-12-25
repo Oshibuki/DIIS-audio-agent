@@ -1,6 +1,6 @@
 # 中文 ASR 测试规范
 
-> 文档版本 0.4.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.3 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [脚本实现映射](#脚本实现映射) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
 
@@ -97,10 +97,10 @@ ASR 报告须包含以下表格，缺一不可：
 1. **准确率总表**：按子集分行，列出条数、CER、标注（`human`/`synthetic`）、来源与许可证；真人表与合成表分开。
 2. **延迟表**：首字延迟 p50/p95、首 partial 相对音频结束位置、RTF。
 3. **稳定性表**：`final` 唯一性、`error` 数、串扰数、`finalize` 超时数、`rejected_stale_frames`。
-4. **对比表**：主候选（sherpa 流式 Zipformer `bilingual-zh-en-int8`）与第二候选（Paraformer-zh int8）同集 CER；第二候选为非流式，流式指标列填 `N/A (non-streaming)`。
+4. **对比表**：主候选（sherpa 流式 Zipformer `bilingual-zh-en-int8`）与第二候选（Paraformer-zh int8）同集 CER（P4-V10 #52 实测：`EV-ASR-011` 总表 vs [EV-ASR-020](../evidence/asr/EV-ASR-020.md)，同清单/同参考/同归一化/同计分）；第二候选为非流式，流式指标列填 `N/A (non-streaming)`，离线诊断 RTF 不得当作流式 RTF，两者不可直接横比。
 5. **未测项与缺口**：如未下载 14M 基线权重，明确写「未复现 kit ADR-0002 的 13.57%/32.11% 基线，原因：未下载该权重（用户裁决）」。
 
-禁止事项：合并真人与合成结果、用 `rtf_mode=offline` 的数字冒充实时延迟、把 E3 结果标为 E4、对较差子集隐去数字。
+禁止事项：合并真人与合成结果、用 `rtf_mode=offline` 的数字冒充实时延迟、把 E3 结果标为 E4、对较差子集隐去数字、用非流式候选的 CER 优势冒充流式主链路更优。V10 对比表的可比范围只有 CER：非流式候选没有 partial/endpoint/finalize 语义，流式指标列一律 `N/A (non-streaming)`。
 
 ## 测试到证据的映射
 
@@ -116,7 +116,7 @@ ASR 报告须包含以下表格，缺一不可：
 | TEST-ASR-008 | CI（E3） | reset 后新 utterance，残留文本=0 | `evidence/asr/EV-ASR-008.md` |
 | TEST-ASR-009 | 目标机（E4） | utterance 边界切换两个实现，丢失=0、重复=0 | `evidence/asr/EV-ASR-015.md`（V9 填写） |
 
-证据编号口径（P4-V7 修正，DEC-P4-012）：`EV-ASR-001`（V1 E3）、`EV-ASR-002`（V6 自检）、`EV-ASR-005..008`（V2/V3 E3）已被占用，不再指向本表对应 E4 TEST；原留给 V9 的 `EV-ASR-003/004` 及与 `005/006` 冲突的旧四子集区间 `EV-ASR-003..006` 废止，V9 四子集分次原始运行改用 `--evidence-id EV-ASR-016..019`（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`），汇总证据写 `EV-ASR-011..015.md`（不存在的文件在 V9 执行前不建空壳）。`final` 双轨口径下「final 唯一性」指该 utterance 终态事件总数（endpoint 自发 `final` + `finalize` 兜底产生的 `final`/`error` 合计）恰为 1。`EV-ASR-010` 是 V7 切片自测（E4），不对应任何正式 TEST ID。
+证据编号口径（P4-V7 修正，DEC-P4-012）：`EV-ASR-001`（V1 E3）、`EV-ASR-002`（V6 自检）、`EV-ASR-005..008`（V2/V3 E3）已被占用，不再指向本表对应 E4 TEST；原留给 V9 的 `EV-ASR-003/004` 及与 `005/006` 冲突的旧四子集区间 `EV-ASR-003..006` 废止，V9 四子集分次原始运行改用 `--evidence-id EV-ASR-016..019`（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`），汇总证据写 `EV-ASR-011..015.md`（不存在的文件在 V9 执行前不建空壳）。`final` 双轨口径下「final 唯一性」指该 utterance 终态事件总数（endpoint 自发 `final` + `finalize` 兜底产生的 `final`/`error` 合计）恰为 1。`EV-ASR-010` 是 V7 切片自测（E4），不对应任何正式 TEST ID。P4-V10（#52）的第二候选同集对比记录在 `EV-ASR-020`，不是 TEST ID 证据、不改变 `TEST-ASR-001/002/003/004/009` 的既有判定（`TEST-ASR-004` 仍按冻结字面口径 FAIL，DEC-P4-015）。
 
 CI 侧只用合成夹具（`tests/fixtures/`）验证协议与状态机，**不得**用于产生 CER 数字。
 

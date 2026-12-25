@@ -12,10 +12,10 @@
     "p95": 2013.65
   },
   "first_partial_position_ms": {
-    "count": 0,
-    "mean": null,
-    "p50": null,
-    "p95": null
+    "count": 10,
+    "mean": -5918.9,
+    "p50": -6399.0,
+    "p95": -4094.449999999999
   },
   "first_partial_before_audio_end": 10,
   "terminal_unique_ok": 10,

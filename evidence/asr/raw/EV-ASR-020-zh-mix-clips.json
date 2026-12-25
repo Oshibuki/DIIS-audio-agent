@@ -1,0 +1,409 @@
+{
+  "subset": "zh-mix",
+  "digits": "keep",
+  "candidate": "Paraformer-zh int8 (non-streaming)",
+  "ref_from": "evidence/asr/corpus/zh-mix.json",
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "clips": [
+    {
+      "id": "zh-mix-001",
+      "cer": 0.0,
+      "ref": "我用 Python 写了一个 demo 程序。",
+      "hyp": "我用 python 写了一个 demo 程序",
+      "decode_ms": 92,
+      "audio_ms": 2800
+    },
+    {
+      "id": "zh-mix-002",
+      "cer": 0.0,
+      "ref": "这个 API 的 response 格式变了。",
+      "hyp": "这个 api 的 response 格式变了",
+      "decode_ms": 108,
+      "audio_ms": 3612
+    },
+    {
+      "id": "zh-mix-003",
+      "cer": 0.25,
+      "ref": "请把 config 文件里的 timeout 调大一点。",
+      "hyp": "请把 conflict 文件里的 time out 调大一点",
+      "decode_ms": 118,
+      "audio_ms": 3987
+    },
+    {
+      "id": "zh-mix-004",
+      "cer": 0.0,
+      "ref": "WiFi 信号在客厅比卧室强。",
+      "hyp": "wifi 信号在客厅比卧室强",
+      "decode_ms": 82,
+      "audio_ms": 2625
+    },
+    {
+      "id": "zh-mix-005",
+      "cer": 0.2,
+      "ref": "今天的 standup 会议改到下午。",
+      "hyp": "今天的 stand up 会议改到下午",
+      "decode_ms": 83,
+      "audio_ms": 2750
+    },
+    {
+      "id": "zh-mix-006",
+      "cer": 0.0,
+      "ref": "这个 bug 已经提了 issue。",
+      "hyp": "这个 bug 已经提了 issue",
+      "decode_ms": 78,
+      "audio_ms": 2500
+    },
+    {
+      "id": "zh-mix-007",
+      "cer": 0.0,
+      "ref": "我们需要先跑一遍 unit test。",
+      "hyp": "我们需要先跑一遍 unit test",
+      "decode_ms": 75,
+      "audio_ms": 2450
+    },
+    {
+      "id": "zh-mix-008",
+      "cer": 0.0,
+      "ref": "CPU 占用率比 GPU 低很多。",
+      "hyp": "cpu 占用率比 gpu 低很多",
+      "decode_ms": 106,
+      "audio_ms": 3612
+    },
+    {
+      "id": "zh-mix-009",
+      "cer": 0.22222,
+      "ref": "把 README 里的 install 步骤补全。",
+      "hyp": "把 read me 里的 install 步骤补全",
+      "decode_ms": 107,
+      "audio_ms": 3437
+    },
+    {
+      "id": "zh-mix-010",
+      "cer": 0.0,
+      "ref": "这个 model 的 checkpoint 太大了。",
+      "hyp": "这个 model 的 checkpoint 太大了",
+      "decode_ms": 79,
+      "audio_ms": 2537
+    },
+    {
+      "id": "zh-mix-011",
+      "cer": 0.4,
+      "ref": "请用 UTF-8 编码保存 text 文件。",
+      "hyp": "请用 u t f eight 编码保存 text 文件",
+      "decode_ms": 113,
+      "audio_ms": 3875
+    },
+    {
+      "id": "zh-mix-012",
+      "cer": 0.18182,
+      "ref": "CI 流水线在 build 阶段失败了。",
+      "hyp": "c i 流水线在 build 阶段失败了",
+      "decode_ms": 103,
+      "audio_ms": 3525
+    },
+    {
+      "id": "zh-mix-013",
+      "cer": 0.0,
+      "ref": "他习惯用 Linux 而不是 Windows。",
+      "hyp": "他习惯用 linux 而不是 windows",
+      "decode_ms": 87,
+      "audio_ms": 2812
+    },
+    {
+      "id": "zh-mix-014",
+      "cer": 0.0,
+      "ref": "这个 feature 还在 review 中。",
+      "hyp": "这个 feature 还在 review 中",
+      "decode_ms": 88,
+      "audio_ms": 2925
+    },
+    {
+      "id": "zh-mix-015",
+      "cer": 0.0,
+      "ref": "数据库里的 index 需要重建。",
+      "hyp": "数据库里的 index 需要重建",
+      "decode_ms": 95,
+      "audio_ms": 3212
+    },
+    {
+      "id": "zh-mix-016",
+      "cer": 0.0,
+      "ref": "先 clone 仓库再切到 main 分支。",
+      "hyp": "先 clone 仓库再切到 main 分支",
+      "decode_ms": 85,
+      "audio_ms": 2800
+    },
+    {
+      "id": "zh-mix-017",
+      "cer": 0.22222,
+      "ref": "这个 error 的 stack trace 很清楚。",
+      "hyp": "这个 error 的 statuss 很清楚",
+      "decode_ms": 99,
+      "audio_ms": 3337
+    },
+    {
+      "id": "zh-mix-018",
+      "cer": 0.5,
+      "ref": "音频采样要用 16 kHz 的 PCM 数据。",
+      "hyp": "音频采样要用 sixteen killer hurts 的 p c m 数据",
+      "decode_ms": 154,
+      "audio_ms": 5212
+    },
+    {
+      "id": "zh-mix-019",
+      "cer": 0.0,
+      "ref": "请把 Docker 镜像 push 到 registry。",
+      "hyp": "请把 docker 镜像 push 到 registry",
+      "decode_ms": 90,
+      "audio_ms": 2900
+    },
+    {
+      "id": "zh-mix-020",
+      "cer": 0.2,
+      "ref": "新版的 UI 比旧版更简洁。",
+      "hyp": "新版的 u i 比旧版更简洁",
+      "decode_ms": 88,
+      "audio_ms": 2912
+    },
+    {
+      "id": "zh-mix-021",
+      "cer": 0.27273,
+      "ref": "这个 token 的有效期是 24 小时。",
+      "hyp": "这个 token 的有效期是二十四小时",
+      "decode_ms": 101,
+      "audio_ms": 3500
+    },
+    {
+      "id": "zh-mix-022",
+      "cer": 0.0,
+      "ref": "我们需要一个 mock server 做联调。",
+      "hyp": "我们需要一个 mock server 做联调",
+      "decode_ms": 82,
+      "audio_ms": 2550
+    },
+    {
+      "id": "zh-mix-023",
+      "cer": 0.18182,
+      "ref": "日志级别设成 debug 方便排查。",
+      "hyp": "日志级别射程 debug 方便排查",
+      "decode_ms": 93,
+      "audio_ms": 3012
+    },
+    {
+      "id": "zh-mix-024",
+      "cer": 0.0,
+      "ref": "这个 patch 修复了 memory leak。",
+      "hyp": "这个 patch 修复了 memory leak",
+      "decode_ms": 94,
+      "audio_ms": 3100
+    },
+    {
+      "id": "zh-mix-025",
+      "cer": 0.22222,
+      "ref": "请把 PR 的 description 写详细些。",
+      "hyp": "请把 p r 的 description 写详细些",
+      "decode_ms": 92,
+      "audio_ms": 3087
+    },
+    {
+      "id": "zh-mix-026",
+      "cer": 0.07692,
+      "ref": "浏览器里的 cache 需要手动清一下。",
+      "hyp": "浏览器里的 cash 需要手动清一下",
+      "decode_ms": 94,
+      "audio_ms": 3187
+    },
+    {
+      "id": "zh-mix-027",
+      "cer": 0.16667,
+      "ref": "这个算法的时间复杂度是 O(N)。",
+      "hyp": "这个算法的时间复杂度是 o n",
+      "decode_ms": 99,
+      "audio_ms": 3387
+    },
+    {
+      "id": "zh-mix-028",
+      "cer": 0.18182,
+      "ref": "测试环境用的是 SQLite 数据库。",
+      "hyp": "测试环境用的是 sq light 数据库",
+      "decode_ms": 96,
+      "audio_ms": 3237
+    },
+    {
+      "id": "zh-mix-029",
+      "cer": 0.33333,
+      "ref": "请把 backup 文件放到 NAS 上。",
+      "hyp": "请把 backup 文件放到 n a s 上",
+      "decode_ms": 106,
+      "audio_ms": 3625
+    },
+    {
+      "id": "zh-mix-030",
+      "cer": 0.0,
+      "ref": "这个 service 监听在本地端口。",
+      "hyp": "这个 service 监听在本地端口",
+      "decode_ms": 87,
+      "audio_ms": 2950
+    },
+    {
+      "id": "zh-mix-031",
+      "cer": 0.08333,
+      "ref": "他的 GitHub 主页有很多开源项目。",
+      "hyp": "他的 guitar 主页有很多开源项目",
+      "decode_ms": 83,
+      "audio_ms": 2675
+    },
+    {
+      "id": "zh-mix-032",
+      "cer": 0.0,
+      "ref": "这个参数默认值是 false。",
+      "hyp": "这个参数默认值是 false",
+      "decode_ms": 75,
+      "audio_ms": 2437
+    },
+    {
+      "id": "zh-mix-033",
+      "cer": 0.0,
+      "ref": "我们需要更新 dependency 版本。",
+      "hyp": "我们需要更新 dependency 版本",
+      "decode_ms": 95,
+      "audio_ms": 3175
+    },
+    {
+      "id": "zh-mix-034",
+      "cer": 1.3,
+      "ref": "请把 JSON 里的 timestamp 转成日期。",
+      "hyp": "请把 j s o n 里的 t i m e s t a m p 转成日期",
+      "decode_ms": 133,
+      "audio_ms": 4687
+    },
+    {
+      "id": "zh-mix-035",
+      "cer": 0.44444,
+      "ref": "键盘的 Ctrl 键有点失灵。",
+      "hyp": "键盘的 c t r l 键有点失灵",
+      "decode_ms": 95,
+      "audio_ms": 3050
+    },
+    {
+      "id": "zh-mix-036",
+      "cer": 0.0,
+      "ref": "这个 pipeline 每天凌晨定时跑。",
+      "hyp": "这个 pipeline 每天凌晨定时跑",
+      "decode_ms": 92,
+      "audio_ms": 3075
+    },
+    {
+      "id": "zh-mix-037",
+      "cer": 0.25,
+      "ref": "音频设备走的是 PipeWire 而不是 PulseAudio。",
+      "hyp": "音频设备走的是 pipwine 而不是 pase audio",
+      "decode_ms": 111,
+      "audio_ms": 3837
+    },
+    {
+      "id": "zh-mix-038",
+      "cer": 0.1,
+      "ref": "这个脚本用 bash 和 python 混写。",
+      "hyp": "这个脚本用 bash 和 python 混血",
+      "decode_ms": 101,
+      "audio_ms": 3312
+    },
+    {
+      "id": "zh-mix-039",
+      "cer": 1.0,
+      "ref": "请把 Makefile 里的 target 补齐。",
+      "hyp": "请把 m a k e f i l e 里的 target 补齐",
+      "decode_ms": 130,
+      "audio_ms": 4600
+    },
+    {
+      "id": "zh-mix-040",
+      "cer": 0.18182,
+      "ref": "这个 container 的内存限制是 2 GB。",
+      "hyp": "这个 container 的内存限制是 two gigabbites",
+      "decode_ms": 99,
+      "audio_ms": 3287
+    },
+    {
+      "id": "zh-mix-041",
+      "cer": 0.2,
+      "ref": "我们对比了 A/B 两组的 latency。",
+      "hyp": "我们对比了 a b 两组的 latency",
+      "decode_ms": 95,
+      "audio_ms": 3225
+    },
+    {
+      "id": "zh-mix-042",
+      "cer": 0.42857,
+      "ref": "这个 metric 的 p95 偏高。",
+      "hyp": "这个 metric 的 p ninety five 偏高",
+      "decode_ms": 103,
+      "audio_ms": 3525
+    },
+    {
+      "id": "zh-mix-043",
+      "cer": 0.0,
+      "ref": "请把 schema 里的 required 字段标出来。",
+      "hyp": "请把 schema 里的 required 字段标出来",
+      "decode_ms": 99,
+      "audio_ms": 3275
+    },
+    {
+      "id": "zh-mix-044",
+      "cer": 0.2,
+      "ref": "他最近在学 Rust 和 Go 语言。",
+      "hyp": "她最近在学 rust 和 goal 语言",
+      "decode_ms": 96,
+      "audio_ms": 3250
+    },
+    {
+      "id": "zh-mix-045",
+      "cer": 0.0,
+      "ref": "这个 client 支持 streaming 模式。",
+      "hyp": "这个 client 支持 streaming 模式",
+      "decode_ms": 103,
+      "audio_ms": 3512
+    },
+    {
+      "id": "zh-mix-046",
+      "cer": 0.27273,
+      "ref": "请把 session 的 timeout 设置得保守些。",
+      "hyp": "请把 session time out 设置的保守些",
+      "decode_ms": 99,
+      "audio_ms": 3275
+    },
+    {
+      "id": "zh-mix-047",
+      "cer": 0.54545,
+      "ref": "这个 cache 命中率已经到 90% 了。",
+      "hyp": "这个 cash 命中率已经到百分之九十了",
+      "decode_ms": 106,
+      "audio_ms": 3450
+    },
+    {
+      "id": "zh-mix-048",
+      "cer": 0.88889,
+      "ref": "下载模型前先校验 SHA256。",
+      "hyp": "下载模型前线教研 shot two hundred fifty six",
+      "decode_ms": 129,
+      "audio_ms": 4437
+    },
+    {
+      "id": "zh-mix-049",
+      "cer": 1.11111,
+      "ref": "本地网关的地址是 127.0.0.1。",
+      "hyp": "本地网关的地址是一百二十七点零零点一",
+      "decode_ms": 109,
+      "audio_ms": 3862
+    },
+    {
+      "id": "zh-mix-050",
+      "cer": 0.09091,
+      "ref": "这个 release 的说明写得很完整。",
+      "hyp": "这个 release 的说明写的很完整",
+      "decode_ms": 83,
+      "audio_ms": 2737
+    }
+  ]
+}

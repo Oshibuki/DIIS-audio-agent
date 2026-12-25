@@ -36,4 +36,9 @@ if(DIIS_BUILD_SHERPA_ASR)
   foreach(_target diis_asr_core diis-asr-service diis-asr-demo diis_asr_tests)
     diis_link_sherpa_prebuilt(${_target})
   endforeach()
+  # P4-V10 (#52): offline (non-streaming) second-candidate runner (Paraformer-zh).
+  # Separate binary; does not touch the frozen streaming service contract.
+  add_executable(diis-asr-offline cli/asr_offline.cpp)
+  target_link_libraries(diis-asr-offline PRIVATE diis_ipc)
+  diis_link_sherpa_prebuilt(diis-asr-offline)
 endif()

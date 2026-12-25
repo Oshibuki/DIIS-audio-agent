@@ -1,6 +1,6 @@
 # P4 ASR Provider — Test Report
 
-> 文档版本 0.4.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.3 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, V5（#49） |
+| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, 2cd64b2, 1f84b13, b27d6e6, 00b4d1e, 6b07641, 7b2c8dd, V10（#52） |
 
 ## 自动化测试
 
@@ -33,7 +33,11 @@ npm run check                       # typecheck + unit + python + docs/schema
 
 ## 设备测试
 
-目标机 E4 已执行 V6 sherpa 独立自检（[EV-ASR-002](../../evidence/asr/EV-ASR-002.md)）、V7 真引擎接入/endpoint 双轨自测（[EV-ASR-010](../../evidence/asr/EV-ASR-010.md)，`scripts/acceptance/sherpa-service-check.sh` 全 PASS：短句 partial+final、纯 endpoint final、迟到 finalize 幂等、4 轮竞争恰 1 final、首 partial 早于音频结束自测、默认 2 线程可配 4、稳态 PSS ≈113.4 MiB、`DT_RPATH` 单一 ORT 抗混链）与 V9 正式四子集 E4 实测（[EV-ASR-011](../../evidence/asr/EV-ASR-011.md) 与 `EV-ASR-016..019`：复用 V7 真引擎链路，`asr_e4_run.sh` 跑 350 条，真人与合成分表出 CER、首字延迟、RTF、终态唯一与稳定性）。`TEST-ASR-004` 按冻结字面口径实测 0.600<0.950 判 FAIL 并提请口径裁决（DEC-P4-015），P4 门禁保持打开；本报告不把自测或沙箱 E3 结果冒充正式 E4 TEST PASS。
+目标机 E4 已执行 V6 sherpa 独立自检（[EV-ASR-002](../../evidence/asr/EV-ASR-002.md)）、V7 真引擎接入/endpoint 双轨自测（[EV-ASR-010](../../evidence/asr/EV-ASR-010.md)，`scripts/acceptance/sherpa-service-check.sh` 全 PASS：短句 partial+final、纯 endpoint final、迟到 finalize 幂等、4 轮竞争恰 1 final、首 partial 早于音频结束自测、默认 2 线程可配 4、稳态 PSS ≈113.4 MiB、`DT_RPATH` 单一 ORT 抗混链）与 V9 正式四子集 E4 实测（[EV-ASR-011](../../evidence/asr/EV-ASR-011.md) 与 `EV-ASR-016..019`：复用 V7 真引擎链路，`asr_e4_run.sh` 跑 350 条，真人与合成分表出 CER、首字延迟、RTF、终态唯一与稳定性）。
+
+V10 第二候选同集对比（[EV-ASR-020](../../evidence/asr/EV-ASR-020.md)，E4，非 TEST ID）：独立离线运行器 `diis-asr-offline` 用同一批四子集清单/参考/归一化/计分跑 Paraformer-zh int8（非流式，权重 Apache-2.0，DEC-P4-016），CER 为 `zh-base` 0.10056、`zh-num` 0.04655、`zh-mix` 0.21298、`zh-proper` 0.04567（350/350 解码成功，delta vs 主候选 −0.0838 ～ −0.2937）；流式指标一律 `N/A (non-streaming)` 不可横比。OQ-12 ASR 侧结论：流式主链路维持主候选，Paraformer 记为离线/整段可选候选（DEC-P4-017 记录两处计分口径交互诊断）。
+
+`TEST-ASR-004` 按冻结字面口径实测 0.600<0.950 判 FAIL 并提请口径裁决（DEC-P4-015），P4 门禁保持打开；本报告不把自测、V10 非 TEST 对比或沙箱 E3 结果冒充正式 E4 TEST PASS。
 
 ## 结果
 
@@ -49,4 +53,4 @@ npm run check                       # typecheck + unit + python + docs/schema
 | TEST-ASR-008 | PASS | EV-ASR-008 | E3，沙箱；reset 后无残留 |
 | TEST-ASR-009 | PASS | EV-ASR-015 | E4，P4-V9 #51；fake→sherpa utterance 边界切换，10/10 终态唯一，丢失=0、重复=0 |
 
-> 引擎崩溃重连（`EV-ASR-006-RECOVERY`）与 V7 真引擎双轨自测（`EV-ASR-010`）均是行为断言/切片自测补充，`docs/11` 无对应 Test ID，不计入上表 PASS。V9 正式证据编号按 `docs/19` / DEC-P4-012 使用 `EV-ASR-011..015`（汇总）与 `EV-ASR-016..019`（四子集运行）；`TEST-ASR-004` 的 FAIL 与口径裁决见 [EV-ASR-014](../../evidence/asr/EV-ASR-014.md) 与 DEC-P4-015。
+> 引擎崩溃重连（`EV-ASR-006-RECOVERY`）与 V7 真引擎双轨自测（`EV-ASR-010`）、V10 第二候选同集对比（`EV-ASR-020`）均是行为断言/切片自测/选型数据补充，`docs/11` 无对应 Test ID，不计入上表 PASS。V9 正式证据编号按 `docs/19` / DEC-P4-012 使用 `EV-ASR-011..015`（汇总）与 `EV-ASR-016..019`（四子集运行）；`TEST-ASR-004` 的 FAIL 与口径裁决见 [EV-ASR-014](../../evidence/asr/EV-ASR-014.md) 与 DEC-P4-015。`EV-ASR-020` 只比 CER（非流式无流式指标），不改变上表任何判定。

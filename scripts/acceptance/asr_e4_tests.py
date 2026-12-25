@@ -80,13 +80,44 @@ def clips_from(path: Path) -> list:
             if l.startswith("CLIP_JSON ")]
 
 
+def long_report(clips: list, items: int):
+    lats = [c["first_partial_t_ms"] for c in clips if c.get("first_partial_t_ms", -1) >= 0]
+    # first_partial_rel_ms is negative when the first partial arrives
+    # before the audio ends (the TEST-ASR-003 pass condition), so only drop
+    # missing values -- never values < 0.
+    pos = [c["first_partial_rel_ms"] for c in clips
+           if c.get("first_partial_rel_ms") is not None]
+    report = {
+        "test": "TEST-ASR-001/003", "mode": "realtime", "digits": "keep",
+        "items": items, "clips": len(clips),
+        "partial_covered": sum(1 for c in clips if c.get("partial_events", 0) >= 1),
+        "first_partial_latency_ms": asr_metrics.summarize(lats),
+        "first_partial_position_ms": asr_metrics.summarize(pos),
+        "first_partial_before_audio_end": sum(1 for c in clips if c.get("first_partial_before_audio_end")),
+        "terminal_unique_ok": sum(1 for c in clips
+                                  if c.get("final_events", 0) + c.get("error_events", 0) == 1),
+        "normalizer_sha256": asr_normalize.script_sha256(),
+        "excluded_low_energy_zh_base": ["zh-base-012", "zh-base-044", "zh-base-085", "zh-base-131"],
+    }
+    (RAW / "EV-ASR-011-long.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("TEST-ASR-001/003", json.dumps(report, ensure_ascii=False))
+    return report
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=("long", "prime", "switch", "all"), default="all")
+    ap.add_argument("--recompute-long", action="store_true",
+                    help="recompute EV-ASR-011-long.json from the committed "
+                         "EV-ASR-011.stdout.txt without re-running the audio")
     args = ap.parse_args(argv)
     RAW.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="diis-e4-tests-"))
     try:
+        if args.recompute_long:
+            clips = clips_from(RAW / "EV-ASR-011.stdout.txt")
+            long_report(clips, len(clips))
+            return 0
         if args.phase in ("long", "all"):
             # TEST-ASR-001 / 003: realtime long clips with enough acoustic energy.
             long_items = [it for it in subset_items("zh-base")
@@ -94,22 +125,7 @@ def main(argv):
             mf = tmp / "zh-base-long.json"
             write_manifest("zh-base", long_items, mf)
             clips = run_e4("EV-ASR-011", mf, "keep", "realtime", ["--tail-silence-ms", "1500"])
-            lats = [c["first_partial_t_ms"] for c in clips if c.get("first_partial_t_ms", -1) >= 0]
-            pos = [c["first_partial_rel_ms"] for c in clips if c.get("first_partial_rel_ms", -1) >= 0]
-            report = {
-                "test": "TEST-ASR-001/003", "mode": "realtime", "digits": "keep",
-                "items": len(long_items), "clips": len(clips),
-                "partial_covered": sum(1 for c in clips if c.get("partial_events", 0) >= 1),
-                "first_partial_latency_ms": asr_metrics.summarize(lats),
-                "first_partial_position_ms": asr_metrics.summarize(pos),
-                "first_partial_before_audio_end": sum(1 for c in clips if c.get("first_partial_before_audio_end")),
-                "terminal_unique_ok": sum(1 for c in clips
-                                          if c.get("final_events", 0) + c.get("error_events", 0) == 1),
-                "normalizer_sha256": asr_normalize.script_sha256(),
-                "excluded_low_energy_zh_base": ["zh-base-012", "zh-base-044", "zh-base-085", "zh-base-131"],
-            }
-            (RAW / "EV-ASR-011-long.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print("TEST-ASR-001/003", json.dumps(report, ensure_ascii=False))
+            long_report(clips, len(long_items))
         if args.phase in ("prime", "all"):
             # TEST-ASR-004: same clips, prime (300 ms) vs no-prime baseline.
             prime_items = subset_items("zh-base")[:30]

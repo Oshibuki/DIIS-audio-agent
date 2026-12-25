@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.3 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -38,6 +38,16 @@
 | EV-ASR-006 | P4 | TEST-ASR-006 Finalize 超时 | E3（进程边界 + 自动化） | `--no-final` 引擎，finalize 3 s±0.5 s 返回 `TIMEOUT` error，无迟到 final，该 utterance terminal 事件=1（error）、final=0；native 22/22 + contract 53/53 PASS | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
 | EV-ASR-006-RECOVERY | P4 | 引擎崩溃重连（行为断言补充，非 TEST） | E3（进程边界 + 自动化） | `--crash-after-accepts 3` 在 push 中崩溃、`--crash-on-finalize` 在 finalize 中崩溃，客户端均 100 ms 退避重连一次，用预滚+已推帧恢复并产出 final；无 `restart` 钩子时由外部监督重启恢复；`--crash-on-first-accept` 重连拒绝时两次失败进入 `UNAVAILABLE`（`retryable=false`），不无限重试 | [EV-ASR-006-RECOVERY](../evidence/asr/EV-ASR-006-RECOVERY.md) |
 | EV-ASR-010 | P4 | P4-V7 真引擎接入服务与 endpoint 双轨（#48 切片自测，非 TEST ID） | E4（目标机真实引擎与权重） | `SherpaOnlineEngine` 接入 `diis-asr-service`（`DT_RPATH` 单 sherpa 1.13.8 + ORT 1.28.2，抗 `LD_LIBRARY_PATH` 混链）；短句 partial+final、纯 endpoint final、迟到 finalize 幂等与 4 轮竞争恰 1 final；首 partial 早于音频结束（设备自测）；`num_threads` 默认 2 可配 4，2 线程稳态 PSS 116135 KiB（≈113.4 MiB）；不产 CER、不宣称 `TEST-ASR-001/002/003/004/009` PASS | [EV-ASR-010](../evidence/asr/EV-ASR-010.md) |
+| EV-ASR-011 | P4 | TEST-ASR-001 Partial + 四子集指标总表（#51，V9） | E4（目标机真实链路） | realtime 长句 10/10 ≥1 partial，首字延迟 p50 1694 ms / p95 2013.65 ms；离线全量 346/350 有 partial（4 条 `zh-base` 低能量/长静音异常已披露）；四子集 CER：`zh-base` 0.21017、`zh-num` 0.13035、`zh-mix` 0.33671、`zh-proper` 0.33937（真人与合成分表，未合并） | [EV-ASR-011](../evidence/asr/EV-ASR-011.md) |
+| EV-ASR-012 | P4 | TEST-ASR-002 Final 唯一性与 CER（#51，V9） | E4（目标机真实链路） | 四子集 350/350 终态唯一=1、final=1、error=0、finalize 超时=0、串扰=0；endpoint 自发 final 与 finalize 兜底双轨竞争后恰一个终态 | [EV-ASR-012](../evidence/asr/EV-ASR-012.md) |
+| EV-ASR-013 | P4 | TEST-ASR-003 Streaming（#51，V9） | E4（目标机真实链路） | 10 ms 帧 realtime 喂入 10 条长句，10/10 首 partial 早于音频结束；首 partial 相对音频结束 p50 −6399 ms / p95 −4094.45 ms | [EV-ASR-013](../evidence/asr/EV-ASR-013.md) |
+| EV-ASR-014 | P4 | TEST-ASR-004 Prime 预滚（#51，V9） | E4（目标机真实链路） | 按冻结字面口径（有 prime 首字保留率 ≥95%）实测 0.600 (18/30) 判 **FAIL**；无 prime 基线同为 0.600，delta=0.000，30/30 final 与 partial 数一致（prime 未丢首字帧）；根因为模型首字识别准确率，提请口径裁决 DEC-P4-015 | [EV-ASR-014](../evidence/asr/EV-ASR-014.md) |
+| EV-ASR-015 | P4 | TEST-ASR-009 边界切换（#51，V9） | E4（目标机真实链路） | `fake`→`sherpa` 在 utterance 边界切换（5+5，两个顺序服务进程），10/10 终态唯一，丢失=0、重复=0、串扰=0 | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
+| EV-ASR-016 | P4 | P4-V9 `zh-base` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 200/200 ok、blocked=0；CER 0.21017 (453/100/5/2655)；RTF 0.10626（`rtf_mode=offline`，2 线程）；无 error/超时/串扰 | [EV-ASR-016](../evidence/asr/EV-ASR-016.md) |
+| EV-ASR-017 | P4 | P4-V9 `zh-num` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 50/50 ok、blocked=0；CER 0.13035 (31/33/6/537，`digits=hanzi`)；RTF 0.11825 | [EV-ASR-017](../evidence/asr/EV-ASR-017.md) |
+| EV-ASR-018 | P4 | P4-V9 `zh-mix` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 50/50 ok、blocked=0；CER 0.33671 (86/54/26/493)；RTF 0.11192 | [EV-ASR-018](../evidence/asr/EV-ASR-018.md) |
+| EV-ASR-019 | P4 | P4-V9 `zh-proper` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 50/50 ok、blocked=0；CER 0.33937 (89/338/4/1270)；RTF 0.08681 | [EV-ASR-019](../evidence/asr/EV-ASR-019.md) |
+| EV-ASR-020 | P4 | P4-V10 第二候选同集对比（Paraformer-zh int8 非流式，OQ-12，#52） | E4（目标机真实权重与真实语料） | 同四子集清单/参考/归一化（sha256 `4a7e4abb…`）/计分函数；CER：`zh-base` 0.10056、`zh-num` 0.04655、`zh-mix` 0.21298、`zh-proper` 0.04567（350/350 ok）；delta vs 主候选 −0.0838 ～ −0.2937；流式指标一律 `N/A (non-streaming)` 不可横比；权重 Apache-2.0（DEC-P4-016）；OQ-12 ASR 部分结论见记录 | [EV-ASR-020](../evidence/asr/EV-ASR-020.md) |
 | EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
 | EV-AUD-006 | P3 | TEST-AUD-006 Bounded Queue | E3（自动化测试） | 采集环容量 512 有界，PSS 增量 4164 KB ≤ 5 MB | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
 | EV-AUD-005 | P3 | TEST-AUD-005 Generation 递增（E3 佐证 + E4 目标机） | E3 + E4（本机 Profile V） | Fake 10 循环 + 目标机 PipeWire 10 循环 generation 1→11、旧代接受数=0 | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |
@@ -61,7 +71,7 @@
 | OQ-10 | audio-worker 实现语言 | P3 前 ADR | P3 |
 | OQ-11 | 各延迟与误触发阈值 | P6/P12 实测后冻结 | P6 |
 | OQ-13 | 空闲关闭后按需重连的首响时延是否可接受 | P9 实测并与静音保活费用对比 | P9 |
-| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比 | P4 |
+| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比（ASR 部分已由 `EV-ASR-020` 给出可裁决结论，TTS 部分留 P5） | P5 |
 
 ## Open Questions 进展（2026-12-25 设计评审）
 
@@ -74,5 +84,6 @@
 - **OQ-10（已关闭）**：`audio-worker` 语言定为 C++20，`voice-runtime` 为 TypeScript/Node 22+（[ADR-011](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)）。
 - **OQ-09（已关闭）**：ACP 纳入 AgentBackend 且作为主力协议——实现通用 ACP v1 stdio Adapter + 可移植 Agent Profile（Codex 走 `codex-acp`、Claude Code 走 `claude-agent-acp`、CodeBuddy 走原生 `codebuddy --acp`，原生 SDK/app-server 客户端降为偏差兜底），详见 [ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)（2026-12-25，Q19/Q20）。
 - **OQ-12（候选信息更新 + P0 实测存量修正）**：本地 ASR 历史基线依据为 kit ADR-0002 选定的 sherpa-onnx streaming Zipformer zh 14M int8（Chotu 仓库报告 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089，属外部仓库历史数据非 DIIS 实测）。**P0 实测发现该 14M 权重原存于 `/tmp` 已随重启清空，但本机持久盘有完整流式中英双语 Zipformer int8（`bilingual-zh-en-int8` 三件套+`tokens.txt` 齐）与 SenseVoice/Paraformer int8 等非流式对比候选**，故 P4 不被权重缺失卡死（14M 复现如需下载另行报批，见 RK-14）。同时 P0 语料盘点发现 Common Voice `test.tsv` **0 行阿拉伯数字、0 行拉丁词**（汉字数字字符 3,538 行/2,072 人），challenge 100 条中 70 条为 TTS 合成，故 `zh-num`/`zh-mix` 子集来源须在 P4 入口裁决（RK-11）。TTS 以 LtVox 为一候选（权重全部在本机就绪，已记录 SHA-256；LtVox 固定权重不假定可重训），与另一候选同集对比。另：**用户已明确授权本机 `/home/chjlxxc/Music/Genshin7.0_CN/中文 - Chinese`（193,353 对 wav+lab，48kHz 为主）可用于训练**——限本机非商业训练与研究，可用于 P4 ASR 领域适配/微调及 `zh-proper` 真人专有名词补充源，以及 P5+ 可训练 TTS 候选的微调语料（使用前须剔除约 8.7% 含游戏脚本变量的文本；音频与衍生权重禁入 git、禁上云、禁分发，见 EV-P0-007 与 RK-19）。
+- **OQ-12（P4-V10 同集对比更新，`EV-ASR-020`）**：同四子集清单/参考/归一化/计分下，第二候选 Paraformer-zh int8（非流式，权重 Apache-2.0，DEC-P4-016）CER 全面低于主候选：`zh-base` 0.10056 vs 0.21017、`zh-num` 0.04655 vs 0.13035、`zh-mix` 0.21298 vs 0.33671、`zh-proper` 0.04567 vs 0.33937（delta −0.0838 ～ −0.2937，350/350 解码成功）。但 Paraformer 为非流式，无 partial/endpoint/finalize 语义，流式指标一律 `N/A (non-streaming)` 且**不可与流式主候选横比**（按 `docs/17` 不得包装成伪流式）。**可裁决结论**：流式主链路维持主候选 sherpa-onnx streaming Zipformer `bilingual-zh-en-int8`（唯一满足 `streaming`+`partial_results` 能力契约并经 E4 `TEST-ASR-001/002/003/009` PASS）；Paraformer-zh int8 记为「离线/整段转写可选候选」（如实声明 `streaming: "no"`），是否做「流式主链路 + 离线精转」双后端留 P5/P6 交互体验设计再评估；需要流式高精度则须另行报批下载 streaming Paraformer（本机未装未下载）。OQ-12 含 TTS 选型，ASR 侧数据已落定、OQ-12 整体仍 Open 至 P5 补 TTS 侧。诊断观察（不替代冻结口径数字）：`zh-num` 的 `digits="hanzi"` 对小数/百分号/前导零不等价（5 条受影响），`zh-mix` 逐字母英文输出按词计分放大 insertions（6 条受影响），见 DEC-P4-017。
 - **OQ-14（已关闭）**：`explicit_stop_only` 与高风险 Agent 审批的非语音确认入口确定为「仅绑定 `127.0.0.1` 且用 0600 token 鉴权的本地 Web 控制台 + 等价本地 CLI」，共用 `playback.explicit_stop` 与 `agent.approval_decision` 内部命令（[ADR-013](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md)）；P3 先用 CLI 内核，Web 控制台在 P6 前补齐、P11 扩展审批视图。
 - **LLM 路线决策（Q11/Q15/Q17，记入 ADR-014）**：弃用 Lemonade 常驻本地 LLM，默认 LLM 走本地回环上的 Magpie 网关（`location: "cloud"`、`needs_network: true`）；`model` 不设代码默认值，须由用户手动配置，缺失拒启。OQ-12 的 TTS 双实现验收口径按 Q18 明确：`TEST-TTS-007` 用两个独立 TTS 实例（或实例 + Mock 故障注入）验证无重叠切换，第二真实引擎选型对比留在 P5 同集评估。

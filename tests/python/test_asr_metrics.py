@@ -140,6 +140,34 @@ class EventMetricTests(unittest.TestCase):
         self.assertAlmostEqual(asr_metrics.first_char_retention(refs, finals_bad), 0.5)
 
 
+class FrozenNormalizationEdgeTests(unittest.TestCase):
+    """Documents how the frozen normaliser treats messy numeric / Latin text.
+
+    DEC-P4-017: these are known measurement-contract interactions observed in
+    the V10 comparison (zh-num decimals/percents/leading zeros, zh-mix
+    letter-spaced Latin). Pinning them here keeps the reported CER numbers
+    reproducible until a change is signed off.
+    """
+
+    def test_hanzi_decimal_and_percent_are_not_readings(self):
+        self.assertEqual(asr_normalize.normalize("17.5%", digits="hanzi"), "一百七十五")
+        self.assertEqual(asr_normalize.normalize("2.5", digits="hanzi"), "二十五")
+
+    def test_hanzi_leading_zero_collapses(self):
+        self.assertEqual(asr_normalize.normalize("001", digits="hanzi"), "一")
+        self.assertEqual(asr_normalize.normalize("050", digits="hanzi"), "五十")
+
+    def test_letter_spaced_latin_counts_per_space_delimited_word(self):
+        ref = asr_metrics.units("请把 JSON 里的 timestamp 转成日期。")
+        hyp = asr_metrics.units("请把 j s o n 里的 t i m e s t a m p 转成日期")
+        self.assertEqual(ref[2], "json")
+        self.assertEqual(hyp[2:6], ["j", "s", "o", "n"])
+        score = asr_metrics.cer("请把 JSON 里的 timestamp 转成日期。",
+                               "请把 j s o n 里的 t i m e s t a m p 转成日期")
+        self.assertEqual(score.substitutions, 2)
+        self.assertEqual(score.insertions, 11)
+
+
 class CliTests(unittest.TestCase):
     def test_cer_cli_emits_json(self):
         with tempfile.TemporaryDirectory() as tmp:

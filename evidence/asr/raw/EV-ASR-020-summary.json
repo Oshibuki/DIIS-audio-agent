@@ -1,0 +1,236 @@
+{
+  "contract": "docs/19",
+  "candidate": {
+    "name": "Paraformer-zh int8 (FunASR, non-streaming)",
+    "model_dir_ref": "本机持久盘 funasr-paraformer-zh/int8（不写死用户名路径，ADR-016）",
+    "model_file": "model.int8.onnx",
+    "model_sha256": "f36a0433bcf096bd6d6f11b80a3ac8bed110bdca632fe0d731df8d1a84475945",
+    "tokens": "tokens.txt",
+    "tokens_sha256": "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6",
+    "runtime": "sherpa-onnx 1.13.8 offline recognizer + ORT 1.28.2 (same stack as primary)",
+    "license": "Apache-2.0 (FunASR / paraformer-zh), non-commercial research project boundary per ADR-010",
+    "streaming": false,
+    "runner": "build/native-sherpa/services/asr/diis-asr-offline (native/services/asr/cli/asr_offline.cpp)",
+    "num_threads": 2
+  },
+  "primary": {
+    "name": "sherpa-onnx streaming Zipformer bilingual-zh-en-int8",
+    "evidence": "EV-ASR-011-summary.json"
+  },
+  "comparable": "CER only (same manifests, same reference text, same normalizer). Streaming metrics (first-partial latency, partial position, RTF-under-streaming, final uniqueness) are N/A (non-streaming) and must not be compared head-to-head.",
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "subsets": [
+    {
+      "subset": "zh-base",
+      "digits": "keep",
+      "items": 200,
+      "clips_ok": 200,
+      "clips_blocked": 0,
+      "cer_micro": 0.10056,
+      "cer_S": 252,
+      "cer_D": 2,
+      "cer_I": 13,
+      "cer_N": 2655,
+      "cer_per_clip": {
+        "count": 200,
+        "mean": 0.12343394999999999,
+        "p50": 0.04762,
+        "p95": 0.5841635000000002
+      },
+      "worst_clips": [
+        {
+          "id": "zh-base-130",
+          "cer": 1.5,
+          "ref": "因为看了试阅版本",
+          "hyp": "那跟他因为看了视月版本不是音乐不是好",
+          "decode_ms": 118,
+          "audio_ms": 3936
+        },
+        {
+          "id": "zh-base-007",
+          "cer": 1.0,
+          "ref": "夷姓也。",
+          "hyp": "银杏叶",
+          "decode_ms": 118,
+          "audio_ms": 4176
+        },
+        {
+          "id": "zh-base-058",
+          "cer": 1.0,
+          "ref": "唔好乱黎！",
+          "hyp": "五喉龙奶",
+          "decode_ms": 81,
+          "audio_ms": 2664
+        }
+      ],
+      "runner_line": "OFFLINE_SUMMARY clips=200 ok=200 blocked=0 model=<MODEL_DIR>/model.int8.onnx",
+      "runner_seconds": 30.178,
+      "audio_seconds": 1070.603,
+      "rtf_offline_diagnostic": 0.02819,
+      "streaming_metrics": "N/A (non-streaming)",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+      "label": "human",
+      "primary_cer_micro": 0.21017,
+      "delta_vs_primary": -0.10961
+    },
+    {
+      "subset": "zh-num",
+      "digits": "hanzi",
+      "items": 50,
+      "clips_ok": 50,
+      "clips_blocked": 0,
+      "cer_micro": 0.04655,
+      "cer_S": 16,
+      "cer_D": 1,
+      "cer_I": 8,
+      "cer_N": 537,
+      "cer_per_clip": {
+        "count": 50,
+        "mean": 0.045456399999999994,
+        "p50": 0.0,
+        "p95": 0.3324999999999996
+      },
+      "worst_clips": [
+        {
+          "id": "zh-num-032",
+          "cer": 0.66667,
+          "ref": "航班号是CA1832。",
+          "hyp": "航班号是 call one thousand eight hundred thirty two",
+          "decode_ms": 110,
+          "audio_ms": 3787
+        },
+        {
+          "id": "zh-num-047",
+          "cer": 0.45455,
+          "ref": "本季度增长了17.5%。",
+          "hyp": "本季度增长了百分之十七点五",
+          "decode_ms": 78,
+          "audio_ms": 2512
+        },
+        {
+          "id": "zh-num-049",
+          "cer": 0.4,
+          "ref": "箱子编号从001排到050。",
+          "hyp": "箱子编号从零零一排到零五零",
+          "decode_ms": 83,
+          "audio_ms": 2662
+        }
+      ],
+      "runner_line": "OFFLINE_SUMMARY clips=50 ok=50 blocked=0 model=<MODEL_DIR>/model.int8.onnx",
+      "runner_seconds": 3.967,
+      "audio_seconds": 118.309,
+      "rtf_offline_diagnostic": 0.03353,
+      "streaming_metrics": "N/A (non-streaming)",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+      "label": "synthetic",
+      "primary_cer_micro": 0.13035,
+      "delta_vs_primary": -0.0838
+    },
+    {
+      "subset": "zh-mix",
+      "digits": "keep",
+      "items": 50,
+      "clips_ok": 50,
+      "clips_blocked": 0,
+      "cer_micro": 0.21298,
+      "cer_S": 44,
+      "cer_D": 1,
+      "cer_I": 60,
+      "cer_N": 493,
+      "cer_per_clip": {
+        "count": 50,
+        "mean": 0.21418040000000002,
+        "p50": 0.174245,
+        "p95": 0.9500004999999997
+      },
+      "worst_clips": [
+        {
+          "id": "zh-mix-034",
+          "cer": 1.3,
+          "ref": "请把 JSON 里的 timestamp 转成日期。",
+          "hyp": "请把 j s o n 里的 t i m e s t a m p 转成日期",
+          "decode_ms": 133,
+          "audio_ms": 4687
+        },
+        {
+          "id": "zh-mix-049",
+          "cer": 1.11111,
+          "ref": "本地网关的地址是 127.0.0.1。",
+          "hyp": "本地网关的地址是一百二十七点零零点一",
+          "decode_ms": 109,
+          "audio_ms": 3862
+        },
+        {
+          "id": "zh-mix-039",
+          "cer": 1.0,
+          "ref": "请把 Makefile 里的 target 补齐。",
+          "hyp": "请把 m a k e f i l e 里的 target 补齐",
+          "decode_ms": 130,
+          "audio_ms": 4600
+        }
+      ],
+      "runner_line": "OFFLINE_SUMMARY clips=50 ok=50 blocked=0 model=<MODEL_DIR>/model.int8.onnx",
+      "runner_seconds": 4.91,
+      "audio_seconds": 164.138,
+      "rtf_offline_diagnostic": 0.02991,
+      "streaming_metrics": "N/A (non-streaming)",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+      "label": "synthetic",
+      "primary_cer_micro": 0.33671,
+      "delta_vs_primary": -0.12373
+    },
+    {
+      "subset": "zh-proper",
+      "digits": "keep",
+      "items": 50,
+      "clips_ok": 50,
+      "clips_blocked": 0,
+      "cer_micro": 0.04567,
+      "cer_S": 53,
+      "cer_D": 2,
+      "cer_I": 3,
+      "cer_N": 1270,
+      "cer_per_clip": {
+        "count": 50,
+        "mean": 0.047869999999999996,
+        "p50": 0.026709999999999998,
+        "p95": 0.13663649999999997
+      },
+      "worst_clips": [
+        {
+          "id": "zh-proper-026",
+          "cer": 0.25,
+          "ref": "——哦！谢天谢地！「燃素翼」都还没事！",
+          "hyp": "哦谢天谢地然苏仪都还没事",
+          "decode_ms": 102,
+          "audio_ms": 3205
+        },
+        {
+          "id": "zh-proper-017",
+          "cer": 0.2,
+          "ref": "那个…我在那个「秘闻馆」里约了面谈，时间差不多到了，我走了啊！",
+          "hyp": "嗯那个我在那个密蚊馆里约了面谈时间差不多到了我走啦",
+          "decode_ms": 142,
+          "audio_ms": 4871
+        },
+        {
+          "id": "zh-proper-043",
+          "cer": 0.14286,
+          "ref": "要我说，这事说不定跟「眼狩令」有关。",
+          "hyp": "要我说这事说不定跟延寿令有关",
+          "decode_ms": 126,
+          "audio_ms": 4492
+        }
+      ],
+      "runner_line": "OFFLINE_SUMMARY clips=50 ok=50 blocked=0 model=<MODEL_DIR>/model.int8.onnx",
+      "runner_seconds": 8.946,
+      "audio_seconds": 309.748,
+      "rtf_offline_diagnostic": 0.02888,
+      "streaming_metrics": "N/A (non-streaming)",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+      "label": "human",
+      "primary_cer_micro": 0.33937,
+      "delta_vs_primary": -0.2937
+    }
+  ]
+}
