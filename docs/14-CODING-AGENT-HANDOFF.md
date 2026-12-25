@@ -1,6 +1,6 @@
 # Coding Agent 交接
 
-> 文档版本 0.3.4 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.5 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[从哪里开始](#从哪里开始) · [当前状态](#当前状态) · [需要人决定](#需要人决定) · [验证本文档包](#验证本文档包)
 
@@ -12,11 +12,11 @@
 
 ## 当前状态
 
-> 当前阶段状态：P0、P1、P2、P3 已通过；P4（ASR Provider）门禁材料已齐、待人工签字；P5–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5 待开工（需先出规格并独立门禁签字）；P6–P13 未开始。
 
 - 已有：文档、接口、Schema、Mock 示例及其冒烟运行记录（[evidence](../evidence/README.md)）；P0 六份只读调查报告；P1 冻结契约与 `docs/17` 兼容性策略（已 commit + push 至 origin/main）；P2 正式契约内核、五类 Mock、配置路径解析器与契约测试套件（见 `lifecycle/P2/`，已 commit + push 至 origin/main）。
 - 没有：真实云 API 调用（Gemini Live 等留 P9/P10）；目标机实测自 P4-V6 起逐步开展，当前证据见 [lifecycle/P4/03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)。
-- 阶段进展：P0、P1、P2、P3 已于 2026-12-25 人工签字通过（P3 已合并至 `main`，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4（ASR Provider）执行者侧完成：`TEST-ASR-001..009` 全部 PASS（E4 `EV-ASR-011..015` + E3 `EV-ASR-005..008`），设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)、设计见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、测试口径见 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，验收自检与人工签字栏见 [lifecycle/P4/05-PHASE-ACCEPTANCE.md](../lifecycle/P4/05-PHASE-ACCEPTANCE.md)（**待人工签字**）；P5–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
+- 阶段进展：P0、P1、P2、P3 已于 2026-12-25 人工签字通过（P3 已合并至 `main`，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4（ASR Provider）已于 2026-12-26 人工签字通过：`TEST-ASR-001..009` 全部 PASS（E4 `EV-ASR-011..015` + E3 `EV-ASR-005..008`），设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)、设计见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、测试口径见 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，验收与签字记录见 [lifecycle/P4/05-PHASE-ACCEPTANCE.md](../lifecycle/P4/05-PHASE-ACCEPTANCE.md)，交接见 [lifecycle/P4/06-NEXT-PHASE-HANDOFF.md](../lifecycle/P4/06-NEXT-PHASE-HANDOFF.md)；P5 待开工（需先出规格并独立门禁签字）；P6–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
 
 ## 需要人决定
 

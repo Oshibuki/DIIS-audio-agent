@@ -1,6 +1,6 @@
 # P4 ASR Provider — Phase Acceptance
 
-> 文档版本 0.4.0 ｜ 状态：In Review ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：已通过（人工批准，2026-12-26） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [Acceptance Criteria](#acceptance-criteria) · [Exit Criteria](#exit-criteria) · [结论](#结论)
 
@@ -11,7 +11,7 @@
 | 项目版本 | 0.3.0 |
 | 阶段编号 | P4 |
 | 创建日期 | 2026-12-25 |
-| 最后更新时间 | 2026-12-25 |
+| 最后更新时间 | 2026-12-26 |
 | 执行者 | OpenHands AI / WorkBuddy AI（P4 ASR Provider 实施执行者，V0–V11） |
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md)，含 [ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) |
@@ -37,14 +37,14 @@
 ## Exit Criteria
 
 - [x] 上述条件全部有证据（[03-TEST-REPORT.md](03-TEST-REPORT.md)、[docs/11](../../docs/11-ACCEPTANCE-TEST-SPECIFICATION.md)、[docs/13](../../docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)、`evidence/asr/EV-ASR-*.md`）
-- [x] [Documentation Gate](../PHASE-GATES.md) 十三项通过（执行者自检如下；门禁最终放行以人工签字为准）
+- [x] [Documentation Gate](../PHASE-GATES.md) 十三项通过（执行者自检如下；门禁已获人工签字放行）
 
 Documentation Gate 十三项自检明细：
 
 | # | 门禁项 | 自检结果 | 依据 |
 |---|---|---|---|
 | 1 | 交付文件齐全 | 通过（自检） | `native/services/asr/`（`diis-asr-service`、`SherpaOnlineEngine`、`diis-asr-harness`、`diis-asr-offline`、`sherpa/SherpaOnnxPrebuilt.cmake`）、`src/asr/`（客户端与 Registry 注册）、`scripts/acceptance/`（`asr_e4_run.sh`、`asr_e4_report.py`、`asr_e4_tests.py`、`asr_paraformer_compare.py`、`asr_normalize.py`、`asr_metrics.py`、`build_asr_corpus.py`、`sherpa-service-check.sh`）、`evidence/asr/EV-ASR-001/002/005..008/010..020.md`、`evidence/asr/corpus/` 四份清单、`lifecycle/P4/00`–`06` 齐全 |
-| 2 | 必填字段无缺失 | 通过（自检） | `lifecycle/P4/00`–`06` 元数据齐全；`05` 人工签字栏待项目负责人填写 |
+| 2 | 必填字段无缺失 | 通过（自检） | `lifecycle/P4/00`–`06` 元数据齐全；`05` 人工签字栏已由项目负责人回填 |
 | 3 | 接口与代码一致 | 通过（自检） | `src/asr/` 与 P2 冻结契约 `schemas/diis-v0.3.schema.ts`、`schemas/provider-events.schema.json` 零改动（5 个冻结 JSON Schema 与 TS 类型未动）；控制面消息表/状态迁移/capabilities 与实现逐字对齐见 `docs/18`；V7 后公开客户端与 IPC 协议零改动 |
 | 4 | Test ID 真实存在 | 通过（自检） | 未新增/未编造 Test ID；`validate.py` `test-references-exist` PASS |
 | 5 | 测试状态有证据 | 通过（自检） | 9 条 `TEST-ASR-001..009` 均 PASS 并附真实 Evidence ID 与原始输出；E3（005–008）与 E4（001–004/009）分道标注，`EV-ASR-010`（V7 自测）与 `EV-ASR-020`（V10 选型数据）显式声明非 TEST ID、不计入 PASS |
@@ -59,20 +59,20 @@ Documentation Gate 十三项自检明细：
 
 ## 结论
 
-**材料已就绪，待项目负责人人工签字（PENDING HUMAN SIGN-OFF）**——执行者侧自检全部通过，未伪造人工批准；P4 门禁在签字前保持打开，四份状态镜像保持「P4（ASR Provider）门禁材料已齐、待人工签字」。
+**批准通过（APPROVED）**——项目负责人于 2026-12-26 在门禁对话中明确指示「签字，push」，P4 ASR Provider 门禁放行，本记录据此回填。
 
-生效前提（签字后逐项确认）：
+生效事项：
 1. P4 Documentation Gate 十三项通过，`TEST-ASR-001..009` 全部 PASS（E4 证据 EV-ASR-011..015 + E3 证据 EV-ASR-005..008），`ctest` 9/9、TS 契约与 `npm run check` 全绿、`validate.py` TOTAL_FAIL 0；
 2. `TEST-ASR-004` 按 DEC-P4-015 修订口径判 **PASS**（有/无 prime 30/30 final 文本与 partial 数一致、delta=0.000），同时显式保留原字面口径 0.600<0.950 的 FAIL 留痕与根因诊断；模型首字准确率 0.600 作为观察项单报、不设通过线；
 3. 四子集 CER 分表如实记录（`zh-base` 0.21017 / `zh-num` 0.13035 / `zh-mix` 0.33671 / `zh-proper` 0.33937），合成语料（`zh-num`/`zh-mix`）与真人语料分表，不合并头条 CER；`EV-ASR-020` 非流式第二候选对比不改变任何 TEST 判定，OQ-12 整体仍 Open 至 P5；
 4. 门禁风险继续保持 Open 披露：RK-11（`zh-num`/`zh-mix` 仅合成来源、14M 基线权重未下载未复现）、RK-14（单一 sherpa 1.13.8 + ORT 1.28.2 已固定，但依赖位于本机持久盘 pub-cache，换机需重建）、RK-18（物理 USB Profile U 未覆盖）、RK-19（Genshin 语料仅本机非商业研究评测），以及 ADR-010 全项目非商业研究边界；
-5. 签字通过后：四份状态镜像同步为 P4 已通过、进入 P5（P5 仍需独立规格与门禁签字，P6 入口要求 P4 与 P5 均签字）并按仓库流程处理 P4 分支合并/推送（push 与 main 合并需单独批准）。
+5. 签字通过后：四份状态镜像同步为「P0、P1、P2、P3、P4 已通过；P5 可推进（需先出自身规格与独立门禁签字）；P6–P13 未开始」，并按授权 push `p4/asr-provider`（合并至 `main` 另走 PR）。
 
 ### 人工签字记录（由项目负责人填写）
 
 | 项目 | 内容 |
 |---|---|
-| 验收结论 | 待填写（建议选项：批准通过 / 有条件通过 / 退回整改） |
-| 签字人 | 待填写 |
-| 签字日期 | 待填写 |
-| 附加条件或意见 | 待填写（可确认：①`TEST-ASR-004` 按 DEC-P4-015 修订口径通过并保留原字面口径 FAIL 留痕；②`EV-ASR-020` 与 OQ-12 ASR 侧结论；③RK-11/RK-14 状态与保留边界；④签字后是否授权合并 P4 分支至 `main` 并 push） |
+| 验收结论 | 批准通过（APPROVED） |
+| 签字人 | 项目负责人（chjlxxc，通过 WorkBuddy 门禁对话明确指示「签字，push」，2026-12-26） |
+| 签字日期 | 2026-12-26 |
+| 附加条件或意见 | ①确认 `TEST-ASR-004` 按 DEC-P4-015 修订口径通过并保留原字面口径 FAIL 留痕；②确认 `EV-ASR-020` 与 OQ-12 ASR 侧结论（整体仍 Open 至 P5）；③确认 RK-11/RK-14/RK-18/RK-19 保持 Open 与 ADR-010 非商业研究边界；④授权 `push origin p4/asr-provider`；合并至 `main` 另走 PR 单独批准 |

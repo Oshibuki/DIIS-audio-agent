@@ -1,12 +1,12 @@
 # Roadmap 与 WBS
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[总览](#总览) · [P0 项目基线与只读调查](#p0-项目基线与只读调查) · [P1 架构和接口冻结](#p1-架构和接口冻结) · [P2 Contract 与 Mock](#p2-contract-与-mock) · [P3 Linux Audio POC](#p3-linux-audio-poc) · [P4 ASR Provider](#p4-asr-provider) · [P5 TTS Provider](#p5-tts-provider) · [P6 AEC 与 Barge-in](#p6-aec-与-barge-in) · [P7 Playback 与 Delivery](#p7-playback-与-delivery) · [P8 Conversation Orchestrator](#p8-conversation-orchestrator) · [P9 Gemini Live Adapter](#p9-gemini-live-adapter) · [P10 Provider Switching](#p10-provider-switching) · [P11 Agent Gateway](#p11-agent-gateway) · [P12 性能和稳定性](#p12-性能和稳定性) · [P13 发布验收](#p13-发布验收)
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2、P3 已通过；P4（ASR Provider）门禁材料已齐、待人工签字；P5–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5 待开工（需先出规格并独立门禁签字）；P6–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -26,8 +26,8 @@ flowchart LR
 | P1 | 架构和接口冻结 | P0 | 已通过 |
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
-| P4 | ASR Provider | P3 | 门禁材料已齐，待人工签字（`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 未开始（用户裁决：P4 完成后另行开工，需先出规格） |
+| P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
+| P5 | TTS Provider | P3 | 待开工（需先出规格并独立门禁签字） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |
@@ -114,8 +114,8 @@ flowchart LR
 | Acceptance Criteria | TEST-ASR-001..009 PASS；CER 如实记录（真人与合成分表） |
 | Automated Tests | 沙箱 E3：`diis-asr-service` 会话层单测 26/26（ON）/25/25（OFF）、TS 契约 53 pass / 3 skipped、`npm run check` TOTAL_FAIL 0（`TEST-ASR-005..008`，EV-ASR-005..008） |
 | Device Tests | 目标机 E4：sherpa 构建自检（EV-ASR-002）、真引擎接入自测（EV-ASR-010）、四子集 350 条实测（EV-ASR-011..019：`TEST-ASR-001/002/003/004/009` PASS，CER `zh-base` 0.21017 / `zh-num` 0.13035 / `zh-mix` 0.33671 / `zh-proper` 0.33937）、第二候选 Paraformer 非流式同集对比（EV-ASR-020，非 TEST ID） |
-| Exit Criteria | 验收条件全部满足（`TEST-ASR-001..009` 全 PASS、CER 如实记录）且 Documentation Gate 十三项通过；**执行者侧自检通过，待项目负责人人工签字**（[lifecycle/P4/05](../lifecycle/P4/05-PHASE-ACCEPTANCE.md)） |
-| Handoff | [P4 Handoff](../lifecycle/P4/06-NEXT-PHASE-HANDOFF.md)（材料已生成，待签字生效） |
+| Exit Criteria | 验收条件全部满足（`TEST-ASR-001..009` 全 PASS、CER 如实记录）且 Documentation Gate 十三项通过（2026-12-26 人工签字通过，[lifecycle/P4/05](../lifecycle/P4/05-PHASE-ACCEPTANCE.md)） |
+| Handoff | [P4 Handoff](../lifecycle/P4/06-NEXT-PHASE-HANDOFF.md)（已随签字生效） |
 
 ## P5 TTS Provider
 

@@ -1,6 +1,6 @@
 # P4 ASR Provider — Input And Dependencies
 
-> 文档版本 0.4.0 ｜ 状态：In Review ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：已通过（人工批准，2026-12-26） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [输入](#输入) · [入口裁决与授权记录](#入口裁决与授权记录) · [依赖](#依赖) · [Entry Criteria](#entry-criteria) · [审查结果](#审查结果)
 
