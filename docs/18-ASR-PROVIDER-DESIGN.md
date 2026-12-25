@@ -8,7 +8,7 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
-P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset` 的完整语义、finalize 超时兜底与引擎崩溃恢复分别属于 V2/V3。V1 对 `asr.prime` / `asr.release` / `asr.reset` 明确返回 `UNSUPPORTED`，不保留“看起来可用”的空实现。沙箱只产 E3；E4 仍须目标设备。
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset`、背压与 ring 溢出传播属于 V2，finalize 超时兜底与引擎崩溃恢复属于 V3。V1 对 `asr.prime` / `asr.release` / `asr.reset` 明确返回 `UNSUPPORTED`，不保留“看起来可用”的空实现。沙箱只产 E3；E4 仍须目标设备。
 
 ## 进程与拓扑
 
@@ -50,7 +50,7 @@ flowchart LR
 | `asr.ring` | `capacity`、`ring_bytes`、`has_fd`、`source_id`、`generation`、`sample_rate`、`channels`；`has_fd=true` 时 fd 随后经单独 `SCM_RIGHTS` 消息传递 | `ring_ok`（`ring_bytes`、`capacity`、`ring_pid`/`ring_fd` 或 0、完整 ring 布局） |
 | `asr.prime` | `frames`、`start_sample`、`end_sample` | V1 返回 `asr.rejected` / `UNSUPPORTED`；预滚属 V2 |
 | `asr.claim` | `utterance_id` | `claimed` |
-| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 另以 `STALE_EPOCH` / `INVALID_ARGUMENT` 拒绝，背压属 V3 |
+| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 另以 `STALE_EPOCH` / `INVALID_ARGUMENT` 拒绝，背压属 V2 |
 | `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
 | `asr.release` | `utterance_id` | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
 | `asr.reset` | — | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
@@ -66,7 +66,7 @@ flowchart LR
 - 契约字段 `start_sample`/`end_sample` 以 **16 kHz 采样数**表达，与 `SampleRange` 一致；48 kHz 输入元数据仅用于诊断对齐，不写入事件。
 - TS 客户端默认按 PCM16K 打开 ring；需要推送 48 kHz 采集帧时显式传 `input`，服务按每个 `FrameHeader` 的实际格式重新配置重采样器。
 - `generation: 0` 表示由首帧锁定 generation，之后不同的 generation 一律拒绝并计入 `rejected_stale_frames`。
-- ring 溢出策略沿用 P3：丢最旧并置 `discontinuity`；服务侧在缺口后首帧传播该标记属于 V3。
+- ring 溢出策略沿用 P3：丢最旧并置 `discontinuity`；服务侧在缺口后首帧传播该标记属于 V2。
 - ring 的所有权有两种合法路径：native 客户端创建 memfd 并用 `SCM_RIGHTS` 随 `asr.ring` 传给服务；Node 无法发送/接收 `SCM_RIGHTS`，因此在父子进程拓扑下由服务创建 memfd，`asr.ring_ok` 返回 `ring_pid`/`ring_fd` 与完整字节布局，客户端经 `/proc/<pid>/fd/<fd>` 附着同一 memfd 后写入。两条路径使用同一 `FrameRing` 布局与同一 `asr.push` 元数据，PCM 均不进入 JSON。
 
 ## 引擎接缝
@@ -135,13 +135,13 @@ class IAsrEngine {
 ## 错误、超时与恢复
 
 - `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、产出 `error`、要求复述；不产生迟到 `final`。
-- 背压：ring 满或引擎未取走结果时 `push` 返回 `backpressure`，由客户端丢弃最旧帧并置 `discontinuity`，不阻塞采集线程（V3）。
+- 背压：ring 满或引擎未取走结果时 `push` 返回 `backpressure`，由客户端丢弃最旧帧并置 `discontinuity`，不阻塞采集线程（V2）。
 - 引擎崩溃：服务进程退出，客户端按退避重连一次，用预滚缓冲 `prime` 后重新 `claim`；连续两次失败进入 `FAILED` 并如实报错（V3）。
 - `close`/`cancel` 幂等：返回后不得再产出任何事件。
 
 ## 诊断指标
 
-`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`ring_overflows`、`resample_ratio`、`engine_restarts`、`ignored_events`、`state`。V1 不含 `backpressure_count`，背压计数随 V3 背压路径一起加入。E4 证据原样收录这些计数，不修饰。
+`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`ring_overflows`、`resample_ratio`、`engine_restarts`、`ignored_events`、`state`。V1 不含 `backpressure_count`，背压计数随 V2 背压路径一起加入。E4 证据原样收录这些计数，不修饰。
 
 ## 资源与配置
 
