@@ -73,6 +73,11 @@
 
 - [EV-ASR-001.md](../evidence/asr/EV-ASR-001.md)
 - [EV-ASR-002.md](../evidence/asr/EV-ASR-002.md)
+- [EV-ASR-005.md](../evidence/asr/EV-ASR-005.md)
+- [EV-ASR-006-RECOVERY.md](../evidence/asr/EV-ASR-006-RECOVERY.md)
+- [EV-ASR-006.md](../evidence/asr/EV-ASR-006.md)
+- [EV-ASR-007.md](../evidence/asr/EV-ASR-007.md)
+- [EV-ASR-008.md](../evidence/asr/EV-ASR-008.md)
 - [README.md](../evidence/asr/README.md)
 
 ### evidence/audio
