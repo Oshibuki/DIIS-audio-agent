@@ -54,4 +54,18 @@ code=glob.glob('schemas/*.ts')+glob.glob('examples/*.ts')
 imports=[(f,m) for f in code for m in re.findall(r'from "([^"]+)"',open(f).read()) if not m.startswith(('.','node:'))]
 check('no-vendor-sdk-imports',not imports,str(imports))
 rt=open('examples/mock-realtime-provider.ts').read(); check('realtime-mock-no-asr-tts-import','mock-asr' not in rt and 'mock-tts' not in rt)
+# 阶段状态同步规则（docs/15「阶段状态同步」）：每阶段门禁通过后须同步的状态镜像文件
+# 必须携带完全一致的「当前阶段状态：」规范行，防止 README/docs/14/AGENTS.md 过期误导。
+status_files=['docs/10-ROADMAP-AND-WBS.md','README.md','docs/14-CODING-AGENT-HANDOFF.md','AGENTS.md']
+def status_line(f):
+    hits=[]
+    for l in open(f).read().splitlines():
+        m=re.match(r'^\s*>\s*当前阶段状态：(.+)',l)
+        if m: hits.append(re.sub(r'\s+','',m.group(1)))
+    return hits[0] if len(hits)==1 else None
+sl={f:status_line(f) for f in status_files}
+check('phase-status-sync',all(sl.values()) and len(set(sl.values()))==1,str(sl))
+stale=['阶段 P0–P13 | 未开始','P0 未执行','所有阶段状态：未开始','ADR-006 至 ADR-009 为 Proposed']
+hits=[(f,p) for f in ['README.md','docs/14-CODING-AGENT-HANDOFF.md'] for p in stale if p in open(f).read()]
+check('no-stale-status-phrases',not hits,str(hits))
 print('TOTAL_FAIL',len(fails)); sys.exit(1 if fails else 0)

@@ -14,14 +14,14 @@
 
 | Test ID | 阶段 | 目标 | 设备 | 状态 | Evidence |
 |---|---|---|---|---|---|
-| TEST-CON-001 | P2 | Provider Interface 一致性 | 否 | PLANNED | — |
-| TEST-CON-002 | P2 | Event Envelope | 否 | PLANNED | — |
-| TEST-CON-003 | P2 | Idempotency | 否 | PLANNED | — |
-| TEST-CON-004 | P2 | Generation 隔离 | 否 | PLANNED | — |
-| TEST-CON-005 | P2 | Epoch fencing | 否 | PLANNED | — |
-| TEST-CON-006 | P2 | Session Lifecycle | 否 | PLANNED | — |
-| TEST-CON-007 | P2 | Cancellation | 否 | PLANNED | — |
-| TEST-CON-008 | P2 | Capability Negotiation | 否 | PLANNED | — |
+| TEST-CON-001 | P2 | Provider Interface 一致性 | 否 | PASS | [EV-CON-004](../evidence/contracts/EV-CON-004.md) |
+| TEST-CON-002 | P2 | Event Envelope | 否 | PASS | [EV-CON-005](../evidence/contracts/EV-CON-005.md) |
+| TEST-CON-003 | P2 | Idempotency | 否 | PASS | [EV-CON-006](../evidence/contracts/EV-CON-006.md) |
+| TEST-CON-004 | P2 | Generation 隔离 | 否 | PASS | [EV-CON-007](../evidence/contracts/EV-CON-007.md) |
+| TEST-CON-005 | P2 | Epoch fencing | 否 | PASS | [EV-CON-008](../evidence/contracts/EV-CON-008.md) |
+| TEST-CON-006 | P2 | Session Lifecycle | 否 | PASS | [EV-CON-009](../evidence/contracts/EV-CON-009.md) |
+| TEST-CON-007 | P2 | Cancellation | 否 | PASS | [EV-CON-010](../evidence/contracts/EV-CON-010.md) |
+| TEST-CON-008 | P2 | Capability Negotiation | 否 | PASS | [EV-CON-011](../evidence/contracts/EV-CON-011.md) |
 | TEST-CON-009 | P8 | Context 只记录交付内容 | 否 | PLANNED | — |
 | TEST-AUD-001 | P3 | 连续采集 30 分钟 | 是 | PLANNED | — |
 | TEST-AUD-002 | P3 | Sample Cursor 单调 | 是 | PLANNED | — |

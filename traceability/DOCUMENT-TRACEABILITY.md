@@ -54,6 +54,15 @@
 | [evidence/contracts/EV-CON-001.md](../evidence/contracts/EV-CON-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-002.md](../evidence/contracts/EV-CON-002.md) | P0 起 | 执行者 | Draft |
 | [evidence/contracts/EV-CON-003.md](../evidence/contracts/EV-CON-003.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-004.md](../evidence/contracts/EV-CON-004.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-005.md](../evidence/contracts/EV-CON-005.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-006.md](../evidence/contracts/EV-CON-006.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-007.md](../evidence/contracts/EV-CON-007.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-008.md](../evidence/contracts/EV-CON-008.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-009.md](../evidence/contracts/EV-CON-009.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-010.md](../evidence/contracts/EV-CON-010.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-011.md](../evidence/contracts/EV-CON-011.md) | P0 起 | 执行者 | Draft |
+| [evidence/contracts/EV-CON-012.md](../evidence/contracts/EV-CON-012.md) | P0 起 | 执行者 | Draft |
 | [evidence/environment/EV-ENV-001.md](../evidence/environment/EV-ENV-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/gemini-live/README.md](../evidence/gemini-live/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/p0/01-ENVIRONMENT-REPORT.md](../evidence/p0/01-ENVIRONMENT-REPORT.md) | P0 起 | 执行者 | Draft |

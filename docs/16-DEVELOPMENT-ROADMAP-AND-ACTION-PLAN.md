@@ -347,8 +347,8 @@ flowchart LR
    - 阶段开始：更新 `00-PHASE-PLAN.md`（执行者、任务拆解、关联 ADR/测试）与 `01-INPUT-AND-DEPENDENCIES.md`（核对前置阶段签字与输入证据 ID）。
    - 实施中：实时追加 `02-IMPLEMENTATION-LOG.md`；任何架构/口径偏差或临时决定写入 `04-DEVIATIONS-AND-DECISIONS.md`（未记录偏差视为违规）。
    - 验收时：填 `03-TEST-REPORT.md`（每个 Test ID 标 PASS/FAIL/BLOCKED/NOT RUN 并填真实 Evidence ID，严禁无证据写 PASS），同步 `docs/11` 对应测试的结果状态与 Evidence ID、`tests/acceptance-test-matrix.md`；填 `05-PHASE-ACCEPTANCE.md`（10 项 Documentation Gate 自检 + 人工签字栏）与 `06-NEXT-PHASE-HANDOFF.md`（给下一阶段的接口/配置/已知坑说明）。
-   - 收尾：更新 `docs/10` 对应阶段状态、`traceability/REQUIREMENT-TRACEABILITY.md` 的 Evidence 列与 `docs/13` 的 Evidence Ledger / Open Questions，再跑 `finalize.py` 与 `validate.py`。**人工签字通过前，下一阶段不得开工**；签字后在阶段内或合并到下一阶段启动提交中做本地 commit。
-4. **Documentation Gate 10 项标准清单**（来自 `lifecycle/PHASE-GATES.md`）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成。
+   - 收尾：更新 `docs/10` 对应阶段状态、`traceability/REQUIREMENT-TRACEABILITY.md` 的 Evidence 列与 `docs/13` 的 Evidence Ledger / Open Questions，并**同步全部状态镜像文件**（`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的「当前阶段状态：」规范行逐字一致，清除过期措辞；见 `docs/15`「阶段状态同步」），再跑 `finalize.py` 与 `validate.py`。**人工签字通过前，下一阶段不得开工**；签字后在阶段内或合并到下一阶段启动提交中做本地 commit。
+4. **Documentation Gate 11 项标准清单**（来自 `lifecycle/PHASE-GATES.md`）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成、阶段状态同步（由 `validate.py` `phase-status-sync` / `no-stale-status-phrases` 强制）。
 5. **Evidence 规范**：等级为 E0 假设 / E1 官方声明 / E2 源码静态 / E3 自动化测试 / E4 目标设备实测。证据记录按 `templates/EVIDENCE-RECORD-TEMPLATE.md` 或现有 `EV-<域>-NNN.md` 表格格式写入 `evidence/<分类>/`，并在 `docs/13` 的 `## Evidence Ledger` 表登记 Evidence ID、阶段、对应项、等级、摘要与相对链接。录音/PCM 文件遵守 `.gitignore` 的 `*.wav`/`*.pcm` 不入库（只提交测试脚本、配置与 JSON 指标/转写文本）。
 6. **测试集来源（Q13）**：`zh-base`/`zh-num`/`zh-mix`/`zh-proper` 优先从本机 Common Voice zh-CN 筛选并核对 CC0；`zh-barge`（40 条插话）与 P6/P7 外放回采**必须在 P4/P6 阶段本机物理 HDA 现场实录**（P0 禁录音）。
 7. **Git 提交策略（Q21）**：仅做**本地 `git commit`** 形成可追溯里程碑（初始基线一次、每阶段门禁签字通过后一次）；任何 `git push` 都必须先单独征得你同意。
@@ -382,7 +382,7 @@ flowchart LR
 |---|---|---|---|
 | P00 | #1 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/1](https://github.com/Oshibuki/DIIS-audio-agent/issues/1) | 已批准通过（2026-12-25 人工签字；本地 commit 后关闭，未 push） |
 | P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
-| P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | OPEN（未开始） |
+| P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | OPEN（未开始） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | OPEN（可与 P5 并行，Blocked by #4） |
 | P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（可与 P4 并行，Blocked by #4） |

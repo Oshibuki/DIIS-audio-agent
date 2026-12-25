@@ -14,16 +14,18 @@ DIIS（Device-Independent Intelligent Speech System）0.3 研发文档包。**�
 
 ## 当前状态
 
+> 当前阶段状态：P0、P1、P2 已通过；P3（Linux Audio POC）进行中；P4–P13 未开始。
+
 | 项 | 状态 |
 |---|---|
-| 阶段 P0–P13 | 未开始 |
-| 验收测试 | 全部 PLANNED |
-| Mock 冒烟 | 见 [EV-CON-001](evidence/contracts/EV-CON-001.md)，仅覆盖示例代码 |
+| 阶段 P0–P13 | P0、P1、P2 已通过（2026-12-25 人工签字，P1、P2 均已 commit + push）；P3 进行中；P4–P13 未开始 |
+| 验收测试 | P2 `TEST-CON-001..008` 全部 PASS（证据 [EV-CON-004..011](evidence/contracts/EV-CON-004.md)，24/24 自动化测试）；其余全部 PLANNED |
+| Mock 冒烟 | 见 [EV-CON-001](evidence/contracts/EV-CON-001.md)，仅覆盖示例代码；P2 正式 Mock 与契约测试见 `src/testing/mocks/`、`tests/contract/`（证据 [EV-CON-012](evidence/contracts/EV-CON-012.md)） |
 | 目标设备 / 真实云 API | NOT RUN |
 
 ## 待人工决定
 
-ADR-006 至 ADR-009 为 Proposed；见 [Open Questions](docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)。
+ADR-001..006、008..017 均已 Accepted；ADR-007 与 ADR-004 AEC 选型分别留 P9 入口、P6 POC 终裁。各阶段入口需报批事项见 [Open Questions](docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md) 与 [开发路线与行动纲要](docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md) 第 6 节。
 
 ## 验证命令
 

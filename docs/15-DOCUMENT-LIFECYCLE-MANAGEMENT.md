@@ -2,7 +2,7 @@
 
 > 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[十五类文档](#十五类文档) · [阶段闭环](#阶段闭环) · [状态词汇](#状态词汇) · [Documentation Gate](#documentation-gate) · [阶段结束必更新](#阶段结束必更新) · [Evidence 规则](#evidence-规则)
+**目录**：[十五类文档](#十五类文档) · [阶段闭环](#阶段闭环) · [状态词汇](#状态词汇) · [Documentation Gate](#documentation-gate) · [阶段结束必更新](#阶段结束必更新) · [阶段状态同步](#阶段状态同步) · [Evidence 规则](#evidence-规则)
 
 ## 十五类文档
 
@@ -36,11 +36,20 @@ Phase Plan → Input Review → Implementation → Log → Automated Tests → D
 
 ## Documentation Gate
 
-1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 外部资料未过期（超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成。
+1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 外部资料未过期（超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成；11 阶段状态同步（见下节，由 `validate.py` 强制校验）。
 
 ## 阶段结束必更新
 
 README、Roadmap、Document Index、Traceability Matrix、Evidence Ledger、Open Questions、ADR Index、下一阶段 Handoff。聊天记录不是知识来源。
+
+## 阶段状态同步
+
+**规则（2026-12-25 立项，P2 起强制）**：每阶段门禁签字通过（以及每次阶段状态发生变化，如进入下一阶段、阶段 BLOCKED/偏差放行）时，必须在**同一提交内**同步更新全部「状态镜像文件」，禁止只更新 Roadmap 而让 README、`docs/14`、`AGENTS.md` 等入口文档停留在旧阶段，导致后续 Coding Agent 或人工误判当前阶段。
+
+- **状态镜像文件（权威集合）**：`docs/10-ROADMAP-AND-WBS.md`（阶段状态表与总览说明）、`README.md`（当前状态节）、`docs/14-CODING-AGENT-HANDOFF.md`（当前状态节）、`AGENTS.md`（当前阶段说明）；以及 `docs/16` 附录 Issue 映射、`docs/13` Evidence Ledger / Open Questions、`docs/11` 与 `tests/acceptance-test-matrix.md` 的测试结果状态。
+- **单一事实源写法**：每个状态镜像文件须含一行规范状态行 `> 当前阶段状态：...`（以 `当前阶段状态：` 起头），全部镜像文件的该行文字必须**逐字一致**，描述已通过阶段、进行中阶段与未开始阶段。任一阶段状态变动时先定稿该行，再复制到全部镜像文件。
+- **自动化强制**：`scripts/validate.py` 的 `phase-status-sync` 检查四份核心状态镜像文件的规范状态行必须存在且完全一致，`no-stale-status-phrases` 检查 README/`docs/14` 不得残留已知过期措辞（如「P0–P13 未开始」「P0 未执行」「所有阶段状态：未开始」）。任一失败即 `TOTAL_FAIL > 0`，Documentation Gate 第 11 项不通过，不得放行下一阶段。
+- **责任与时机**：阶段执行者在门禁收尾时更新，`finalize.py` + `validate.py` 验证通过后随该阶段门禁材料一起提交；人工签字是放行的最终条件，但状态同步是签字的**前置检查项**而非事后补做。
 
 ## Evidence 规则
 

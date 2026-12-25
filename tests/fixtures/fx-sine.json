@@ -1,0 +1,12 @@
+{
+  "fixture_id": "FX-SINE",
+  "kind": "synthetic",
+  "description": "合成正弦与静音夹具，可入库；16 kHz s16le 单声道。",
+  "audio": { "sample_rate": 16000, "channels": 1, "format": "s16le" },
+  "cases": [
+    { "case_id": "SINE-1K", "duration_ms": 1000, "frequency_hz": 1000, "amplitude": 0.25 },
+    { "case_id": "SILENCE", "duration_ms": 1000, "frequency_hz": 0, "amplitude": 0 }
+  ],
+  "sha256": "deterministic-generated-at-runtime",
+  "contains_human_voice": false
+}
