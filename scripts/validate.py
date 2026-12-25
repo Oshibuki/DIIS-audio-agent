@@ -123,4 +123,46 @@ for _f in md:
 _ev_retired={'EV-ASR-003','EV-ASR-004'}
 _ev_unknown=sorted(_ev_refs-(_ev_files|_ledger_ids|_ev_retired))
 check('evidence-references-exist',not _ev_unknown,str(_ev_unknown))
+
+# Acceptance matrix (tests/acceptance-test-matrix.md) vs the spec (docs/11):
+# the status column is a single token (docs/15「状态词汇」: PLANNED/NOT RUN/BLOCKED/FAIL/PASS)
+# and must agree with the spec's「结果状态」leading token, so a backfill cannot land in one
+# file only. Annotation belongs in the Evidence column, never in the status cell.
+_STATUS_TOKENS=('PASS','PLANNED','NOT RUN','BLOCKED','FAIL')
+def _lead_token(s):
+    s=s.strip().strip('*').strip()
+    for _t in _STATUS_TOKENS:
+        if s.startswith(_t): return _t
+    return None
+_matrix_rows={}
+for _ln in open('tests/acceptance-test-matrix.md',encoding='utf-8').read().splitlines():
+    if not _ln.startswith('| TEST-'): continue
+    _cells=[c.strip() for c in _ln.strip().strip('|').split('|')]
+    if len(_cells)>=6: _matrix_rows[_cells[0]]=_cells
+_bad_tok=[(k,v[4]) for k,v in _matrix_rows.items() if v[4] not in _STATUS_TOKENS]
+check('matrix-status-single-token',not _bad_tok,str(_bad_tok[:8]))
+_spec_status={}
+for _blk in re.split(r'^### ',open('docs/11-ACCEPTANCE-TEST-SPECIFICATION.md',encoding='utf-8').read(),flags=re.M)[1:]:
+    _m=re.match(r'(TEST-[A-Z]+-\d{3})',_blk)
+    _ms=re.search(r'^\|\s*结果状态\s*\|\s*(.+?)\s*\|\s*$',_blk,flags=re.M)
+    if _m and _ms: _spec_status[_m.group(1)]=_ms.group(1)
+_mism=sorted((k,v[4],_spec_status.get(k,'<missing>')) for k,v in _matrix_rows.items()
+             if _lead_token(v[4])!=_lead_token(_spec_status.get(k,'')))
+_missing=[k for k in set(_matrix_rows)^set(_spec_status)]
+check('matrix-vs-spec-status',not _mism and not _missing,f'mismatch={_mism[:5]} missing={sorted(_missing)[:5]}')
+
+# Documentation Gate item count is authoritative in docs/15; PHASE-GATES.md and its
+#「当前 N 项」note must state the same count, and active docs must not cite an old count.
+_d15=open('docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md',encoding='utf-8').read()
+_gate_line=re.search(r'^## Documentation Gate\n+(.*)$',_d15,flags=re.M)
+_gate_n=len([x for x in _gate_line.group(1).split('；') if re.match(r'^\s*\d+\s',x)]) if _gate_line else 0
+_pg=open('lifecycle/PHASE-GATES.md',encoding='utf-8').read()
+_pg_block=re.search(r'^## Documentation Gate.*?\n(.*?)(?=^## |\Z)',_pg,flags=re.M|re.S)
+_pg_n=len(re.findall(r'^- \[[ x]\] ',(_pg_block.group(1) if _pg_block else ''),flags=re.M))
+_pg_decl=re.search(r'当前 (\d+) 项',_pg)
+_decl_n=int(_pg_decl.group(1)) if _pg_decl else -1
+_stale_gate=[f for f in md if not f.startswith(('lifecycle/P0/','lifecycle/P1/'))
+             and re.search(r'Documentation Gate (?:8|9|10|11|12) 项',open(f,encoding='utf-8').read())]
+check('gate-item-count-sync',_gate_n>0 and _gate_n==_pg_n==_decl_n and not _stale_gate,
+      f'docs15={_gate_n} phasegates={_pg_n} decl={_decl_n} stale={_stale_gate[:5]}')
 print('TOTAL_FAIL',len(fails)); sys.exit(1 if fails else 0)

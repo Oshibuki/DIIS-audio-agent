@@ -1,6 +1,6 @@
 # Phase Gates
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[Documentation Gate（每阶段）](#documentation-gate每阶段) · [各阶段 Entry / Exit](#各阶段-entry--exit)
 
@@ -10,7 +10,7 @@
 - [ ] 必填字段无缺失
 - [ ] 接口与代码一致
 - [ ] Test ID 真实存在
-- [ ] 测试状态有证据
+- [ ] 测试状态有证据（`tests/acceptance-test-matrix.md` 状态列为单一 token 且与 `docs/11` 结果状态 leading token 一致；由 `validate.py` `matrix-status-single-token` / `matrix-vs-spec-status` 强制）
 - [ ] 无未记录的架构变化
 - [ ] 技术资料未过期
 - [ ] 文档链接有效

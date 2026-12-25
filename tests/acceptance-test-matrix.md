@@ -1,6 +1,6 @@
 # 验收测试矩阵
 
-> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.2 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -26,8 +26,8 @@
 | TEST-AUD-001 | P3 | 连续采集 30 分钟 | 是 | PASS | [EV-AUD-001](../evidence/audio/EV-AUD-001.md) |
 | TEST-AUD-002 | P3 | Sample Cursor 单调 | 是 | PASS | [EV-AUD-002](../evidence/audio/EV-AUD-002.md) |
 | TEST-AUD-003 | P3 | Discontinuity | 否 | PASS | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
-| TEST-AUD-004 | P3 | Hotplug | 是 | PASS (Profile V per ADR-017)；Profile U physical USB: NOT COVERED | [EV-AUD-004](../evidence/audio/EV-AUD-004.md) |
-| TEST-AUD-005 | P3 | Generation 递增 | 是 | PASS（E3 佐证 + E4 本机 Profile V；Profile U NOT COVERED） | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |
+| TEST-AUD-004 | P3 | Hotplug | 是 | PASS | [EV-AUD-004](../evidence/audio/EV-AUD-004.md)（Profile V per ADR-017；Profile U physical USB: NOT COVERED，RK-18 Open） |
+| TEST-AUD-005 | P3 | Generation 递增 | 是 | PASS | [EV-AUD-005](../evidence/audio/EV-AUD-005.md)（E3 佐证 + E4 本机 Profile V；Profile U physical USB: NOT COVERED） |
 | TEST-AUD-006 | P3 | Bounded Queue | 否 | PASS | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
 | TEST-ASR-001 | P4 | Partial | 是 | PASS | [EV-ASR-011](../evidence/asr/EV-ASR-011.md) |
 | TEST-ASR-002 | P4 | Final | 是 | PASS | [EV-ASR-012](../evidence/asr/EV-ASR-012.md) |
