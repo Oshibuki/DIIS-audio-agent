@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/provider-events.schema.json",
+  "title": "Provider Events",
+  "allOf": [
+    {
+      "$ref": "event-envelope.schema.json"
+    }
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "asr.partial"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "utterance_id",
+            "revision",
+            "text",
+            "start_sample",
+            "end_sample"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "utterance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string"
+            },
+            "start_sample": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end_sample": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "asr.final"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "utterance_id",
+            "revision",
+            "text",
+            "start_sample",
+            "end_sample"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "utterance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string"
+            },
+            "start_sample": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end_sample": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "tts.audio_ready"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "segment_id",
+            "revision",
+            "chunk_index",
+            "byte_length"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segment_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "chunk_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "llm.text_delta"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "text"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "realtime.audio_ready"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "response_id",
+            "chunk_index",
+            "byte_length"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "response_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chunk_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "realtime.interrupted"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "response_id"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "response_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "realtime.tool_call"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "call_id",
+            "name",
+            "arguments"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "call_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arguments": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "realtime.turn_idle"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "response_id"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "response_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "realtime.going_away"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "time_left_ms"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "time_left_ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "provider.error"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "provider_id",
+            "provider_instance_id",
+            "error"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider_instance_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error": {
+              "type": "object",
+              "required": [
+                "code",
+                "message",
+                "retryable"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "CANCELLED",
+                    "TIMEOUT",
+                    "UNAVAILABLE",
+                    "RATE_LIMITED",
+                    "AUTH",
+                    "INVALID_ARGUMENT",
+                    "UNSUPPORTED",
+                    "STALE_EPOCH",
+                    "OVERLOADED",
+                    "PERMISSION_DENIED",
+                    "INTERNAL"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "retryable": {
+                  "type": "boolean"
+                },
+                "provider_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "payload"
+      ]
+    }
+  ]
+}

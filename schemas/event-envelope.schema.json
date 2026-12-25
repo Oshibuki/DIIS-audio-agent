@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/event-envelope.schema.json",
+  "title": "DIIS Event Envelope",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "event_id",
+    "correlation_id",
+    "session_id",
+    "epoch",
+    "monotonic_timestamp_ns",
+    "type",
+    "payload"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.3"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "monotonic_timestamp_ns": {
+      "type": "string",
+      "pattern": "^[0-9]{1,20}$"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

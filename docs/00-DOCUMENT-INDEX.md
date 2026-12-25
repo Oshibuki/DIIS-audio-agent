@@ -1,0 +1,312 @@
+# 文档索引
+
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+
+**目录**：[全部文档](#全部文档)
+
+## 全部文档
+
+### 根目录
+
+- [CHANGELOG.md](../CHANGELOG.md)
+- [README.md](../README.md)
+
+### adr
+
+- [ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md](../adr/ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md)
+- [ADR-002-DUAL-SPEECH-ROUTE.md](../adr/ADR-002-DUAL-SPEECH-ROUTE.md)
+- [ADR-003-AUDIO-TIMEBASE-AND-EVENT-IDENTITY.md](../adr/ADR-003-AUDIO-TIMEBASE-AND-EVENT-IDENTITY.md)
+- [ADR-004-AEC-PROTECTED-BARGE-IN.md](../adr/ADR-004-AEC-PROTECTED-BARGE-IN.md)
+- [ADR-005-PLAYBACK-DELIVERY-LEDGER.md](../adr/ADR-005-PLAYBACK-DELIVERY-LEDGER.md)
+- [ADR-006-RESOURCE-BUDGET.md](../adr/ADR-006-RESOURCE-BUDGET.md)
+- [ADR-007-GEMINI-TRANSPORT.md](../adr/ADR-007-GEMINI-TRANSPORT.md)
+- [ADR-008-PROCESS-AND-IPC.md](../adr/ADR-008-PROCESS-AND-IPC.md)
+- [ADR-009-ROADMAP-GAPS.md](../adr/ADR-009-ROADMAP-GAPS.md)
+- [ADR-INDEX.md](../adr/ADR-INDEX.md)
+
+### docs
+
+- [00-DOCUMENT-INDEX.md](00-DOCUMENT-INDEX.md)
+- [01-PRODUCT-REQUIREMENTS.md](01-PRODUCT-REQUIREMENTS.md)
+- [02-RESEARCH-AND-ARCHITECTURE-DECISIONS.md](02-RESEARCH-AND-ARCHITECTURE-DECISIONS.md)
+- [03-DIIS-0.3-INTERFACE-SPECIFICATION.md](03-DIIS-0.3-INTERFACE-SPECIFICATION.md)
+- [04-SYSTEM-ARCHITECTURE.md](04-SYSTEM-ARCHITECTURE.md)
+- [05-STATE-MACHINES.md](05-STATE-MACHINES.md)
+- [06-PROVIDER-LIFECYCLE-AND-SWITCHING.md](06-PROVIDER-LIFECYCLE-AND-SWITCHING.md)
+- [07-GEMINI-LIVE-ADAPTER.md](07-GEMINI-LIVE-ADAPTER.md)
+- [08-AGENT-GATEWAY.md](08-AGENT-GATEWAY.md)
+- [09-RESOURCE-BUDGET-AND-PERFORMANCE.md](09-RESOURCE-BUDGET-AND-PERFORMANCE.md)
+- [10-ROADMAP-AND-WBS.md](10-ROADMAP-AND-WBS.md)
+- [11-ACCEPTANCE-TEST-SPECIFICATION.md](11-ACCEPTANCE-TEST-SPECIFICATION.md)
+- [12-SECURITY-AND-OPERATIONS.md](12-SECURITY-AND-OPERATIONS.md)
+- [13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md](13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)
+- [14-CODING-AGENT-HANDOFF.md](14-CODING-AGENT-HANDOFF.md)
+- [15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)
+
+### evidence
+
+- [README.md](../evidence/README.md)
+
+### evidence/aec
+
+- [README.md](../evidence/aec/README.md)
+
+### evidence/agent
+
+- [README.md](../evidence/agent/README.md)
+
+### evidence/asr
+
+- [README.md](../evidence/asr/README.md)
+
+### evidence/audio
+
+- [README.md](../evidence/audio/README.md)
+
+### evidence/contracts
+
+- [EV-CON-001.md](../evidence/contracts/EV-CON-001.md)
+- [EV-CON-002.md](../evidence/contracts/EV-CON-002.md)
+
+### evidence/environment
+
+- [EV-ENV-001.md](../evidence/environment/EV-ENV-001.md)
+
+### evidence/gemini-live
+
+- [README.md](../evidence/gemini-live/README.md)
+
+### evidence/performance
+
+- [README.md](../evidence/performance/README.md)
+
+### evidence/provider-switching
+
+- [README.md](../evidence/provider-switching/README.md)
+
+### evidence/release
+
+- [README.md](../evidence/release/README.md)
+
+### evidence/source-audit
+
+- [README.md](../evidence/source-audit/README.md)
+
+### evidence/tts
+
+- [README.md](../evidence/tts/README.md)
+
+### lifecycle
+
+- [DOCUMENT-LIFECYCLE-MATRIX.md](../lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md)
+
+### lifecycle/P0
+
+- [00-PHASE-PLAN.md](../lifecycle/P0/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P0/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P0/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P0/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P0/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P0/06-NEXT-PHASE-HANDOFF.md)
+- [RISK-REGISTER.md](../lifecycle/P0/RISK-REGISTER.md)
+
+### lifecycle/P1
+
+- [00-PHASE-PLAN.md](../lifecycle/P1/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P1/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P1/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P1/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P1/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P1/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P1/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P10
+
+- [00-PHASE-PLAN.md](../lifecycle/P10/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P10/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P10/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P10/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P10/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P10/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P10/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P11
+
+- [00-PHASE-PLAN.md](../lifecycle/P11/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P11/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P11/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P11/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P11/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P11/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P11/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P12
+
+- [00-PHASE-PLAN.md](../lifecycle/P12/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P12/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P12/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P12/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P12/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P12/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P12/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P13
+
+- [00-PHASE-PLAN.md](../lifecycle/P13/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P13/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P13/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P13/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P13/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P13/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P13/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P2
+
+- [00-PHASE-PLAN.md](../lifecycle/P2/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P2/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P2/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P2/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P2/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P2/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P2/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P3
+
+- [00-PHASE-PLAN.md](../lifecycle/P3/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P3/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P3/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P3/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P3/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P3/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P3/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P4
+
+- [00-PHASE-PLAN.md](../lifecycle/P4/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P4/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P4/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P4/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P4/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P4/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P5
+
+- [00-PHASE-PLAN.md](../lifecycle/P5/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P5/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P5/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P5/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P5/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P5/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P5/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P6
+
+- [00-PHASE-PLAN.md](../lifecycle/P6/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P6/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P6/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P6/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P6/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P6/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P6/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P7
+
+- [00-PHASE-PLAN.md](../lifecycle/P7/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P7/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P7/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P7/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P7/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P7/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P7/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P8
+
+- [00-PHASE-PLAN.md](../lifecycle/P8/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P8/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P8/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P8/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P8/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P8/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P8/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle/P9
+
+- [00-PHASE-PLAN.md](../lifecycle/P9/00-PHASE-PLAN.md)
+- [01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P9/01-INPUT-AND-DEPENDENCIES.md)
+- [02-IMPLEMENTATION-LOG.md](../lifecycle/P9/02-IMPLEMENTATION-LOG.md)
+- [03-TEST-REPORT.md](../lifecycle/P9/03-TEST-REPORT.md)
+- [04-DEVIATIONS-AND-DECISIONS.md](../lifecycle/P9/04-DEVIATIONS-AND-DECISIONS.md)
+- [05-PHASE-ACCEPTANCE.md](../lifecycle/P9/05-PHASE-ACCEPTANCE.md)
+- [06-NEXT-PHASE-HANDOFF.md](../lifecycle/P9/06-NEXT-PHASE-HANDOFF.md)
+
+### lifecycle
+
+- [PHASE-GATES.md](../lifecycle/PHASE-GATES.md)
+
+### prompts
+
+- [MASTER-CODING-AGENT-PROMPT.md](../prompts/MASTER-CODING-AGENT-PROMPT.md)
+- [PHASE-0-READONLY-AUDIT.md](../prompts/PHASE-0-READONLY-AUDIT.md)
+- [PHASE-1-ARCHITECTURE-AND-CONTRACT.md](../prompts/PHASE-1-ARCHITECTURE-AND-CONTRACT.md)
+- [PHASE-10-PROVIDER-SWITCHING.md](../prompts/PHASE-10-PROVIDER-SWITCHING.md)
+- [PHASE-11-AGENT-GATEWAY.md](../prompts/PHASE-11-AGENT-GATEWAY.md)
+- [PHASE-12-PERFORMANCE-SOAK.md](../prompts/PHASE-12-PERFORMANCE-SOAK.md)
+- [PHASE-13-RELEASE-ACCEPTANCE.md](../prompts/PHASE-13-RELEASE-ACCEPTANCE.md)
+- [PHASE-2-MOCK-AND-CONTRACT-TESTS.md](../prompts/PHASE-2-MOCK-AND-CONTRACT-TESTS.md)
+- [PHASE-3-LINUX-AUDIO-POC.md](../prompts/PHASE-3-LINUX-AUDIO-POC.md)
+- [PHASE-4-ASR-PROVIDER.md](../prompts/PHASE-4-ASR-PROVIDER.md)
+- [PHASE-5-TTS-PROVIDER.md](../prompts/PHASE-5-TTS-PROVIDER.md)
+- [PHASE-6-AEC-BARGE-IN.md](../prompts/PHASE-6-AEC-BARGE-IN.md)
+- [PHASE-7-PLAYBACK-DELIVERY.md](../prompts/PHASE-7-PLAYBACK-DELIVERY.md)
+- [PHASE-8-CONVERSATION-ORCHESTRATOR.md](../prompts/PHASE-8-CONVERSATION-ORCHESTRATOR.md)
+- [PHASE-9-GEMINI-LIVE.md](../prompts/PHASE-9-GEMINI-LIVE.md)
+
+### templates
+
+- [ADR-TEMPLATE.md](../templates/ADR-TEMPLATE.md)
+- [EVIDENCE-RECORD-TEMPLATE.md](../templates/EVIDENCE-RECORD-TEMPLATE.md)
+- [HANDOFF-TEMPLATE.md](../templates/HANDOFF-TEMPLATE.md)
+- [IMPLEMENTATION-LOG-TEMPLATE.md](../templates/IMPLEMENTATION-LOG-TEMPLATE.md)
+- [PHASE-ACCEPTANCE-TEMPLATE.md](../templates/PHASE-ACCEPTANCE-TEMPLATE.md)
+- [PHASE-PLAN-TEMPLATE.md](../templates/PHASE-PLAN-TEMPLATE.md)
+- [RELEASE-NOTES-TEMPLATE.md](../templates/RELEASE-NOTES-TEMPLATE.md)
+- [RISK-REGISTER-TEMPLATE.md](../templates/RISK-REGISTER-TEMPLATE.md)
+- [TEST-REPORT-TEMPLATE.md](../templates/TEST-REPORT-TEMPLATE.md)
+- [TRACEABILITY-MATRIX-TEMPLATE.md](../templates/TRACEABILITY-MATRIX-TEMPLATE.md)
+
+### tests
+
+- [acceptance-test-matrix.md](../tests/acceptance-test-matrix.md)
+- [contract-test-plan.md](../tests/contract-test-plan.md)
+- [test-fixtures-specification.md](../tests/test-fixtures-specification.md)
+
+### traceability
+
+- [DOCUMENT-TRACEABILITY.md](../traceability/DOCUMENT-TRACEABILITY.md)
+- [REQUIREMENT-TRACEABILITY.md](../traceability/REQUIREMENT-TRACEABILITY.md)
+
+### 非 Markdown
+
+- [examples/_support.ts](../examples/_support.ts)
+- [examples/barge-in-gate-example.ts](../examples/barge-in-gate-example.ts)
+- [examples/contract-smoke.ts](../examples/contract-smoke.ts)
+- [examples/delivery-ledger-example.ts](../examples/delivery-ledger-example.ts)
+- [examples/fallback-policy-example.ts](../examples/fallback-policy-example.ts)
+- [examples/mock-agent-provider.ts](../examples/mock-agent-provider.ts)
+- [examples/mock-asr-provider.ts](../examples/mock-asr-provider.ts)
+- [examples/mock-llm-provider.ts](../examples/mock-llm-provider.ts)
+- [examples/mock-realtime-provider.ts](../examples/mock-realtime-provider.ts)
+- [examples/mock-tts-provider.ts](../examples/mock-tts-provider.ts)
+- [examples/provider-switching-example.ts](../examples/provider-switching-example.ts)
+- [schemas/agent-events.schema.json](../schemas/agent-events.schema.json)
+- [schemas/audio-frame.schema.json](../schemas/audio-frame.schema.json)
+- [schemas/conversation-events.schema.json](../schemas/conversation-events.schema.json)
+- [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts)
+- [schemas/event-envelope.schema.json](../schemas/event-envelope.schema.json)
+- [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
+- [scripts/_data.py](../scripts/_data.py)
+- [scripts/finalize.py](../scripts/finalize.py)
+- [scripts/generate.py](../scripts/generate.py)
+- [scripts/validate.py](../scripts/validate.py)

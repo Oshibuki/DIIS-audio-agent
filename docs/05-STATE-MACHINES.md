@@ -1,0 +1,294 @@
+# 状态机
+
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+
+**目录**：[AudioSource](#audiosource) · [ASR Session](#asr-session) · [AEC](#aec) · [Barge-in](#barge-in) · [TTS Generation](#tts-generation) · [Playback](#playback) · [Delivery Ledger](#delivery-ledger) · [Conversation Turn](#conversation-turn) · [Realtime Session](#realtime-session) · [Provider Switching](#provider-switching) · [Agent Task](#agent-task) · [Barge-in 强制规则](#barge-in-强制规则)
+
+未列出的 (状态, 事件) 组合一律为非法转换：忽略、记录并计数，绝不隐式跳转。超时值为 Proposed 初值，须在对应阶段实测后冻结。测试定义见 [验收规范](11-ACCEPTANCE-TEST-SPECIFICATION.md)。
+
+## AudioSource
+
+**States**：CLOSED、OPENING、CAPTURING、RECOVERING、FAILED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  CLOSED --> OPENING: open
+  OPENING --> CAPTURING: ready
+  CAPTURING --> RECOVERING: device_lost
+  RECOVERING --> CAPTURING: reopened(generation+1)
+  RECOVERING --> FAILED: retries_exhausted
+  CAPTURING --> CLOSED: close
+  FAILED --> CLOSED: close
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | CLOSED→CAPTURING；FAILED→CAPTURING |
+| Timeout | open 5 s |
+| Retry | 退避 0.5→8 s，最多 6 次 |
+| Cancel | close 任意状态可达 |
+| Failure Recovery | 设备重现后新 generation；旧帧拒绝 |
+| Test Cases | TEST-AUD-001, TEST-AUD-004, TEST-AUD-005 |
+
+## ASR Session
+
+**States**：IDLE、PRIMED、CLAIMED、FINALIZING、CLOSED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  IDLE --> PRIMED: prime
+  IDLE --> CLAIMED: claim
+  PRIMED --> CLAIMED: claim
+  CLAIMED --> FINALIZING: finalize
+  FINALIZING --> IDLE: final
+  CLAIMED --> IDLE: release
+  PRIMED --> IDLE: reset
+  IDLE --> CLOSED: close
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | 未 claim 就 finalize；CLOSED 后 push |
+| Timeout | finalize 3 s |
+| Retry | 流断开重建一次，用预滚缓冲 prime |
+| Cancel | cancel→CLOSED，零后续事件 |
+| Failure Recovery | 超时丢弃 utterance，提示复述 |
+| Test Cases | TEST-ASR-002, TEST-ASR-004 |
+
+## AEC
+
+**States**：UNAVAILABLE、ADAPTING、CONVERGED、DEGRADED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  UNAVAILABLE --> ADAPTING: reference_attached
+  ADAPTING --> CONVERGED: converged
+  CONVERGED --> DEGRADED: reference_gap|drift
+  DEGRADED --> ADAPTING: reset(reverse_generation+1)
+  CONVERGED --> ADAPTING: device_change
+  ADAPTING --> UNAVAILABLE: failure
+  DEGRADED --> UNAVAILABLE: failure
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | UNAVAILABLE→CONVERGED（跳过自适应） |
+| Timeout | 收敛 10 s 否则 DEGRADED |
+| Retry | reset 最多 3 次/分钟 |
+| Cancel | reset 可随时 |
+| Failure Recovery | 不可用时启用保护策略 |
+| Test Cases | TEST-BRG-003, TEST-BRG-004, TEST-BRG-006 |
+
+## Barge-in
+
+**States**：DISARMED、ARMED、CANDIDATE、STOPPING、SILENT。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  DISARMED --> ARMED: playback_started&aec_converged
+  ARMED --> CANDIDATE: near_end
+  CANDIDATE --> ARMED: evidence_lost
+  CANDIDATE --> STOPPING: gate_ok
+  STOPPING --> SILENT: physical_silence
+  ARMED --> DISARMED: aec_not_converged
+  SILENT --> DISARMED: playback_started
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | DISARMED→STOPPING（自动）；stop accepted 直接视为 SILENT |
+| Timeout | CANDIDATE 1 s；STOPPING 2 s 告警 |
+| Retry | stop 可重发（幂等） |
+| Cancel | 证据丢失即回 ARMED |
+| Failure Recovery | 静音无法确认则标 estimated，内容记 UNCERTAIN |
+| Test Cases | TEST-BRG-001..008 |
+
+## TTS Generation
+
+**States**：IDLE、GENERATING、COMPLETE、CANCELLED、FAILED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  IDLE --> GENERATING: speak
+  GENERATING --> COMPLETE: segment_done
+  GENERATING --> CANCELLED: cancel
+  GENERATING --> GENERATING: revision
+  GENERATING --> FAILED: error
+  COMPLETE --> GENERATING: speak
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | CANCELLED→GENERATING；已 SUBMITTED 段接受 revision |
+| Timeout | 首包 3 s；块间 2 s |
+| Retry | 仅未提交任何音频的段可重试 |
+| Cancel | cancel 后丢弃迟到块 |
+| Failure Recovery | 切备用 TTS 从下一段开始 |
+| Test Cases | TEST-TTS-001, TEST-TTS-003, TEST-TTS-005 |
+
+## Playback
+
+**States**：IDLE、STAGING、PLAYING、STOPPING、DRAINING、SETTLED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  IDLE --> STAGING: begin
+  STAGING --> PLAYING: watermark
+  PLAYING --> STOPPING: stop
+  STOPPING --> DRAINING: accepted
+  PLAYING --> DRAINING: eos
+  DRAINING --> SETTLED: drained
+  STAGING --> SETTLED: stop
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | SETTLED→PLAYING（须新事务）；非 owner 写入 |
+| Timeout | DRAINING 2 s |
+| Retry | 不重放已提交数据 |
+| Cancel | stop 幂等 |
+| Failure Recovery | 设备丢失：按最后前沿结算 |
+| Test Cases | TEST-BRG-007, TEST-BRG-008, TEST-DLV-005, TEST-DLV-006 |
+
+## Delivery Ledger
+
+**States**：OPEN、RECORDING、SETTLING、SETTLED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  OPEN --> RECORDING: record
+  RECORDING --> RECORDING: record
+  RECORDING --> SETTLING: playback_settled
+  SETTLING --> SETTLED: persisted
+  OPEN --> SETTLED: abort
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | SETTLED 后 record 或改判 |
+| Timeout | settle 3 s |
+| Retry | 持久化重试 3 次 |
+| Cancel | 取消也必须结算 |
+| Failure Recovery | 崩溃恢复：未结算段记 UNCERTAIN |
+| Test Cases | TEST-DLV-001..006 |
+
+## Conversation Turn
+
+**States**：IDLE、LISTENING、THINKING、RESPONDING、CANCELLING、DONE。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  IDLE --> LISTENING: speech_started
+  LISTENING --> THINKING: final
+  THINKING --> RESPONDING: first_output
+  RESPONDING --> DONE: done
+  THINKING --> CANCELLING: cancel
+  RESPONDING --> CANCELLING: bargein
+  CANCELLING --> DONE: cancelled
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | DONE→RESPONDING；两个 Turn 同时持有播放租约 |
+| Timeout | THINKING 15 s |
+| Retry | 生成失败且无任何提交音频时重试一次 |
+| Cancel | 级联取消 LLM/TTS；不取消 Agent |
+| Failure Recovery | 新 Turn 可立即开始，旧播放独立结算 |
+| Test Cases | TEST-CON-006, TEST-DLV-006 |
+
+## Realtime Session
+
+**States**：DISCONNECTED、CONNECTING、READY、RESPONDING、DRAINING、RESUMING、FAILED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  DISCONNECTED --> CONNECTING: connect
+  CONNECTING --> READY: setup_ok
+  READY --> RESPONDING: audio_out
+  RESPONDING --> READY: turn_idle|interrupted
+  READY --> DRAINING: going_away
+  RESPONDING --> DRAINING: going_away
+  DRAINING --> RESUMING: closed
+  READY --> RESUMING: socket_error
+  RESUMING --> READY: resumed
+  RESUMING --> FAILED: resume_failed
+  FAILED --> DISCONNECTED: fallback
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | FAILED→READY（须新会话） |
+| Timeout | connect 8 s；resume 5 s |
+| Retry | resume 最多 3 次退避 |
+| Cancel | cancel 关闭连接并 epoch+1 |
+| Failure Recovery | 新会话注入摘要或降级 Route A |
+| Test Cases | TEST-LIVE-001..009 |
+
+## Provider Switching
+
+**States**：IDLE、CHECKING、PREPARING、DRAINING、COMMITTED、ROLLED_BACK、FAILED。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  IDLE --> CHECKING: request
+  CHECKING --> PREPARING: compatible
+  CHECKING --> ROLLED_BACK: incompatible
+  PREPARING --> DRAINING: ready
+  PREPARING --> ROLLED_BACK: error
+  DRAINING --> COMMITTED: settled
+  DRAINING --> ROLLED_BACK: timeout
+  COMMITTED --> IDLE: ack
+  ROLLED_BACK --> IDLE: ack
+  ROLLED_BACK --> FAILED: old_unhealthy
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | 并发第二个事务；未 DRAINING 即 COMMITTED |
+| Timeout | PREPARING 8 s；DRAINING 5 s |
+| Retry | 不自动重试，由 Fallback 决定 |
+| Cancel | 提交前可取消 |
+| Failure Recovery | 新旧都不可用→FAILED 并告知用户 |
+| Test Cases | TEST-SW-001..008 |
+
+## Agent Task
+
+**States**：CREATED、AWAITING_APPROVAL、ACTIVE、CANCELLING、SUCCEEDED、FAILED、CANCELLED、TIMED_OUT。**Events** 见图中标注。
+
+```mermaid
+stateDiagram-v2
+  CREATED --> ACTIVE: activate
+  CREATED --> AWAITING_APPROVAL: needs_approval
+  ACTIVE --> AWAITING_APPROVAL: needs_approval
+  AWAITING_APPROVAL --> ACTIVE: accept
+  AWAITING_APPROVAL --> CANCELLED: decline
+  ACTIVE --> SUCCEEDED: success
+  ACTIVE --> FAILED: error
+  ACTIVE --> CANCELLING: cancel
+  CANCELLING --> CANCELLED: stopped
+  ACTIVE --> TIMED_OUT: deadline
+  AWAITING_APPROVAL --> TIMED_OUT: deadline
+```
+
+| 项 | 规定 |
+|---|---|
+| 显式非法转换 | 任何终态→其他；语音打断直接改任务状态 |
+| Timeout | 审批 10 min 默认拒绝；任务按 spec |
+| Retry | 有副作用的任务不自动重试 |
+| Cancel | cancel 宽限 5 s 后终止进程组 |
+| Failure Recovery | 网关重启后在途任务记 FAILED |
+| Test Cases | TEST-AGT-001..008 |
+
+## Barge-in 强制规则
+
+1. AEC 保护失败时，不允许裸 VAD 自动强制打断。
+2. AEC unavailable 时执行保护策略 explicit_stop_only：仅按键/UI 显式停止。
+3. Reference Gap 抑制自动打断。
+4. Near-end Unknown 不是充分证据。
+5. Reverse Generation Mismatch 拒绝旧证据。
+6. stop accepted 不等于物理静音。
+7. 已提交设备的数据不得假装撤回。
+8. 新 Turn 可开始，旧播放独立结算。
+9. Provider 打断事件不能替代本地 Playback Controller 执行结果。
+
+分别测量：Detection Latency、Stop Accepted Latency、Physical Silence Latency、False Interruption Rate、Missed Interruption Rate。参考实现见 [barge-in-gate-example](../examples/barge-in-gate-example.ts)。
