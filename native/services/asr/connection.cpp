@@ -131,9 +131,52 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
 
   if (type == "asr.ring") return handle_ring(conn, request);
 
-  // P4-V1 explicitly excludes prime pre-roll, release and reset semantics.
-  if (type == "asr.prime" || type == "asr.release" || type == "asr.reset") {
-    reject(conn.fd, request, "UNSUPPORTED", type + " is not part of P4-V1");
+  if (type == "asr.prime") {
+    std::uint64_t frames = 0;
+    std::uint64_t start_sample = 0;
+    std::uint64_t end_sample = 0;
+    if (!get_u64(request, "frames", frames, false, 0) ||
+        !get_u64(request, "start_sample", start_sample, false, 0) ||
+        !get_u64(request, "end_sample", end_sample, false, 0) || frames > 1000) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "invalid asr.prime fields");
+      return true;
+    }
+    std::string error;
+    const PrimeResult result = conn.session.prime(static_cast<std::size_t>(frames), &error);
+    if (result == PrimeResult::Invalid) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", error);
+      return true;
+    }
+    JsonObject body;
+    body["status"] = JsonValue::make_string(result == PrimeResult::Primed ? "primed" : "ignored");
+    body["frames"] = JsonValue::make_number(static_cast<double>(frames));
+    body["retained"] = JsonValue::make_number(static_cast<double>(conn.session.primed_frames()));
+    body["state"] = JsonValue::make_string(state_name(conn.session.state()));
+    respond(conn.fd, "asr.primed", request, std::move(body));
+    return true;
+  }
+
+  if (type == "asr.release") {
+    std::string utterance_id;
+    if (!get_string(request, "utterance_id", utterance_id)) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "utterance_id required");
+      return true;
+    }
+    const bool released = conn.session.release(utterance_id);
+    JsonObject body;
+    body["utterance_id"] = JsonValue::make_string(utterance_id);
+    body["released"] = JsonValue::make_bool(released);
+    body["state"] = JsonValue::make_string(state_name(conn.session.state()));
+    respond(conn.fd, "asr.released", request, std::move(body));
+    return true;
+  }
+
+  if (type == "asr.reset") {
+    conn.session.reset();
+    conn.has_deadline = false;
+    JsonObject body;
+    body["state"] = JsonValue::make_string(state_name(conn.session.state()));
+    respond(conn.fd, "asr.reset_ok", request, std::move(body));
     return true;
   }
 
@@ -159,29 +202,39 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     int byte_length = 0;
     std::uint64_t monotonic = 0;
     bool discontinuity = false;
+    bool backpressure = false;
+    std::uint64_t epoch = 0;
+    const bool has_epoch = request.find("epoch") != request.end();
     if (!get_u64(request, "sequence", push.sequence) ||
         !get_u64(request, "start_sample", push.start_sample) ||
         !get_u64(request, "end_sample", push.end_sample) ||
         !get_u64(request, "monotonic_timestamp_ns", monotonic, false, 0) ||
         !get_u64(request, "generation", push.generation) ||
+        !get_u64(request, "epoch", epoch, false, 0) ||
         !get_int(request, "byte_length", byte_length) ||
-        !get_bool(request, "discontinuity", discontinuity) || byte_length <= 0) {
+        !get_bool(request, "discontinuity", discontinuity) ||
+        !get_bool(request, "backpressure", backpressure, false) || byte_length <= 0) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "invalid asr.push fields");
       return true;
     }
     push.monotonic_timestamp_ns = monotonic;
     push.discontinuity = discontinuity;
+    push.backpressure = backpressure;
+    push.epoch = epoch;
+    push.has_epoch = has_epoch;
     push.byte_length = static_cast<std::uint32_t>(byte_length);
 
     const PushResult result = conn.session.push(push);
     send_events(conn.fd, conn.session.drain_events());
     if (result == PushResult::Accepted) {
       respond(conn.fd, "asr.accepted", request, JsonObject{});
-    } else if (result == PushResult::Rejected) {
+    } else if (result == PushResult::StaleEpoch || result == PushResult::StaleGeneration) {
       reject(conn.fd, request, "STALE_EPOCH", "frame rejected at service entry");
-    } else {
+    } else if (result == PushResult::Ignored) {
       reject(conn.fd, request, "INVALID_ARGUMENT",
              std::string("push ignored in state ") + state_name(conn.session.state()));
+    } else {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "frame rejected at service entry");
     }
     return true;
   }
@@ -223,10 +276,17 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
         JsonValue::make_number(static_cast<double>(stats.finalize_timeout_count));
     body["rejected_stale_frames"] =
         JsonValue::make_number(static_cast<double>(stats.rejected_stale_frames));
+    body["rejected_stale_epochs"] =
+        JsonValue::make_number(static_cast<double>(stats.rejected_stale_epochs));
     body["ring_overflows"] = JsonValue::make_number(static_cast<double>(stats.ring_overflows));
+    body["backpressure_count"] =
+        JsonValue::make_number(static_cast<double>(stats.backpressure_count));
+    body["discontinuity_count"] =
+        JsonValue::make_number(static_cast<double>(stats.discontinuity_count));
     body["engine_restarts"] = JsonValue::make_number(static_cast<double>(stats.engine_restarts));
     body["resample_ratio"] = JsonValue::make_number(static_cast<double>(stats.resample_ratio));
     body["ignored_events"] = JsonValue::make_number(static_cast<double>(stats.ignored_events));
+    body["prime_frames"] = JsonValue::make_number(static_cast<double>(conn.session.primed_frames()));
     body["state"] = JsonValue::make_string(state_name(conn.session.state()));
     respond(conn.fd, "asr.stats", request, std::move(body));
     return true;

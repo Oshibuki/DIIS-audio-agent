@@ -1,8 +1,12 @@
 # Changelog
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[0.3.0-draft（2026-12-25）](#030-draft2026-12-25)
+**目录**：[0.4.0-draft（2026-12-25）](#040-draft2026-12-25) · [0.3.0-draft（2026-12-25）](#030-draft2026-12-25)
+
+## 0.4.0-draft（2026-12-25）
+
+- P4-V2（#46）：ASR 会话跨越单句——`prime` 保留最近 2 s（200 帧 / 32000 采样）预滚并在 `claim` 时回灌、claim 归属隔离、`release`/`reset`/`close` 幂等与清理、服务入口 `epoch` 校验与客户端 epoch fencing、ring 满背压与 `discontinuity` 传播（`asr.push` 新增 `epoch`/`backpressure`，partial/final 新增 `discontinuity`）；`src/asr/` 实现 `prime`/`release`/`reset`，`close` 改为优雅关闭以保留响应前事件，`reset` 清空残留队列；Mock 与真实服务共用 TEST-ASR-005/007/008 断言；新增 EV-ASR-005/007/008，更新 docs/11、13、18。
 
 ## 0.3.0-draft（2026-12-25）
 

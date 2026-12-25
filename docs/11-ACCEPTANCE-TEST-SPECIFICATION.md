@@ -1,10 +1,10 @@
 # 验收测试规范
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**，其余全部为 PLANNED。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008），其余全部为 PLANNED。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
 
 ## 通用约定
 
@@ -313,8 +313,8 @@
 | 量化通过条件 | 串扰=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
 
 ### TEST-ASR-006 Finalize 超时
 
@@ -343,8 +343,8 @@
 | 量化通过条件 | 后续事件=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 
 ### TEST-ASR-008 Reset
 
@@ -358,8 +358,8 @@
 | 量化通过条件 | 残留=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 
 ### TEST-ASR-009 ASR 切换契约
 

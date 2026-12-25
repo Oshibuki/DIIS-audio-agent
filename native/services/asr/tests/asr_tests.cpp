@@ -48,6 +48,55 @@ std::size_t zero_crossings(const std::vector<std::int16_t>& samples, std::size_t
   return crossings;
 }
 
+struct FrameSpec {
+  std::uint64_t sequence = 0;
+  std::uint64_t generation = 1;
+  std::uint64_t start_sample = 0;
+  std::uint64_t end_sample = 0;
+  std::uint16_t sample_rate = 16000;
+  std::uint16_t channels = 1;
+  bool discontinuity = false;
+};
+
+std::size_t frame_payload_bytes(const FrameSpec& spec) {
+  return static_cast<std::size_t>(spec.sample_rate / 100) * spec.channels * 2;
+}
+
+void enqueue(diis::audio::FrameRing& frames, const FrameSpec& spec) {
+  std::vector<std::int16_t> pcm(frame_payload_bytes(spec) / sizeof(std::int16_t), 1000);
+  diis::audio::FrameHeader header{};
+  header.generation = spec.generation;
+  header.sequence = spec.sequence;
+  header.start_sample = spec.start_sample;
+  header.end_sample = spec.end_sample;
+  header.sample_rate = spec.sample_rate;
+  header.channels = spec.channels;
+  header.discontinuity = spec.discontinuity;
+  CHECK(frames.push(header, pcm.data(), pcm.size() * sizeof(std::int16_t)));
+}
+
+diis::asr::FramePush meta(const FrameSpec& spec) {
+  diis::asr::FramePush push;
+  push.sequence = spec.sequence;
+  push.start_sample = spec.start_sample;
+  push.end_sample = spec.end_sample;
+  push.generation = spec.generation;
+  push.discontinuity = spec.discontinuity;
+  push.byte_length = static_cast<std::uint32_t>(frame_payload_bytes(spec));
+  return push;
+}
+
+FrameSpec frame_at(std::uint64_t index, std::uint16_t sample_rate = 16000) {
+  const std::uint64_t samples = static_cast<std::uint64_t>(sample_rate / 100);
+  FrameSpec spec;
+  spec.sequence = index;
+  spec.start_sample = index * samples;
+  spec.end_sample = (index + 1) * samples;
+  spec.sample_rate = sample_rate;
+  spec.channels = sample_rate == 48000 ? 2 : 1;
+  return spec;
+}
+
 }  // namespace
 
 TEST(resampler_preserves_tone_amplitude_and_frequency) {
@@ -212,7 +261,7 @@ TEST(session_pins_wildcard_generation_on_first_frame) {
   push.start_sample = 480;
   push.end_sample = 960;
   push.generation = 2;
-  CHECK(session.push(push) == diis::asr::PushResult::Rejected);
+  CHECK(session.push(push) == diis::asr::PushResult::StaleGeneration);
   CHECK(session.stats().rejected_stale_frames > 0);
 }
 
@@ -223,16 +272,357 @@ TEST(session_rejects_stale_generation_frames) {
   std::string error;
   CHECK(session.open("s1", 1, &error));
   auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
   diis::asr::RingConfig ring_config{"mic", 1, 48000, 2};
   CHECK(session.attach_ring(std::move(ring), ring_config, &error));
   CHECK(session.claim("u1", &error));
 
-  diis::asr::FramePush push;
-  push.sequence = 0;
-  push.generation = 2;
-  push.byte_length = 1920;
-  CHECK(session.push(push) == diis::asr::PushResult::Rejected);
+  auto spec = frame_at(0, 48000);
+  spec.generation = 2;
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::StaleGeneration);
   CHECK(session.stats().rejected_stale_frames > 0);
+}
+
+TEST(session_prime_buffers_without_events_and_replays_on_claim) {
+  diis::asr::FakeAsrEngine engine;
+  diis::asr::EngineConfig config{};
+  config.partial_interval_samples = 160;
+  CHECK(engine.init(config));
+
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 3, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.prime(0, &error) == diis::asr::PrimeResult::Primed);
+  CHECK(session.state() == diis::asr::SessionState::PRIMED);
+
+  for (std::uint64_t i = 0; i < 3; ++i) {
+    const auto spec = frame_at(i);
+    enqueue(frames, spec);
+    CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  }
+  CHECK(session.drain_events().empty());
+  CHECK_EQ(session.primed_frames(), 3u);
+  CHECK_EQ(session.stats().partial_count, 0u);
+
+  CHECK(session.claim("u1", &error));
+  CHECK(session.state() == diis::asr::SessionState::CLAIMED);
+  CHECK_EQ(session.primed_frames(), 0u);
+
+  const auto spec = frame_at(3);
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK(events[0].kind == diis::asr::SessionEvent::Kind::Partial);
+  CHECK_EQ(events[0].start_sample, 0u);
+  CHECK_EQ(events[0].end_sample, 640u);
+  CHECK_EQ(events[0].text, std::string("部分结果 640"));
+  CHECK_EQ(events[0].epoch, 3u);
+}
+
+TEST(session_prime_retains_last_two_seconds) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.prime(0, &error) == diis::asr::PrimeResult::Primed);
+
+  for (std::uint64_t i = 0; i < 205; ++i) {
+    const auto spec = frame_at(i);
+    enqueue(frames, spec);
+    CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  }
+  CHECK_EQ(session.primed_frames(), diis::asr::AsrSession::kPreRollFrames);
+
+  CHECK(session.claim("u1", &error));
+  const auto spec = frame_at(205);
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  // 205 pushed frames, only the most recent 200 (frames 5..204) survive.
+  CHECK_EQ(events[0].start_sample, 5u * 160u);
+  CHECK_EQ(events[0].end_sample, 206u * 160u);
+  CHECK_EQ(events[0].text, std::string("部分结果 32160"));
+}
+
+TEST(session_claim_ownership_has_no_crosstalk) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+
+  for (int utterance = 0; utterance < 2; ++utterance) {
+    const std::string id = utterance == 0 ? "u1" : "u2";
+    CHECK(session.claim(id, &error));
+    for (std::uint64_t i = 0; i < 2; ++i) {
+      const auto spec = frame_at(static_cast<std::uint64_t>(utterance) * 2 + i);
+      enqueue(frames, spec);
+      CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+    }
+    CHECK(session.finalize(id) == diis::asr::AsrSession::FinalizeResult::Final);
+    const auto events = session.drain_events();
+    CHECK_EQ(events.size(), 3u);  // two partials + one final
+    for (const auto& event : events) CHECK_EQ(event.utterance_id, id);
+    CHECK_EQ(events.back().kind, diis::asr::SessionEvent::Kind::Final);
+  }
+}
+
+TEST(session_release_stops_events_and_is_idempotent) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  const auto first = frame_at(0);
+  enqueue(frames, first);
+  CHECK(session.push(meta(first)) == diis::asr::PushResult::Accepted);
+  CHECK_EQ(session.drain_events().size(), 1u);
+
+  CHECK(session.release("u1"));
+  CHECK(!session.release("u1"));
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+
+  for (std::uint64_t i = 1; i < 3; ++i) {
+    const auto spec = frame_at(i);
+    enqueue(frames, spec);
+    CHECK(session.push(meta(spec)) == diis::asr::PushResult::Ignored);
+  }
+  CHECK(session.drain_events().empty());
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Rejected);
+  CHECK_EQ(session.stats().final_count, 0u);
+  CHECK_EQ(session.stats().error_count, 0u);
+}
+
+TEST(session_release_ignores_other_utterance) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  CHECK(!session.release("u2"));
+  CHECK(session.state() == diis::asr::SessionState::CLAIMED);
+  CHECK(session.stats().ignored_events > 0);
+  const auto spec = frame_at(0);
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+}
+
+TEST(session_reset_clears_residual_text) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+  for (std::uint64_t i = 0; i < 3; ++i) {
+    const auto spec = frame_at(i);
+    enqueue(frames, spec);
+    CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  }
+  CHECK_EQ(session.drain_events().size(), 3u);
+
+  session.reset();
+  session.reset();  // idempotent
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+  CHECK(session.drain_events().empty());
+
+  CHECK(session.claim("u2", &error));
+  const auto spec = frame_at(0);
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK_EQ(events[0].utterance_id, std::string("u2"));
+  CHECK_EQ(events[0].text, std::string("部分结果 160"));
+  CHECK_EQ(events[0].start_sample, 0u);
+}
+
+TEST(session_reset_discards_unconsumed_ring_frames) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  const auto stale = frame_at(0);
+  enqueue(frames, stale);
+  session.reset();
+
+  CHECK(session.claim("u2", &error));
+  const auto fresh = frame_at(1);
+  enqueue(frames, fresh);
+  CHECK(session.push(meta(fresh)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK_EQ(events[0].start_sample, 160u);
+  CHECK_EQ(events[0].text, std::string("部分结果 160"));
+}
+
+TEST(session_rejects_stale_epoch_and_generation) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 7, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  const auto spec = frame_at(0);
+  enqueue(frames, spec);
+  auto stale_epoch = meta(spec);
+  stale_epoch.has_epoch = true;
+  stale_epoch.epoch = 6;
+  CHECK(session.push(stale_epoch) == diis::asr::PushResult::StaleEpoch);
+  CHECK_EQ(session.stats().rejected_stale_epochs, 1u);
+
+  auto current_epoch = meta(spec);
+  current_epoch.has_epoch = true;
+  current_epoch.epoch = 7;
+  CHECK(session.push(current_epoch) == diis::asr::PushResult::Accepted);
+
+  auto stale_generation = frame_at(1);
+  stale_generation.generation = 2;
+  enqueue(frames, stale_generation);
+  CHECK(session.push(meta(stale_generation)) == diis::asr::PushResult::StaleGeneration);
+  CHECK(session.stats().rejected_stale_frames > 0);
+}
+
+TEST(session_ring_overflow_marks_discontinuity_on_next_event) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(2);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  for (std::uint64_t i = 0; i < 3; ++i) enqueue(frames, frame_at(i));
+  CHECK_EQ(frames.dropped(), 1u);
+
+  const auto spec = frame_at(1);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK(events[0].discontinuity);
+  CHECK_EQ(session.stats().ring_overflows, 1u);
+  CHECK_EQ(session.stats().discontinuity_count, 1u);
+
+  const auto next = frame_at(2);
+  CHECK(session.push(meta(next)) == diis::asr::PushResult::Accepted);
+  events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK(!events[0].discontinuity);
+}
+
+TEST(session_counts_backpressure_reported_by_client) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  const auto spec = frame_at(0);
+  enqueue(frames, spec);
+  auto push = meta(spec);
+  push.backpressure = true;
+  CHECK(session.push(push) == diis::asr::PushResult::Accepted);
+  CHECK_EQ(session.stats().backpressure_count, 1u);
+}
+
+TEST(session_close_is_idempotent_and_silent) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+  const auto spec = frame_at(0);
+  enqueue(frames, spec);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Accepted);
+  CHECK_EQ(session.drain_events().size(), 1u);
+
+  session.close();
+  session.close();
+  CHECK(session.state() == diis::asr::SessionState::CLOSED);
+  CHECK(session.push(meta(spec)) == diis::asr::PushResult::Ignored);
+  CHECK(session.drain_events().empty());
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Rejected);
+  session.reset();
+  CHECK(session.state() == diis::asr::SessionState::CLOSED);
+}
+
+TEST(session_claim_discards_frames_left_from_previous_utterance) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+
+  CHECK(session.claim("u1", &error));
+  const auto first = frame_at(0);
+  enqueue(frames, first);
+  CHECK(session.push(meta(first)) == diis::asr::PushResult::Accepted);
+  CHECK_EQ(session.drain_events().size(), 1u);
+  CHECK(session.release("u1"));
+
+  // Written and pushed while IDLE: consumed but not part of any utterance.
+  const auto stale = frame_at(1);
+  enqueue(frames, stale);
+  CHECK(session.push(meta(stale)) == diis::asr::PushResult::Ignored);
+
+  CHECK(session.claim("u2", &error));
+  const auto fresh = frame_at(2);
+  enqueue(frames, fresh);
+  CHECK(session.push(meta(fresh)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(events.size(), 1u);
+  CHECK_EQ(events[0].utterance_id, std::string("u2"));
+  CHECK_EQ(events[0].start_sample, 2u * 160u);
+  CHECK_EQ(events[0].end_sample, 3u * 160u);
 }
 
 int main() { return diis::test::run_all(); }

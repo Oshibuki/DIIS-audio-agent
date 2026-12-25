@@ -13,7 +13,7 @@ import type {
 import { BoundedQueue } from "../core/queue.ts";
 import { AsrControlConnection, type AsrTrace } from "./connection.ts";
 import { AttachedFrameRing } from "./frame-ring.ts";
-import { AsrControlError, type AsrControlMessage, type RingOkMessage } from "./protocol.ts";
+import type { AsrControlMessage, RingOkMessage } from "./protocol.ts";
 
 const PCM16K: AudioFormat = { sample_rate: 16000, channels: 1, format: "s16le" };
 const PCM48K2: AudioFormat = { sample_rate: 48000, channels: 2, format: "s16le" };
@@ -130,8 +130,12 @@ class AsrServiceSession implements ASRSession {
   #frames: AttachedFrameRing;
   #queue = new BoundedQueue<AsrEvent>(256);
   #dead = false;
+  #closing = false;
+  #closePromise: Promise<void> | null = null;
+  #framesClosed = false;
   #staleEpochCount = 0;
   #rejectedPushCount = 0;
+  #discontinuityCount = 0;
   #providerId: string;
 
   constructor(connection: AsrControlConnection, frames: AttachedFrameRing, options: OpenOptions, providerId: string) {
@@ -151,19 +155,42 @@ class AsrServiceSession implements ASRSession {
     return this.#rejectedPushCount;
   }
 
-  prime(_frames: AudioFrame[]): void {
-    throw new AsrControlError("UNSUPPORTED", "prime pre-roll is not part of P4-V1");
+  get discontinuity_count(): number {
+    return this.#discontinuityCount;
+  }
+
+  prime(frames: AudioFrame[]): void {
+    if (this.#dead || this.#closing) return;
+    // Only the most recent 2 s window is useful; the service trims again.
+    const window = frames.slice(-Math.min(200, this.#frames.capacity));
+    let written = 0;
+    let first: AudioFrame | undefined;
+    let last: AudioFrame | undefined;
+    for (const frame of window) {
+      const result = this.#frames.write(frame);
+      if (!result.written) break;
+      first ??= frame;
+      last = frame;
+      written++;
+    }
+    void this.#connection
+      .request("asr.prime", {
+        frames: written,
+        start_sample: first?.start_sample ?? 0,
+        end_sample: last?.end_sample ?? 0,
+      })
+      .catch(() => undefined);
   }
 
   claim(utteranceId: string): void {
-    if (this.#dead) return;
+    if (this.#dead || this.#closing) return;
     void this.#connection.request("asr.claim", { utterance_id: utteranceId }).catch(() => undefined);
   }
 
   push(frame: AudioFrame): "accepted" | "backpressure" {
-    if (this.#dead) return "backpressure";
+    if (this.#dead || this.#closing) return "backpressure";
     const result = this.#frames.write(frame);
-    if (result !== "accepted") return result;
+    if (!result.written) return "backpressure";
     void this.#connection
       .request("asr.push", {
         sequence: frame.sequence,
@@ -171,26 +198,31 @@ class AsrServiceSession implements ASRSession {
         end_sample: frame.end_sample,
         monotonic_timestamp_ns: frame.monotonic_timestamp_ns,
         generation: frame.generation,
+        epoch: this.epoch,
         discontinuity: frame.discontinuity,
+        backpressure: result.status === "backpressure",
         byte_length: frame.data.byteLength,
       })
       .catch(() => {
         this.#rejectedPushCount++;
       });
-    return result;
+    return result.status;
   }
 
   async finalize(utteranceId: string): Promise<void> {
-    if (this.#dead) return;
+    if (this.#dead || this.#closing) return;
     await this.#connection.request("asr.finalize", { utterance_id: utteranceId, timeout_ms: 3000 }, 5000);
   }
 
-  release(_utteranceId: string): void {
-    throw new AsrControlError("UNSUPPORTED", "release is not part of P4-V1");
+  release(utteranceId: string): void {
+    if (this.#dead || this.#closing) return;
+    void this.#connection.request("asr.release", { utterance_id: utteranceId }).catch(() => undefined);
   }
 
   async reset(): Promise<void> {
-    throw new AsrControlError("UNSUPPORTED", "reset is not part of P4-V1");
+    if (this.#dead || this.#closing) return;
+    await this.#connection.request("asr.reset", {}, 2000);
+    this.#queue.clear();
   }
 
   events(): AsyncIterable<AsrEvent> {
@@ -200,8 +232,9 @@ class AsrServiceSession implements ASRSession {
   async cancel(reason: string): Promise<void> {
     if (this.#dead) return;
     this.#dead = true;
+    this.#closing = true;
     this.#queue.abort();
-    this.#frames.close();
+    this.#closeFrames();
     this.#connection.close();
   }
 
@@ -210,16 +243,29 @@ class AsrServiceSession implements ASRSession {
       this.#queue.close();
       return;
     }
-    this.#dead = true;
-    try {
-      await this.#connection.request("asr.close", {}, 2000);
-    } catch {
-      // Closing is best effort; the socket teardown below still frees the service.
-    } finally {
-      this.#queue.close();
-      this.#frames.close();
-      this.#connection.close();
-    }
+    if (this.#closePromise) return this.#closePromise;
+    // Graceful close keeps events the service produced before it saw asr.close:
+    // the response is ordered after them, so they are dispatched before #dead.
+    this.#closing = true;
+    this.#closePromise = (async () => {
+      try {
+        await this.#connection.request("asr.close", {}, 2000);
+      } catch {
+        // Closing is best effort; the socket teardown below still frees the service.
+      } finally {
+        this.#dead = true;
+        this.#queue.close();
+        this.#closeFrames();
+        this.#connection.close();
+      }
+    })();
+    return this.#closePromise;
+  }
+
+  #closeFrames(): void {
+    if (this.#framesClosed) return;
+    this.#framesClosed = true;
+    this.#frames.close();
   }
 
   #onEvent(message: AsrControlMessage): void {
@@ -230,6 +276,9 @@ class AsrServiceSession implements ASRSession {
       return;
     }
     if (message.type === "asr.partial" || message.type === "asr.final") {
+      // AsrEvent 是 P1 冻结类型，没有 discontinuity 字段；缺口由 range 的采样
+      // 跳变与 discontinuity_count 诊断暴露，不修改公开契约。
+      if (message.discontinuity === true) this.#discontinuityCount++;
       const range: SampleRange = {
         source_id: String(message.source_id),
         generation: Number(message.generation),

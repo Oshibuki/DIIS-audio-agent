@@ -12,11 +12,21 @@ import { join } from "node:path";
 import type { AudioFrame, ProviderCapabilities } from "../../schemas/diis-v0.3.schema.ts";
 import { ProviderRegistryImpl } from "../../src/core/registry.ts";
 import { AsrControlConnection } from "../../src/asr/connection.ts";
+import { AttachedFrameRing } from "../../src/asr/frame-ring.ts";
 import { registerAsrServiceProvider } from "../../src/asr/index.ts";
-import { AsrControlError } from "../../src/asr/protocol.ts";
+import { AsrControlError, type AsrControlMessage, type RingOkMessage } from "../../src/asr/protocol.ts";
 import { AsrServiceProvider } from "../../src/asr/provider.ts";
 import { spawnAsrService, type AsrServiceProcess } from "../../src/asr/spawn.ts";
-import { asrCancellation, asrGenerationRange, asrInterfaceContract } from "./asr-conformance.ts";
+import {
+  asrCancellation,
+  asrClaimOwnership,
+  asrCloseIdempotent,
+  asrGenerationRange,
+  asrInterfaceContract,
+  asrPrimePreRoll,
+  asrRelease,
+  asrReset,
+} from "./asr-conformance.ts";
 import { O0, drain } from "./_helpers.ts";
 
 type TraceEntry = { direction: "in" | "out"; message: unknown };
@@ -111,17 +121,41 @@ test("TEST-CON-001 真实服务：握手、能力声明与 Registry 注册", asy
   });
 });
 
-test("P4-V1 范围：prime/release/reset 返回 UNSUPPORTED", async () => {
+test("TEST-ASR-005 真实服务：两 utterance 依次 claim，串扰=0", async () => {
   await withService(async (service) => {
-    const connection = await AsrControlConnection.connect(service.socketPath);
-    for (const type of ["asr.prime", "asr.release", "asr.reset"]) {
-      await assert.rejects(connection.request(type), (error: unknown) => {
-        assert.ok(error instanceof AsrControlError);
-        assert.equal(error.code, "UNSUPPORTED");
-        return true;
-      });
-    }
-    connection.close();
+    const provider = new AsrServiceProvider({ socketPath: service.socketPath });
+    await asrClaimOwnership(provider, (index) => frame48k(index));
+  });
+});
+
+test("TEST-ASR-007 真实服务：release 后该 utterance 不再产出事件", async () => {
+  await withService(async (service) => {
+    const provider = new AsrServiceProvider({ socketPath: service.socketPath });
+    await asrRelease(provider, (index) => frame48k(index));
+  });
+});
+
+test("TEST-ASR-008 真实服务：reset 后新 utterance 无残留文本", async () => {
+  await withService(async (service) => {
+    const provider = new AsrServiceProvider({ socketPath: service.socketPath });
+    await asrReset(provider, (index) => frame48k(index));
+  });
+});
+
+test("prime 预滚：claim 后首个事件 range 从预滚首帧开始", async () => {
+  await withService(async (service) => {
+    const provider = new AsrServiceProvider({
+      socketPath: service.socketPath,
+      input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    });
+    await asrPrimePreRoll(provider, (index) => frame16k(index));
+  });
+});
+
+test("close/cancel 幂等且零后续事件", async () => {
+  await withService(async (service) => {
+    const provider = new AsrServiceProvider({ socketPath: service.socketPath });
+    await asrCloseIdempotent(provider);
   });
 });
 
@@ -211,6 +245,120 @@ test("核心不变量 1：真实链路控制面 JSON 不含 PCM", async () => {
       assert.equal(json.includes('"pcm":'), false);
       assert.ok(Buffer.byteLength(json) < 4096, "control frame stays small");
       assert.equal(Buffer.from(json, "utf8").includes(Buffer.from([0xff])), false, "PCM byte never enters JSON");
+    }
+  });
+});
+
+async function rawSession(service: AsrServiceProcess, epoch: number, capacity = 4) {
+  const connection = await AsrControlConnection.connect(service.socketPath);
+  await connection.request("asr.open", { session_id: "raw", epoch });
+  const ring = await connection.request<RingOkMessage>("asr.ring", {
+    has_fd: false,
+    capacity,
+    ring_bytes: 0,
+    source_id: "mic",
+    generation: 1,
+    sample_rate: 16000,
+    channels: 1,
+  });
+  const frames = AttachedFrameRing.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+  return { connection, frames };
+}
+
+function pushMessage(frame: AudioFrame, epoch: number, extra: Record<string, unknown> = {}) {
+  return {
+    sequence: frame.sequence,
+    start_sample: frame.start_sample,
+    end_sample: frame.end_sample,
+    monotonic_timestamp_ns: frame.monotonic_timestamp_ns,
+    generation: frame.generation,
+    epoch,
+    discontinuity: frame.discontinuity,
+    backpressure: false,
+    byte_length: frame.data.byteLength,
+    ...extra,
+  };
+}
+
+test("背压：ring 满时 write 返回 backpressure 并丢最旧", async () => {
+  await withService(async (service) => {
+    const { connection, frames } = await rawSession(service, 0, 2);
+    try {
+      assert.deepEqual(frames.write(frame16k(0)), { status: "accepted", written: true });
+      assert.deepEqual(frames.write(frame16k(1)), { status: "accepted", written: true });
+      const third = frames.write(frame16k(2));
+      assert.equal(third.status, "backpressure");
+      assert.equal(third.written, true);
+      assert.equal(frames.dropped, 1);
+    } finally {
+      frames.close();
+      connection.close();
+    }
+  });
+});
+
+test("旧 epoch：服务入口拒绝并计数，正确 epoch 随后接受", async () => {
+  await withService(async (service) => {
+    const { connection, frames } = await rawSession(service, 5, 4);
+    try {
+      await connection.request("asr.claim", { utterance_id: "u" });
+      const f = frame16k(0);
+      frames.write(f);
+      await assert.rejects(connection.request("asr.push", pushMessage(f, 4)), (error: unknown) => {
+        assert.ok(error instanceof AsrControlError);
+        assert.equal(error.code, "STALE_EPOCH");
+        return true;
+      });
+      const stale = await connection.request("asr.stats");
+      assert.ok(Number(stale.rejected_stale_epochs) >= 1);
+      // The stale request did not consume the ring frame.
+      await connection.request("asr.push", pushMessage(f, 5));
+    } finally {
+      frames.close();
+      connection.close();
+    }
+  });
+});
+
+test("不连续：标记传播到事件并计数", async () => {
+  await withService(async (service) => {
+    const incoming: AsrControlMessage[] = [];
+    const provider = new AsrServiceProvider({
+      socketPath: service.socketPath,
+      input: { sample_rate: 16000, channels: 1, format: "s16le" },
+      trace: (direction, message) => {
+        if (direction === "in") incoming.push(message as AsrControlMessage);
+      },
+    });
+    const session = await provider.open(O0);
+    session.claim("u");
+    session.push(frame16k(0));
+    session.push({ ...frame16k(1), discontinuity: true });
+    await session.finalize("u");
+    await session.close();
+    await drain(session.events());
+
+    const partials = incoming.filter((message) => message.type === "asr.partial");
+    assert.ok(partials.some((message) => message.discontinuity === true), "partial carries discontinuity");
+    assert.ok((session as unknown as { discontinuity_count: number }).discontinuity_count >= 1);
+  });
+});
+
+test("ring 溢出：服务计数并置不连续", async () => {
+  await withService(async (service) => {
+    const { connection, frames } = await rawSession(service, 0, 2);
+    try {
+      await connection.request("asr.claim", { utterance_id: "u" });
+      for (let i = 0; i < 3; i++) frames.write(frame16k(i));
+      const before = await connection.request("asr.stats");
+      assert.equal(Number(before.ring_overflows), 0);
+      await connection.request("asr.push", pushMessage(frame16k(1), 0));
+      const stats = await connection.request("asr.stats");
+      assert.ok(Number(stats.ring_overflows) >= 1);
+      assert.ok(Number(stats.discontinuity_count) >= 1);
+    } finally {
+      frames.close();
+      connection.close();
     }
   });
 });

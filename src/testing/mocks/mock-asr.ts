@@ -25,6 +25,7 @@ export class MockAsrProvider implements ASRProvider {
     if (err) throw new Error(`${err.code}: ${err.message}`);
     const q = new BoundedQueue<AsrEvent>(this.faults.queueCapacity);
     let frames: AudioFrame[] = []; let utt = ""; let rev = 0; let dead = false;
+    let primed = false;
     let lateInjected = false;
     const emit = (type: "partial" | "final", text: string, epoch = o.epoch) => {
       const a = frames[0]; const z = frames.at(-1);
@@ -38,8 +39,8 @@ export class MockAsrProvider implements ASRProvider {
     const stop = async () => { dead = true; frames = []; q.abort(); };
     return {
       session_id: o.session_id, epoch: o.epoch,
-      prime: (f) => { frames = f.slice(-50); },
-      claim: (id) => { utt = id; rev = 0; },
+      prime: (f) => { if (dead || utt) return; frames = f.slice(-200); primed = true; },
+      claim: (id) => { if (dead || utt) return; if (!primed) frames = []; utt = id; rev = 0; primed = false; },
       push: (f) => {
         const e = this.faults.before("push");
         if (e) throw new Error(`${e.code}: ${e.message}`);
@@ -55,9 +56,13 @@ export class MockAsrProvider implements ASRProvider {
         }
         return "accepted";
       },
-      finalize: async (id) => { if (id === utt) emit("final", "你好，DIIS。"); },
-      release: (id) => { if (id === utt) { utt = ""; frames = []; } },
-      reset: async () => { utt = ""; frames = []; rev = 0; },
+      finalize: async (id) => {
+        if (id !== utt) return;
+        emit("final", "你好，DIIS。");
+        utt = ""; frames = []; primed = false;
+      },
+      release: (id) => { if (id === utt) { utt = ""; frames = []; primed = false; } },
+      reset: async () => { if (dead) return; utt = ""; frames = []; rev = 0; primed = false; q.clear(); },
       events: () => q[Symbol.asyncIterator](),
       cancel: stop, close: async () => { dead = true; q.close(); },
     };

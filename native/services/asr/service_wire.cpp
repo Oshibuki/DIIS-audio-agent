@@ -96,6 +96,7 @@ void send_events(int fd, const std::vector<SessionEvent>& events) {
       body["generation"] = JsonValue::make_number(static_cast<double>(event.generation));
       body["start_sample"] = JsonValue::make_number(static_cast<double>(event.start_sample));
       body["end_sample"] = JsonValue::make_number(static_cast<double>(event.end_sample));
+      body["discontinuity"] = JsonValue::make_bool(event.discontinuity);
       body["epoch"] = JsonValue::make_number(static_cast<double>(event.epoch));
     }
     diis::ipc::send_frame(fd, diis::ipc::dump_object(body));

@@ -1,6 +1,6 @@
 # ASR Provider 设计
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -8,7 +8,7 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
-P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；`prime` 预滚、`release`/`reset`、背压与 ring 溢出传播属于 V2，finalize 超时兜底与引擎崩溃恢复属于 V3。V1 对 `asr.prime` / `asr.release` / `asr.reset` 明确返回 `UNSUPPORTED`，不保留“看起来可用”的空实现。沙箱只产 E3；E4 仍须目标设备。
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播。finalize 超时兜底与引擎崩溃恢复属于 V3。沙箱只产 E3；E4 仍须目标设备。
 
 ## 进程与拓扑
 
@@ -48,13 +48,13 @@ flowchart LR
 |---|---|---|
 | `asr.open` | `session_id`、`epoch`、`language` | `opened`（回显 `session_id`、`epoch`） |
 | `asr.ring` | `capacity`、`ring_bytes`、`has_fd`、`source_id`、`generation`、`sample_rate`、`channels`；`has_fd=true` 时 fd 随后经单独 `SCM_RIGHTS` 消息传递 | `ring_ok`（`ring_bytes`、`capacity`、`ring_pid`/`ring_fd` 或 0、完整 ring 布局） |
-| `asr.prime` | `frames`、`start_sample`、`end_sample` | V1 返回 `asr.rejected` / `UNSUPPORTED`；预滚属 V2 |
-| `asr.claim` | `utterance_id` | `claimed` |
-| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`discontinuity`、`byte_length` | `accepted`；V1 另以 `STALE_EPOCH` / `INVALID_ARGUMENT` 拒绝，背压属 V2 |
+| `asr.prime` | `frames`（客户端已写入 ring 的预滚帧数）、可选 `start_sample`、`end_sample` | `primed {status, frames, retained, state}`；预滚窗口 200 帧 / 32000 采样（2 s @16 kHz），PRIMED 下后续 `push` 继续填充 |
+| `asr.claim` | `utterance_id` | `claimed`；从 PRIMED 进入时回灌预滚并以其首帧建立 range |
+| `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`epoch`（可选，服务入口校验）、`discontinuity`、`backpressure`（客户端报告 ring 满）、`byte_length` | `accepted`；旧 epoch/generation 以 `STALE_EPOCH` 拒绝，非法状态以 `INVALID_ARGUMENT` 拒绝 |
 | `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
-| `asr.release` | `utterance_id` | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
-| `asr.reset` | — | V1 返回 `asr.rejected` / `UNSUPPORTED`；完整语义属 V2 |
-| `asr.close` | — | `closed`，随后服务端关闭连接 |
+| `asr.release` | `utterance_id` | `released {utterance_id, released, state}`；幂等，仅释放匹配的 CLAIMED utterance |
+| `asr.reset` | — | `reset_ok {state}`；清空文本、预滚与 ring 残留，从任意非 CLOSED 状态回到 IDLE |
+| `asr.close` | — | `closed`，随后服务端关闭连接；幂等，返回后零事件 |
 | `asr.stats` | — | 诊断计数（见「诊断指标」） |
 
 服务端事件经同一 socket 异步下发：`asr.partial`、`asr.final`、`asr.error`。PCM 字节永不进入这些帧（核心不变量 1），`asr.push` 只携带整数元数据与数据面引用。
@@ -65,8 +65,8 @@ flowchart LR
 - 服务入口做**下混 + 重采样**：`(L+R)/2` → 单声道 → 16 kHz（48/16 = 3，整数倍抽取，用带限 FIR 抗混叠），对外呈现为 `AudioFrame` 的 PCM16K 契约。16 kHz 单声道输入按 1:1 直通，便于契约测试复用同一客户端。
 - 契约字段 `start_sample`/`end_sample` 以 **16 kHz 采样数**表达，与 `SampleRange` 一致；48 kHz 输入元数据仅用于诊断对齐，不写入事件。
 - TS 客户端默认按 PCM16K 打开 ring；需要推送 48 kHz 采集帧时显式传 `input`，服务按每个 `FrameHeader` 的实际格式重新配置重采样器。
-- `generation: 0` 表示由首帧锁定 generation，之后不同的 generation 一律拒绝并计入 `rejected_stale_frames`。
-- ring 溢出策略沿用 P3：丢最旧并置 `discontinuity`；服务侧在缺口后首帧传播该标记属于 V2。
+- `generation: 0` 表示由首帧锁定 generation，之后不同的 generation 一律拒绝并计入 `rejected_stale_frames`；`asr.push` 携带的 `epoch` 与 `asr.open` 不一致时在服务入口拒绝并计入 `rejected_stale_epochs`，事件在客户端侧再按 epoch fencing 二次隔离。
+- ring 溢出策略沿用 P3：客户端丢最旧、置 `discontinuity` 并返回 `backpressure`；服务侧按 `dropped` 增量、header/control `discontinuity` 或 sequence 缺口检测，在缺口后的下一个 partial/final 上置 `discontinuity=true`。公开 `AsrEvent` 是 P1 冻结类型、没有该字段，因此缺口同时由 `range` 的采样跳变与 `discontinuity_count` 诊断暴露，不修改公开契约。
 - ring 的所有权有两种合法路径：native 客户端创建 memfd 并用 `SCM_RIGHTS` 随 `asr.ring` 传给服务；Node 无法发送/接收 `SCM_RIGHTS`，因此在父子进程拓扑下由服务创建 memfd，`asr.ring_ok` 返回 `ring_pid`/`ring_fd` 与完整字节布局，客户端经 `/proc/<pid>/fd/<fd>` 附着同一 memfd 后写入。两条路径使用同一 `FrameRing` 布局与同一 `asr.push` 元数据，PCM 均不进入 JSON。
 
 ## 引擎接缝
@@ -99,7 +99,7 @@ class IAsrEngine {
 | FINALIZING | `finalize` | `final`→IDLE、超时→IDLE（丢弃 utterance + `error`） |
 | CLOSED | `close`/`cancel` | — |
 
-未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。P4-V1 不提供 `prime` 预滚，协议返回 `UNSUPPORTED`；`PRIMED` 迁移与最近 2 s（200 帧 @10 ms）预滚缓冲属于 V2（`TEST-ASR-004`）。
+未列出的 (状态, 事件) 组合一律忽略并计数，绝不隐式跳转。P4-V2 实现 `PRIMED`：`prime` 清空并重新武装 2 s 预滚窗口（200 帧 / 32000 采样），PRIMED 下的 `push` 只入缓冲、不产出事件；`claim` 把预滚回灌引擎（预滚阶段的 partial 丢弃，仅作上下文）并从预滚首帧建立 `range`。`release` 仅释放匹配的 CLAIMED utterance，之后该 utterance 不再产出事件；`reset` 从任意非 CLOSED 状态清空文本、预滚与 ring 残留；`close`/`cancel` 幂等且返回后零事件。真机首字保留率仍由 `TEST-ASR-004` 在 E4 判定。
 
 ## 事件映射与身份
 
@@ -134,14 +134,14 @@ class IAsrEngine {
 
 ## 错误、超时与恢复
 
-- `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、产出 `error`、要求复述；不产生迟到 `final`。
-- 背压：ring 满或引擎未取走结果时 `push` 返回 `backpressure`，由客户端丢弃最旧帧并置 `discontinuity`，不阻塞采集线程（V2）。
+- `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、产出 `error`、要求复述；不产生迟到 `final`（V3）。
+- 背压：数据面 ring 满时客户端丢最旧帧、置 `discontinuity`、`push` 返回 `backpressure` 并在下一次 `asr.push` 报告给服务；服务计入 `backpressure_count`，不阻塞采集线程。非 `PRIMED`/`CLAIMED` 状态的 `asr.push` 被忽略并消费该帧，避免残留帧进入下一 utterance。
 - 引擎崩溃：服务进程退出，客户端按退避重连一次，用预滚缓冲 `prime` 后重新 `claim`；连续两次失败进入 `FAILED` 并如实报错（V3）。
-- `close`/`cancel` 幂等：返回后不得再产出任何事件。
+- `close`/`cancel` 幂等：返回后不得再产出任何事件。`close` 是优雅关闭，服务在 `closed` 响应前下发的事件仍会交付；`cancel` 立即丢弃未消费事件。
 
 ## 诊断指标
 
-`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`ring_overflows`、`resample_ratio`、`engine_restarts`、`ignored_events`、`state`。V1 不含 `backpressure_count`，背压计数随 V2 背压路径一起加入。E4 证据原样收录这些计数，不修饰。
+`asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`rejected_stale_epochs`、`ring_overflows`、`backpressure_count`、`discontinuity_count`、`resample_ratio`、`engine_restarts`、`ignored_events`、`prime_frames`、`state`。E4 证据原样收录这些计数，不修饰。
 
 ## 资源与配置
 

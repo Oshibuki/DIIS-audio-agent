@@ -63,3 +63,98 @@ export async function asrCancellation(provider: ASRProvider, makeFrame: FrameFac
   assert.equal(session.push(makeFrame(1)), "backpressure");
   assert.equal((await drain(session.events())).length, 0);
 }
+
+/** TEST-ASR-005: sequential claims keep every event on its own utterance. */
+export async function asrClaimOwnership(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  for (const [utterance, offset] of [["u1", 0], ["u2", 2]] as const) {
+    session.claim(utterance);
+    for (let i = 0; i < 2; i++) session.push(makeFrame(offset + i));
+    await session.finalize(utterance);
+  }
+  await session.close();
+
+  const events = await drain(session.events());
+  const ids = events.flatMap((event) =>
+    event.type === "partial" || event.type === "final" ? [event.utterance_id] : [],
+  );
+  assert.ok(ids.length > 0, "events were produced");
+  const firstU2 = ids.indexOf("u2");
+  assert.ok(firstU2 > 0, "u2 events follow u1 events");
+  assert.ok(ids.slice(0, firstU2).every((id) => id === "u1"), "no u2 event before the u2 claim");
+  assert.ok(ids.slice(firstU2).every((id) => id === "u2"), "no u1 event after the u2 claim");
+  for (const utterance of ["u1", "u2"]) {
+    const finals = events.filter((event) => event.type === "final" && event.utterance_id === utterance);
+    assert.equal(finals.length, 1, `${utterance} has exactly one final`);
+  }
+}
+
+/** TEST-ASR-007: release stops the utterance and is idempotent. */
+export async function asrRelease(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  session.claim("u1");
+  session.push(makeFrame(0));
+  session.push(makeFrame(1));
+  session.release("u1");
+  session.release("u1");
+  session.push(makeFrame(2));
+  session.push(makeFrame(3));
+  await session.close();
+
+  const events = await drain(session.events());
+  assert.ok(events.length > 0, "pre-release partials are preserved");
+  assert.ok(events.every((event) => event.type === "partial" && event.utterance_id === "u1"),
+    "no event after release");
+  assert.equal(events.filter((event) => event.type === "final").length, 0);
+}
+
+/** TEST-ASR-008: reset drops residual text before the next utterance. */
+export async function asrReset(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  session.claim("u1");
+  session.push(makeFrame(0));
+  session.push(makeFrame(1));
+  await session.finalize("u1");
+  await session.reset();
+  session.claim("u2");
+  session.push(makeFrame(2));
+  await session.finalize("u2");
+  await session.close();
+
+  const events = await drain(session.events());
+  assert.ok(events.length > 0, "post-reset events were produced");
+  assert.ok(events.every((event) => event.type === "error" || event.utterance_id === "u2"),
+    "no residual u1 event after reset");
+  const finals = events.filter((event) => event.type === "final");
+  assert.equal(finals.length, 1, "exactly one post-reset final");
+  assert.ok(finals[0].type === "final" && finals[0].utterance_id === "u2");
+}
+
+/** Prime pre-roll: the first event after claim starts at the first primed frame. */
+export async function asrPrimePreRoll(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  const pre = [makeFrame(0), makeFrame(1), makeFrame(2)];
+  session.prime(pre);
+  session.claim("u");
+  session.push(makeFrame(3));
+  await session.finalize("u");
+  await session.close();
+
+  const events = await drain(session.events());
+  const ranged = events.filter((event) => event.type === "partial" || event.type === "final");
+  assert.ok(ranged.length > 0, "ranged events were produced");
+  for (const event of ranged) {
+    if (event.type === "partial" || event.type === "final") {
+      assert.equal(event.range.start_sample, pre[0].start_sample, "range starts at the first pre-roll frame");
+    }
+  }
+}
+
+/** close/cancel are idempotent and silent. */
+export async function asrCloseIdempotent(provider: ASRProvider): Promise<void> {
+  const session = await provider.open(O0);
+  await session.close();
+  await session.close();
+  await session.cancel("after-close");
+  assert.equal((await drain(session.events())).length, 0);
+}

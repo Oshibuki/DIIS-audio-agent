@@ -8,7 +8,7 @@
 
 P4-V1（#45）的沙箱证据，等级 **E3**：真实 `diis-asr-service` 进程 + `FakeAsrEngine`，经 UDS 长度前缀 JSON 控制面与 memfd `FrameRing` 数据面驱动；服务入口把 48 kHz/2ch S16LE 10 ms 帧下混并重采样为 16 kHz 单声道，事件 `SampleRange` 以 16 kHz 采样数表达；`src/asr/` 的 `AsrServiceProvider` 通过 `/proc/<pid>/fd` 附着服务自有 memfd，并与 P2 Mock 共用 TEST-CON-001/004/007 断言。包括握手/能力/Registry、partial→final、generation 隔离、cancel 幂等、控制面 JSON 不含 PCM、socket 父目录 0700 强制，以及 V1 范围外的 `prime`/`release`/`reset` 返回 `UNSUPPORTED`。
 
-不包含：真实 sherpa 引擎、模型权重、CER/准确率、目标机音频设备、E4 任何结论；`prime` 预滚、finalize 超时兜底与引擎崩溃恢复属于 P4-V2/V3，本切片对 `prime`/`release`/`reset` 明确返回 `UNSUPPORTED`，不保留空实现。
+不包含：真实 sherpa 引擎、模型权重、CER/准确率、目标机音频设备、E4 任何结论；`prime` 预滚、finalize 超时兜底与引擎崩溃恢复属于 P4-V2/V3，本切片对 `prime`/`release`/`reset` 明确返回 `UNSUPPORTED`，不保留空实现。P4-V2（#46）起这三个端点已实现，本文的 `UNSUPPORTED` 断言仅记录 V1 状态，现由 [EV-ASR-005](EV-ASR-005.md)、[EV-ASR-007](EV-ASR-007.md)、[EV-ASR-008](EV-ASR-008.md) 取代。
 
 ## 环境
 

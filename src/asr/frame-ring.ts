@@ -10,6 +10,12 @@ import type { RingLayoutMessage } from "./protocol.ts";
 
 const FORMAT_S16LE = 0;
 
+export interface FrameWriteResult {
+  status: "accepted" | "backpressure";
+  /** false 表示这一帧没有写入（格式/大小不合法），调用方不得发送 asr.push。 */
+  written: boolean;
+}
+
 export class AttachedFrameRing {
   readonly capacity: number;
   #fd: number;
@@ -46,19 +52,22 @@ export class AttachedFrameRing {
     return Number(this.#readU64(this.#layout.ctrl_dropped));
   }
 
-  write(frame: AudioFrame): "accepted" | "backpressure" {
-    if (frame.format !== "s16le") return "backpressure";
+  write(frame: AudioFrame): FrameWriteResult {
+    if (frame.format !== "s16le") return { status: "backpressure", written: false };
     const payload = Buffer.from(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
     const maxPayload = this.#layout.slot_bytes - this.#layout.p_payload;
-    if (payload.length > maxPayload) return "backpressure";
+    if (payload.length > maxPayload) return { status: "backpressure", written: false };
 
     const pos = this.#readU64(this.#layout.ctrl_write_pos);
     const read = this.#readU64(this.#layout.ctrl_read_pos);
     const capacity = BigInt(this.capacity);
+    let status: "accepted" | "backpressure" = "accepted";
     if (pos - read >= capacity) {
-      // Drop-oldest, matching FrameRing::push; the consumer observes the gap.
+      // Drop-oldest, matching FrameRing::push; the current frame and the gap it
+      // leaves behind are both marked so the consumer sees a discontinuity.
       this.#writeU64(this.#layout.ctrl_read_pos, read + 1n);
       this.#writeU64(this.#layout.ctrl_dropped, this.#readU64(this.#layout.ctrl_dropped) + 1n);
+      status = "backpressure";
     }
 
     const slot = this.#layout.ctrl_size + Number(pos % capacity) * this.#layout.slot_bytes;
@@ -71,12 +80,12 @@ export class AttachedFrameRing {
     this.#writeU32(slot + this.#layout.h_sample_rate, frame.sample_rate);
     this.#writeU16(slot + this.#layout.h_channels, frame.channels);
     this.#writeU16(slot + this.#layout.h_format, FORMAT_S16LE);
-    this.#writeU8(slot + this.#layout.h_discontinuity, frame.discontinuity ? 1 : 0);
+    this.#writeU8(slot + this.#layout.h_discontinuity, frame.discontinuity || status === "backpressure" ? 1 : 0);
     this.#writeU32(slot + this.#layout.h_payload_bytes, payload.length);
     this.#writeAt(slot + this.#layout.p_payload, payload);
     this.#writeU64(slot + this.#layout.seq_offset, 2n * pos + 2n);
     this.#writeU64(this.#layout.ctrl_write_pos, pos + 1n);
-    return "accepted";
+    return { status, written: true };
   }
 
   close(): void {
