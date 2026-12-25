@@ -6,7 +6,7 @@
 
 ## 范围
 
-沙箱自动化测试（E3），**非目标设备实测（E4）**。生产者以 3 倍容量速度写入 512 帧采集环，断言队列长度不超过容量，且进程 PSS 增量不超过 5 MB。PSS 取自 `/proc/self/smaps_rollup`。环境见 [EV-ENV-001](../environment/EV-ENV-001.md)。
+沙箱自动化测试（E3）；`docs/11` 不要求设备测试（E4）。生产者以 3 倍容量速度写入 512 帧采集环，断言队列长度不超过容量，且进程 PSS 增量不超过 5 MB。PSS 取自 `/proc/self/smaps_rollup`。环境见 [EV-ENV-001](../environment/EV-ENV-001.md)。
 
 ## 原始结果
 

@@ -32,7 +32,7 @@ ring buffer 单测
 |---|---|---|---|
 | TEST-AUD-001 | NOT RUN | N/A | |
 | TEST-AUD-002 | NOT RUN | N/A | |
-| TEST-AUD-003 | PASS (E3) | EV-AUD-003 | 沙箱自动化：阻塞 3 s 后首帧与二次溢出均标记；E4 待目标机 |
+| TEST-AUD-003 | PASS (E3) | EV-AUD-003 | 沙箱自动化：阻塞 3 s 后首帧与二次溢出均标记（docs/11 不要求设备测试） |
 | TEST-AUD-004 | NOT RUN | N/A | 需目标机 Profile U/V（ADR-017） |
-| TEST-AUD-005 | NOT RUN | N/A | 需目标机设备重开/格式变化 |
-| TEST-AUD-006 | PASS (E3) | EV-AUD-006 | 沙箱自动化：容量 512 有界，PSS 增量 4164 KB ≤ 5 MB；E4 待目标机 |
+| TEST-AUD-005 | PARTIAL (E3) | EV-AUD-005 | Fake 10 循环 generation 递增与旧代拒绝；E4 设备切换待目标机 |
+| TEST-AUD-006 | PASS (E3) | EV-AUD-006 | 沙箱自动化：容量 512 有界，PSS 增量 4164 KB ≤ 5 MB（docs/11 不要求设备测试） |

@@ -32,6 +32,7 @@
 | EV-CON-012 | P2 | Mock 故障注入、配置路径与 IPC 补充单测 | E3（自动化测试） | 统一 FaultInjectionConfig 十类故障、可移植路径解析器、UDS 帧与握手单测 24/24 PASS | [EV-CON-012](../evidence/contracts/EV-CON-012.md) |
 | EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
 | EV-AUD-006 | P3 | TEST-AUD-006 Bounded Queue | E3（自动化测试） | 采集环容量 512 有界，PSS 增量 4164 KB ≤ 5 MB | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
+| EV-AUD-005 | P3 | TEST-AUD-005 Generation 递增（E3 佐证） | E3（自动化测试） | Fake 10 循环 generation +1、旧代接受数=0、恢复 ≤5 s；E4 待目标机 | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |
 
 ## Open Questions
 

@@ -4,6 +4,7 @@ add_library(diis_audio_core STATIC
   core/capture_pipeline.cpp
   core/shared_ring.cpp
   core/audio_clock.cpp
+  core/audio_source.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_compile_features(diis_audio_core PUBLIC cxx_std_20)
@@ -27,6 +28,11 @@ add_executable(diis_aud_tests tests/aud_tests.cpp)
 target_include_directories(diis_aud_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_aud_tests PRIVATE diis_audio_core)
 add_test(NAME diis_aud_tests COMMAND diis_aud_tests)
+
+add_executable(diis_source_tests tests/source_tests.cpp)
+target_include_directories(diis_source_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_source_tests PRIVATE diis_audio_core)
+add_test(NAME diis_source_tests COMMAND diis_source_tests)
 
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend sources arrive in T8a")
