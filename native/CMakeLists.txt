@@ -30,6 +30,7 @@ option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (enabled at P4/P5
 
 if(DIIS_BUILD_AUDIO_WORKER)
   add_subdirectory(common/ipc)
+  add_subdirectory(common/frame_ring)
   add_subdirectory(audio-worker)
 endif()
 if(DIIS_BUILD_MODEL_SERVICES)
