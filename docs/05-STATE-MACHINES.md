@@ -1,6 +1,6 @@
 # 状态机
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[AudioSource](#audiosource) · [ASR Session](#asr-session) · [AEC](#aec) · [Barge-in](#barge-in) · [TTS Generation](#tts-generation) · [Playback](#playback) · [Delivery Ledger](#delivery-ledger) · [Conversation Turn](#conversation-turn) · [Realtime Session](#realtime-session) · [Provider Switching](#provider-switching) · [Agent Task](#agent-task) · [Barge-in 强制规则](#barge-in-强制规则)
 
@@ -43,17 +43,19 @@ stateDiagram-v2
   FINALIZING --> IDLE: final
   CLAIMED --> IDLE: release
   PRIMED --> IDLE: reset
+  CLAIMED --> IDLE: reset
   IDLE --> CLOSED: close
 ```
 
 | 项 | 规定 |
 |---|---|
 | 显式非法转换 | 未 claim 就 finalize；CLOSED 后 push |
+| reset / close | reset 从任意非 CLOSED 状态回到 IDLE（幂等）；close 从任意状态幂等进入 CLOSED；PRIMED 下 push 继续填充预滚 |
 | Timeout | finalize 3 s |
 | Retry | 流断开重建一次，用预滚缓冲 prime |
 | Cancel | cancel→CLOSED，零后续事件 |
 | Failure Recovery | 超时丢弃 utterance，提示复述 |
-| Test Cases | TEST-ASR-002, TEST-ASR-004 |
+| Test Cases | TEST-ASR-002, TEST-ASR-004, TEST-ASR-005, TEST-ASR-007, TEST-ASR-008 |
 
 ## AEC
 
