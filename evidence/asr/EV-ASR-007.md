@@ -28,7 +28,7 @@ native `diis_asr_tests`：
 ```text
 PASS session_release_stops_events_and_is_idempotent
 PASS session_release_ignores_other_utterance
-20 cases, 0 failed
+21 cases, 0 failed
 ```
 
 契约套件（Mock 与真实服务同一套断言）：

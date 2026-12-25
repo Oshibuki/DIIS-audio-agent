@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <deque>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -91,7 +92,9 @@ class AsrSession {
 
   // Arm the pre-roll window. `ingest_frames` frames already written to the
   // data-plane ring are drained into the window; later pushes extend it.
-  PrimeResult prime(std::size_t ingest_frames, std::string* error);
+  PrimeResult prime(std::size_t ingest_frames, std::string* error,
+                    std::optional<std::uint64_t> expected_start = std::nullopt,
+                    std::optional<std::uint64_t> expected_end = std::nullopt);
   bool claim(const std::string& utterance_id, std::string* error);
   PushResult push(const FramePush& frame);
   // Returns Final when the engine produced one; Pending when FINALIZING awaits

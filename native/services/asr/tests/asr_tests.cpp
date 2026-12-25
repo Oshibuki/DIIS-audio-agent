@@ -658,5 +658,23 @@ TEST(session_final_is_terminal) {
   CHECK_EQ(events[0].text, std::string("final"));
 }
 
+TEST(session_prime_rejects_mismatched_window) {
+  diis::asr::FakeAsrEngine engine;
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+
+  enqueue(frames, frame_at(0));
+  CHECK(session.prime(1, &error, 160, std::nullopt) == diis::asr::PrimeResult::Invalid);
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+
+  session.reset();
+  enqueue(frames, frame_at(0));
+  CHECK(session.prime(1, &error, 0, 160) == diis::asr::PrimeResult::Primed);
+}
 
 int main() { return diis::test::run_all(); }

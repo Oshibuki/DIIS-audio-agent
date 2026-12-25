@@ -99,7 +99,9 @@ void AsrSession::replay_pre_roll() {
   clear_pre_roll();
 }
 
-PrimeResult AsrSession::prime(std::size_t ingest_frames, std::string* error) {
+PrimeResult AsrSession::prime(std::size_t ingest_frames, std::string* error,
+                              std::optional<std::uint64_t> expected_start,
+                              std::optional<std::uint64_t> expected_end) {
   if (state_ != SessionState::IDLE && state_ != SessionState::PRIMED) {
     ++stats_.ignored_events;
     return PrimeResult::Ignored;
@@ -131,6 +133,13 @@ PrimeResult AsrSession::prime(std::size_t ingest_frames, std::string* error) {
     if (pop_ring_frame(header, pcm, nullptr, error) != FrameResult::Ok) {
       clear_pre_roll();
       state_ = SessionState::IDLE;
+      return PrimeResult::Invalid;
+    }
+    if ((i == 0 && expected_start && header.start_sample != *expected_start) ||
+        (i + 1 == ingest_frames && expected_end && header.end_sample != *expected_end)) {
+      clear_pre_roll();
+      state_ = SessionState::IDLE;
+      if (error) *error = "prime window does not match the ring frames";
       return PrimeResult::Invalid;
     }
     ingest_pre_roll(std::move(pcm), header);

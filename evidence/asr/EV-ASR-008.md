@@ -28,7 +28,7 @@ native `diis_asr_tests`：
 ```text
 PASS session_reset_clears_residual_text
 PASS session_reset_discards_unconsumed_ring_frames
-20 cases, 0 failed
+21 cases, 0 failed
 ```
 
 契约套件（Mock 与真实服务同一套断言）：

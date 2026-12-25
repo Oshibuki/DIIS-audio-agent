@@ -142,7 +142,12 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
       return true;
     }
     std::string error;
-    const PrimeResult result = conn.session.prime(static_cast<std::size_t>(frames), &error);
+    const bool has_start = request.find("start_sample") != request.end();
+    const bool has_end = request.find("end_sample") != request.end();
+    const PrimeResult result = conn.session.prime(
+        static_cast<std::size_t>(frames), &error,
+        has_start ? std::optional<std::uint64_t>(start_sample) : std::nullopt,
+        has_end ? std::optional<std::uint64_t>(end_sample) : std::nullopt);
     if (result == PrimeResult::Invalid) {
       reject(conn.fd, request, "INVALID_ARGUMENT", error);
       return true;

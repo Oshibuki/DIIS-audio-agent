@@ -48,7 +48,7 @@ flowchart LR
 |---|---|---|
 | `asr.open` | `session_id`、`epoch`、`language` | `opened`（回显 `session_id`、`epoch`） |
 | `asr.ring` | `capacity`、`ring_bytes`、`has_fd`、`source_id`、`generation`、`sample_rate`、`channels`；`has_fd=true` 时 fd 随后经单独 `SCM_RIGHTS` 消息传递 | `ring_ok`（`ring_bytes`、`capacity`、`ring_pid`/`ring_fd` 或 0、完整 ring 布局） |
-| `asr.prime` | `frames`（客户端已写入 ring 的预滚帧数）、可选 `start_sample`、`end_sample` | `primed {status, frames, retained, state}`；预滚窗口 200 帧 / 32000 采样（2 s @16 kHz），PRIMED 下后续 `push` 继续填充 |
+| `asr.prime` | `frames`（客户端已写入 ring 的预滚帧数）、可选 `start_sample`、`end_sample`（用于校验首/末帧窗口） | `primed {status, frames, retained, state}`；预滚窗口 200 帧 / 32000 采样（2 s @16 kHz），PRIMED 下后续 `push` 继续填充；窗口不匹配返回 `INVALID_ARGUMENT` |
 | `asr.claim` | `utterance_id` | `claimed`；从 PRIMED 进入时回灌预滚并以其首帧建立 range |
 | `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`epoch`（可选，服务入口校验）、`discontinuity`、`backpressure`（客户端报告 ring 满）、`byte_length` | `accepted`；旧 epoch/generation 以 `STALE_EPOCH` 拒绝，非法状态以 `INVALID_ARGUMENT` 拒绝 |
 | `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
