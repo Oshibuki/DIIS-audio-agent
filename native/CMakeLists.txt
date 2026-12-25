@@ -29,6 +29,7 @@ option(DIIS_BUILD_PIPEWIRE_BACKEND "Build PipeWire device backend (target device
 option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (enabled at P4/P5)" OFF)
 
 if(DIIS_BUILD_AUDIO_WORKER)
+  add_subdirectory(common/ipc)
   add_subdirectory(audio-worker)
 endif()
 if(DIIS_BUILD_MODEL_SERVICES)

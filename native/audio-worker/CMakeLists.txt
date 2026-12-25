@@ -7,6 +7,7 @@ target_include_directories(diis_audio_core PUBLIC core)
 target_compile_features(diis_audio_core PUBLIC cxx_std_20)
 
 add_executable(diis_audio_core_tests tests/core_tests.cpp)
+target_include_directories(diis_audio_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_audio_core_tests PRIVATE diis_audio_core)
 add_test(NAME diis_audio_core_tests COMMAND diis_audio_core_tests)
 

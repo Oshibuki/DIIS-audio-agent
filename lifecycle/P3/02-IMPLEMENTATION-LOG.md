@@ -24,4 +24,5 @@
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
-| 2026-12-25 | P3-T1 可移植内核骨架 | `native/audio-worker/core/`、`native/audio-worker/tests/`、`native/CMakeLists.txt` | 建立零 PipeWire 内核与设备注入接缝 | 内核可在无 PipeWire 环境构建，6 个用例通过 | 待提交 |
+| 2026-12-25 | P3-T1 可移植内核骨架 | `native/audio-worker/core/`、`native/audio-worker/tests/`、`native/CMakeLists.txt` | 建立零 PipeWire 内核与设备注入接缝 | 内核可在无 PipeWire 环境构建，6 个用例通过 | `1c22043` |
+| 2026-12-25 | P3-T2 控制面 IPC | `native/common/ipc/`、`src/audio/control-client.ts`、`tests/unit/control-client.test.ts` | 复用 TS 帧/握手并加 `SO_PEERCRED`/0700 | C++ 7 用例 + TS 3 用例通过 | 待提交 |
