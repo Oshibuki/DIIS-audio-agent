@@ -215,6 +215,75 @@ test("引擎崩溃：客户端退避重连一次并用预滚恢复（行为断�
     assert.equal(finals.length, 1, "recovered utterance produced one final");
     assert.ok(finals[0].type === "final" && finals[0].utterance_id === "u");
     assert.equal(finals[0].range.start_sample, pre[0].start_sample, "pre-roll restored the range start");
+    assert.equal(finals[0].range.end_sample, frame16k(3).end_sample, "pushed frame was replayed");
+  } finally {
+    await service.stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("引擎崩溃：finalize 进行中崩溃后重连一次并产出 final（行为断言补充，非 TEST）", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "diis-asr-finalize-crash-"));
+  const socketPath = join(directory, "asr.sock");
+  let service = await spawnAsrService({ socketPath, args: ["--crash-on-finalize"] });
+  let restarts = 0;
+  const provider = new AsrServiceProvider({
+    socketPath,
+    input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    restart: async () => {
+      restarts++;
+      await service.stop();
+      service = await spawnAsrService({ socketPath });
+    },
+  });
+  try {
+    const session = await provider.open(O0);
+    session.claim("u");
+    session.push(frame16k(0));
+    await session.finalize("u"); // FakeAsrEngine aborts while the finalize is pending.
+    assert.equal((session as unknown as { reconnect_count: number }).reconnect_count, 1);
+    await session.close();
+    const events = await drain(session.events());
+    assert.equal(restarts, 1, "exactly one reconnect attempt");
+    const finals = events.filter((event) => event.type === "final");
+    assert.equal(finals.length, 1, "recovered finalize produced one final");
+    assert.ok(finals[0].type === "final" && finals[0].utterance_id === "u");
+    assert.equal(finals[0].range.end_sample, frame16k(0).end_sample, "replayed utterance frame");
+  } finally {
+    await service.stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("引擎崩溃：无 restart 钩子时由外部监督重启并恢复（行为断言补充，非 TEST）", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "diis-asr-external-"));
+  const socketPath = join(directory, "asr.sock");
+  let service = await spawnAsrService({ socketPath, args: ["--crash-on-first-accept"] });
+  const provider = new AsrServiceProvider({
+    socketPath,
+    input: { sample_rate: 16000, channels: 1, format: "s16le" },
+  });
+  try {
+    const session = await provider.open(O0);
+    session.claim("u");
+    session.push(frame16k(0)); // The service aborts; an external supervisor restarts it.
+    await service.stop();
+    service = await spawnAsrService({ socketPath });
+
+    let finalized = false;
+    for (let i = 0; i < 40 && !finalized; i++) {
+      try {
+        await session.finalize("u");
+        finalized = true;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+    assert.equal(finalized, true, "finalize succeeded after external restart");
+    assert.equal((session as unknown as { reconnect_count: number }).reconnect_count, 1);
+    await session.close();
+    const events = await drain(session.events());
+    assert.equal(events.filter((event) => event.type === "final").length, 1);
   } finally {
     await service.stop();
     rmSync(directory, { recursive: true, force: true });
@@ -224,11 +293,13 @@ test("引擎崩溃：客户端退避重连一次并用预滚恢复（行为断�
 test("引擎崩溃：连续两次失败进入失败态并如实报错（行为断言补充，非 TEST）", async () => {
   const directory = mkdtempSync(join(tmpdir(), "diis-asr-fail-"));
   const socketPath = join(directory, "asr.sock");
-  const service = await spawnAsrService({ socketPath, args: ["--crash-on-push"] });
+  const service = await spawnAsrService({ socketPath, args: ["--crash-on-first-accept"] });
+  let restarts = 0;
   const provider = new AsrServiceProvider({
     socketPath,
     input: { sample_rate: 16000, channels: 1, format: "s16le" },
     restart: async () => {
+      restarts++;
       throw new Error("restart refused");
     },
   });
@@ -246,6 +317,7 @@ test("引擎崩溃：连续两次失败进入失败态并如实报错（行为�
     assert.equal(errors[0].error.code, "UNAVAILABLE");
     assert.equal(errors[0].error.retryable, false);
     assert.ok(errors[0].error.message.includes("restart refused"));
+    assert.equal(restarts, 1, "one restart attempt, not an infinite retry loop");
     assert.equal(session.push(frame16k(1)), "backpressure");
   } finally {
     await service.stop();

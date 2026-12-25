@@ -15,6 +15,9 @@ bool FakeAsrEngine::init(const EngineConfig& config) {
 
 void FakeAsrEngine::accept(const std::int16_t* pcm, std::size_t samples, bool endpoint_hint) {
   (void)pcm;
+  if (samples == 0 && config_.crash_on_finalize) {
+    std::abort();
+  }
   if (samples > 0) {
     ++accepted_calls_;
     if (config_.crash_after_accepts >= 0 &&

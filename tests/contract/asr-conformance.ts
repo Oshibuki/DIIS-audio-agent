@@ -87,6 +87,7 @@ export async function asrClaimOwnership(provider: ASRProvider, makeFrame: FrameF
     const finals = events.filter((event) => event.type === "final" && event.utterance_id === utterance);
     assert.equal(finals.length, 1, `${utterance} has exactly one final`);
   }
+  assert.equal(events.filter((event) => event.type === "error").length, 0, "no error alongside final");
 }
 
 /** TEST-ASR-007: release stops the utterance and is idempotent. */

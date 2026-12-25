@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -35,8 +35,8 @@
 | EV-ASR-005 | P4 | TEST-ASR-005 Claim 归属 | E3（进程边界 + 自动化） | 两 utterance 依次 claim，事件按 utterance 严格分段、每段恰一个 final，串扰=0；Mock 与真实服务共用断言，native 21/21 + contract 48/48 PASS | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
 | EV-ASR-007 | P4 | TEST-ASR-007 Release | E3（进程边界 + 自动化） | release 后 push/finalize 不产出事件、重复 release 幂等、释放不匹配 utterance 无副作用；后续事件=0，final_count 不增、error_count=0 | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 | EV-ASR-008 | P4 | TEST-ASR-008 Reset | E3（进程边界 + 自动化） | reset 清空文本、预滚与 ring 残留且幂等；新 utterance 仅产出自身事件、恰一个 final，残留=0 | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
-| EV-ASR-006 | P4 | TEST-ASR-006 Finalize 超时 | E3（进程边界 + 自动化） | `--no-final` 引擎，finalize 3 s±0.5 s 返回 `TIMEOUT` error，无迟到 final，该 utterance terminal 事件=1（error）、final=0；native 22/22 + contract 51/51 PASS | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
-| EV-ASR-006-RECOVERY | P4 | 引擎崩溃重连（行为断言补充，非 TEST） | E3（进程边界 + 自动化） | `--crash-after-accepts 3` 服务退出，客户端 100 ms 退避重连一次，用预滚+已推帧恢复并产出 final；重连拒绝时两次失败进入 `UNAVAILABLE`（`retryable=false`），不无限重试 | [EV-ASR-006-RECOVERY](../evidence/asr/EV-ASR-006-RECOVERY.md) |
+| EV-ASR-006 | P4 | TEST-ASR-006 Finalize 超时 | E3（进程边界 + 自动化） | `--no-final` 引擎，finalize 3 s±0.5 s 返回 `TIMEOUT` error，无迟到 final，该 utterance terminal 事件=1（error）、final=0；native 22/22 + contract 53/53 PASS | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
+| EV-ASR-006-RECOVERY | P4 | 引擎崩溃重连（行为断言补充，非 TEST） | E3（进程边界 + 自动化） | `--crash-after-accepts 3` 在 push 中崩溃、`--crash-on-finalize` 在 finalize 中崩溃，客户端均 100 ms 退避重连一次，用预滚+已推帧恢复并产出 final；无 `restart` 钩子时由外部监督重启恢复；`--crash-on-first-accept` 重连拒绝时两次失败进入 `UNAVAILABLE`（`retryable=false`），不无限重试 | [EV-ASR-006-RECOVERY](../evidence/asr/EV-ASR-006-RECOVERY.md) |
 | EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |
 | EV-AUD-006 | P3 | TEST-AUD-006 Bounded Queue | E3（自动化测试） | 采集环容量 512 有界，PSS 增量 4164 KB ≤ 5 MB | [EV-AUD-006](../evidence/audio/EV-AUD-006.md) |
 | EV-AUD-005 | P3 | TEST-AUD-005 Generation 递增（E3 佐证 + E4 目标机） | E3 + E4（本机 Profile V） | Fake 10 循环 + 目标机 PipeWire 10 循环 generation 1→11、旧代接受数=0 | [EV-AUD-005](../evidence/audio/EV-AUD-005.md) |

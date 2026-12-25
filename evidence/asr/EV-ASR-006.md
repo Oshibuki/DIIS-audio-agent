@@ -1,6 +1,6 @@
 # EV-ASR-006 Finalize 超时（TEST-ASR-006，E3）
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.1.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [环境](#环境) · [原始结果](#原始结果) · [结论](#结论)
 
@@ -39,15 +39,15 @@ PASS session_finalize_timeout_emits_one_error_and_no_late_final
 契约套件（真实服务）：
 
 ```text
-✔ TEST-ASR-006 真实服务：finalize 3 s 超时返回 TIMEOUT error 且无迟到 final (3269.372277ms)
-ℹ tests 51
-ℹ pass 51
+✔ TEST-ASR-006 真实服务：finalize 3 s 超时返回 TIMEOUT error 且无迟到 final (3269.665993ms)
+ℹ tests 53
+ℹ pass 53
 ℹ fail 0
 ```
 
 断言细节：
 
-- 实测 3269 ms，落在 3000 ms ± 500 ms 内。
+- 实测 3270 ms，落在 3000 ms ± 500 ms 内。
 - 事件流中 terminal 事件数 = 1，类型为 `error`；`error.code == "TIMEOUT"`。
 - `final` 数 = 0；超时后额外等待 250 ms，无迟到 final。
 - native 断言 `stats.finalize_timeout_count == 1`、`stats.final_count == 0`；超时后的 push 返回 `Ignored` 且不产出事件。

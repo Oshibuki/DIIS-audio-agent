@@ -27,8 +27,8 @@ export async function spawnAsrService(options: SpawnAsrServiceOptions = {}): Pro
   if (!existsSync(bin)) {
     throw new Error(`missing diis-asr-service binary: ${bin} (run npm run test:native:model-services)`);
   }
-  const directory = mkdtempSync(join(tmpdir(), "diis-asr-"));
-  const socketPath = options.socketPath ?? join(directory, "asr.sock");
+  const directory = options.socketPath ? null : mkdtempSync(join(tmpdir(), "diis-asr-"));
+  const socketPath = options.socketPath ?? join(directory!, "asr.sock");
   const child = spawn(bin, ["--socket", socketPath, "--engine", "fake", ...(options.args ?? [])], {
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -47,7 +47,7 @@ export async function spawnAsrService(options: SpawnAsrServiceOptions = {}): Pro
         });
       });
     }
-    if (!options.socketPath) rmSync(directory, { recursive: true, force: true });
+    if (directory) rmSync(directory, { recursive: true, force: true });
   };
 
   await new Promise<void>((resolve, reject) => {

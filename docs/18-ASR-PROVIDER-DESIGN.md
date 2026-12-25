@@ -1,6 +1,6 @@
 # ASR Provider 设计
 
-> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -84,7 +84,7 @@ class IAsrEngine {
 ```
 
 - `SherpaOnlineEngine`：封装 sherpa-onnx `OnlineRecognizer`（流式 Zipformer），仅在 `DIIS_BUILD_SHERPA_ASR=ON` 时编译。
-- `FakeAsrEngine`：确定性假引擎，供 CI 与沙箱运行会话层测试；`--no-final` 注入「永不产出 final」以验证 `finalize` 超时，`--crash-on-push` / `--crash-after-accepts N` 注入进程级崩溃以验证客户端重连。故障注入仅用于 CI，不进入目标机路径。
+- `FakeAsrEngine`：确定性假引擎，供 CI 与沙箱运行会话层测试；`--no-final` 注入「永不产出 final」以验证 `finalize` 超时，`--crash-on-first-accept` / `--crash-on-finalize` / `--crash-after-accepts N` 注入进程级崩溃以验证客户端重连。故障注入仅用于 CI，不进入目标机路径。
 - 引擎不得自行产出 `epoch` 或 `utterance_id`，这些由会话层注入（见下节）。
 
 ## 会话层状态机映射
@@ -109,7 +109,7 @@ class IAsrEngine {
 | `asr.final` | `{type:"final"}` | 同上，`revision` 为最终值 |
 | `asr.error` | `{type:"error"}` | `error`、`epoch` |
 
-- 每个已 `claim` 的 utterance 恰好一个 `final` **或** 一个 `error`，二者不并存（ADR-019 决策 5）。
+- 每个进入 `finalize` 的已 `claim` utterance 恰好一个 `final` **或** 一个 `error`，二者不并存（ADR-019 决策 5）；`release` 是显式放弃，不产出 terminal。
 - 旧 `epoch` 事件在客户端侧按 `epoch` fencing 丢弃并计数，与 P3 代次隔离同构。
 
 ## 能力声明口径
@@ -136,7 +136,7 @@ class IAsrEngine {
 
 - `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、重置引擎并产出 `error {code:"TIMEOUT", retryable:true}`、要求复述；不产生迟到 `final`。每个进入 `finalize` 的 utterance 恰有一个 `final` 或一个 `error`，二者不并存、不缺失；`release` 是显式放弃，不产出 terminal。
 - 背压：数据面 ring 满时客户端丢最旧帧、置 `discontinuity`、`push` 返回 `backpressure` 并在下一次 `asr.push` 报告给服务；服务计入 `backpressure_count`，不阻塞采集线程。非 `PRIMED`/`CLAIMED` 状态的 `asr.push` 被忽略并消费该帧，避免残留帧进入下一 utterance。
-- 引擎崩溃：服务进程退出后，客户端等待 100 ms 退避，调用可选 `restart` 监督钩子（未提供则直接重连同一 socket），重连一次并重新 `asr.open`/`asr.ring`；若崩溃前已 `claim`，用客户端保留的预滚窗口重新 `prime`、重新 `claim`，并重放该 utterance 已推送的最近 200 帧，随后可继续 `finalize`。重连失败即进入失败态，向 `events()` 下发 `UNAVAILABLE`（`retryable:false`）并关闭队列，不无限重试。该行为无 `docs/11` Test ID，证据标为「行为断言补充」，不冒充任何 TEST 通过。
+- 引擎崩溃：服务进程退出后，客户端等待 100 ms 退避，调用可选 `restart` 监督钩子（未提供则直接重连同一 socket），重连一次并重新 `asr.open`/`asr.ring`；若崩溃前已 `claim`，用客户端保留的预滚窗口重新 `prime`、重新 `claim`，并重放该 utterance 已推送的最近 200 帧，随后可继续 `finalize`。若崩溃发生在 `finalize` 进行中，正在等待的 `finalize` 会先等待恢复完成，再在新连接上重发一次 `asr.finalize`，因此调用方不会永久挂起。重连失败即进入失败态，向 `events()` 下发 `UNAVAILABLE`（`retryable:false`）并关闭队列，不无限重试。该行为无 `docs/11` Test ID，证据标为「行为断言补充」，不冒充任何 TEST 通过。
 - `close`/`cancel` 幂等：返回后不得再产出任何事件。`close` 是优雅关闭，服务在 `closed` 响应前下发的事件仍会交付；`cancel` 立即丢弃未消费事件。
 
 ## 诊断指标

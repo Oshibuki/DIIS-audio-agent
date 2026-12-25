@@ -41,6 +41,54 @@ interface AsrSessionRecovery {
   trace?: AsrTrace;
 }
 
+interface AsrTransportOptions {
+  sessionId: string;
+  epoch: number;
+  language: string;
+  ringCapacity: number;
+  sourceId: string;
+  generation: number;
+  input: AudioFormat;
+  trace?: AsrTrace;
+  timeoutMs?: number;
+}
+
+interface AsrTransport {
+  connection: AsrControlConnection;
+  frames: AttachedFrameRing;
+}
+
+async function openAsrTransport(socketPath: string, options: AsrTransportOptions): Promise<AsrTransport> {
+  const connection = await AsrControlConnection.connect(socketPath, {
+    timeoutMs: options.timeoutMs,
+    trace: options.trace,
+  });
+  try {
+    await connection.request("asr.open", {
+      session_id: options.sessionId,
+      epoch: options.epoch,
+      language: options.language,
+    });
+    const ring = await connection.request<RingOkMessage>("asr.ring", {
+      has_fd: false,
+      capacity: options.ringCapacity,
+      ring_bytes: 0,
+      source_id: options.sourceId,
+      generation: options.generation,
+      sample_rate: options.input.sample_rate,
+      channels: options.input.channels,
+    });
+    if (ring.ring_pid === 0 || ring.ring_fd === 0) {
+      throw new Error("asr.ring_ok did not carry a service-owned memfd");
+    }
+    const frames = AttachedFrameRing.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+    return { connection, frames };
+  } catch (error) {
+    connection.close();
+    throw error;
+  }
+}
+
 /**
  * `ASRProvider` backed by the real diis-asr-service process (docs/18).
  * Capabilities match the design document field by field; `session_resume` is
@@ -108,40 +156,33 @@ export class AsrServiceProvider implements ASRProvider {
 
   async open(options: OpenOptions): Promise<ASRSession> {
     if (options.signal.aborted) throw new Error("CANCELLED: open aborted");
-    const connection = await AsrControlConnection.connect(this.#socketPath, { trace: this.#trace });
+    const language = options.language ?? "zh-CN";
+    const transport = await openAsrTransport(this.#socketPath, {
+      sessionId: options.session_id,
+      epoch: options.epoch,
+      language,
+      ringCapacity: this.#ringCapacity,
+      sourceId: this.#sourceId,
+      generation: this.#generation,
+      input: this.#input,
+      trace: this.#trace,
+    });
     try {
-      await connection.request("asr.open", {
-        session_id: options.session_id,
-        epoch: options.epoch,
-        language: options.language ?? "zh-CN",
-      });
-      const ring = await connection.request<RingOkMessage>("asr.ring", {
-        has_fd: false,
-        capacity: this.#ringCapacity,
-        ring_bytes: 0,
-        source_id: this.#sourceId,
-        generation: this.#generation,
-        sample_rate: this.#input.sample_rate,
-        channels: this.#input.channels,
-      });
-      if (ring.ring_pid === 0 || ring.ring_fd === 0) {
-        throw new Error("asr.ring_ok did not carry a service-owned memfd");
-      }
-      const frames = AttachedFrameRing.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
-      const session = new AsrServiceSession(connection, frames, options, this.id, {
+      const session = new AsrServiceSession(transport.connection, transport.frames, options, this.id, {
         socketPath: this.#socketPath,
         ringCapacity: this.#ringCapacity,
         sourceId: this.#sourceId,
         generation: this.#generation,
         input: this.#input,
-        language: options.language ?? "zh-CN",
+        language,
         restart: this.#restart,
         trace: this.#trace,
       });
       options.signal.addEventListener("abort", () => void session.cancel("aborted"), { once: true });
       return session;
     } catch (error) {
-      connection.close();
+      transport.connection.close();
+      transport.frames.close();
       throw error;
     }
   }
@@ -168,7 +209,6 @@ class AsrServiceSession implements ASRSession {
   #preRoll: AudioFrame[] = [];
   #utteranceFrames: AudioFrame[] = [];
   #claimedUtterance: string | null = null;
-  #finalizing = false;
   #providerId: string;
 
   constructor(
@@ -225,7 +265,6 @@ class AsrServiceSession implements ASRSession {
     if (this.#dead || this.#closing) return;
     this.#claimedUtterance = utteranceId;
     this.#utteranceFrames = [];
-    this.#finalizing = false;
     void this.#connection.request("asr.claim", { utterance_id: utteranceId }).catch(() => undefined);
   }
 
@@ -245,11 +284,11 @@ class AsrServiceSession implements ASRSession {
   async finalize(utteranceId: string): Promise<void> {
     if (this.#dead || this.#closing) return;
     if (this.#recoveryPromise) await this.#recoveryPromise;
-    this.#finalizing = true;
+    const connection = this.#connection;
     try {
-      await this.#connection.request("asr.finalize", { utterance_id: utteranceId, timeout_ms: 3000 }, 5000);
+      await connection.request("asr.finalize", { utterance_id: utteranceId, timeout_ms: 3000 }, 5000);
     } catch (error) {
-      if (!this.#recoveryPromise) throw error;
+      if (this.#connection === connection && !this.#recovering) throw error;
       await this.#recoveryPromise;
       await this.#connection.request("asr.finalize", { utterance_id: utteranceId, timeout_ms: 3000 }, 5000);
     }
@@ -260,7 +299,6 @@ class AsrServiceSession implements ASRSession {
     if (this.#claimedUtterance === utteranceId) {
       this.#claimedUtterance = null;
       this.#utteranceFrames = [];
-      this.#finalizing = false;
     }
     void this.#connection.request("asr.release", { utterance_id: utteranceId }).catch(() => undefined);
   }
@@ -273,7 +311,6 @@ class AsrServiceSession implements ASRSession {
     this.#preRoll = [];
     this.#utteranceFrames = [];
     this.#claimedUtterance = null;
-    this.#finalizing = false;
   }
 
   async #sendPrime(frames: AudioFrame[]): Promise<void> {
@@ -334,67 +371,64 @@ class AsrServiceSession implements ASRSession {
         return;
       }
 
-      const connection = await AsrControlConnection.connect(this.#recovery.socketPath, {
-        timeoutMs: 2000,
-        trace: this.#recovery.trace,
-      });
-      await connection.request("asr.open", {
-        session_id: this.session_id,
+      const transport = await openAsrTransport(this.#recovery.socketPath, {
+        sessionId: this.session_id,
         epoch: this.epoch,
         language: this.#recovery.language,
-      });
-      const ring = await connection.request<RingOkMessage>("asr.ring", {
-        has_fd: false,
-        capacity: this.#recovery.ringCapacity,
-        ring_bytes: 0,
-        source_id: this.#recovery.sourceId,
+        ringCapacity: this.#recovery.ringCapacity,
+        sourceId: this.#recovery.sourceId,
         generation: this.#recovery.generation,
-        sample_rate: this.#recovery.input.sample_rate,
-        channels: this.#recovery.input.channels,
+        input: this.#recovery.input,
+        trace: this.#recovery.trace,
+        timeoutMs: 2000,
       });
-      if (ring.ring_pid === 0 || ring.ring_fd === 0) {
-        throw new Error("asr.ring_ok did not carry a service-owned memfd");
-      }
-      const frames = AttachedFrameRing.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
       const previousFrames = this.#frames;
-      this.#connection = connection;
-      this.#frames = frames;
+      this.#connection = transport.connection;
+      this.#frames = transport.frames;
       previousFrames.close();
-      this.#bind(connection);
+      this.#bind(transport.connection);
+      await this.#restoreUtterance();
 
-      if (this.#preRoll.length > 0) await this.#sendPrime(this.#preRoll);
-      if (this.#claimedUtterance) {
-        await connection.request("asr.claim", { utterance_id: this.#claimedUtterance });
-        for (const frame of this.#utteranceFrames) {
-          const result = this.#frames.write(frame);
-          if (!result.written) break;
-          await connection.request("asr.push", this.#pushFields(frame, result.status === "backpressure"));
-        }
-      }
       if (this.#closing || this.#dead) {
-        connection.close();
-        frames.close();
+        transport.connection.close();
+        transport.frames.close();
         this.#recovering = false;
         return;
       }
       this.#recovering = false;
       this.#reconnectCount++;
     } catch (error) {
-      this.#recovering = false;
-      if (this.#closing) return;
-      this.#dead = true;
-      const diisError: DiisError = {
-        code: "UNAVAILABLE",
-        message: `ASR service lost and reconnect failed: ${(error as Error).message}`,
-        retryable: false,
-        provider_id: this.#providerId,
-      };
-      this.#queue.push({ type: "error", error: diisError, epoch: this.epoch });
-      this.#queue.close();
-      this.#closeFrames();
-      this.#connection.close();
+      this.#failRecovery(error);
       throw error;
     }
+  }
+
+  async #restoreUtterance(): Promise<void> {
+    if (this.#preRoll.length > 0) await this.#sendPrime(this.#preRoll);
+    if (!this.#claimedUtterance) return;
+    await this.#connection.request("asr.claim", { utterance_id: this.#claimedUtterance });
+    for (const frame of this.#utteranceFrames) {
+      const result = this.#frames.write(frame);
+      if (!result.written) break;
+      await this.#connection.request("asr.push", this.#pushFields(frame, result.status === "backpressure"));
+    }
+  }
+
+  #failRecovery(error: unknown): void {
+    this.#recovering = false;
+    if (this.#closing) return;
+    this.#dead = true;
+    const detail = error instanceof Error ? error.message : String(error);
+    const diisError: DiisError = {
+      code: "UNAVAILABLE",
+      message: `ASR service lost and reconnect failed: ${detail}`,
+      retryable: false,
+      provider_id: this.#providerId,
+    };
+    this.#queue.push({ type: "error", error: diisError, epoch: this.epoch });
+    this.#queue.close();
+    this.#closeFrames();
+    this.#connection.close();
   }
 
   events(): AsyncIterable<AsrEvent> {
@@ -408,7 +442,6 @@ class AsrServiceSession implements ASRSession {
     this.#preRoll = [];
     this.#utteranceFrames = [];
     this.#claimedUtterance = null;
-    this.#finalizing = false;
     this.#queue.abort();
     this.#closeFrames();
     this.#connection.close();
@@ -433,7 +466,6 @@ class AsrServiceSession implements ASRSession {
         this.#preRoll = [];
         this.#utteranceFrames = [];
         this.#claimedUtterance = null;
-        this.#finalizing = false;
         this.#queue.close();
         this.#closeFrames();
         this.#connection.close();
@@ -473,9 +505,8 @@ class AsrServiceSession implements ASRSession {
         range,
         epoch,
       });
-      if (message.type === "asr.final") {
+      if (message.type === "asr.final" && String(message.utterance_id) === this.#claimedUtterance) {
         this.#claimedUtterance = null;
-        this.#finalizing = false;
         this.#utteranceFrames = [];
       }
     } else if (message.type === "asr.error") {
@@ -486,9 +517,11 @@ class AsrServiceSession implements ASRSession {
         provider_id: this.#providerId,
       };
       this.#queue.push({ type: "error", error, epoch });
-      this.#claimedUtterance = null;
-      this.#finalizing = false;
-      this.#utteranceFrames = [];
+      const errorUtterance = typeof message.utterance_id === "string" ? message.utterance_id : null;
+      if (errorUtterance === null || errorUtterance === this.#claimedUtterance) {
+        this.#claimedUtterance = null;
+        this.#utteranceFrames = [];
+      }
     }
   }
 }
