@@ -140,6 +140,48 @@ class EventMetricTests(unittest.TestCase):
         self.assertAlmostEqual(asr_metrics.first_char_retention(refs, finals_bad), 0.5)
 
 
+class PrimeNoRegressionTests(unittest.TestCase):
+    """TEST-ASR-004 revised criterion (DEC-P4-015, approved 2026-12-25).
+
+    The pass line is "prime does not degrade vs the no-prime baseline over the
+    same clips" (identical final text, identical partial counts, delta >= 0),
+    not the model's first-character accuracy against the reference.
+    """
+
+    def test_identical_runs_pass_even_when_model_accuracy_is_low(self):
+        refs = {"u1": "占星", "u2": "台湾"}
+        primed = {"u1": "战星", "u2": "他湾"}
+        baseline = {"u1": "战星", "u2": "他湾"}
+        r = asr_metrics.first_char_no_regression(refs, primed, baseline)
+        self.assertTrue(r["pass"])
+        self.assertEqual(r["final_text_identical"], 2)
+        self.assertAlmostEqual(r["delta"], 0.0)
+        self.assertAlmostEqual(r["model_first_char_accuracy_with_prime"], 0.0)
+
+    def test_prime_dropping_the_first_frame_fails(self):
+        refs = {"u1": "打开灯", "u2": "你好"}
+        primed = {"u1": "开灯", "u2": "你好"}   # first char lost under prime
+        baseline = {"u1": "打开灯", "u2": "你好"}
+        r = asr_metrics.first_char_no_regression(refs, primed, baseline)
+        self.assertFalse(r["pass"])
+        self.assertEqual(r["final_text_identical"], 1)
+        self.assertLess(r["delta"], 0)
+
+    def test_partial_count_mismatch_fails(self):
+        refs = {"u1": "打开灯"}
+        primed = {"u1": "打开灯"}
+        baseline = {"u1": "打开灯"}
+        r = asr_metrics.first_char_no_regression(
+            refs, primed, baseline, {"u1": 4}, {"u1": 3})
+        self.assertFalse(r["pass"])
+        self.assertEqual(r["partial_count_identical"], 0)
+
+    def test_missing_partials_skip_that_clause(self):
+        r = asr_metrics.first_char_no_regression({"u1": "好"}, {"u1": "好"}, {"u1": "好"})
+        self.assertIsNone(r["partial_count_identical"])
+        self.assertTrue(r["pass"])
+
+
 class FrozenNormalizationEdgeTests(unittest.TestCase):
     """Documents how the frozen normaliser treats messy numeric / Latin text.
 

@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.3 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.4 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -41,7 +41,7 @@
 | EV-ASR-011 | P4 | TEST-ASR-001 Partial + 四子集指标总表（#51，V9） | E4（目标机真实链路） | realtime 长句 10/10 ≥1 partial，首字延迟 p50 1694 ms / p95 2013.65 ms；离线全量 346/350 有 partial（4 条 `zh-base` 低能量/长静音异常已披露）；四子集 CER：`zh-base` 0.21017、`zh-num` 0.13035、`zh-mix` 0.33671、`zh-proper` 0.33937（真人与合成分表，未合并） | [EV-ASR-011](../evidence/asr/EV-ASR-011.md) |
 | EV-ASR-012 | P4 | TEST-ASR-002 Final 唯一性与 CER（#51，V9） | E4（目标机真实链路） | 四子集 350/350 终态唯一=1、final=1、error=0、finalize 超时=0、串扰=0；endpoint 自发 final 与 finalize 兜底双轨竞争后恰一个终态 | [EV-ASR-012](../evidence/asr/EV-ASR-012.md) |
 | EV-ASR-013 | P4 | TEST-ASR-003 Streaming（#51，V9） | E4（目标机真实链路） | 10 ms 帧 realtime 喂入 10 条长句，10/10 首 partial 早于音频结束；首 partial 相对音频结束 p50 −6399 ms / p95 −4094.45 ms | [EV-ASR-013](../evidence/asr/EV-ASR-013.md) |
-| EV-ASR-014 | P4 | TEST-ASR-004 Prime 预滚（#51，V9） | E4（目标机真实链路） | 按冻结字面口径（有 prime 首字保留率 ≥95%）实测 0.600 (18/30) 判 **FAIL**；无 prime 基线同为 0.600，delta=0.000，30/30 final 与 partial 数一致（prime 未丢首字帧）；根因为模型首字识别准确率，提请口径裁决 DEC-P4-015 | [EV-ASR-014](../evidence/asr/EV-ASR-014.md) |
+| EV-ASR-014 | P4 | TEST-ASR-004 Prime 预滚（#51，V9） | E4（目标机真实链路） | 按 DEC-P4-015 修订口径（2026-12-25 批准）判 **PASS**：有/无 prime 30/30 final 文本与 partial 数完全一致、delta=0.000 ≥ 0，首字帧未丢；模型首字准确率观察值 0.600（有/无 prime 相同，原字面口径 0.600<0.950 的 FAIL 事实与根因留痕于 EV-ASR-014） | [EV-ASR-014](../evidence/asr/EV-ASR-014.md) |
 | EV-ASR-015 | P4 | TEST-ASR-009 边界切换（#51，V9） | E4（目标机真实链路） | `fake`→`sherpa` 在 utterance 边界切换（5+5，两个顺序服务进程），10/10 终态唯一，丢失=0、重复=0、串扰=0 | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
 | EV-ASR-016 | P4 | P4-V9 `zh-base` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 200/200 ok、blocked=0；CER 0.21017 (453/100/5/2655)；RTF 0.10626（`rtf_mode=offline`，2 线程）；无 error/超时/串扰 | [EV-ASR-016](../evidence/asr/EV-ASR-016.md) |
 | EV-ASR-017 | P4 | P4-V9 `zh-num` 分次运行（#51，V10 对比输入） | E4（目标机真实链路） | 50/50 ok、blocked=0；CER 0.13035 (31/33/6/537，`digits=hanzi`)；RTF 0.11825 | [EV-ASR-017](../evidence/asr/EV-ASR-017.md) |

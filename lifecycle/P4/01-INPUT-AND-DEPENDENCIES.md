@@ -44,7 +44,7 @@
 | 第二对比候选 | **Paraformer-zh int8**（sherpa-onnx 同栈、中文强）；非流式，故仅比 CER，流式指标如实标 N/A |
 | 数据面与重采样 | 采用 [ADR-019](../../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)：独立 ASR 服务进程 + 复用 P3 控制面/数据面；下混与 48k→16k 重采样归属服务入口 |
 | `final` 产出 | endpoint 规则产出 `final`（正常路径）+ 会话层 `finalize()` 3 s 超时兜底（异常路径），保证每 utterance 恰好一个 `final` 或一个 `error` |
-| 度量口径 | 归一化/CER/首字保留率口径冻结于 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md) |
+| 度量口径 | 归一化/CER/首字不劣化口径冻结于 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md) |
 | P5 排期 | P5 待 P4 完成后另开会话，不在本阶段并行 |
 
 ## 依赖

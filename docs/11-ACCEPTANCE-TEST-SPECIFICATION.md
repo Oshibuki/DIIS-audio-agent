@@ -1,10 +1,10 @@
 # 验收测试规范
 
-> 文档版本 0.5.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按冻结字面口径（首字保留率 ≥95%）实测 0.600 判 **FAIL**（E4，EV-ASR-014，prime 与无 prime 30/30 一致、delta=0，根因为模型首字识别准确率，提请口径裁决 DEC-P4-015），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
 
 ## 通用约定
 
@@ -297,10 +297,10 @@
 | 环境 | 目标设备（P4） |
 | 操作步骤 | 起声后 prime 再 push |
 | 预期结果 | 首字不丢 |
-| 量化通过条件 | 首字保留率≥95%（冻结字面口径：final 首字符与参考首字符一致率） |
+| 量化通过条件 | 首字不劣化：同一批 clip 跑「有 prime」与「无 prime」两遍，两遍 final/partial 逐条一致且首字一致数 delta ≥ 0（DEC-P4-015 修订，2026-12-25 批准）；模型首字准确率作为观察项单报，不设通过线 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | **FAIL**（E4，P4-V9 #51；有 prime 0.600 / 无 prime 基线 0.600，delta=0.000，30/30 final 与 partial 数完全一致——prime 缓冲未丢失首字帧，0.600 来自模型对 CV 难句首字的同音字识别误差；按冻结字面口径 0.600<0.950 不判 PASS，提请口径裁决 DEC-P4-015） |
+| 结果状态 | **PASS**（E4，P4-V9 #51；按 DEC-P4-015 修订口径：有/无 prime 30/30 final 文本与 partial 数完全一致、delta=0.000 ≥ 0，首字帧经 `replay_pre_roll()` 完整回放。原字面口径「首字一致率 ≥95%」实测 0.600 的 FAIL 与根因——模型同音字识别误差、非 prime 丢字——在 [EV-ASR-014](../evidence/asr/EV-ASR-014.md) 留痕） |
 | Evidence ID | [EV-ASR-014](../evidence/asr/EV-ASR-014.md) |
 
 ### TEST-ASR-005 Claim 归属

@@ -7,7 +7,7 @@ Reports honest metrics only; never turns E3 into E4 or hides a bad subset.
 Produces raw artifacts under evidence/asr/raw/:
   EV-ASR-011-*  TEST-ASR-001 partial coverage + first-char latency (realtime long clips)
   EV-ASR-013-*  TEST-ASR-003 first partial before audio end (realtime long clips)
-  EV-ASR-014-*  TEST-ASR-004 prime / no-prime first-char retention comparison
+  EV-ASR-014-*  TEST-ASR-004 prime / no-prime first-char no-regression + accuracy observation
   EV-ASR-015-*  TEST-ASR-009 fake->sherpa switch at utterance boundary
 TEST-ASR-002 (final uniqueness + CER) comes from the four-subset runs
 EV-ASR-016..019 aggregated by asr_e4_report.py into EV-ASR-011-summary.json.
@@ -104,12 +104,48 @@ def long_report(clips: list, items: int):
     return report
 
 
+def prime_report(prime_items: list, c_primed: list, c_noprime: list):
+    """TEST-ASR-004 under the DEC-P4-015 revised criterion (approved 2026-12-25).
+
+    Pass line: prime does not degrade vs the no-prime baseline over the same
+    clips (identical final text, identical partial counts, delta >= 0). The
+    vs-reference agreement is reported separately as model first-char accuracy
+    with no pass threshold.
+    """
+    refs = {it["id"]: it["ref_text"] for it in prime_items}
+    f_primed = {c["id"]: c.get("final_text", "") for c in c_primed}
+    f_noprime = {c["id"]: c.get("final_text", "") for c in c_noprime}
+    p_primed = {c["id"]: c.get("partial_events", 0) for c in c_primed}
+    p_noprime = {c["id"]: c.get("partial_events", 0) for c in c_noprime}
+    no_regression = asr_metrics.first_char_no_regression(
+        refs, f_primed, f_noprime, p_primed, p_noprime, "keep")
+    report = {
+        "test": "TEST-ASR-004", "items": len(prime_items), "preroll_ms": 300,
+        "criterion": "no_regression_vs_no_prime_baseline (DEC-P4-015)",
+        "pass": no_regression["pass"],
+        "final_text_identical": no_regression["final_text_identical"],
+        "partial_count_identical": no_regression["partial_count_identical"],
+        "with_prime_first_char_retention": no_regression["model_first_char_accuracy_with_prime"],
+        "no_prime_first_char_retention": no_regression["model_first_char_accuracy_no_prime"],
+        "first_char_delta": no_regression["delta"],
+        "with_prime_avg_partials": sum(p_primed.values()) / len(p_primed),
+        "no_prime_avg_partials": sum(p_noprime.values()) / len(p_noprime),
+        "normalizer_sha256": asr_normalize.script_sha256(),
+    }
+    (RAW / "EV-ASR-014-prime.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("TEST-ASR-004", json.dumps(report, ensure_ascii=False))
+    return report
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=("long", "prime", "switch", "all"), default="all")
     ap.add_argument("--recompute-long", action="store_true",
                     help="recompute EV-ASR-011-long.json from the committed "
                          "EV-ASR-011.stdout.txt without re-running the audio")
+    ap.add_argument("--recompute-prime", action="store_true",
+                    help="recompute EV-ASR-014-prime.json from the committed "
+                         "EV-ASR-014-primed/noprime stdout without re-running the audio")
     args = ap.parse_args(argv)
     RAW.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="diis-e4-tests-"))
@@ -117,6 +153,12 @@ def main(argv):
         if args.recompute_long:
             clips = clips_from(RAW / "EV-ASR-011.stdout.txt")
             long_report(clips, len(clips))
+            return 0
+        if args.recompute_prime:
+            prime_items = subset_items("zh-base")[:30]
+            c_primed = clips_from(RAW / "EV-ASR-014-primed.stdout.txt")
+            c_noprime = clips_from(RAW / "EV-ASR-014-noprime.stdout.txt")
+            prime_report(prime_items, c_primed, c_noprime)
             return 0
         if args.phase in ("long", "all"):
             # TEST-ASR-001 / 003: realtime long clips with enough acoustic energy.
@@ -133,17 +175,7 @@ def main(argv):
             write_manifest("zh-base", prime_items, mf)
             c_primed = run_e4("EV-ASR-014-primed", mf, "keep", "offline", ["--preroll-ms", "300"])
             c_noprime = run_e4("EV-ASR-014-noprime", mf, "keep", "offline", ["--preroll-ms", "0"])
-            refs = {it["id"]: it["ref_text"] for it in prime_items}
-            f_primed = {c["id"]: c.get("final_text", "") for c in c_primed}
-            f_noprime = {c["id"]: c.get("final_text", "") for c in c_noprime}
-            report = {
-                "test": "TEST-ASR-004", "items": len(prime_items), "preroll_ms": 300,
-                "with_prime_first_char_retention": asr_metrics.first_char_retention(refs, f_primed, "keep"),
-                "no_prime_first_char_retention": asr_metrics.first_char_retention(refs, f_noprime, "keep"),
-                "normalizer_sha256": asr_normalize.script_sha256(),
-            }
-            (RAW / "EV-ASR-014-prime.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print("TEST-ASR-004", json.dumps(report, ensure_ascii=False))
+            prime_report(prime_items, c_primed, c_noprime)
         if args.phase in ("switch", "all"):
             # TEST-ASR-009: switch fake -> sherpa at utterance boundary (two service runs).
             all_items = subset_items("zh-num")[:10]

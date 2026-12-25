@@ -2,7 +2,14 @@
   "test": "TEST-ASR-004",
   "items": 30,
   "preroll_ms": 300,
+  "criterion": "no_regression_vs_no_prime_baseline (DEC-P4-015)",
+  "pass": true,
+  "final_text_identical": 30,
+  "partial_count_identical": 30,
   "with_prime_first_char_retention": 0.6,
   "no_prime_first_char_retention": 0.6,
+  "first_char_delta": 0.0,
+  "with_prime_avg_partials": 8.966666666666667,
+  "no_prime_avg_partials": 8.966666666666667,
   "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1"
 }

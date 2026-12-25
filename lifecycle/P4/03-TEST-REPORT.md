@@ -1,6 +1,6 @@
 # P4 ASR Provider — Test Report
 
-> 文档版本 0.4.3 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 
@@ -37,7 +37,7 @@ npm run check                       # typecheck + unit + python + docs/schema
 
 V10 第二候选同集对比（[EV-ASR-020](../../evidence/asr/EV-ASR-020.md)，E4，非 TEST ID）：独立离线运行器 `diis-asr-offline` 用同一批四子集清单/参考/归一化/计分跑 Paraformer-zh int8（非流式，权重 Apache-2.0，DEC-P4-016），CER 为 `zh-base` 0.10056、`zh-num` 0.04655、`zh-mix` 0.21298、`zh-proper` 0.04567（350/350 解码成功，delta vs 主候选 −0.0838 ～ −0.2937）；流式指标一律 `N/A (non-streaming)` 不可横比。OQ-12 ASR 侧结论：流式主链路维持主候选，Paraformer 记为离线/整段可选候选（DEC-P4-017 记录两处计分口径交互诊断）。
 
-`TEST-ASR-004` 按冻结字面口径实测 0.600<0.950 判 FAIL 并提请口径裁决（DEC-P4-015），P4 门禁保持打开；本报告不把自测、V10 非 TEST 对比或沙箱 E3 结果冒充正式 E4 TEST PASS。
+`TEST-ASR-004` 按 DEC-P4-015 修订口径（2026-12-25 项目负责人批准）判 **PASS**：有/无 prime 30/30 final 与 partial 一致、delta=0；原字面口径 0.600<0.950 的 FAIL 事实与根因保留留痕（`EV-ASR-014`）。本报告不把自测、V10 非 TEST 对比或沙箱 E3 结果冒充正式 E4 TEST PASS。
 
 ## 结果
 
@@ -46,11 +46,11 @@ V10 第二候选同集对比（[EV-ASR-020](../../evidence/asr/EV-ASR-020.md)，
 | TEST-ASR-001 | PASS | EV-ASR-011 | E4，P4-V9 #51；realtime 长句 10/10 ≥1 partial，首字延迟 p50 1694 ms / p95 2013.65 ms；离线全量 346/350，4 条低能量/长静音异常已披露 |
 | TEST-ASR-002 | PASS | EV-ASR-012 | E4，P4-V9 #51；350/350 终态唯一=1、final=1、error=0、超时 0；四子集 CER 见 EV-ASR-011 总表 |
 | TEST-ASR-003 | PASS | EV-ASR-013 | E4，P4-V9 #51；realtime 10 ms 帧喂入长句 10/10 首 partial 早于音频结束 |
-| TEST-ASR-004 | FAIL | EV-ASR-014 | E4，P4-V9 #51；冻结字面口径首字保留率 0.600<0.950；prime 与无 prime 30/30 一致、delta=0，prime 无首字丢失，0.600 为模型首字识别准确率；提请口径裁决 DEC-P4-015 |
+| TEST-ASR-004 | PASS | EV-ASR-014 | E4，P4-V9 #51；按 DEC-P4-015 修订口径（首字不劣化）判 PASS：有/无 prime 30/30 final 与 partial 一致、delta=0；模型首字准确率观察值 0.600（原字面口径 0.600<0.950 的 FAIL 留痕） |
 | TEST-ASR-005 | PASS | EV-ASR-005 | E3，沙箱；Mock + 真实服务同一套断言 |
 | TEST-ASR-006 | PASS | EV-ASR-006 | E3，沙箱；finalize 3 s±0.5 s TIMEOUT，无迟到 final |
 | TEST-ASR-007 | PASS | EV-ASR-007 | E3，沙箱；release 后零事件 |
 | TEST-ASR-008 | PASS | EV-ASR-008 | E3，沙箱；reset 后无残留 |
 | TEST-ASR-009 | PASS | EV-ASR-015 | E4，P4-V9 #51；fake→sherpa utterance 边界切换，10/10 终态唯一，丢失=0、重复=0 |
 
-> 引擎崩溃重连（`EV-ASR-006-RECOVERY`）与 V7 真引擎双轨自测（`EV-ASR-010`）、V10 第二候选同集对比（`EV-ASR-020`）均是行为断言/切片自测/选型数据补充，`docs/11` 无对应 Test ID，不计入上表 PASS。V9 正式证据编号按 `docs/19` / DEC-P4-012 使用 `EV-ASR-011..015`（汇总）与 `EV-ASR-016..019`（四子集运行）；`TEST-ASR-004` 的 FAIL 与口径裁决见 [EV-ASR-014](../../evidence/asr/EV-ASR-014.md) 与 DEC-P4-015。`EV-ASR-020` 只比 CER（非流式无流式指标），不改变上表任何判定。
+> 引擎崩溃重连（`EV-ASR-006-RECOVERY`）与 V7 真引擎双轨自测（`EV-ASR-010`）、V10 第二候选同集对比（`EV-ASR-020`）均是行为断言/切片自测/选型数据补充，`docs/11` 无对应 Test ID，不计入上表 PASS。V9 正式证据编号按 `docs/19` / DEC-P4-012 使用 `EV-ASR-011..015`（汇总）与 `EV-ASR-016..019`（四子集运行）；`TEST-ASR-004` 的口径裁决与判定见 [EV-ASR-014](../../evidence/asr/EV-ASR-014.md) 与 DEC-P4-015。`EV-ASR-020` 只比 CER（非流式无流式指标），不改变上表任何判定。

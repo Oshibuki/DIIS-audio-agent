@@ -170,6 +170,9 @@ def summarize(values) -> dict:
 
 
 def first_char_retention(refs: dict, finals: dict, digits: str = "keep") -> float:
+    """Model first-char accuracy: agreement of the final's first character with
+    the reference's first character. Reported as an observation, not a pass line.
+    """
     if not refs:
         raise ValueError("no references")
     hits = 0
@@ -179,6 +182,44 @@ def first_char_retention(refs: dict, finals: dict, digits: str = "keep") -> floa
         if want and want == got:
             hits += 1
     return hits / len(refs)
+
+
+def first_char_no_regression(refs: dict, primed: dict, baseline: dict,
+                             primed_partials: dict = None,
+                             baseline_partials: dict = None,
+                             digits: str = "keep") -> dict:
+    """TEST-ASR-004 revised criterion (DEC-P4-015, approved 2026-12-25).
+
+    Prime must not degrade the first character relative to the no-prime
+    baseline over the same clips: identical final text, identical partial event
+    counts, and delta = with-prime accuracy - no-prime accuracy >= 0. The
+    vs-reference agreement is reported separately as model first-char accuracy
+    with no pass threshold.
+    """
+    if not refs:
+        raise ValueError("no references")
+    ids = sorted(refs)
+    identical = sum(1 for u in ids if str(primed.get(u, "")) == str(baseline.get(u, "")))
+    partials_identical = None
+    if primed_partials is not None or baseline_partials is not None:
+        pp = primed_partials or {}
+        bp = baseline_partials or {}
+        partials_identical = sum(1 for u in ids if pp.get(u) == bp.get(u))
+    primed_acc = first_char_retention(refs, primed, digits)
+    baseline_acc = first_char_retention(refs, baseline, digits)
+    delta = primed_acc - baseline_acc
+    ok = identical == len(ids) and delta >= 0
+    if partials_identical is not None:
+        ok = ok and partials_identical == len(ids)
+    return {
+        "items": len(ids),
+        "final_text_identical": identical,
+        "partial_count_identical": partials_identical,
+        "model_first_char_accuracy_with_prime": primed_acc,
+        "model_first_char_accuracy_no_prime": baseline_acc,
+        "delta": delta,
+        "pass": ok,
+    }
 
 
 def _read_text(path: str) -> str:

@@ -18,7 +18,7 @@ P4-V9（[#51](https://github.com/Oshibuki/DIIS-audio-agent/issues/51)）目标�
 | 首字延迟 p50 / p95 (ms, offline) | 48.0 / 69.0 |
 | 首 partial 早于音频结束 | 196/200 |
 | 终态唯一=1 / final / error / 超时 | 200/200 / 200 / 0 / 0 |
-| 串扰 / 首字保留率 | 0 / 0.695 |
+| 串扰 / 模型首字准确率（观察项） | 0 / 0.695 |
 | RTF (offline, 2 线程) | 0.10626 (113.76 s / 1070.603 s) |
 
 最差 3 条（如实保留，不隐去）：zh-base-007=1.0, zh-base-012=1.0, zh-base-018=1.0。

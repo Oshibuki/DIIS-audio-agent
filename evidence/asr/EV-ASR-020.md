@@ -1,6 +1,6 @@
 # EV-ASR-020 P4-V10 第二候选同集对比：Paraformer-zh int8 非流式与 OQ-12 选型数据
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.1.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [候选与许可证](#候选与许可证) · [口径与命令](#口径与命令) · [CER 对比表](#cer-对比表) · [流式指标不可比项](#流式指标不可比项) · [计分口径交互诊断](#计分口径交互诊断) · [诚实性与边界](#诚实性与边界) · [OQ-12 结论](#oq-12-结论)
 
@@ -8,7 +8,7 @@
 
 P4-V10（[#52](https://github.com/Oshibuki/DIIS-audio-agent/issues/52)）目标机证据，等级 **E4**（本机即目标设备 Ryzen 7 7840HS，本地持久盘权重）。用同一批四子集清单（[corpus/](corpus/README.md)）、同一参考文本、同一归一化脚本 `asr_normalize.py`（SHA-256 `4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1`）与同一 `asr_metrics.py` 计分，对第二候选 **Paraformer-zh int8（非流式）** 与主候选 **sherpa-onnx 流式 Zipformer `bilingual-zh-en-int8`**（[EV-ASR-011](EV-ASR-011.md)，`EV-ASR-011-summary.json`）做同集 CER 对照，为 [OQ-12](../../docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md) 提供可裁决的数据。
 
-本文不是 `docs/11` 的 TEST ID 证据（V10 无对应 TEST），不改变 `TEST-ASR-001/002/003/004/009` 的既有判定。`TEST-ASR-004` 仍按冻结字面口径 FAIL（[EV-ASR-014](EV-ASR-014.md)、DEC-P4-015），P4 门禁保持打开。
+本文不是 `docs/11` 的 TEST ID 证据（V10 无对应 TEST），不改变 `TEST-ASR-001/002/003/004/009` 的既有判定。`TEST-ASR-004` 已按 DEC-P4-015 修订口径（2026-12-25 项目负责人批准）判 PASS（[EV-ASR-014](EV-ASR-014.md)）；本文更不改变该判定。
 
 ## 候选与许可证
 
