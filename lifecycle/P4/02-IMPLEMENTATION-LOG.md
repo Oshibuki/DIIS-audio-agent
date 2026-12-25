@@ -1,6 +1,6 @@
 # P4 ASR Provider — Implementation Log
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -16,11 +16,11 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | 0f837cc, ab839a5, 4e09fb3, d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08 |
+| 相关 Commit | 0f837cc, ab839a5, 4e09fb3, d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, V5（#49，本切片） |
 
 ## 记录
 
-P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐）待做。泳道 B 的 V6 已完成（EV-ASR-002，E4）；V7–V10 待目标机。泳道 C 的 V11 未开始。
+P4 进行中：泳道 A 的 V0–V5 已完成；V5 已完成文档对齐（控制面消息表/字段/状态迁移/capabilities、归一化与指标脚本映射、决策记录）。泳道 B 的 V6 已完成（EV-ASR-002，E4）；V7–V10 待目标机。泳道 C 的 V11 未开始，负责 E4 回填与引擎语义最终对齐。
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
@@ -31,3 +31,4 @@ P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐�
 | 2026-12-25 | V2 会话生命周期 | `src/asr/`、`native/services/asr/session.cpp`、`tests/contract/` | prime/claim/release/reset/close、epoch/generation、背压 | `TEST-ASR-005/007/008` E3 PASS | d383b16..0d9b7cf |
 | 2026-12-25 | V3 异常路径 | `src/asr/`、`native/services/asr/`、`tests/contract/` | finalize 超时与引擎崩溃单次重连 | `TEST-ASR-006` E3 PASS；崩溃恢复行为断言补充 | e415057, 2e21cff |
 | 2026-12-25 | 文档同步 | `docs/00`、`traceability/`、`docs/13`、`docs/18`、`evidence/asr/` | 索引、追踪矩阵、证据计数与验收措辞对齐 | `validate.py` TOTAL_FAIL 0 | 0709c08 |
+| 2026-12-25 | V5 文档与实现对齐 | `docs/18`、`docs/05`、`docs/19`、`lifecycle/P4/` | 控制面消息表/字段/状态迁移/capabilities 逐字对齐；归一化与指标脚本映射；决策记录补构建开关与重采样归属；引擎语义留 V11 | 文档与 V1–V4 沙箱实现一致，`validate.py` TOTAL_FAIL 0 | 本切片（#49） |

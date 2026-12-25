@@ -1,12 +1,12 @@
 # 中文 ASR 测试规范
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
+**目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [脚本实现映射](#脚本实现映射) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
 
 ## 范围
 
-本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。
+本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。P4-V5（#49）已把本文的归一化与指标定义逐项对齐到 `scripts/acceptance/` 的脚本实现（见「脚本实现映射」）；引擎语义（sherpa endpoint 真机断句行为）与 E4 数字留 P4-V11（#53）最终对齐。
 
 ## 测试集构成
 
@@ -57,7 +57,7 @@
 2. 英文统一小写。
 3. 汉字数字与阿拉伯数字互转后比较：`zh-num` 子集把参考文本中的阿拉伯数字转为汉字读法（如 `3` → `三`、`12` → `十二`），识别结果同样转汉字后比较；报告须注明该转换规则。
 4. 不删除语气词、不合并同音字、不做拼音近似匹配（同音不同字一律算错）。
-5. 归一化脚本随仓库入库（`scripts/acceptance/asr_normalize.py`），报告附脚本版本哈希。
+5. 归一化脚本随仓库入库（`scripts/acceptance/asr_normalize.py`），数字转写通过 `digits="hanzi"`（CLI `--digits hanzi`）启用；报告附 `normalizer_sha256`。
 
 ## 指标定义
 
@@ -70,6 +70,25 @@
 | RTF | 引擎解码 CPU 时间 / 音频时长；报告均值与 p95 | 资源与选型对比 |
 | final 唯一性 | 每个 utterance 的 `final` 计数必须为 1，`error` 计数为 0 | `TEST-ASR-002` |
 | 串扰 | 事件 `utterance_id` 与当前 claim 不一致的条数，必须为 0 | `TEST-ASR-005` |
+
+## 脚本实现映射
+
+每个口径都有对应脚本，报告中的数字必须能追溯到下列函数：
+
+| 口径 | 脚本与入口 |
+|---|---|
+| 去标点/空白、小写 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="keep")` |
+| 阿拉伯数字→汉字读法 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="hanzi")` / `int_to_hanzi(n)` |
+| CER（含 S/D/I 分解） | `scripts/acceptance/asr_metrics.py` → `units()`、`cer()`；CLI `cer --ref --hyp [--digits hanzi]` |
+| 首字延迟 | `scripts/acceptance/asr_metrics.py` → `first_partial_latency_ms()` |
+| 首 partial 时刻 | `scripts/acceptance/asr_metrics.py` → `first_partial_position_ms()` |
+| 首字保留率 | `scripts/acceptance/asr_metrics.py` → `first_char_retention()` |
+| RTF | `scripts/acceptance/asr_metrics.py` → `rtf(cpu_seconds, audio_seconds)`；均值与 p95 由目标机 harness 汇总 |
+| final 唯一性 | `scripts/acceptance/asr_metrics.py` → `final_uniqueness()` |
+| 串扰 | `scripts/acceptance/asr_metrics.py` → `crosstalk(events, claimed)` |
+| 一次汇总 | `scripts/acceptance/asr_metrics.py report --events --refs [--digits hanzi]`，输出内嵌 `normalizer_sha256` 与 `digits` |
+
+`asr_e4_run.sh` 只调用上述脚本，不内联另一套度量逻辑；`tests/python/test_asr_metrics.py` 覆盖归一化与各指标函数的边界（空参考、空 partial、错误 utterance）。
 
 ## 报告口径
 

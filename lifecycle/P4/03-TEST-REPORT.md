@@ -1,6 +1,6 @@
 # P4 ASR Provider — Test Report
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08 |
+| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, V5（#49） |
 
 ## 自动化测试
 
@@ -29,7 +29,7 @@ npm run demo:asr                    # partial → final 文本演示
 npm run check                       # typecheck + unit + python + docs/schema
 ```
 
-当前结果：native **22/22**、contract **53/53**、`check` TOTAL_FAIL 0、`demo:asr` PASS。
+当前结果：native **22/22**、contract **53/53**、`check` TOTAL_FAIL 0、`demo:asr` PASS。P4-V5 只改文档与决策记录，测试数字不变；`npm run validate:docs` 仍为 TOTAL_FAIL 0。
 
 ## 设备测试
 
