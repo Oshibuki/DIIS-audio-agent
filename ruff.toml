@@ -1,0 +1,8 @@
+# Python static checks for the helper scripts and unit tests.
+# F = pyflakes (unused imports/names, undefined names), E9 = syntax errors.
+# scripts/bootstrap/generate.py is a frozen one-shot skeleton generator (forbidden
+# to rerun, see AGENTS.md); its star-import is intentional and left untouched.
+exclude = ["scripts/bootstrap"]
+
+[lint]
+select = ["F", "E9"]

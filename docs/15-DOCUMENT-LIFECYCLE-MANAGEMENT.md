@@ -1,8 +1,8 @@
 # 文档生命周期管理
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[十五类文档](#十五类文档) · [阶段闭环](#阶段闭环) · [状态词汇](#状态词汇) · [Documentation Gate](#documentation-gate) · [阶段结束必更新](#阶段结束必更新) · [阶段状态同步](#阶段状态同步) · [Evidence 规则](#evidence-规则)
+**目录**：[十五类文档](#十五类文档) · [阶段闭环](#阶段闭环) · [状态词汇](#状态词汇) · [Documentation Gate](#documentation-gate) · [阶段结束必更新](#阶段结束必更新) · [阶段状态同步](#阶段状态同步) · [Evidence 规则](#evidence-规则) · [切片收尾清单](#切片收尾清单)
 
 ## 十五类文档
 
@@ -36,7 +36,7 @@ Phase Plan → Input Review → Implementation → Log → Automated Tests → D
 
 ## Documentation Gate
 
-1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 外部资料未过期（超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成；11 阶段状态同步（见下节，由 `validate.py` 强制校验）。
+1 交付齐全；2 必填字段无缺；3 接口与代码一致；4 Test ID 真实存在；5 测试状态有证据；6 无未记录架构变化；7 外部资料未过期（超过 90 天或模型变更须复查；Gemini 每阶段开始复查）；8 链接有效；9 Roadmap 已更新；10 Handoff 完成；11 阶段状态同步（见下节，由 `validate.py` 强制校验）；12 证据台账与证据记录一致（`validate.py` 的 `evidence-ledger-covers-records` / `evidence-references-exist`）；13 无硬编码用户家目录路径（`validate.py` 的 `no-hardcoded-user-home-paths`，ADR-016）。
 
 ## 阶段结束必更新
 
@@ -54,3 +54,13 @@ README、Roadmap、Document Index、Traceability Matrix、Evidence Ledger、Open
 ## Evidence 规则
 
 E0 假设；E1 官方文档/声明；E2 源码静态证据；E3 自动化测试；E4 目标设备实测。E1/E2 不得代替 E4。记录格式见 [模板](../templates/EVIDENCE-RECORD-TEMPLATE.md)。
+
+## 切片收尾清单
+
+每完成一个 P4/P5 切片（单点交付，不等阶段门禁）按序做，单一入口：
+
+1. 同步 `lifecycle/P*/00-PHASE-PLAN.md`、`02-IMPLEMENTATION-LOG.md`、`03-TEST-REPORT.md`、`04-DEVIATIONS-AND-DECISIONS.md`（`finalize.py` 不改 `lifecycle/` 的状态与测试结果，必须手改）。
+2. 若门禁/阶段状态变动，按「阶段状态同步」更新全部状态镜像文件的规范状态行。
+3. 跑 `scripts/finalize.py`（索引与追踪矩阵）与 `npm run check`（含 `validate.py`：Schema、链接、Test ID、硬编码家目录路径、证据台账/引用）。
+4. 按 `docs/agents/issue-tracker.md` 评论并关闭对应 issue；说明是否已 push。
+5. commit 后按需要 push（push 需用户批准，main 走 PR）。

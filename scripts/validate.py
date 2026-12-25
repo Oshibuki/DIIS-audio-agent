@@ -32,9 +32,9 @@ check('asr-manifest-unknown-subset-rejected',not _asr_v.is_valid(_bad_subset))
 # P4-V8 (#50): validate the four committed corpus manifests against the frozen schema.
 for _subset in ('zh-base','zh-num','zh-mix','zh-proper'):
     _mp=f'evidence/asr/corpus/{_subset}.json'
-    if os.path.exists(_mp):
-        _cm=json.load(open(_mp,encoding='utf-8'))
-        check(f'asr-corpus-{_subset}-schema',_asr_v.is_valid(_cm) and _cm.get('subset')==_subset)
+    _ok=os.path.exists(_mp)
+    _cm=json.load(open(_mp,encoding='utf-8')) if _ok else None
+    check(f'asr-corpus-{_subset}-schema',_ok and _asr_v.is_valid(_cm) and _cm.get('subset')==_subset)
 md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith(('node_modules','.venv','.workbuddy-ai'))]
 no_header_exact=('AGENTS.md','GLOSSARY.md')
 broken=[]
@@ -88,4 +88,39 @@ check('phase-status-sync',all(sl.values()) and len(set(sl.values()))==1,str(sl))
 stale=['阶段 P0–P13 | 未开始','P0 未执行','所有阶段状态：未开始','ADR-006 至 ADR-009 为 Proposed']
 hits=[(f,p) for f in ['README.md','docs/14-CODING-AGENT-HANDOFF.md'] for p in stale if p in open(f).read()]
 check('no-stale-status-phrases',not hits,str(hits))
+
+# ADR-016 / docs/17: no hardcoded user-home absolute path in tracked code, config or
+# machine-readable evidence. Historical P0 read-only snapshots (evidence/p0/) and the
+# self-test transcript keep the literal path they were produced with; the config-path
+# contract test uses synthetic users on purpose.
+_home_re=re.compile(r'/(?:home|Users|persistent/home)/[A-Za-z0-9][A-Za-z0-9._-]*')
+_scan_roots=('scripts','native','src','schemas','examples','tests','evidence')
+_scan_skip=('evidence/p0/','tests/contract/config-paths.test.ts')
+_home_hits=[]
+for _root in _scan_roots:
+    for _f in glob.glob(f'{_root}/**/*',recursive=True):
+        if not os.path.isfile(_f) or any(_f.startswith(s) or _f==s for s in _scan_skip): continue
+        if _f.endswith(('.md','.txt','.jsonl','.wav','.pcm','.so','.a','.o','.onnx')): continue
+        try: _s=open(_f,encoding='utf-8').read()
+        except (UnicodeDecodeError,OSError): continue
+        if _home_re.search(_s): _home_hits.append(_f)
+check('no-hardcoded-user-home-paths',not _home_hits,str(_home_hits[:8]))
+
+# Evidence ledger (docs/13) and evidence records stay in lockstep: every
+# evidence/asr/EV-*.md has a ledger row, and every EV-<domain>-NNN citation in the
+# markdown corpus resolves to a committed record or a ledger-only row (doc/arch facts
+# such as EV-DOC-001 live in the ledger alone).
+_ledger=open('docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md',encoding='utf-8').read()
+_ledger_ids=set(re.findall(r'^\|\s*(EV-[A-Z0-9-]+)\s*\|',_ledger,flags=re.M))
+_ev_files={os.path.basename(_f)[:-3] for _f in glob.glob('evidence/**/EV-*.md',recursive=True)}
+_unledgered=sorted(_ev_files-_ledger_ids)
+check('evidence-ledger-covers-records',not _unledgered,str(_unledgered[:8]))
+_ev_refs=set()
+for _f in md:
+    _ev_refs|=set(re.findall(r'EV-[A-Z]+-\d{3}(?:-[A-Z]+)?(?![0-9A-Za-z])',open(_f).read()))
+# EV-ASR-003/004 were reserved then retired (DEC-P4-012); docs mention them only to
+# record the retirement, so they are allowed as citations without a record file.
+_ev_retired={'EV-ASR-003','EV-ASR-004'}
+_ev_unknown=sorted(_ev_refs-(_ev_files|_ledger_ids|_ev_retired))
+check('evidence-references-exist',not _ev_unknown,str(_ev_unknown))
 print('TOTAL_FAIL',len(fails)); sys.exit(1 if fails else 0)

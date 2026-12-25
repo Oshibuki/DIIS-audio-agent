@@ -1,6 +1,6 @@
 # Coding Agent 交接
 
-> 文档版本 0.3.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.3 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[从哪里开始](#从哪里开始) · [当前状态](#当前状态) · [需要人决定](#需要人决定) · [验证本文档包](#验证本文档包)
 
@@ -15,7 +15,7 @@
 > 当前阶段状态：P0、P1、P2、P3 已通过；P4（ASR Provider）进行中；P5–P13 未开始。
 
 - 已有：文档、接口、Schema、Mock 示例及其冒烟运行记录（[evidence](../evidence/README.md)）；P0 六份只读调查报告；P1 冻结契约与 `docs/17` 兼容性策略（已 commit + push 至 origin/main）；P2 正式契约内核、五类 Mock、配置路径解析器与契约测试套件（见 `lifecycle/P2/`，已 commit + push 至 origin/main）。
-- 没有：任何目标设备实测、任何真实模型服务或真实 API 调用。
+- 没有：真实云 API 调用（Gemini Live 等留 P9/P10）；目标机实测自 P4-V6 起逐步开展，当前证据见 [lifecycle/P4/03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)。
 - 阶段进展：P0、P1、P2、P3 已于 2026-12-25 人工签字通过（P3 已合并至 `main`，TEST-AUD-004 按 ADR-017 Profile V 通过、Profile U physical USB: NOT COVERED）；P4（ASR Provider）进行中，设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)、设计见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、测试口径见 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，沙箱只产 E3、E4 在目标机执行；P5–P13 未开始。状态同步规则见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)。
 
 ## 需要人决定
@@ -28,8 +28,8 @@ Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)�
 
 ## 验证本文档包
 
-`python3 scripts/validate.py`（需 jsonschema）；`npm run check`（lint + typecheck + unit + Python + 文档/Schema 校验）；native 与契约测试见下节。
+`python3 scripts/validate.py`（需 jsonschema）；`npm run check`（lint + Python lint（`ruff`，配置 `ruff.toml`）+ typecheck + unit + Python + 文档/Schema 校验）；native 与契约测试见下节。`validate.py` 另强制校验硬编码用户家目录路径（`no-hardcoded-user-home-paths`）与证据台账/引用完整性（`evidence-ledger-covers-records`、`evidence-references-exist`）。
 
 P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700。当前切片与测试状态以 [lifecycle/P4/03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)、[docs/11](11-ACCEPTANCE-TEST-SPECIFICATION.md)、[docs/18](18-ASR-PROVIDER-DESIGN.md) 为准；E3 ≠ E4。
 
-每个切片完成后：同步 `lifecycle/P*/00-PHASE-PLAN.md`、`02-IMPLEMENTATION-LOG.md`、`03-TEST-REPORT.md`、`04-DEVIATIONS-AND-DECISIONS.md`；评论并关闭对应 issue；跑 `scripts/finalize.py` 与 `npm run validate:docs`；再 push。
+每个切片完成后：按 [docs/15 切片收尾清单](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md#切片收尾清单) 执行（同步 `lifecycle/P*` 00–04 → 跑 `scripts/finalize.py` 与 `npm run check` → 评论并关闭 issue → 再 push）。

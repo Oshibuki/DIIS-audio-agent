@@ -7,8 +7,8 @@
   "sherpa_version": "1.13.8",
   "ort_version": "1.28.2",
   "engine_stderr_lines": [
-    "ENGINE sherpa num_threads=2 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8",
-    "ENGINE sherpa num_threads=4 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8"
+    "ENGINE sherpa num_threads=2 endpoint=1 model_dir=<MODEL_DIR>",
+    "ENGINE sherpa num_threads=4 endpoint=1 model_dir=<MODEL_DIR>"
   ],
   "clips": [
     {

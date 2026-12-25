@@ -19,7 +19,6 @@ All paths are home-relative / overridable (ADR-016); no hardcoded username.
 import argparse
 import csv
 import glob
-import hashlib
 import json
 import os
 import random

@@ -6,8 +6,6 @@ gaps are recorded as-is, never beautified.
 """
 import argparse
 import json
-import os
-import sys
 
 
 def load(path):

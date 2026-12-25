@@ -144,7 +144,6 @@ def main():
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         )
         time.sleep(1.5)  # let first generation establish
-        t0 = time.monotonic() - capture_start
 
         for i in range(1, args.cycles + 1):
             # Destroy (simulate unplug)

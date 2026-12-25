@@ -1,6 +1,6 @@
 # DIIS Coding Agent Handbook
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[从这里开始](#从这里开始) · [当前状态](#当前状态) · [待人工决定](#待人工决定) · [验证命令](#验证命令)
 
@@ -36,7 +36,7 @@ sudo apt-get install -y cmake ninja-build
 
 # 首次校验环境（仓库内已建 .venv 可跳过前两步）
 uv venv .venv --python /usr/bin/python3
-uv pip install --python .venv/bin/python jsonschema referencing
+uv pip install --python .venv/bin/python jsonschema referencing ruff
 .venv/bin/python scripts/validate.py
 
 npm install

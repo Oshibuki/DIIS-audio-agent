@@ -25,10 +25,6 @@ RAW_DIR = REPO_ROOT / "evidence" / "asr" / "raw"
 CORPUS_DIR = REPO_ROOT / "evidence" / "asr" / "corpus"
 
 
-def load_jsonl(path: Path):
-    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
-
-
 def clips_from_stdout(path: Path):
     out = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -41,7 +37,6 @@ def aggregate_run(subset: str, evidence_id: str, digits: str) -> dict:
     manifest = json.loads((CORPUS_DIR / f"{subset}.json").read_text(encoding="utf-8"))
     refs = {it["id"]: it["ref_text"] for it in manifest["items"]}
     clips = clips_from_stdout(RAW_DIR / f"{evidence_id}.stdout.txt")
-    events = load_jsonl(RAW_DIR / f"{evidence_id}-events.jsonl")
     metrics = json.loads((RAW_DIR / f"{evidence_id}-metrics.json").read_text(encoding="utf-8"))
     cpu = json.loads((RAW_DIR / f"{evidence_id}-cpu.json").read_text(encoding="utf-8"))
 

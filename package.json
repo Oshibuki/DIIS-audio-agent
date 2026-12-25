@@ -17,12 +17,13 @@
     "test:native:pipewire": "cmake -S native -B build/native -G Ninja -DDIIS_BUILD_PIPEWIRE_BACKEND=ON && cmake --build build/native && ctest --test-dir build/native --output-on-failure",
     "test:unit": "node --test --experimental-strip-types tests/unit/*.test.ts",
     "validate:docs": ".venv/bin/python scripts/validate.py",
-    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:python && npm run validate:docs",
+    "check": "npm run lint && npm run lint:python && npm run typecheck && npm run test:unit && npm run test:python && npm run validate:docs",
     "test:python": "python3 -m unittest discover -s tests/python -t .",
     "test:native:model-services": "cmake -S native -B build/native -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON && cmake --build build/native && ctest --test-dir build/native --output-on-failure",
     "test:contract": "npm run test:native:model-services && node --test --experimental-strip-types tests/contract/*.test.ts",
     "test:contract:only": "node --test --experimental-strip-types tests/contract/*.test.ts",
     "demo:asr": "bash scripts/demo/asr-e2e.sh",
-    "test:sherpa:target": "cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_SHERPA_ASR=ON && cmake --build build/native-sherpa && DIIS_SHERPA_ASR_TEST=1 node --test --experimental-strip-types tests/contract/asr-sherpa-service.test.ts"
+    "test:sherpa:target": "cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_SHERPA_ASR=ON && cmake --build build/native-sherpa && DIIS_SHERPA_ASR_TEST=1 node --test --experimental-strip-types tests/contract/asr-sherpa-service.test.ts",
+    "lint:python": ".venv/bin/ruff check scripts tests/python"
   }
 }

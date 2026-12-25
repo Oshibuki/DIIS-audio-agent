@@ -297,9 +297,9 @@ cd "${REPO_ROOT}"
 mkdir -p "$(dirname "${OUT_FILE}")"
 run_all 2>&1 | tee "${OUT_FILE}"
 
-python3 - "${OUT_FILE}" "${SUMMARY_FILE}" <<'PY'
+python3 - "${OUT_FILE}" "${SUMMARY_FILE}" "${MODEL_DIR}" <<'PY'
 import json, re, sys
-log_path, out_path = sys.argv[1], sys.argv[2]
+log_path, out_path, model_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 clips, mem = [], []
 num_threads_lines = []
 for line in open(log_path, encoding="utf-8"):
@@ -310,7 +310,9 @@ for line in open(log_path, encoding="utf-8"):
         entry = dict(kv.split("=", 1) for kv in line.split()[1:])
         mem.append(entry)
     elif line.startswith("ENGINE sherpa "):
-        num_threads_lines.append(line)
+        # ADR-016: replace the machine-specific model dir with a stable placeholder
+        # so the committed machine-readable summary carries no hardcoded user path.
+        num_threads_lines.append(line.replace(model_dir, "<MODEL_DIR>"))
 summary = {
     "evidence_id": "EV-ASR-010",
     "level": "E4",
