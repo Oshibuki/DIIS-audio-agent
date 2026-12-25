@@ -1,14 +1,14 @@
 # asr 证据
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[状态](#状态) [目录结构](#目录结构) [工具](#工具)
 
 ## 状态
 
-E3 + E4 前置覆盖：P4-V1 的 fake 引擎端到端链路见 [EV-ASR-001](EV-ASR-001.md)（E3）；P4-V6 目标机 sherpa 构建与独立推理自检见 [EV-ASR-002](EV-ASR-002.md)（E4，前置证伪 RK-14，不接入服务、不产 CER）。`prime`/`release`/`reset` 在 V1 明确 `UNSUPPORTED`，真引擎接入服务、CER/准确率与四子集 E4 实测仍属 V7–V10。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
+E3 + E4 覆盖：P4-V1 假引擎链路 [EV-ASR-001](EV-ASR-001.md)（E3）；P4-V6 sherpa 独立自检 [EV-ASR-002](EV-ASR-002.md)（E4）；V2/V3 的 `TEST-ASR-005/006/007/008` 与崩溃重连补充见 `EV-ASR-005..008.md` 与 `EV-ASR-006-RECOVERY.md`（E3）；P4-V7 真引擎接入与 endpoint 双轨自测见 [EV-ASR-010](EV-ASR-010.md)（E4，不产 CER、不冒充 V9 正式 TEST PASS）。CER/准确率与四子集 E4 实测仍属 V8–V10。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
 
-证据编号分配：`EV-ASR-001`=V1 假引擎 E3，`EV-ASR-002`=V6 sherpa 自检 E4，`EV-ASR-003..006` 预留给 V9 四子集 E4 实测。
+证据编号分配（DEC-P4-008）：`EV-ASR-001`=V1 E3，`EV-ASR-002`=V6 自检 E4，`EV-ASR-005/007/008`=V2 E3，`EV-ASR-006`/`EV-ASR-006-RECOVERY`=V3 E3，`EV-ASR-010`=V7 真引擎接入自测 E4；`EV-ASR-011..015` 预留给 V9 正式 `TEST-ASR-001/002/003/004/009` 汇总证据，`EV-ASR-016..019` 预留给 V9 四子集（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`）分次运行输出；`EV-ASR-003/004` 不再使用（避免与旧映射及 `005/006` 冲突）。
 
 ## 目录结构
 

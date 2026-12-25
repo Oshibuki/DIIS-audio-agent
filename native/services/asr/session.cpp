@@ -20,6 +20,7 @@ bool AsrSession::open(const std::string& session_id, std::uint64_t epoch, std::s
   epoch_ = epoch;
   state_ = SessionState::IDLE;
   utterance_id_.clear();
+  finalized_utterance_id_.clear();
   revision_ = 0;
   clear_pre_roll();
   pending_discontinuity_ = false;
@@ -124,6 +125,7 @@ PrimeResult AsrSession::prime(std::size_t ingest_frames, std::string* error,
   range_end_ = 0;
   revision_ = 0;
   utterance_id_.clear();
+  finalized_utterance_id_.clear();
   generation_pin_ = ring_config_.generation;
   state_ = SessionState::PRIMED;
 
@@ -158,6 +160,7 @@ bool AsrSession::claim(const std::string& utterance_id, std::string* error) {
   }
   const bool from_primed = state_ == SessionState::PRIMED;
   utterance_id_ = utterance_id;
+  finalized_utterance_id_.clear();
   revision_ = 0;
   has_range_ = false;
   range_source_id_ = ring_config_.source_id;
@@ -320,18 +323,22 @@ SessionEvent AsrSession::make_event(SessionEvent::Kind kind) {
 
 void AsrSession::emit_hypotheses(const std::vector<Hypothesis>& hypotheses) {
   for (const auto& hypothesis : hypotheses) {
+    // Never emit a hypothesis after a terminal event moved the session to IDLE.
+    if (state_ != SessionState::CLAIMED && state_ != SessionState::FINALIZING) break;
     if (hypothesis.kind == Hypothesis::Kind::Partial) {
       auto event = make_event(SessionEvent::Kind::Partial);
       event.text = hypothesis.text;
       ++revision_;
       events_.push_back(std::move(event));
       ++stats_.partial_count;
-    } else if (hypothesis.kind == Hypothesis::Kind::Final) {
+    } else if (hypothesis.kind == Hypothesis::Kind::Final ||
+               hypothesis.kind == Hypothesis::Kind::Endpoint) {
       auto event = make_event(SessionEvent::Kind::Final);
       event.text = hypothesis.text;
       ++revision_;
       events_.push_back(std::move(event));
       ++stats_.final_count;
+      finalized_utterance_id_ = utterance_id_;
       state_ = SessionState::IDLE;
       // A final is terminal for the utterance; never emit later hypotheses.
       break;
@@ -340,6 +347,12 @@ void AsrSession::emit_hypotheses(const std::vector<Hypothesis>& hypotheses) {
 }
 
 AsrSession::FinalizeResult AsrSession::finalize(const std::string& utterance_id) {
+  // Endpoint final already won the race for this utterance: complete the late
+  // session-layer finalize idempotently without emitting a second final.
+  if (state_ == SessionState::IDLE && !utterance_id.empty() &&
+      utterance_id == utterance_id_ && utterance_id == finalized_utterance_id_) {
+    return FinalizeResult::Final;
+  }
   if (state_ != SessionState::CLAIMED || utterance_id != utterance_id_) {
     ++stats_.ignored_events;
     return FinalizeResult::Rejected;
@@ -375,6 +388,7 @@ bool AsrSession::release(const std::string& utterance_id) {
   }
   state_ = SessionState::IDLE;
   utterance_id_.clear();
+  finalized_utterance_id_.clear();
   revision_ = 0;
   has_range_ = false;
   range_start_ = 0;
@@ -408,6 +422,7 @@ void AsrSession::reset() {
   if (state_ == SessionState::CLOSED) return;
   state_ = SessionState::IDLE;
   utterance_id_.clear();
+  finalized_utterance_id_.clear();
   revision_ = 0;
   has_range_ = false;
   range_start_ = 0;

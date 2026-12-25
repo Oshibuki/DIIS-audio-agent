@@ -1,6 +1,6 @@
 # ASR Provider 设计
 
-> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -8,7 +8,7 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
-P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播；P4-V3（#47）补齐 `finalize` 3 s 超时兜底（`TEST-ASR-006`）与引擎崩溃后的单次退避重连/预滚恢复。沙箱只产 E3；E4 仍须目标设备。
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播；P4-V3（#47）补齐 `finalize` 3 s 超时兜底（`TEST-ASR-006`）与引擎崩溃后的单次退避重连/预滚恢复；P4-V6（#44）在目标机补齐 sherpa 1.13.8 头文件并独立自检（E4 `EV-ASR-002`）；P4-V7（#48）将 `SherpaOnlineEngine` 接入 `diis-asr-service` 并落地 endpoint/finalize 双轨自测（E4 `EV-ASR-010`，`src/asr/` 与公开 Schema 零改动）。沙箱只产 E3；正式 E4 `TEST-ASR-001/002/003/004/009` 仍须 V8/V9 实测。
 
 ## 进程与拓扑
 
@@ -80,11 +80,12 @@ class IAsrEngine {
   virtual std::vector<Hypothesis> take() = 0;      // partial / final / endpoint
   virtual void reset() = 0;
   virtual EngineStats stats() const = 0;
+  virtual std::string last_error() const { return std::string{}; }
 };
 ```
 
-- `SherpaOnlineEngine`：封装 sherpa-onnx `OnlineRecognizer`（流式 Zipformer），仅在 `DIIS_BUILD_SHERPA_ASR=ON` 时编译。
-- `FakeAsrEngine`：确定性假引擎，供 CI 与沙箱运行会话层测试；`--no-final` 注入「永不产出 final」以验证 `finalize` 超时，`--crash-on-first-accept` / `--crash-on-finalize` / `--crash-after-accepts N` 注入进程级崩溃以验证客户端重连。故障注入仅用于 CI，不进入目标机路径。
+- `SherpaOnlineEngine`（P4-V7 已实现）：封装 sherpa-onnx C API `OnlineRecognizer`（流式 Zipformer，`bilingual-zh-en-int8`，greedy_search，16 kHz mono PCM16 转 float 喂入），仅在 `DIIS_BUILD_SHERPA_ASR=ON` 时编译；`DIIS_BUILD_SHERPA_ASR=OFF` 时完全不编译 `sherpa_engine.cpp`，CI 零 sherpa 依赖。服务以 `--engine sherpa --model-dir DIR [--num-threads N]`（默认 `num_threads=2`，合法区间 1–64）启动；endpoint 阈值默认 rule1=2.4 s、rule2=1.2 s、rule3=20 s，可用 `--rule1-trailing-silence` / `--rule2-trailing-silence` / `--rule3-utterance-length` 或 `--disable-endpoint` 配置。`finalize` 对应 `endpoint_hint=true`：调用 `SherpaOnnxOnlineStreamInputFinished` 并 flush 解码后产出 `Hypothesis::Kind::Final`（经会话层映射为 `asr.final`）。
+- `FakeAsrEngine`：确定性假引擎（`--engine fake`，默认），供 CI 与沙箱运行会话层测试；`--no-final` 注入「永不产出 final」以验证 `finalize` 超时，`--crash-on-first-accept` / `--crash-on-finalize` / `--crash-after-accepts N` 注入进程级崩溃以验证客户端重连。故障注入仅用于 CI，不进入目标机路径。
 - 引擎不得自行产出 `epoch` 或 `utterance_id`，这些由会话层注入（见下节）。
 
 ## 会话层状态机映射
@@ -93,9 +94,9 @@ class IAsrEngine {
 
 | 状态 | 进入事件 | 允许离开 |
 |---|---|---|
-| IDLE | 初始 / `final` 后 / `release` 后 / `reset` 后 | `prime`→PRIMED、`claim`→CLAIMED、`close`→CLOSED |
+| IDLE | 初始 / `final`（含 endpoint final）后 / `release` 后 / `reset` 后 | `prime`→PRIMED、`claim`→CLAIMED、`close`→CLOSED |
 | PRIMED | `prime` | `claim`→CLAIMED、`reset`→IDLE |
-| CLAIMED | `claim` | `finalize`→FINALIZING、`release`→IDLE |
+| CLAIMED | `claim` | `finalize`→FINALIZING、`release`→IDLE、endpoint `final`→IDLE |
 | FINALIZING | `finalize` | `final`→IDLE、超时→IDLE（丢弃 utterance + `error`） |
 | CLOSED | `close`/`cancel` | — |
 
@@ -106,10 +107,10 @@ class IAsrEngine {
 | 服务事件 | `AsrEvent` | 关键字段 |
 |---|---|---|
 | `asr.partial` | `{type:"partial"}` | `utterance_id`、`revision` 单调递增、`text`、`range{source_id,generation,start_sample,end_sample}`、`epoch` |
-| `asr.final` | `{type:"final"}` | 同上，`revision` 为最终值 |
+| `asr.final` | `{type:"final"}` | 同上，`revision` 为最终值（引擎 endpoint final 或服务端 `finalize` final 共用） |
 | `asr.error` | `{type:"error"}` | `error`、`epoch` |
 
-- 每个进入 `finalize` 的已 `claim` utterance 恰好一个 `final` **或** 一个 `error`，二者不并存（ADR-019 决策 5）；`release` 是显式放弃，不产出 terminal。
+- 终态双轨与唯一性（P4-V7 落地，ADR-019 决策 5）：正常路径由 `SherpaOnlineEngine` endpoint 规则命中产出 `Hypothesis::Kind::Final`（或内部 Endpoint 类型），`AsrSession` 将其作为 `final` 发出并回 `IDLE`，记录 `finalized_utterance_id_` 并重置引擎流段状态；随后迟到的同 `utterance_id` `finalize` 幂等返回 `finalize_ack {status:"final"}`，不再触发引擎也不再发事件。若 `finalize` 先进入 `FINALIZING` 则由 `finalize` 路径产出唯一 `final` 或超时 `TIMEOUT` error。每个进入终态的 utterance 终态事件恰好一个；`release` 是显式放弃，不产出 terminal。
 - 旧 `epoch` 事件在客户端侧按 `epoch` fencing 丢弃并计数，与 P3 代次隔离同构。
 
 ## 能力声明口径
@@ -148,8 +149,8 @@ class IAsrEngine {
 ## 资源与配置
 
 - 模型目录、线程数、语言由配置引用，路径经 P2 路径解析器（相对路径、`~`、`${HOME}`、`${DIIS_ROOT}`）解析；禁硬编码 `/home/<用户名>`（[docs/17](17-COMPATIBILITY-POLICY.md)）。
-- 模型与依赖只放持久盘，禁 `/tmp`；sherpa 与 ORT 固定单一组合（`$ORIGIN` RPATH），禁 `LD_LIBRARY_PATH` 混链。
-- ORT 线程数默认 2（受 RK-12 内存余量约束），实测后可在配置中调整并记录 PSS。
+- 模型与依赖只放持久盘，禁 `/tmp`（引擎 `init` 与服务启动均拒绝 `/tmp` 下的模型路径）；sherpa 与 ORT 固定单一组合：`SherpaOnnxPrebuilt.cmake` 用 `-Wl,--disable-new-dtags` 写入指向 `DIIS_SHERPA_LIB_DIR` 的 `DT_RPATH`（默认 `${HOME}/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64`，可在持久盘内改指），`DT_RPATH` 优先于 `LD_LIBRARY_PATH`，禁混链（已在 `EV-ASR-010` 用 hostile `LD_LIBRARY_PATH` 验证 `/proc/<pid>/maps`）。
+- 推理线程数 `num_threads` 默认 2（受 RK-12 内存余量约束），通过服务 `--num-threads N`（1–64）配置；V7 目标机实测 2 线程稳态 PSS ≈ 114.1 MiB（116833 KiB），峰值 RSS HWM ≈ 127.4 MiB，详见 [EV-ASR-010](../evidence/asr/EV-ASR-010.md)。
 - ASR 服务 PSS 单独统计，不计入 ADR-006 的 350 MB 口径，但须在 P12 整机观察中如实列出。
 
 ## 与后续阶段的衔接

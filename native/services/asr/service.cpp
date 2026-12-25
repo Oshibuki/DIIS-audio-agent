@@ -4,11 +4,15 @@
 #include <unistd.h>
 
 #include <cstdio>
+#include <memory>
 #include <string>
 
 #include "connection.h"
 #include "fake_engine.h"
 #include "uds.h"
+#ifdef DIIS_ASR_HAS_SHERPA
+#include "sherpa_engine.h"
+#endif
 
 namespace diis::asr {
 namespace {
@@ -29,6 +33,20 @@ bool parent_dir_private(const std::string& socket_path, std::string& error) {
   return true;
 }
 
+std::unique_ptr<IAsrEngine> make_engine(const std::string& kind, std::string& error) {
+  if (kind == "fake") return std::make_unique<FakeAsrEngine>();
+  if (kind == "sherpa") {
+#ifdef DIIS_ASR_HAS_SHERPA
+    return std::make_unique<SherpaOnlineEngine>();
+#else
+    error = "engine 'sherpa' not built (rebuild with -DDIIS_BUILD_SHERPA_ASR=ON)";
+    return nullptr;
+#endif
+  }
+  error = "unknown engine kind: " + kind;
+  return nullptr;
+}
+
 }  // namespace
 
 int run_service(const ServiceOptions& options) {
@@ -36,14 +54,19 @@ int run_service(const ServiceOptions& options) {
     std::fprintf(stderr, "diis-asr-service: --socket is required\n");
     return 2;
   }
-  FakeAsrEngine engine;
-  if (!engine.init(options.engine)) {
-    std::fprintf(stderr, "diis-asr-service: invalid engine config\n");
+  std::string error;
+  auto engine = make_engine(options.engine_kind, error);
+  if (!engine) {
+    std::fprintf(stderr, "diis-asr-service: %s\n", error.c_str());
+    return 2;
+  }
+  if (!engine->init(options.engine)) {
+    std::fprintf(stderr, "diis-asr-service: engine '%s' init failed: %s\n", options.engine_kind.c_str(),
+                 engine->last_error().c_str());
     return 2;
   }
 
   diis::ipc::UnixControlServer server;
-  std::string error;
   if (!server.listen(options.socket_path, error, 0700)) {
     std::fprintf(stderr, "diis-asr-service: listen failed: %s\n", error.c_str());
     return 1;
@@ -53,6 +76,10 @@ int run_service(const ServiceOptions& options) {
     server.close();
     return 1;
   }
+  std::fprintf(stderr, "ENGINE %s num_threads=%d endpoint=%d model_dir=%s\n",
+               options.engine_kind.c_str(), options.engine.num_threads,
+               options.engine.enable_endpoint ? 1 : 0, options.engine.model_dir.c_str());
+  std::fflush(stderr);
   std::printf("LISTENING %s\n", options.socket_path.c_str());
   std::fflush(stdout);
 
@@ -65,7 +92,7 @@ int run_service(const ServiceOptions& options) {
       std::fprintf(stderr, "diis-asr-service: accept failed: %s\n", error.c_str());
       continue;
     }
-    serve_connection(fd, &engine);
+    serve_connection(fd, engine.get());
     ::close(fd);
   }
   return 0;

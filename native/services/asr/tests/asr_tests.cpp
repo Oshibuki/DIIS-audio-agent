@@ -721,4 +721,169 @@ TEST(session_finalize_timeout_emits_one_error_and_no_late_final) {
   CHECK(session.drain_events().empty());
 }
 
+namespace {
+
+// Simulates sherpa-style endpoint detection: after `final_on_accept`th non-empty
+// accept call it emits a final on its own (without finalize()).
+class ScriptedEndpointEngine : public diis::asr::IAsrEngine {
+ public:
+  explicit ScriptedEndpointEngine(int final_on_accept = -1, bool batch_duplicates = false)
+      : final_on_accept_(final_on_accept), batch_duplicates_(batch_duplicates) {}
+
+  bool init(const diis::asr::EngineConfig& config) override {
+    config_ = config;
+    return true;
+  }
+  void accept(const std::int16_t*, std::size_t samples, bool endpoint_hint) override {
+    if (samples > 0) {
+      ++accepts_;
+      ++stats_.accepts;
+    }
+    if (endpoint_hint && config_.produce_final && !emitted_final_) {
+      emit_final("finalize 文本");
+      return;
+    }
+    if (samples > 0 && final_on_accept_ > 0 && accepts_ >= final_on_accept_ && !emitted_final_) {
+      if (batch_duplicates_) {
+        pending_.push_back({diis::asr::Hypothesis::Kind::Endpoint, "双轨文本"});
+      }
+      emit_final("双轨文本");
+      if (batch_duplicates_) {
+        pending_.push_back({diis::asr::Hypothesis::Kind::Final, "重复 final"});
+        pending_.push_back({diis::asr::Hypothesis::Kind::Partial, "迟到 partial"});
+      }
+    } else if (samples > 0) {
+      pending_.push_back({diis::asr::Hypothesis::Kind::Partial, "片段 " + std::to_string(accepts_)});
+      ++stats_.partials;
+    }
+  }
+  std::vector<diis::asr::Hypothesis> take() override { return std::move(pending_); }
+  void reset() override {
+    accepts_ = 0;
+    emitted_final_ = false;
+    pending_.clear();
+  }
+  diis::asr::EngineStats stats() const override { return stats_; }
+
+ private:
+  void emit_final(const std::string& text) {
+    pending_.push_back({diis::asr::Hypothesis::Kind::Final, text});
+    ++stats_.finals;
+    emitted_final_ = true;
+  }
+
+  int final_on_accept_ = -1;
+  bool batch_duplicates_ = false;
+  diis::asr::EngineConfig config_{};
+  int accepts_ = 0;
+  bool emitted_final_ = false;
+  std::vector<diis::asr::Hypothesis> pending_;
+  diis::asr::EngineStats stats_{};
+};
+
+std::size_t count_kind(const std::vector<diis::asr::SessionEvent>& events,
+                       diis::asr::SessionEvent::Kind kind) {
+  std::size_t n = 0;
+  for (const auto& e : events) {
+    if (e.kind == kind) ++n;
+  }
+  return n;
+}
+
+}  // namespace
+
+TEST(engine_config_default_num_threads_is_conservative_two) {
+  diis::asr::EngineConfig config{};
+  CHECK_EQ(config.num_threads, 2);
+}
+
+TEST(session_endpoint_final_returns_to_idle_and_late_finalize_is_idempotent) {
+  ScriptedEndpointEngine engine(2);
+  CHECK(engine.init(diis::asr::EngineConfig{}));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  const auto f0 = frame_at(0);
+  enqueue(frames, f0);
+  CHECK(session.push(meta(f0)) == diis::asr::PushResult::Accepted);
+  CHECK_EQ(count_kind(session.drain_events(), diis::asr::SessionEvent::Kind::Final), 0u);
+  CHECK(session.state() == diis::asr::SessionState::CLAIMED);
+
+  const auto f1 = frame_at(1);
+  enqueue(frames, f1);
+  CHECK(session.push(meta(f1)) == diis::asr::PushResult::Accepted);
+  const auto events = session.drain_events();
+  CHECK_EQ(count_kind(events, diis::asr::SessionEvent::Kind::Final), 1u);
+  CHECK_EQ(events.back().kind, diis::asr::SessionEvent::Kind::Final);
+  CHECK_EQ(events.back().utterance_id, std::string("u1"));
+  CHECK_EQ(events.back().text, std::string("双轨文本"));
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+  CHECK_EQ(session.stats().final_count, 1u);
+
+  // Session-layer finalize loses the race and arrives after endpoint final:
+  // it must succeed idempotently without emitting a second final.
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Final);
+  CHECK(session.drain_events().empty());
+  CHECK_EQ(session.stats().final_count, 1u);
+  CHECK_EQ(session.stats().error_count, 0u);
+  CHECK(session.finalize("u-other") == diis::asr::AsrSession::FinalizeResult::Rejected);
+
+  // A fresh claim after endpoint final produces clean u2-only events.
+  CHECK(session.claim("u2", &error));
+  const auto f2 = frame_at(2);
+  enqueue(frames, f2);
+  CHECK(session.push(meta(f2)) == diis::asr::PushResult::Accepted);
+  const auto u2_events = session.drain_events();
+  CHECK(!u2_events.empty());
+  for (const auto& e : u2_events) CHECK_EQ(e.utterance_id, std::string("u2"));
+}
+
+TEST(session_endpoint_and_finalize_competition_emits_exactly_one_final) {
+  // Endpoint kind + Final duplicate + trailing partial in one engine batch:
+  // session must emit only the first terminal and drop the rest.
+  class BurstEngine final : public diis::asr::IAsrEngine {
+   public:
+    bool init(const diis::asr::EngineConfig&) override { return true; }
+    void accept(const std::int16_t*, std::size_t, bool hint) override { last_hint_ = hint; }
+    std::vector<diis::asr::Hypothesis> take() override {
+      std::vector<diis::asr::Hypothesis> out;
+      if (last_hint_) {
+        out.push_back({diis::asr::Hypothesis::Kind::Endpoint, "endpoint 文本"});
+        out.push_back({diis::asr::Hypothesis::Kind::Final, "迟到第二 final"});
+        out.push_back({diis::asr::Hypothesis::Kind::Partial, "迟到 partial"});
+        last_hint_ = false;
+      }
+      return out;
+    }
+    void reset() override { last_hint_ = false; }
+    diis::asr::EngineStats stats() const override { return {}; }
+    bool last_hint_ = false;
+  } burst;
+
+  diis::asr::AsrSession session(&burst);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+  CHECK(session.claim("u1", &error));
+
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Final);
+  const auto events = session.drain_events();
+  CHECK_EQ(count_kind(events, diis::asr::SessionEvent::Kind::Final), 1u);
+  CHECK_EQ(count_kind(events, diis::asr::SessionEvent::Kind::Error), 0u);
+  CHECK_EQ(events.back().text, std::string("endpoint 文本"));
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+
+  // Second finalize while already IDLE after that final: still no extra event.
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Final);
+  CHECK(session.drain_events().empty());
+  CHECK_EQ(session.stats().final_count, 1u);
+}
+
 int main() { return diis::test::run_all(); }

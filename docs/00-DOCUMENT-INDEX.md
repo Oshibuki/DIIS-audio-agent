@@ -78,6 +78,7 @@
 - [EV-ASR-006.md](../evidence/asr/EV-ASR-006.md)
 - [EV-ASR-007.md](../evidence/asr/EV-ASR-007.md)
 - [EV-ASR-008.md](../evidence/asr/EV-ASR-008.md)
+- [EV-ASR-010.md](../evidence/asr/EV-ASR-010.md)
 - [README.md](../evidence/asr/README.md)
 
 ### evidence/audio

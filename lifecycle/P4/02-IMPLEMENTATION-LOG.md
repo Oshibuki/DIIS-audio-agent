@@ -1,6 +1,6 @@
 # P4 ASR Provider — Implementation Log
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -20,7 +20,7 @@
 
 ## 记录
 
-P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐）待做。泳道 B 的 V6 已完成（EV-ASR-002，E4）；V7–V10 待目标机。泳道 C 的 V11 未开始。
+P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐）待做。泳道 B 的 V6、V7 已完成（EV-ASR-002、EV-ASR-010，均 E4）；V8–V10 待执行（V7 不产 CER，正式 E4 TEST 仍待 V9）。泳道 C 的 V11 未开始。
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
@@ -31,3 +31,4 @@ P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐�
 | 2026-12-25 | V2 会话生命周期 | `src/asr/`、`native/services/asr/session.cpp`、`tests/contract/` | prime/claim/release/reset/close、epoch/generation、背压 | `TEST-ASR-005/007/008` E3 PASS | d383b16..0d9b7cf |
 | 2026-12-25 | V3 异常路径 | `src/asr/`、`native/services/asr/`、`tests/contract/` | finalize 超时与引擎崩溃单次重连 | `TEST-ASR-006` E3 PASS；崩溃恢复行为断言补充 | e415057, 2e21cff |
 | 2026-12-25 | 文档同步 | `docs/00`、`traceability/`、`docs/13`、`docs/18`、`evidence/asr/` | 索引、追踪矩阵、证据计数与验收措辞对齐 | `validate.py` TOTAL_FAIL 0 | 0709c08 |
+| 2026-12-25 | V7 真引擎接入与 endpoint 双轨 | `native/services/asr/sherpa_engine.*`、`sherpa/SherpaOnnxPrebuilt.cmake`、`session.cpp`、`service.*`、`main.cpp`、`cli/asr_harness.cpp`、`tests/contract/asr-sherpa-service.test.ts`、`scripts/acceptance/sherpa-service-check.sh`、`scripts/acceptance/asr_e4_run.sh`、`evidence/asr/EV-ASR-010.md` | 在 `IAsrEngine` 接缝落地真引擎且不改客户端/IPC；保证 endpoint 与 finalize 竞争恰一个 final | #48 五条 AC 全 PASS（E4 `EV-ASR-010`，不产 CER）；`TEST-ASR-001/002/003/004/009` 保持 NOT RUN；修正 `docs/19` 证据编号冲突与 `asr_e4_run.sh` 真引擎启动参数 | 本次提交（#48） |

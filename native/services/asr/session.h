@@ -137,6 +137,9 @@ class AsrSession {
   SessionState state_ = SessionState::IDLE;
   std::string session_id_;
   std::string utterance_id_;
+  // Last utterance that already emitted a final; makes a late finalize() from
+  // the losing side of the endpoint/finalize race idempotent (ADR-019 rule 5).
+  std::string finalized_utterance_id_;
   std::uint64_t epoch_ = 0;
   std::uint32_t revision_ = 0;
 

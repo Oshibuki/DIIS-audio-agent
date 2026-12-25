@@ -1,11 +1,12 @@
 # Changelog
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[0.4.0-draft（2026-12-25）](#040-draft2026-12-25) · [0.3.0-draft（2026-12-25）](#030-draft2026-12-25)
 
 ## 0.4.0-draft（2026-12-25）
 
+- P4-V7（#48）：目标机真引擎接入 `diis-asr-service` 与 endpoint/finalize 双轨。新增 `SherpaOnlineEngine`（sherpa-onnx 1.13.8 C API 流式 Zipformer，`DIIS_BUILD_SHERPA_ASR=ON` 编译、默认 OFF），共享链接模块 `SherpaOnnxPrebuilt.cmake` 统一 `DT_RPATH` 锁定 pub-cache 单一 sherpa + ORT 1.28.2（selfcheck 与服务共用）；`AsrSession` 支持引擎 endpoint final 回 IDLE、记录 `finalized_utterance_id_` 使迟到 `finalize` 幂等返回且同批后续事件丢弃；服务新增 `--engine sherpa`/`--model-dir`/`--num-threads`（默认 2）/endpoint 阈值参数；新增 `diis-asr-harness`（UDS + memfd 驱动、realtime/offline、终态停推）与 opt-in TS 真引擎契约测试 `asr-sherpa-service.test.ts`（`npm run test:sherpa:target`，CI 默认 SKIP）；`src/asr/` 与公开 Schema 零改动。目标机验收 `sherpa-service-check.sh` 全 PASS，产出 E4 证据 `EV-ASR-010`（不产 CER，正式 `TEST-ASR-001/002/003/004/009` 仍 NOT RUN 待 V9）；修正 `asr_e4_run.sh` 真引擎参数与 `docs/19` 证据编号冲突（`EV-ASR-011..015`/`016..019`）。
 - P4-V2（#46）：ASR 会话跨越单句——`prime` 保留最近 2 s（200 帧 / 32000 采样）预滚并在 `claim` 时回灌、claim 归属隔离、`release`/`reset`/`close` 幂等与清理、服务入口 `epoch` 校验与客户端 epoch fencing、ring 满背压与 `discontinuity` 传播（`asr.push` 新增 `epoch`/`backpressure`，partial/final 新增 `discontinuity`）；`src/asr/` 实现 `prime`/`release`/`reset`，`close` 改为优雅关闭以保留响应前事件，`reset` 清空残留队列；Mock 与真实服务共用 TEST-ASR-005/007/008 断言；新增 EV-ASR-005/007/008，更新 docs/11、13、18。
 
 ## 0.3.0-draft（2026-12-25）

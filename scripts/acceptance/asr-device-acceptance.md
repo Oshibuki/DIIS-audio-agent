@@ -1,6 +1,6 @@
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[定位](#定位) [前置条件](#前置条件) [一次性构建](#一次性构建) [执行](#执行) [产出与回填](#产出与回填) [禁止事项](#禁止事项)
+**目录**：[定位](#定位) [前置条件](#前置条件) [一次性构建](#一次性构建) [P4-V7 切片自测](#p4-v7-切片自测) [执行](#执行) [产出与回填](#产出与回填) [禁止事项](#禁止事项)
 
 ## 定位
 
@@ -19,32 +19,44 @@
 ## 一次性构建
 
 ```
-cmake -S native -B build/native -G Ninja \
+cmake -S native -B build/native-sherpa -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DDIIS_BUILD_MODEL_SERVICES=ON \
   -DDIIS_BUILD_SHERPA_ASR=ON
-cmake --build build/native
-ctest --test-dir build/native --output-on-failure
+cmake --build build/native-sherpa
+ctest --test-dir build/native-sherpa --output-on-failure
 ```
 
-构建成功后 `ldd` 复核一次：出现两组 `libonnxruntime.so` 即视为混链，必须停下修 RPATH，不得靠环境变量绕过。
+构建成功后 `env -u LD_LIBRARY_PATH ldd build/native-sherpa/services/asr/diis-asr-service` 复核一次：出现两组 `libonnxruntime.so` 即视为混链，必须停下修 RPATH（共享规则见 `native/services/asr/sherpa/SherpaOnnxPrebuilt.cmake`），不得靠环境变量绕过。构建产物 `diis-asr-harness` 位于 `build/native-sherpa/services/asr/`。
+
+## P4-V7 切片自测
+
+V7 真引擎接入与 endpoint 双轨自测（#48，不产 CER、不对应正式 TEST ID）：
+
+```
+DIIS_SHERPA_MODEL_DIR=<持久盘模型目录> scripts/acceptance/sherpa-service-check.sh
+npm run test:sherpa:target   # 可选：未修改 src/asr/ 客户端对真引擎的 opt-in 契约测试
+```
+
+产出 [EV-ASR-010](../../evidence/asr/EV-ASR-010.md)。V6 的独立自检见 [EV-ASR-002](../../evidence/asr/EV-ASR-002.md) 与 `scripts/acceptance/sherpa-selfcheck.sh`。
 
 ## 执行
 
-一条命令完成"起服务 → 跑清单 → 出指标"：
+一条命令完成"起服务 → 跑清单 → 出指标"（脚本内部启动服务时传 `--engine sherpa --model-dir ... --num-threads ...`，并驱动 `diis-asr-harness`）：
 
 ```
+export DIIS_SHERPA_MODEL_DIR=<持久盘模型目录>
 scripts/acceptance/asr_e4_run.sh \
   --manifest <corpus>/zh-base/manifest.json \
-  --harness build/native/services/asr/diis-asr-harness \
-  --service build/native/services/asr/diis-asr-service \
-  --evidence-id EV-ASR-003 \
+  --evidence-id EV-ASR-016 \
+  --pace realtime \
   --digits keep
 ```
 
+- 默认构建目录为 `build/native-sherpa`（可用环境变量 `BUILD_DIR` 覆盖，或显式传 `--harness` / `--service`），无需再传默认路径；`--pace realtime` 才用于延迟口径，`offline` 只用于快速出文本/CER。
 - `--digits hanzi` 仅用于 `zh-num` 子集（阿拉伯数字转汉字后比较，报告须注明）。
 - 脚本在跑之前会打印依赖说明并要求 `y` 确认；`--yes` 只用于已经确认过依赖的重复运行。
-- 四个子集分别跑一次，`--evidence-id` 取 `EV-ASR-003..006`；第二候选另记（V10）。V6 的 sherpa 构建与独立推理自检见 [EV-ASR-002](../../evidence/asr/EV-ASR-002.md) 与 `scripts/acceptance/sherpa-selfcheck.sh`。
+- 四个子集分别跑一次，`--evidence-id` 依次取 `EV-ASR-016`（`zh-base`）、`EV-ASR-017`（`zh-num`）、`EV-ASR-018`（`zh-mix`）、`EV-ASR-019`（`zh-proper`），避开已占用的 `EV-ASR-001/002/005/006`；随后把汇总与判定写入 `docs/19` 映射的 `EV-ASR-011..015.md`（分别对应 `TEST-ASR-001/002/003/004/009`）。第二候选另记（V10）。
 
 ## 产出与回填
 

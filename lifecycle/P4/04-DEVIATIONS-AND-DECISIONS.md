@@ -1,6 +1,6 @@
 # P4 ASR Provider — Deviations And Decisions
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
 
@@ -29,3 +29,5 @@
 | DEC-P4-005 | 第二对比候选选 Paraformer-zh int8（非流式），流式指标如实标 `N/A (non-streaming)` | 本机现成、与 sherpa-onnx 同栈同 ORT，避免新下载与依赖分叉 | 不新增 ADR | 项目负责人（2026-12-25 裁决） |
 | DEC-P4-006 | 归一化、CER、首字延迟与首字保留率口径冻结在 [docs/19](../../docs/19-CHINESE-ASR-TEST-SPEC.md)，不单独立 ADR | 度量口径属可迭代规范，随实测演进；但一旦用于出数须先冻结 | 不新增 ADR | 项目负责人（2026-12-25 同意） |
 | DEC-P4-007 | 引擎崩溃重连只作为行为断言补充（EV-ASR-006-RECOVERY），不冒充 `docs/11` Test ID | `docs/11` 没有对应的崩溃恢复 TEST；如实记录能力边界，避免把补充断言算作验收 PASS | 不新增 ADR | 项目负责人（2026-12-25 审查口径） |
+| DEC-P4-008 | V7 自测证据编号取 `EV-ASR-010`；修正 `docs/19` 与设备手册的 V9 证据映射：V9 正式 `TEST-ASR-001/002/003/004/009` 汇总证据用 `EV-ASR-011..015`，四子集分次运行用 `EV-ASR-016..019`，`EV-ASR-003/004` 停用；既有 `EV-ASR-001/002/005..008` 文件名不动 | `EV-ASR-001/002` 已被 V1/V6 占用、`EV-ASR-005/006` 已被 V2/V3 E3 占用，旧映射（`TEST-ASR-00N`→`EV-ASR-00N` 与四子集 `003..006`）互相冲突；V7 自测无 `docs/11` Test ID 且不产 CER，不能占用正式 TEST 证据号 | 不新增 ADR | 实现代理按如实编号与既有占用事实执行（2026-12-25），留 V5 #49/V11 #53 复核 |
+| DEC-P4-009 | sherpa/ORT 链接采用共享 CMake 模块 `SherpaOnnxPrebuilt.cmake`：`DT_RPATH`（`--disable-new-dtags`）写死 `DIIS_SHERPA_LIB_DIR`（pub-cache 绝对路径），不用 `$ORIGIN` 也不依赖 `LD_LIBRARY_PATH` | 库位于 `~/.pub-cache/...` 而非二进制同级目录，`$ORIGIN` 无法直接指向；`DT_RPATH` 优先级高于 `LD_LIBRARY_PATH`，已用指向系统 ORT 1.21 的 hostile `LD_LIBRARY_PATH` 实测 `/proc/<pid>/maps` 仅映射单一 sherpa 1.13.8 + ORT 1.28.2（EV-ASR-010） | ADR-019 决策 4（细化 RPATH 形式） | 实现代理执行并经实测验证（2026-12-25） |
