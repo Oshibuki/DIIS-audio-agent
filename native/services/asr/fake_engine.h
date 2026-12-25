@@ -23,6 +23,7 @@ class FakeAsrEngine final : public IAsrEngine {
   std::vector<Hypothesis> pending_;
   std::size_t accepted_since_partial_ = 0;
   std::uint64_t accepted_total_ = 0;
+  std::uint64_t accepted_calls_ = 0;
 };
 
 }  // namespace diis::asr

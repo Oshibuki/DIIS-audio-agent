@@ -1,10 +1,10 @@
 # 验收测试规范
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008），其余全部为 PLANNED。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
 
 ## 通用约定
 
@@ -321,15 +321,15 @@
 | 项 | 内容 |
 |---|---|
 | 目标 | Finalize 超时 |
-| 前置条件 | 注入无响应 |
-| 环境 | CI/开发机（P4） |
-| 操作步骤 | finalize |
-| 预期结果 | 超时错误 |
-| 量化通过条件 | 3 s±0.5 s 返回 |
-| 自动化方式 | 自动化测试（CI） |
+| 前置条件 | `diis-asr-service --no-final`（注入永不产出 final 的引擎） |
+| 环境 | CI/开发机（P4-V3，E3 进程边界） |
+| 操作步骤 | claim → push → finalize，等待事件流终止 |
+| 预期结果 | 3 s±0.5 s 内返回 `TIMEOUT` error；无迟到 final；该 utterance 恰有一个 final 或一个 error |
+| 量化通过条件 | 3 s±0.5 s 返回；terminal 事件数 = 1；final 数 = 0 |
+| 自动化方式 | 自动化测试（CI，真实 `diis-asr-service`） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P4-V3 #47） |
+| Evidence ID | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
 
 ### TEST-ASR-007 Release
 

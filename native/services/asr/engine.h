@@ -11,6 +11,9 @@ struct EngineConfig {
   // Output-rate samples between partial hypotheses.
   int partial_interval_samples = 160;
   bool produce_final = true;
+  // CI fault injection: abort the service process after this many audio
+  // accepts; -1 disables it. 0 crashes on the first accept.
+  int crash_after_accepts = -1;
 };
 
 struct Hypothesis {

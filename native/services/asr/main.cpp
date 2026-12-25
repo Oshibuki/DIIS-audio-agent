@@ -10,7 +10,7 @@ namespace {
 void usage(const char* argv0) {
   std::fprintf(stderr,
                "usage: %s --socket PATH [--engine fake] [--partial-interval-samples N]\n"
-               "          [--no-final]\n",
+               "          [--no-final] [--crash-on-push] [--crash-after-accepts N]\n",
                argv0);
 }
 
@@ -31,6 +31,10 @@ int main(int argc, char** argv) {
       options.engine.partial_interval_samples = std::atoi(argv[++i]);
     } else if (arg == "--no-final") {
       options.engine.produce_final = false;
+    } else if (arg == "--crash-on-push") {
+      options.engine.crash_after_accepts = 0;
+    } else if (arg == "--crash-after-accepts" && has_next) {
+      options.engine.crash_after_accepts = std::atoi(argv[++i]);
     } else if (arg == "--help" || arg == "-h") {
       usage(argv[0]);
       return 0;

@@ -1,6 +1,7 @@
 /**
- * TEST-CON-001/004/007/008 run against the real diis-asr-service binary through
- * the UDS control plane + memfd data plane. This is the P4-V1/V2 E3 process-boundary
+ * TEST-CON-001/004/007/008, TEST-ASR-005/006/007/008 and the P4-V3 crash-recovery
+ * behavior assertions run against the real diis-asr-service binary through the
+ * UDS control plane + memfd data plane. This is P4-V1/V2/V3 E3 process-boundary
  * evidence; it does not claim target-device accuracy (E4).
  */
 import test from "node:test";
@@ -21,6 +22,7 @@ import {
   asrCancellation,
   asrClaimOwnership,
   asrCloseIdempotent,
+  asrFinalizeTimeout,
   asrGenerationRange,
   asrInterfaceContract,
   asrPrimePreRoll,
@@ -159,6 +161,96 @@ test("TEST-ASR-008 真实服务：reset 后新 utterance 无残留文本", async
     const provider = new AsrServiceProvider({ socketPath: service.socketPath });
     await asrReset(provider, (index) => frame48k(index));
   });
+});
+
+test("TEST-ASR-006 真实服务：finalize 3 s 超时返回 TIMEOUT error 且无迟到 final", async () => {
+  const service = await spawnAsrService({ args: ["--no-final"] });
+  try {
+    const provider = new AsrServiceProvider({
+      socketPath: service.socketPath,
+      input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    });
+    await asrFinalizeTimeout(provider, (index) => frame16k(index));
+  } finally {
+    await service.stop();
+  }
+});
+
+test("引擎崩溃：客户端退避重连一次并用预滚恢复（行为断言补充，非 TEST）", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "diis-asr-crash-"));
+  const socketPath = join(directory, "asr.sock");
+  let service = await spawnAsrService({ socketPath, args: ["--crash-after-accepts", "3"] });
+  let restarts = 0;
+  const provider = new AsrServiceProvider({
+    socketPath,
+    input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    restart: async () => {
+      restarts++;
+      await service.stop();
+      service = await spawnAsrService({ socketPath });
+    },
+  });
+  try {
+    const session = await provider.open(O0);
+    const pre = [frame16k(0), frame16k(1), frame16k(2)];
+    session.prime(pre);
+    session.claim("u");
+    session.push(frame16k(3)); // FakeAsrEngine aborts the service process here.
+
+    let finalized = false;
+    for (let i = 0; i < 40 && !finalized; i++) {
+      try {
+        await session.finalize("u");
+        finalized = true;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+    assert.equal(finalized, true, "finalize succeeded after one reconnect");
+    assert.equal((session as unknown as { reconnect_count: number }).reconnect_count, 1);
+    await session.close();
+    const events = await drain(session.events());
+    assert.equal(restarts, 1, "exactly one reconnect attempt");
+    const finals = events.filter((event) => event.type === "final");
+    assert.equal(finals.length, 1, "recovered utterance produced one final");
+    assert.ok(finals[0].type === "final" && finals[0].utterance_id === "u");
+    assert.equal(finals[0].range.start_sample, pre[0].start_sample, "pre-roll restored the range start");
+  } finally {
+    await service.stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("引擎崩溃：连续两次失败进入失败态并如实报错（行为断言补充，非 TEST）", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "diis-asr-fail-"));
+  const socketPath = join(directory, "asr.sock");
+  const service = await spawnAsrService({ socketPath, args: ["--crash-on-push"] });
+  const provider = new AsrServiceProvider({
+    socketPath,
+    input: { sample_rate: 16000, channels: 1, format: "s16le" },
+    restart: async () => {
+      throw new Error("restart refused");
+    },
+  });
+  try {
+    const session = await provider.open(O0);
+    session.claim("u");
+    session.push(frame16k(0)); // The first failure: the service aborts.
+    const events = await Promise.race([
+      drain(session.events()),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("events did not close")), 3000)),
+    ]);
+    const errors = events.filter((event) => event.type === "error");
+    assert.equal(errors.length, 1, "one failure error");
+    assert.ok(errors[0].type === "error");
+    assert.equal(errors[0].error.code, "UNAVAILABLE");
+    assert.equal(errors[0].error.retryable, false);
+    assert.ok(errors[0].error.message.includes("restart refused"));
+    assert.equal(session.push(frame16k(1)), "backpressure");
+  } finally {
+    await service.stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("prime 预滚：claim 后首个事件 range 从预滚首帧开始", async () => {

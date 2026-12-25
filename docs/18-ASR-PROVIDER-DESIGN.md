@@ -1,6 +1,6 @@
 # ASR Provider 设计
 
-> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -8,7 +8,7 @@
 
 本文定义 P4 的 ASR 服务进程边界、IPC 契约、引擎接缝与能力声明口径，是实现与验收的依据。设计裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)；对外类型契约仍以 P2 冻结的 [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增公开类型。
 
-P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播。finalize 超时兜底与引擎崩溃恢复属于 V3。沙箱只产 E3；E4 仍须目标设备。
+P4-V1（#45）已落地 `diis-asr-service`（`FakeAsrEngine`）、重采样器、native demo 与 `src/asr/` 客户端；P4-V2（#46）补齐 `prime` 2 s 预滚、claim 归属、`release`/`reset`/`close` 幂等、旧 epoch/generation 入口拒绝、背压与 ring 溢出不连续传播；P4-V3（#47）补齐 `finalize` 3 s 超时兜底（`TEST-ASR-006`）与引擎崩溃后的单次退避重连/预滚恢复。沙箱只产 E3；E4 仍须目标设备。
 
 ## 进程与拓扑
 
@@ -36,7 +36,7 @@ flowchart LR
 ```
 
 - `audio-worker` 对 ASR 完全无感知，只产出 48 kHz 帧；`voice-runtime` 持有 ASR 连接（ADR-019 决策 2）。
-- ASR 服务是独立 OS 进程，崩溃或重启不影响音频链路；`src/asr/` 客户端负责重建会话并用预滚缓冲 `prime`（V2）。
+- ASR 服务是独立 OS 进程，崩溃或重启不影响音频链路；`src/asr/` 客户端负责退避重连一次，用预滚缓冲 `prime`、重新 `claim` 并重放该 utterance 已推帧（P4-V3）。
 - UDS socket 权限 `0700`；父目录必须同为 `0700`。服务启动时 `stat` 校验父目录，不满足即拒绝启动，避免 socket 落在他人可遍历目录。
 - `src/asr/index.ts` 导出 `registerAsrServiceProvider(registry, options)`，生产 composition root 用它把真实 provider 注册进 Registry；测试与生产共用同一条注册路径。
 
@@ -51,7 +51,7 @@ flowchart LR
 | `asr.prime` | `frames`（客户端已写入 ring 的预滚帧数）、可选 `start_sample`、`end_sample`（用于校验首/末帧窗口） | `primed {status, frames, retained, state}`；预滚窗口 200 帧 / 32000 采样（2 s @16 kHz），PRIMED 下后续 `push` 继续填充；窗口不匹配返回 `INVALID_ARGUMENT` |
 | `asr.claim` | `utterance_id` | `claimed`；从 PRIMED 进入时回灌预滚并以其首帧建立 range |
 | `asr.push` | `sequence`、`start_sample`、`end_sample`、`monotonic_timestamp_ns`、`generation`、`epoch`（可选，服务入口校验）、`discontinuity`、`backpressure`（客户端报告 ring 满）、`byte_length` | `accepted`；旧 epoch/generation 以 `STALE_EPOCH` 拒绝，非法状态以 `INVALID_ARGUMENT` 拒绝 |
-| `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，超时后异步 `asr.error`（V3） |
+| `asr.finalize` | `utterance_id`、`timeout_ms` | `finalize_ack {status: "final"}`；无 final 时 `{status:"pending"}`，3 s 后异步 `asr.error {code:"TIMEOUT", retryable:true}`，且不再产出迟到 final |
 | `asr.release` | `utterance_id` | `released {utterance_id, released, state}`；幂等，仅释放匹配的 CLAIMED utterance |
 | `asr.reset` | — | `reset_ok {state}`；清空文本、预滚与 ring 残留，从任意非 CLOSED 状态回到 IDLE |
 | `asr.close` | — | `closed`，随后服务端关闭连接；幂等，返回后零事件 |
@@ -84,7 +84,7 @@ class IAsrEngine {
 ```
 
 - `SherpaOnlineEngine`：封装 sherpa-onnx `OnlineRecognizer`（流式 Zipformer），仅在 `DIIS_BUILD_SHERPA_ASR=ON` 时编译。
-- `FakeAsrEngine`：确定性假引擎，供 CI 与沙箱运行会话层测试；可注入「永不产出 final」以验证 `finalize` 超时。
+- `FakeAsrEngine`：确定性假引擎，供 CI 与沙箱运行会话层测试；`--no-final` 注入「永不产出 final」以验证 `finalize` 超时，`--crash-on-push` / `--crash-after-accepts N` 注入进程级崩溃以验证客户端重连。故障注入仅用于 CI，不进入目标机路径。
 - 引擎不得自行产出 `epoch` 或 `utterance_id`，这些由会话层注入（见下节）。
 
 ## 会话层状态机映射
@@ -134,16 +134,16 @@ class IAsrEngine {
 
 ## 错误、超时与恢复
 
-- `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、产出 `error`、要求复述；不产生迟到 `final`（V3）。
+- `finalize` 超时 3 s（`TEST-ASR-006`，容差 ±0.5 s）：丢弃该 utterance、重置引擎并产出 `error {code:"TIMEOUT", retryable:true}`、要求复述；不产生迟到 `final`。每个进入 `finalize` 的 utterance 恰有一个 `final` 或一个 `error`，二者不并存、不缺失；`release` 是显式放弃，不产出 terminal。
 - 背压：数据面 ring 满时客户端丢最旧帧、置 `discontinuity`、`push` 返回 `backpressure` 并在下一次 `asr.push` 报告给服务；服务计入 `backpressure_count`，不阻塞采集线程。非 `PRIMED`/`CLAIMED` 状态的 `asr.push` 被忽略并消费该帧，避免残留帧进入下一 utterance。
-- 引擎崩溃：服务进程退出，客户端按退避重连一次，用预滚缓冲 `prime` 后重新 `claim`；连续两次失败进入 `FAILED` 并如实报错（V3）。
+- 引擎崩溃：服务进程退出后，客户端等待 100 ms 退避，调用可选 `restart` 监督钩子（未提供则直接重连同一 socket），重连一次并重新 `asr.open`/`asr.ring`；若崩溃前已 `claim`，用客户端保留的预滚窗口重新 `prime`、重新 `claim`，并重放该 utterance 已推送的最近 200 帧，随后可继续 `finalize`。重连失败即进入失败态，向 `events()` 下发 `UNAVAILABLE`（`retryable:false`）并关闭队列，不无限重试。该行为无 `docs/11` Test ID，证据标为「行为断言补充」，不冒充任何 TEST 通过。
 - `close`/`cancel` 幂等：返回后不得再产出任何事件。`close` 是优雅关闭，服务在 `closed` 响应前下发的事件仍会交付；`cancel` 立即丢弃未消费事件。
 
 ## 诊断指标
 
 `asr.stats` 返回：`partial_count`、`final_count`、`error_count`、`finalize_timeout_count`、`rejected_stale_frames`、`rejected_stale_epochs`、`ring_overflows`、`backpressure_count`、`discontinuity_count`、`resample_ratio`、`engine_restarts`、`ignored_events`、`prime_frames`、`state`。E4 证据原样收录这些计数，不修饰。
 
-客户端侧诊断：`stale_epoch_count`、`rejected_push_count`、`discontinuity_count`、`unknown_event_type_count`；未知事件类型按 [docs/17](17-COMPATIBILITY-POLICY.md) 忽略并计数。
+客户端侧诊断：`stale_epoch_count`、`rejected_push_count`、`discontinuity_count`、`unknown_event_type_count`、`reconnect_count`；未知事件类型按 [docs/17](17-COMPATIBILITY-POLICY.md) 忽略并计数。`reconnect_count` 记录客户端成功恢复次数；服务进程内没有引擎重启路径，因此 `asr.stats.engine_restarts` 在 P4-V3 保持 0，进程级恢复以客户端计数为准。
 
 ## 资源与配置
 

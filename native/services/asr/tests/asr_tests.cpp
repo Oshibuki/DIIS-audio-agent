@@ -677,4 +677,48 @@ TEST(session_prime_rejects_mismatched_window) {
   CHECK(session.prime(1, &error, 0, 160) == diis::asr::PrimeResult::Primed);
 }
 
+TEST(session_finalize_timeout_emits_one_error_and_no_late_final) {
+  diis::asr::FakeAsrEngine engine;
+  diis::asr::EngineConfig config;
+  config.produce_final = false;
+  CHECK(engine.init(config));
+  diis::asr::AsrSession session(&engine);
+  std::string error;
+  CHECK(session.open("s1", 1, &error));
+  auto ring = diis::audio::create_shared_ring(8);
+  diis::audio::FrameRing frames(ring.region, ring.capacity);
+  CHECK(session.attach_ring(std::move(ring), {"mic", 1, 16000, 1}, &error));
+
+  CHECK(session.claim("u1", &error));
+  const auto first = frame_at(0);
+  enqueue(frames, first);
+  CHECK(session.push(meta(first)) == diis::asr::PushResult::Accepted);
+  CHECK(session.finalize("u1") == diis::asr::AsrSession::FinalizeResult::Pending);
+  session.abort_finalize();
+
+  auto events = session.drain_events();
+  std::size_t finals = 0;
+  std::size_t errors = 0;
+  for (const auto& event : events) {
+    if (event.kind == diis::asr::SessionEvent::Kind::Final) ++finals;
+    if (event.kind == diis::asr::SessionEvent::Kind::Error) {
+      ++errors;
+      CHECK_EQ(event.utterance_id, std::string("u1"));
+      CHECK_EQ(event.error_code, std::string("TIMEOUT"));
+      CHECK(event.retryable);
+    }
+  }
+  CHECK_EQ(finals, 0u);
+  CHECK_EQ(errors, 1u);
+  CHECK(session.state() == diis::asr::SessionState::IDLE);
+  CHECK_EQ(session.stats().finalize_timeout_count, 1u);
+  CHECK_EQ(session.stats().final_count, 0u);
+
+  // Pushes after the timeout are discarded and cannot surface a late final.
+  const auto late = frame_at(1);
+  enqueue(frames, late);
+  CHECK(session.push(meta(late)) == diis::asr::PushResult::Ignored);
+  CHECK(session.drain_events().empty());
+}
+
 int main() { return diis::test::run_all(); }

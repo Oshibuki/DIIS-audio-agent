@@ -22,6 +22,7 @@ export class AsrControlConnection {
   #closed = false;
   #eventHandler: ((message: AsrControlMessage) => void) | null = null;
   #unknownEventHandler: ((message: AsrControlMessage) => void) | null = null;
+  #closeHandler: (() => void) | null = null;
   #trace: AsrTrace | undefined;
   #ready: Promise<void>;
   #resolveReady!: () => void;
@@ -64,6 +65,9 @@ export class AsrControlConnection {
       clearTimeout(timer);
       this.#closed = true;
       if (!this.#negotiated) this.#rejectReady(new Error("asr control server closed before ack"));
+      // Let the session start its one recovery attempt before pending requests
+      // reject, so a finalize racing the crash can await the recovery promise.
+      this.#closeHandler?.();
       this.#failPending(new Error("asr control connection closed"));
     });
   }
@@ -91,6 +95,10 @@ export class AsrControlConnection {
 
   onUnknownEvent(handler: (message: AsrControlMessage) => void): void {
     this.#unknownEventHandler = handler;
+  }
+
+  onClose(handler: () => void): void {
+    this.#closeHandler = handler;
   }
 
   request<T extends AsrControlMessage = AsrControlMessage>(

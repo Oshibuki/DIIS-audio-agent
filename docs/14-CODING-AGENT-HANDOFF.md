@@ -30,4 +30,4 @@ Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)�
 
 `python3 scripts/validate.py`（需 jsonschema）；`npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts`。
 
-P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700；V1 的 `prime`/`release`/`reset` 返回 `UNSUPPORTED`，P4-V2 起已实现（见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、EV-ASR-005/007/008）。
+P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700；V1 的 `prime`/`release`/`reset` 返回 `UNSUPPORTED`，P4-V2 起已实现（见 [docs/18](18-ASR-PROVIDER-DESIGN.md)、EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，EV-ASR-006），引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY，非 TEST）。

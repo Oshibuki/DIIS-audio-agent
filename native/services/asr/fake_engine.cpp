@@ -1,5 +1,6 @@
 #include "fake_engine.h"
 
+#include <cstdlib>
 #include <string>
 #include <utility>
 
@@ -15,6 +16,11 @@ bool FakeAsrEngine::init(const EngineConfig& config) {
 void FakeAsrEngine::accept(const std::int16_t* pcm, std::size_t samples, bool endpoint_hint) {
   (void)pcm;
   if (samples > 0) {
+    ++accepted_calls_;
+    if (config_.crash_after_accepts >= 0 &&
+        accepted_calls_ > static_cast<std::uint64_t>(config_.crash_after_accepts)) {
+      std::abort();
+    }
     ++stats_.accepts;
     accepted_total_ += samples;
     accepted_since_partial_ += samples;
@@ -37,6 +43,7 @@ void FakeAsrEngine::reset() {
   pending_.clear();
   accepted_since_partial_ = 0;
   accepted_total_ = 0;
+  accepted_calls_ = 0;
 }
 
 }  // namespace diis::asr

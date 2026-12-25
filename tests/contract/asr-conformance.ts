@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 
-import type { ASRProvider, AudioFrame } from "../../schemas/diis-v0.3.schema.ts";
+import type { ASRProvider, AsrEvent, AudioFrame } from "../../schemas/diis-v0.3.schema.ts";
 import { O0, drain } from "./_helpers.ts";
 
 export type FrameFactory = (index: number) => AudioFrame;
@@ -166,6 +166,42 @@ export async function asrPrimeSampleCap(provider: ASRProvider, makeFrame: FrameF
   const first = events.find((event) => event.type === "partial" || event.type === "final");
   assert.ok(first && (first.type === "partial" || first.type === "final"), "ranged event was produced");
   assert.equal(first.range.start_sample, expectedStart, "pre-roll keeps only the most recent 32000 samples");
+}
+
+/** TEST-ASR-006: finalize returns a TIMEOUT error within 3 s ±0.5 s and never a late final. */
+export async function asrFinalizeTimeout(provider: ASRProvider, makeFrame: FrameFactory): Promise<void> {
+  const session = await provider.open(O0);
+  session.claim("timeout");
+  session.push(makeFrame(0));
+  const started = Date.now();
+  await session.finalize("timeout");
+
+  const iterator = session.events()[Symbol.asyncIterator]();
+  const received: AsrEvent[] = [];
+  let terminal: AsrEvent | undefined;
+  while (!terminal) {
+    const next = await iterator.next();
+    if (next.done) break;
+    received.push(next.value);
+    if (next.value.type === "final" || next.value.type === "error") terminal = next.value;
+  }
+  const elapsed = Date.now() - started;
+  if (!terminal || terminal.type !== "error") throw new Error("finalize timeout did not produce an error");
+  assert.equal(terminal.error.code, "TIMEOUT");
+  assert.ok(elapsed >= 2500 && elapsed <= 3500, `finalize timeout 3 s ±0.5 s (got ${elapsed} ms)`);
+  assert.equal(
+    received.filter((event) => event.type === "final" || event.type === "error").length,
+    1,
+    "exactly one final or error for the claimed utterance",
+  );
+  assert.equal(received.filter((event) => event.type === "final").length, 0, "no final on timeout");
+
+  const late = await Promise.race([
+    iterator.next(),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 250)),
+  ]);
+  assert.equal(late, null, "no late final after the timeout");
+  await session.close();
 }
 
 /** close/cancel are idempotent and silent. */

@@ -361,6 +361,10 @@ void AsrSession::abort_finalize() {
   events_.push_back(std::move(event));
   ++stats_.finalize_timeout_count;
   ++stats_.error_count;
+  // The utterance is discarded: drop any engine hypotheses it left behind so a
+  // later push cannot surface a late final for it.
+  engine_->reset();
+  resampler_.reset();
   state_ = SessionState::IDLE;
 }
 
