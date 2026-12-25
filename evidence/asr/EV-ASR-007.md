@@ -36,8 +36,8 @@ PASS session_release_ignores_other_utterance
 ```text
 ✔ TEST-ASR-007 Mock：release 后该 utterance 不再产出事件
 ✔ TEST-ASR-007 真实服务：release 后该 utterance 不再产出事件
-ℹ tests 47
-ℹ pass 47
+ℹ tests 48
+ℹ pass 48
 ℹ fail 0
 ```
 

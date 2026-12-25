@@ -32,7 +32,7 @@
 | EV-CON-012 | P2 | Mock 故障注入、配置路径与 IPC 补充单测 | E3（自动化测试） | 统一 FaultInjectionConfig 十类故障、可移植路径解析器、UDS 帧与握手单测 24/24 PASS | [EV-CON-012](../evidence/contracts/EV-CON-012.md) |
 | EV-ASR-001 | P4 | P4-V1 最小端到端识别链路（FakeAsrEngine） | E3（进程边界 + 自动化） | 真实服务 UDS+memfd、48k/2ch→16k 单声道、partial→final、generation 范围、cancel 零事件、控制面 JSON 无 PCM、socket 父目录 0700 强制、prime/release/reset 返回 UNSUPPORTED；7/7 native + 32/32 contract PASS | [EV-ASR-001](../evidence/asr/EV-ASR-001.md) |
 | EV-ASR-002 | P4 | P4-V6 目标机 sherpa 构建与独立推理自检（前置证伪 RK-14） | E4（目标机真实库与权重） | 仅补官方 1.13.8 头文件（SHA-256 入档）；`DT_RPATH` 固定单一 sherpa 1.13.8 + ORT 1.28.2，`ldd` 无系统 ORT 混链、不依赖 `LD_LIBRARY_PATH`；本地 `bilingual-zh-en-int8` 对 5.1 s WAV 输出非空文本；依赖与权重均在持久盘 | [EV-ASR-002](../evidence/asr/EV-ASR-002.md) |
-| EV-ASR-005 | P4 | TEST-ASR-005 Claim 归属 | E3（进程边界 + 自动化） | 两 utterance 依次 claim，事件按 utterance 严格分段、每段恰一个 final，串扰=0；Mock 与真实服务共用断言，native 21/21 + contract 47/47 PASS | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
+| EV-ASR-005 | P4 | TEST-ASR-005 Claim 归属 | E3（进程边界 + 自动化） | 两 utterance 依次 claim，事件按 utterance 严格分段、每段恰一个 final，串扰=0；Mock 与真实服务共用断言，native 21/21 + contract 48/48 PASS | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
 | EV-ASR-007 | P4 | TEST-ASR-007 Release | E3（进程边界 + 自动化） | release 后 push/finalize 不产出事件、重复 release 幂等、释放不匹配 utterance 无副作用；后续事件=0，final_count 不增、error_count=0 | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 | EV-ASR-008 | P4 | TEST-ASR-008 Reset | E3（进程边界 + 自动化） | reset 清空文本、预滚与 ring 残留且幂等；新 utterance 仅产出自身事件、恰一个 final，残留=0 | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 | EV-AUD-003 | P3 | TEST-AUD-003 Discontinuity | E3（自动化测试） | 消费者阻塞 3 s 后首帧 `discontinuity=true`，二次溢出再标记 | [EV-AUD-003](../evidence/audio/EV-AUD-003.md) |

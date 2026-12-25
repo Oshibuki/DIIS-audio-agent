@@ -36,8 +36,8 @@ PASS session_reset_discards_unconsumed_ring_frames
 ```text
 ✔ TEST-ASR-008 Mock：reset 后新 utterance 无残留文本
 ✔ TEST-ASR-008 真实服务：reset 后新 utterance 无残留文本
-ℹ tests 47
-ℹ pass 47
+ℹ tests 48
+ℹ pass 48
 ℹ fail 0
 ```
 

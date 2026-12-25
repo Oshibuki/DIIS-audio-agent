@@ -39,8 +39,9 @@ PASS session_prime_rejects_mismatched_window
 ```text
 ✔ TEST-ASR-005 Mock：两 utterance 依次 claim，串扰=0
 ✔ TEST-ASR-005 真实服务：两 utterance 依次 claim，串扰=0
-ℹ tests 47
-ℹ pass 47
+✔ 连接层未知事件类型忽略并计数
+ℹ tests 48
+ℹ pass 48
 ℹ fail 0
 ```
 

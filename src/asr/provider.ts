@@ -146,6 +146,7 @@ class AsrServiceSession implements ASRSession {
     this.#frames = frames;
     this.#providerId = providerId;
     connection.onEvent((message) => this.#onEvent(message));
+    connection.onUnknownEvent(() => { this.#unknownEventCount++; });
   }
 
   get stale_epoch_count(): number {
@@ -306,9 +307,6 @@ class AsrServiceSession implements ASRSession {
         provider_id: this.#providerId,
       };
       this.#queue.push({ type: "error", error, epoch });
-    } else {
-      // docs/17: unknown event types are ignored but must be counted.
-      this.#unknownEventCount++;
     }
   }
 }

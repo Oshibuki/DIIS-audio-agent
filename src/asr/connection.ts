@@ -21,6 +21,7 @@ export class AsrControlConnection {
   #negotiated = false;
   #closed = false;
   #eventHandler: ((message: AsrControlMessage) => void) | null = null;
+  #unknownEventHandler: ((message: AsrControlMessage) => void) | null = null;
   #trace: AsrTrace | undefined;
   #ready: Promise<void>;
   #resolveReady!: () => void;
@@ -88,6 +89,10 @@ export class AsrControlConnection {
     this.#eventHandler = handler;
   }
 
+  onUnknownEvent(handler: (message: AsrControlMessage) => void): void {
+    this.#unknownEventHandler = handler;
+  }
+
   request<T extends AsrControlMessage = AsrControlMessage>(
     type: string,
     fields: Record<string, unknown> = {},
@@ -145,6 +150,10 @@ export class AsrControlConnection {
     this.#trace?.("in", message);
     if (isAsrEvent(message)) {
       this.#eventHandler?.(message);
+      return;
+    }
+    if (message.request_id === undefined) {
+      this.#unknownEventHandler?.(message);
       return;
     }
     const requestId = message.request_id;
