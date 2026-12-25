@@ -31,16 +31,22 @@ ADR-001..006、008..019 均已 Accepted；ADR-007 与 ADR-004 AEC 选型分别�
 ## 验证命令
 
 ```bash
+# 前置：Node 22.12+、Python 3、cmake、ninja（native 测试）
+sudo apt-get install -y cmake ninja-build
+
 # 首次校验环境（仓库内已建 .venv 可跳过前两步）
 uv venv .venv --python /usr/bin/python3
 uv pip install --python .venv/bin/python jsonschema referencing
 .venv/bin/python scripts/validate.py
 
-npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts
+npm install
+git config core.hooksPath .githooks   # 启用仓库 pre-commit（npm run check）
+npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts
 
 # P4 ASR（沙箱 E3；无 sherpa、无模型、无声卡）
 npm run test:native:model-services   # 构建 diis-asr-service + native 单测
 npm run test:contract                # P2 契约套件（Mock + 真实 ASR 客户端）
+npm run test:contract:only           # 仅跑契约，复用已构建的 native
 npm run demo:asr                     # 一条命令输出 partial → final 文本
 ```
-Node 需 22.6 或更高。`scripts/bootstrap/generate.py` 为已完成使命的一次性骨架生成器，**禁止重跑**（有防误跑保护）。`scripts/finalize.py` 与 `scripts/validate.py` 已将 `AGENTS.md`、`GLOSSARY.md`、`docs/agents/`、`.workbuddy-ai/`、`.venv/` 排除在 DIIS 版本头强制规则之外（链接与代码围栏仍校验）。
+Node 需 22.12 或更高。`scripts/bootstrap/generate.py` 为已完成使命的一次性骨架生成器，**禁止重跑**（有防误跑保护）。`scripts/finalize.py` 与 `scripts/validate.py` 已将 `AGENTS.md`、`GLOSSARY.md`、`docs/agents/`、`.workbuddy-ai/`、`.venv/` 排除在 DIIS 版本头强制规则之外（链接与代码围栏仍校验）。

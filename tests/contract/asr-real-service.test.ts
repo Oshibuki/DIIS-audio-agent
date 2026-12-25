@@ -386,7 +386,9 @@ test("TEST-CON-004 真实服务：事件 sample range 使用 16 kHz 采样数并
       (event) => event.type === "partial" || event.type === "final",
     );
     assert.ok(ranged.length > 0);
-    assert.equal(ranged.at(-1)?.type === "final" && ranged.at(-1)?.range.end_sample, 480);
+    const last = ranged.at(-1);
+    assert.ok(last?.type === "final");
+    assert.equal(last.range.end_sample, 480);
     assert.ok(ranged.every((event) => (event.type === "partial" || event.type === "final") && event.epoch === 0));
   });
 });

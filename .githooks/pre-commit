@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 轻量门禁：把文档漂移与 TS 类型/单测错误挡在 commit 前。
+# 轻量门禁：把文档漂移、lint、TS 类型/单测错误挡在 commit 前。
 # PipeWire 后端需目标机 libpipewire 头文件，按 DEC-P3-003 不在 hook 内编译，
 # 目标机用 `npm run test:native:pipewire` 复核。
 set -euo pipefail
