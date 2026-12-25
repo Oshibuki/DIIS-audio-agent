@@ -6,6 +6,7 @@
 
 ## 0.3.0-draft（2026-12-25）
 
+- P4-V6（#44）：目标机仅补官方 sherpa-onnx v1.13.8 头文件与 Apache-2.0 LICENSE（`native/services/asr/sherpa/include/`，来源与 SHA-256 入档，不重建依赖、不放 `/tmp`）；新增 `DIIS_BUILD_SHERPA_SELFCHECK` 与独立 `diis-sherpa-selfcheck` 二进制（不接入 `diis-asr-service`），`DT_RPATH` 固定链接本机预编译 `libsherpa-onnx-c-api.so` 与随附 ORT 1.28.2、不依赖 `LD_LIBRARY_PATH`；一键校验脚本 `scripts/acceptance/sherpa-selfcheck.sh` 在目标机对本地 `bilingual-zh-en-int8` 流式权重与 5.1 s 短 WAV 输出非空文本，前置证伪 RK-14，产出 E4 证据 EV-ASR-002。
 - P4-V1（#45）：新增 `native/services/asr/` 的 `diis-asr-service`（`IAsrEngine` + `FakeAsrEngine`）、48 kHz/2ch→16 kHz 单声道下混/带限 FIR 重采样、UDS 控制面与 memfd 数据面（native `SCM_RIGHTS` + Node `/proc` 附着）、`src/asr/` 的 `ASRProvider`/`ASRSession` 客户端与 Registry 条目；`DIIS_BUILD_MODEL_SERVICES` 改为真实构建开关，新增默认 OFF 的 `DIIS_BUILD_SHERPA_ASR`；新增共享契约断言（Mock 与真实客户端同一套）、`npm run demo:asr` 与 E3 证据 EV-ASR-001。评审修正：socket 父目录强制 0700，`prime`/`release`/`reset` 在 V1 返回 `UNSUPPORTED`，`src/asr/index.ts` 提供 `registerAsrServiceProvider`。
 - 首版文档包：需求、架构、接口、Schema、状态机、ADR 001–009、验收规范、P0–P13 生命周期、Prompt、Mock 示例与校验脚本。
 - 无产品实现，无目标设备或真实 API 测试。

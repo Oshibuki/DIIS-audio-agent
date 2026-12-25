@@ -6,7 +6,9 @@
 
 ## 状态
 
-E3 部分覆盖：P4-V1 的 fake 引擎端到端链路见 [EV-ASR-001](EV-ASR-001.md)；`prime`/`release`/`reset` 在 V1 明确 `UNSUPPORTED`，真实 sherpa 引擎、CER/准确率与目标机 E4 仍 **NOT RUN**。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
+E3 + E4 前置覆盖：P4-V1 的 fake 引擎端到端链路见 [EV-ASR-001](EV-ASR-001.md)（E3）；P4-V6 目标机 sherpa 构建与独立推理自检见 [EV-ASR-002](EV-ASR-002.md)（E4，前置证伪 RK-14，不接入服务、不产 CER）。`prime`/`release`/`reset` 在 V1 明确 `UNSUPPORTED`，真引擎接入服务、CER/准确率与四子集 E4 实测仍属 V7–V10。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
+
+证据编号分配：`EV-ASR-001`=V1 假引擎 E3，`EV-ASR-002`=V6 sherpa 自检 E4，`EV-ASR-003..006` 预留给 V9 四子集 E4 实测。
 
 ## 目录结构
 

@@ -71,6 +71,8 @@
 
 ### evidence/asr
 
+- [EV-ASR-001.md](../evidence/asr/EV-ASR-001.md)
+- [EV-ASR-002.md](../evidence/asr/EV-ASR-002.md)
 - [README.md](../evidence/asr/README.md)
 
 ### evidence/audio
@@ -340,6 +342,7 @@
 - [examples/mock-tts-provider.ts](../examples/mock-tts-provider.ts)
 - [examples/provider-switching-example.ts](../examples/provider-switching-example.ts)
 - [schemas/agent-events.schema.json](../schemas/agent-events.schema.json)
+- [schemas/asr](../schemas/asr)
 - [schemas/audio-frame.schema.json](../schemas/audio-frame.schema.json)
 - [schemas/conversation-events.schema.json](../schemas/conversation-events.schema.json)
 - [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts)
@@ -347,6 +350,8 @@
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
 - [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
+- [scripts/acceptance/asr_metrics.py](../scripts/acceptance/asr_metrics.py)
+- [scripts/acceptance/asr_normalize.py](../scripts/acceptance/asr_normalize.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)

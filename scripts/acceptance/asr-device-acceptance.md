@@ -38,13 +38,13 @@ scripts/acceptance/asr_e4_run.sh \
   --manifest <corpus>/zh-base/manifest.json \
   --harness build/native/services/asr/diis-asr-harness \
   --service build/native/services/asr/diis-asr-service \
-  --evidence-id EV-ASR-001 \
+  --evidence-id EV-ASR-003 \
   --digits keep
 ```
 
 - `--digits hanzi` 仅用于 `zh-num` 子集（阿拉伯数字转汉字后比较，报告须注明）。
 - 脚本在跑之前会打印依赖说明并要求 `y` 确认；`--yes` 只用于已经确认过依赖的重复运行。
-- 四个子集分别跑一次，`--evidence-id` 取 `EV-ASR-001..004`；第二候选另记（V10）。
+- 四个子集分别跑一次，`--evidence-id` 取 `EV-ASR-003..006`；第二候选另记（V10）。V6 的 sherpa 构建与独立推理自检见 [EV-ASR-002](../../evidence/asr/EV-ASR-002.md) 与 `scripts/acceptance/sherpa-selfcheck.sh`。
 
 ## 产出与回填
 

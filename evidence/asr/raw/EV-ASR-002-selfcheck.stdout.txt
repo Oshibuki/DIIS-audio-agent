@@ -1,0 +1,70 @@
+=== P4-V6 (#44) sherpa-onnx standalone self-check (E4) ===
+DATE 2026-12-25T17:02:14+08:00
+HEADER_DIR /home/chjlxxc/CodeBuddy/DIIS-audio-agent/native/services/asr/sherpa/include/sherpa-onnx/c-api
+MODEL_DIR /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8
+WAV /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/test_wavs/1.wav
+LD_LIBRARY_PATH(at entry) <unset>
+
+=== Official header provenance & SHA-256 ===
+2a1b95084be8fd1deb3228fcad2fd3f7f0258b64582f7402281ec174c7b7f4ce  /home/chjlxxc/CodeBuddy/DIIS-audio-agent/native/services/asr/sherpa/include/sherpa-onnx/c-api/c-api.h
+5b02af132b382a82addfa47f927d9cb41bb71d8598d78253ded41410fb12dbda  /home/chjlxxc/CodeBuddy/DIIS-audio-agent/native/services/asr/sherpa/include/sherpa-onnx/c-api/cxx-api.h
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  /home/chjlxxc/CodeBuddy/DIIS-audio-agent/native/services/asr/sherpa/include/sherpa-onnx/c-api/LICENSE
+
+=== Configure & build (DIIS_BUILD_SHERPA_SELFCHECK=ON) ===
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/chjlxxc/CodeBuddy/DIIS-audio-agent/build/native-sherpa-selfcheck
+ninja: no work to do.
+DIIS_SHERPA_LIB_DIR /home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64
+
+=== Prebuilt library SHA-256 (fixed directory, no rebuild) ===
+892443aed68181c59fc2b21c8ece04da7406bb9960f4fb65ed046baf21ae3755  /home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-c-api.so
+4b3607aebd1784b26b6f9b20e4bd974c7ab8287043e4d095cb7d2cb40b5e566e  /home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libonnxruntime.so
+
+=== Model weights SHA-256 (persistent disk) ===
+db6f51551762e40e549166fe041ea3e45464370b595e9ad23f06478ec3794fbb  /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/encoder-epoch-99-avg-1.int8.onnx
+89be509a83175261695bdef5fd1c7b9ab1129a663d1284e7ba9f8507b21e0906  /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/decoder-epoch-99-avg-1.onnx
+bdda356d6f9b8c2d7cee9ee0e26075fa537490f7fd06520be408d287073667b9  /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/joiner-epoch-99-avg-1.int8.onnx
+a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3  /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/tokens.txt
+
+=== ELF dynamic section (RPATH pin) ===
+ 0x0000000000000001 (NEEDED)             共享库：[libsherpa-onnx-c-api.so]
+ 0x0000000000000001 (NEEDED)             共享库：[libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             共享库：[libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             共享库：[libc.so.6]
+ 0x000000000000000f (RPATH)              Library rpath: [/home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64]
+
+=== ldd (env -u LD_LIBRARY_PATH) ===
+	linux-vdso.so.1 (0x00007f76bc838000)
+	libsherpa-onnx-c-api.so => /home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libsherpa-onnx-c-api.so (0x00007f76bc400000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f76bc18d000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f76bc169000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f76bbf83000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f76bc822000)
+	libonnxruntime.so => /home/chjlxxc/.pub-cache/hosted/pub.dev/sherpa_onnx_linux-1.13.8/linux/x64/libonnxruntime.so (0x00007f76baa00000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f76bbf7c000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f76bbe9c000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f76bc83a000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f76bbe97000)
+CHECK sherpa_c_api_count=1 bundled_ort_count=1 system_ort_soname_count=0
+PASS single coherent sherpa + ORT from fixed directory; LD_LIBRARY_PATH not used
+
+=== Independent inference self-check ===
+SHERPA_VERSION 1.13.8
+SHERPA_GIT_SHA1 8b5a9990
+ORT_VERSION 1.28.2
+WAV /home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8/test_wavs/1.wav samples=81600 duration_s=5.1
+PARTIAL 这是
+PARTIAL 这是第一种
+PARTIAL 这是第一种第二
+PARTIAL 这是第一种第二种
+PARTIAL 这是第一种第二种叫
+PARTIAL 这是第一种第二种叫呃
+PARTIAL 这是第一种第二种叫呃与
+PARTIAL 这是第一种第二种叫呃与 ALWAYS
+PARTIAL 这是第一种第二种叫呃与 ALWAYS什么
+FINAL 这是第一种第二种叫呃与 ALWAYS什么
+STATS partials=9 endpoints=0 nonempty=1
+PASS sherpa self-check: single coherent sherpa+ORT ABI and non-empty streaming transcription
+
+=== ALL CHECKS PASS ===
