@@ -3,6 +3,7 @@ add_library(diis_audio_core STATIC
   core/fake_device_backend.cpp
   core/capture_pipeline.cpp
   core/shared_ring.cpp
+  core/audio_clock.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_compile_features(diis_audio_core PUBLIC cxx_std_20)
@@ -16,6 +17,11 @@ add_executable(diis_shared_ring_tests tests/shared_ring_tests.cpp)
 target_include_directories(diis_shared_ring_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_shared_ring_tests PRIVATE diis_audio_core diis_ipc)
 add_test(NAME diis_shared_ring_tests COMMAND diis_shared_ring_tests)
+
+add_executable(diis_clock_tests tests/clock_tests.cpp)
+target_include_directories(diis_clock_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_clock_tests PRIVATE diis_audio_core)
+add_test(NAME diis_clock_tests COMMAND diis_clock_tests)
 
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend sources arrive in T8a")
