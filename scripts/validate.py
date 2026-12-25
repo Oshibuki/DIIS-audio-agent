@@ -8,7 +8,9 @@ def check(name,ok,detail=''):
     print(('PASS' if ok else 'FAIL'),name,detail); ok or fails.append(name)
 S={os.path.basename(f):json.load(open(f)) for f in glob.glob('schemas/*.json')}
 for k,v in S.items(): Draft202012Validator.check_schema(v)
-check('schema-meta-validation',len(S)==5,f'{len(S)} files')
+FROZEN_SCHEMAS={'event-envelope.schema.json','audio-frame.schema.json','provider-events.schema.json','conversation-events.schema.json','agent-events.schema.json'}
+check('schema-meta-validation',set(S)==FROZEN_SCHEMAS,
+      f'unexpected={sorted(set(S)-FROZEN_SCHEMAS)} missing={sorted(FROZEN_SCHEMAS-set(S))}')
 reg=Registry().with_resources([(v['$id'],Resource.from_contents(v)) for v in S.values()])
 V=lambda n:Draft202012Validator(S[n],registry=reg)
 env=dict(protocol_version="0.3",event_id="e",correlation_id="c",session_id="s",epoch=0,monotonic_timestamp_ns="1",type="turn.started",payload={"turn_id":"t"})
