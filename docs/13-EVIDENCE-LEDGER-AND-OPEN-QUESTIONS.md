@@ -20,6 +20,7 @@
 | EV-P0-005 | P0 | 风险登记表扩充与分析 | E4+E2（综合评估） | RK-01..RK-10 复核与 RK-11..RK-19 新风险（语料子集缺口、内存余量、LtVox 非重入、sherpa 断档、TUN 归因等） | [风险分析报告](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)（登记表见 `lifecycle/P0/RISK-REGISTER.md`） |
 | EV-P0-006 | P0 | 项目基线与前后 git 一致性 | E4（git 实测） | DIIS 基线 `35f6afa`（未 push）、Chotu `2d7fea6` porcelain 前后逐字节一致、LtVox `811d669`、权重 SHA-256 清单 | [项目基线报告](../evidence/p0/06-PROJECT-BASELINE.md) |
 | EV-P0-007 | P0 | 用户授权 Genshin 中文训练语料只读盘点 | E4（目标机只读） | 用户授权可用于训练；193,353 对 wav+lab（约 91.0 GiB，48kHz 为主/约 1% 立体声），抽样 8.7% 含脚本占位符，商业版权仅限本机非商业研究 | [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md) |
+| EV-CON-003 | P1 | P1 文档审查与工具链自检（无独立 Test ID） | E3（自检）+ 文档审查 | TS 类型与 5 个 JSON Schema 零改动冻结，tsc/CMake/validate.py 自检通过；P1 已人工批准通过 | [EV-CON-003](../evidence/contracts/EV-CON-003.md) |
 
 ## Open Questions
 
@@ -43,6 +44,9 @@
 
 - **OQ-01（已关闭，P0 报告正式入档）**：目标设备为 7840HS / Deepin 25 / PipeWire 1.6.4 本机（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)）。P0 已完成全部只读硬件采集，OQ-01 要求的 OS、PipeWire、声卡（SN6140 Analog，Sink 60/Source 61）、CPU、RAM、GPU 六项均有 E4 实测答案，详见 [硬件能力报告](../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md)。衍生未决项转风险跟踪：确认无 USB 声卡硬件，经用户批准走 [ADR-017](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) 修订 `TEST-AUD-004` 验收口径（Profile V 替代、Profile U 物理覆盖缺口保留披露，RK-18），AEC 实际收敛效果待 P3/P6 实测（RK-01）。
 - **OQ-02（已关闭，P0 报告正式入档）**：本机 Chotu 使用 LtVox（非 CosyVoice）x86 C++ 引擎，上游源码 Apache-2.0，16 kHz 单声道流式回调，Sink 返回非零中止并返回 `-15`（模型无效 `-14`）。重要补充修正：kit `LtvoxTts` 封装忽略 `request_id`、覆盖进程全局 `acoustic`/`vocoder` 指针且共享全局 arena（同进程多实例不安全，TTS 双实例验收须用独立 OS 进程）；kit 仓库无 `LICENSE` 故 DIIS 不复制其源码、只编译 Apache-2.0 LtVox 上游源码。详见 [源码调查报告](../evidence/p0/02-SOURCE-AUDIT-REPORT.md) 与 [依赖与许可证报告](../evidence/p0/03-DEPENDENCY-AND-LICENSE-REPORT.md)。
+- **OQ-10（P1 复核维持结论）**：audio-worker 采用 C++20 与 CMake/Ninja 构建，边界与目录已在 ADR-011 和 `docs/17` 冻结，P1 裁决 ADR-011 Accepted（详见 [ADR-011](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md) 与 [兼容性策略](17-COMPATIBILITY-POLICY.md)）。
+- **OQ-07 / OQ-12（P1 接口边界冻结、选型按原计划留后续阶段）**：AEC 接口 `AECProvider` 与插话保护规则已冻结（ADR-004 规则 Accepted），PipeWire echo-cancel vs 进程内 WebRTC APM 留 P6 POC（OQ-07 保持 Open 至 P6）；中文 ASR 流式主链路接口冻结为非流式不可虚标（`docs/17`），具体模型选型对比留 P4/P5（OQ-12 保持 Open 至 P4/P5）。
+- **OQ-09（已关闭，P1 复核配置规范落定）**：通用 ACP v1 + Agent Profile 已由 ADR-016 Accepted，Agent Profile 字段与跨用户路径解析规范在 `docs/17` 冻结；`claude-agent-acp` 安装留 P11 入口报批。
 - **OQ-03（已关闭，修正前提）**：本机 Chotu 与 CosyVoice 无关，0.3 不默认依赖 CosyVoice。真实许可证风险为 LtVox 权重训练语料含 AISHELL-3（CC BY-NC-ND 4.0）与 kit 仓库缺 `LICENSE` 文件，按非商业研究范围处理（[ADR-010](../adr/ADR-010-TARGET-PLATFORM-AND-LOCAL-FIRST.md)）。P0 已逐项核验（EV-P0-003）：LtVox 引擎源码 Apache-2.0、CMUdict BSD 风格、pypinyin MIT、系统 PipeWire/ALSA/WebRTC/ORT/sherpa 均为宽松许可证，非商业研究范围内无阻断性障碍。
 - **OQ-10（已关闭）**：`audio-worker` 语言定为 C++20，`voice-runtime` 为 TypeScript/Node 22+（[ADR-011](../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)）。
 - **OQ-09（已关闭）**：ACP 纳入 AgentBackend 且作为主力协议——实现通用 ACP v1 stdio Adapter + 可移植 Agent Profile（Codex 走 `codex-acp`、Claude Code 走 `claude-agent-acp`、CodeBuddy 走原生 `codebuddy --acp`，原生 SDK/app-server 客户端降为偏差兜底），详见 [ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)（2026-12-25，Q19/Q20）。

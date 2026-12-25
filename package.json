@@ -1,1 +1,14 @@
-{ "type": "module", "private": true, "devDependencies": { "typescript": "5.9.3", "@types/node": "22.15.0" } }
+{
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.15.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit"
+  }
+}

@@ -16,11 +16,11 @@
 | R-04 | FunASR 工具包为 MIT，但模型权重许可独立于工具包；提供 Paraformer-zh-streaming（zh/en） | https://github.com/modelscope/FunASR ，https://pypi.org/project/funasr/ | 查询时版本 | E1 |
 | R-05 | Whisper 代码与模型为 MIT（FunASR 页面对比表声明，须回到 openai/whisper 仓库复核） | https://github.com/modelscope/FunASR | — | E1 二手 |
 
-Gemini 相关研究见 [Gemini Live Adapter](07-GEMINI-LIVE-ADAPTER.md)。CosyVoice 许可证、Chotu 仓库接口与许可证未调查（见 OQ）。
+Gemini 相关研究见 [Gemini Live Adapter](07-GEMINI-LIVE-ADAPTER.md)。**P0 只读调查已补齐本地仓库与依赖事实（2026-12-25，E4）**：Chotu kit 仓库根目录无 `LICENSE` 文件（默认保留所有权利，DIIS 不复制其源码、不修改其仓库），其 `ports.hpp` 的 `AsrPort` 为整段 `transcribe` 接口而非流式 partial 接口；LtVox TTS 源自 Apache-2.0 上游 `ltvox-esp32c3`（pin commit `811d669b07eebcf96c9ad2b72fa022823eeef1c5`），16 kHz 单声道 PCM 流式回调但模型全局指针/arena 同进程不可重入；CosyVoice 未在本机形成可用模型或依赖基线（P0 未采用，非主候选）。详见 `evidence/p0/02`、`evidence/p0/03` 报告。R-01 中 PipeWire 包版本 `1.0.5` 仅为外部 manpage 来源版本，目标机实测为 PipeWire 1.6.4（自带 `libpipewire-module-echo-cancel` 运行库，P0 E4）。
 
 ## 决策摘要
 
-全部 ADR 见 [ADR 索引](../adr/ADR-INDEX.md)。ADR 状态为 Proposed 的项需要在 P1 架构审查中由项目负责人接受或否决；本文档包不代替该审查。
+全部 ADR 见 [ADR 索引](../adr/ADR-INDEX.md)。P1 审查裁决结论（随 P1 门禁签字确认）：ADR-001～006、008～016 均 Accepted 并完成基线复核（其中 ADR-004 规则 Accepted、AEC 具体引擎选型为已裁决的非阻塞延期项，留 P6 POC 终裁）；ADR-007 维持 Proposed 原则方向，已明确延期至 P9 入口复查官方资料后终裁（非 P1 阻塞项）；ADR-017 经 P1 审查采纳 Profile U/V 分离口径（自 P1 门禁人工签字生效）。
 
 ## 需求中发现的冲突
 
@@ -29,3 +29,5 @@ Gemini 相关研究见 [Gemini Live Adapter](07-GEMINI-LIVE-ADAPTER.md)。CosyVo
 | C-1 | 350 MB 只算编排服务且 Audio Worker 单独统计，但预算表含音频缓冲与 AEC/DSP | ADR-006：合计口径验收 |
 | C-2 | 路线图没有接入真实 LLMProvider 的阶段 | ADR-009：并入 P8 |
 | C-3 | P6 保护性插话依赖停止播放，但 Playback Controller 在 P7 | ADR-009：P6 实现最小 stop 路径 |
+| C-4 | 早期 PRD S4「全本地链路」与默认 LLM 走 Magpie 云端上游冲突，且「默认不上传」未区分音频与文本 | ADR-014/ADR-015：音频不上传为硬红线，Magpie 文本上云如实标 `location: "cloud"` 并区分初始显式选用与自动降级授权，Profile A/B 分别验收 |
+| C-5 | `TEST-AUD-004` 原要求物理 USB 声卡拔插 10 次，但本机确认无 USB 声卡硬件 | ADR-017：Profile U（物理 USB）延期记 `NOT COVERED` 不伪造 PASS，Profile V（专用 PipeWire 虚拟节点断连重建）作为本机替代判据（随 P1 门禁签字生效） |
