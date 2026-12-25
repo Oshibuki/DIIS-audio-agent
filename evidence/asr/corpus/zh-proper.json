@@ -1,0 +1,520 @@
+{
+  "subset": "zh-proper",
+  "description": "50 human Genshin 7.0 CN proper-noun clips (authorised local non-commercial research).",
+  "synthetic": false,
+  "source": {
+    "name": "Genshin7.0_CN Chinese voice corpus (authorised)",
+    "license": "Local user-authorised non-commercial research only (RK-19); no redistribution",
+    "retrieved_at": "2026-12-25",
+    "selection": {
+      "seed": 20261225,
+      "criteria": "exclude 带变量语音 - Placeholder and {NICKNAME}/# placeholders; proper-noun hints; 6-60 chars; 48 kHz -> 16 kHz mono s16le",
+      "root": "~/Music/Genshin7.0_CN/中文 - Chinese",
+      "speaker_field": "character directory",
+      "speaker_count": 50
+    },
+    "seed": 20261225
+  },
+  "items": [
+    {
+      "id": "zh-proper-001",
+      "audio_ref": "zh-proper/zh-proper-001.wav",
+      "ref_text": "唔…名字我就不知道了。不怎么在蒙德城里见过她。",
+      "synthetic": false,
+      "speaker_id": "六指乔瑟",
+      "duration_ms": 4224,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-002",
+      "audio_ref": "zh-proper/zh-proper-002.wav",
+      "ref_text": "「百雷遮罗」，你的任务还没完成，怎么能屈服呢？",
+      "synthetic": false,
+      "speaker_id": "八重神子",
+      "duration_ms": 7184,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-003",
+      "audio_ref": "zh-proper/zh-proper-003.wav",
+      "ref_text": "所以你明白了吗？小姑娘。没有「结果」，「过程」毫无意义。",
+      "synthetic": false,
+      "speaker_id": "维兰德",
+      "duration_ms": 5628,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-004",
+      "audio_ref": "zh-proper/zh-proper-004.wav",
+      "ref_text": "我谨代表西风骑士团，向你为蒙德所做的一切致以谢意。还请你劳逸结合，量力而…怎么了，你突然笑了起来，我说了什么奇怪的话吗？",
+      "synthetic": false,
+      "speaker_id": "琴",
+      "duration_ms": 13341,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-005",
+      "audio_ref": "zh-proper/zh-proper-005.wav",
+      "ref_text": "我想，他今天应该是在「南风之狮的庙宇」冒险吧，跟斯坦利先生一起。",
+      "synthetic": false,
+      "speaker_id": "艾琳",
+      "duration_ms": 5501,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-006",
+      "audio_ref": "zh-proper/zh-proper-006.wav",
+      "ref_text": "…「领主」？另一个「我」？…她不是已经被毁灭了…唔…！",
+      "synthetic": false,
+      "speaker_id": "伊涅芙",
+      "duration_ms": 5965,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-007",
+      "audio_ref": "zh-proper/zh-proper-007.wav",
+      "ref_text": "我是刻晴，璃月七星中的「玉衡」。变革的时机已经到来，维持了千年的秩序即将被改写。这历史性的时刻，你愿意和我一起见证吗？",
+      "synthetic": false,
+      "speaker_id": "刻晴",
+      "duration_ms": 13827,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-008",
+      "audio_ref": "zh-proper/zh-proper-008.wav",
+      "ref_text": "「『死亡』已在身边」…我们中间混入了「死者」，这就是真相吧？",
+      "synthetic": false,
+      "speaker_id": "空",
+      "duration_ms": 5662,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-009",
+      "audio_ref": "zh-proper/zh-proper-009.wav",
+      "ref_text": "哼，「凯茨莱茵家族」的猎手，就算独自出行也能圆满完成狩猎任务。",
+      "synthetic": false,
+      "speaker_id": "迪奥娜",
+      "duration_ms": 5962,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-010",
+      "audio_ref": "zh-proper/zh-proper-010.wav",
+      "ref_text": "好吧…希望钟离不要介意。",
+      "synthetic": false,
+      "speaker_id": "派蒙",
+      "duration_ms": 3111,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-011",
+      "audio_ref": "zh-proper/zh-proper-011.wav",
+      "ref_text": "真的吗？！哎呀，没想到我这样的人也能写出被人夸奖的情诗，果然是温迪老师指导得好。",
+      "synthetic": false,
+      "speaker_id": "蒂玛乌斯",
+      "duration_ms": 7844,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-012",
+      "audio_ref": "zh-proper/zh-proper-012.wav",
+      "ref_text": "这家店的「烤肉排」用的都是当日新鲜运来的清泉镇猪肉，推荐五分熟，能嚼出天然回甘的肉香。",
+      "synthetic": false,
+      "speaker_id": "诺艾尔",
+      "duration_ms": 7951,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-013",
+      "audio_ref": "zh-proper/zh-proper-013.wav",
+      "ref_text": "真是太好了，派蒙终于可以放心了。",
+      "synthetic": false,
+      "speaker_id": "菈乌玛",
+      "duration_ms": 3450,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-014",
+      "audio_ref": "zh-proper/zh-proper-014.wav",
+      "ref_text": "而且，宝珠的「理智增幅」会让蕈兽的元素力异常活跃，影响周围的环境，身体不够强健的人使用宝珠后，很快就会出现不适症状。",
+      "synthetic": false,
+      "speaker_id": "海妮耶",
+      "duration_ms": 10759,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-015",
+      "audio_ref": "zh-proper/zh-proper-015.wav",
+      "ref_text": "我也只是偶然听说过——据说很久很久以前，纳塔有办法产出一种特殊的「圣火结晶」。",
+      "synthetic": false,
+      "speaker_id": "帕加尔",
+      "duration_ms": 7619,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-016",
+      "audio_ref": "zh-proper/zh-proper-016.wav",
+      "ref_text": "这位小姐正是院史少有，带领丁等班级在毕业战役战胜甲等班级的传奇人物，人称「军师」！",
+      "synthetic": false,
+      "speaker_id": "伊迪娅",
+      "duration_ms": 8037,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-017",
+      "audio_ref": "zh-proper/zh-proper-017.wav",
+      "ref_text": "那个…我在那个「秘闻馆」里约了面谈，时间差不多到了，我走了啊！",
+      "synthetic": false,
+      "speaker_id": "烟绯",
+      "duration_ms": 4872,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-018",
+      "audio_ref": "zh-proper/zh-proper-018.wav",
+      "ref_text": "再加上你偷走了奖品，没有参加决赛，让「南十字」船队的首领北斗丢了面子。",
+      "synthetic": false,
+      "speaker_id": "枫原万叶",
+      "duration_ms": 6328,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-019",
+      "audio_ref": "zh-proper/zh-proper-019.wav",
+      "ref_text": "嗯，尽管很想和你们一起去璃月，但我身上还有骑士团的工作。",
+      "synthetic": false,
+      "speaker_id": "凯亚",
+      "duration_ms": 4880,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-020",
+      "audio_ref": "zh-proper/zh-proper-020.wav",
+      "ref_text": "这么说来，在「巨型魔术箱」中感受到的地震，其实是整栋房子正在地下进行转移的时候产生的？",
+      "synthetic": false,
+      "speaker_id": "芙宁娜",
+      "duration_ms": 7840,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-021",
+      "audio_ref": "zh-proper/zh-proper-021.wav",
+      "ref_text": "不太对吧？我觉得下次还是再「锵锵——」一些好…",
+      "synthetic": false,
+      "speaker_id": "西里",
+      "duration_ms": 4380,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-022",
+      "audio_ref": "zh-proper/zh-proper-022.wav",
+      "ref_text": "还要母亲莱茵多特留下的部分「胚胎」。",
+      "synthetic": false,
+      "speaker_id": "阿贝多",
+      "duration_ms": 2710,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-023",
+      "audio_ref": "zh-proper/zh-proper-023.wav",
+      "ref_text": "说起大升降机，我以前听乘船的工程师提到过一种神奇的「始基矿」，能用来抬起更大更重的东西。",
+      "synthetic": false,
+      "speaker_id": "爱贝尔",
+      "duration_ms": 9928,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-024",
+      "audio_ref": "zh-proper/zh-proper-024.wav",
+      "ref_text": "她说得没错。刚才我捧走月光的时候，也捧回了一些月髓中的「记忆」。",
+      "synthetic": false,
+      "speaker_id": "少女",
+      "duration_ms": 6841,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-025",
+      "audio_ref": "zh-proper/zh-proper-025.wav",
+      "ref_text": "谢谢你借给我的「悸动」。",
+      "synthetic": false,
+      "speaker_id": "梦见月瑞希",
+      "duration_ms": 1649,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-026",
+      "audio_ref": "zh-proper/zh-proper-026.wav",
+      "ref_text": "——哦！谢天谢地！「燃素翼」都还没事！",
+      "synthetic": false,
+      "speaker_id": "年轻的行商",
+      "duration_ms": 3205,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-027",
+      "audio_ref": "zh-proper/zh-proper-027.wav",
+      "ref_text": "「天哪！难道我们也要一直被困在这里？」",
+      "synthetic": false,
+      "speaker_id": "回声海螺",
+      "duration_ms": 4281,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-028",
+      "audio_ref": "zh-proper/zh-proper-028.wav",
+      "ref_text": "而我…还远远担不起「智慧之神」的名号，对国家的治理也是教令院更加驾轻就熟，我的存在并没有那么大的意义。",
+      "synthetic": false,
+      "speaker_id": "纳西妲",
+      "duration_ms": 12609,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-029",
+      "audio_ref": "zh-proper/zh-proper-029.wav",
+      "ref_text": "不过，那场大洪水之后，枫丹人已经成为了「真正的人类」，既无法提供这种药水的原料，也无法享受这种药水的效果了吧？",
+      "synthetic": false,
+      "speaker_id": "希格雯",
+      "duration_ms": 10904,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-030",
+      "audio_ref": "zh-proper/zh-proper-030.wav",
+      "ref_text": "哟！是旅行者和派蒙啊，什么风把你们吹来啦？",
+      "synthetic": false,
+      "speaker_id": "胡桃",
+      "duration_ms": 3828,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-031",
+      "audio_ref": "zh-proper/zh-proper-031.wav",
+      "ref_text": "他就有一搭没一搭地说，「他觉得有必要」，「总会用得上」之类的话。",
+      "synthetic": false,
+      "speaker_id": "沙扎曼",
+      "duration_ms": 5177,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-032",
+      "audio_ref": "zh-proper/zh-proper-032.wav",
+      "ref_text": "明明你们也说是「神明的馈赠」，就能应付过去了。",
+      "synthetic": false,
+      "speaker_id": "茜特菈莉",
+      "duration_ms": 3141,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-033",
+      "audio_ref": "zh-proper/zh-proper-033.wav",
+      "ref_text": "这是找出「死神」的重要选择，再考虑一下吧…",
+      "synthetic": false,
+      "speaker_id": "荧",
+      "duration_ms": 3959,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-034",
+      "audio_ref": "zh-proper/zh-proper-034.wav",
+      "ref_text": "给我一块铁矿，我就当做抵了这段额外路费，再去找那个什么「公子」，怎样？",
+      "synthetic": false,
+      "speaker_id": "阿三",
+      "duration_ms": 6319,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-035",
+      "audio_ref": "zh-proper/zh-proper-035.wav",
+      "ref_text": "「袖」是我的第一件作品，那时只想缝一个跟自己差不多模样的女孩，作为模特和帮手。嗯？陪伴？我没这种需要。",
+      "synthetic": false,
+      "speaker_id": "千织",
+      "duration_ms": 12904,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-036",
+      "audio_ref": "zh-proper/zh-proper-036.wav",
+      "ref_text": "我会在璃月进行一段时间的考古勘探，所有的勘探结果，都会和官方共享。",
+      "synthetic": false,
+      "speaker_id": "克列门特",
+      "duration_ms": 6000,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-037",
+      "audio_ref": "zh-proper/zh-proper-037.wav",
+      "ref_text": "柴田，你先去忙吧，我与旅行者叙叙旧。",
+      "synthetic": false,
+      "speaker_id": "五郎",
+      "duration_ms": 3283,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-038",
+      "audio_ref": "zh-proper/zh-proper-038.wav",
+      "ref_text": "「霜月之子」那边出大事了！",
+      "synthetic": false,
+      "speaker_id": "约兰妲",
+      "duration_ms": 2257,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-039",
+      "audio_ref": "zh-proper/zh-proper-039.wav",
+      "ref_text": "燃素是提瓦特原初的力量，而元素力则是由天理在燃素的基础上改造而成，此番改造本就是为了应对深渊威胁。",
+      "synthetic": false,
+      "speaker_id": "夜神",
+      "duration_ms": 13803,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-040",
+      "audio_ref": "zh-proper/zh-proper-040.wav",
+      "ref_text": "（要不再去找点「赚钱」的生意？）",
+      "synthetic": false,
+      "speaker_id": "艾依曼",
+      "duration_ms": 2411,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-041",
+      "audio_ref": "zh-proper/zh-proper-041.wav",
+      "ref_text": "欸，「我们」？香菱不是只找了我试菜吗？",
+      "synthetic": false,
+      "speaker_id": "重云",
+      "duration_ms": 4492,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-042",
+      "audio_ref": "zh-proper/zh-proper-042.wav",
+      "ref_text": "「父亲」是说「决斗」吗？",
+      "synthetic": false,
+      "speaker_id": "琳妮特",
+      "duration_ms": 2100,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-043",
+      "audio_ref": "zh-proper/zh-proper-043.wav",
+      "ref_text": "要我说，这事说不定跟「眼狩令」有关。",
+      "synthetic": false,
+      "speaker_id": "健次郎",
+      "duration_ms": 4492,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-044",
+      "audio_ref": "zh-proper/zh-proper-044.wav",
+      "ref_text": "「死域」？今天你们走的这条路线，应该是一周前刚彻底清理过才对，竟然这么快就又出现了…",
+      "synthetic": false,
+      "speaker_id": "提纳里",
+      "duration_ms": 8220,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-045",
+      "audio_ref": "zh-proper/zh-proper-045.wav",
+      "ref_text": "「呼啸社」…",
+      "synthetic": false,
+      "speaker_id": "阿罗夏",
+      "duration_ms": 975,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-046",
+      "audio_ref": "zh-proper/zh-proper-046.wav",
+      "ref_text": "好嘞，这样你应该注意到那些光芒很刺眼的「臻冰柱」了吧，那些就是坏掉的冰柱啦。",
+      "synthetic": false,
+      "speaker_id": "沃雅妮莎",
+      "duration_ms": 8775,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-047",
+      "audio_ref": "zh-proper/zh-proper-047.wav",
+      "ref_text": "须弥正处于灾厄中，勿忘，赤王阿赫玛尔虽是严苛的王者，亦是智慧的传道者。",
+      "synthetic": false,
+      "speaker_id": "赫里沙夫",
+      "duration_ms": 9685,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-048",
+      "audio_ref": "zh-proper/zh-proper-048.wav",
+      "ref_text": "不必那么大惊小怪，毕竟我也是「木偶」大人的作品…之一…",
+      "synthetic": false,
+      "speaker_id": "维李米尔",
+      "duration_ms": 6111,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-049",
+      "audio_ref": "zh-proper/zh-proper-049.wav",
+      "ref_text": "「搬过来」？",
+      "synthetic": false,
+      "speaker_id": "魈",
+      "duration_ms": 780,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    },
+    {
+      "id": "zh-proper-050",
+      "audio_ref": "zh-proper/zh-proper-050.wav",
+      "ref_text": "你去纳塔的这段时间，法尔伽天天都来这里打包一份浆果煎肉带给爱诺。",
+      "synthetic": false,
+      "speaker_id": "德米安",
+      "duration_ms": 4557,
+      "status": "ok",
+      "notes": "local non-commercial research only; no cloud/git distribution (RK-19)"
+    }
+  ]
+}

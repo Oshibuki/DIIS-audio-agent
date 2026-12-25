@@ -4,6 +4,7 @@ __pycache__/
 *.wav
 *.pcm
 evidence/audio/raw/*.jsonl
+evidence/asr/raw/*-events.jsonl
 .venv/
 .workbuddy-ai/
 build/

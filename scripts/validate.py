@@ -17,6 +17,24 @@ env=dict(protocol_version="0.3",event_id="e",correlation_id="c",session_id="s",e
 check('sample-valid',V('event-envelope.schema.json').is_valid(env) and V('conversation-events.schema.json').is_valid(env))
 check('sample-missing-field-rejected',all(not V('event-envelope.schema.json').is_valid({k:x for k,x in env.items() if k!=m}) for m in env))
 check('sample-bad-payload-rejected',not V('conversation-events.schema.json').is_valid({**env,"payload":{}}))
+
+# P4 ASR corpus manifest: lives in schemas/asr/ so the frozen five stay frozen.
+_asr_schema=json.load(open('schemas/asr/corpus-manifest.schema.json'))
+Draft202012Validator.check_schema(_asr_schema)
+_asr_v=Draft202012Validator(_asr_schema)
+_manifest=json.load(open('tests/fixtures/asr/manifest-sample.json'))
+check('asr-manifest-sample-valid',_asr_v.is_valid(_manifest))
+_broken=json.loads(json.dumps(_manifest))
+del _broken['items'][0]['ref_text']
+check('asr-manifest-missing-ref-rejected',not _asr_v.is_valid(_broken))
+_bad_subset=json.loads(json.dumps(_manifest)); _bad_subset['subset']='zh-other'
+check('asr-manifest-unknown-subset-rejected',not _asr_v.is_valid(_bad_subset))
+# P4-V8 (#50): validate the four committed corpus manifests against the frozen schema.
+for _subset in ('zh-base','zh-num','zh-mix','zh-proper'):
+    _mp=f'evidence/asr/corpus/{_subset}.json'
+    _ok=os.path.exists(_mp)
+    _cm=json.load(open(_mp,encoding='utf-8')) if _ok else None
+    check(f'asr-corpus-{_subset}-schema',_ok and _asr_v.is_valid(_cm) and _cm.get('subset')==_subset)
 md=[f for f in glob.glob('**/*.md',recursive=True) if not f.startswith(('node_modules','.venv','.workbuddy-ai'))]
 no_header_exact=('AGENTS.md','GLOSSARY.md')
 broken=[]
@@ -70,4 +88,81 @@ check('phase-status-sync',all(sl.values()) and len(set(sl.values()))==1,str(sl))
 stale=['阶段 P0–P13 | 未开始','P0 未执行','所有阶段状态：未开始','ADR-006 至 ADR-009 为 Proposed']
 hits=[(f,p) for f in ['README.md','docs/14-CODING-AGENT-HANDOFF.md'] for p in stale if p in open(f).read()]
 check('no-stale-status-phrases',not hits,str(hits))
+
+# ADR-016 / docs/17: no hardcoded user-home absolute path in tracked code, config or
+# machine-readable evidence. Historical P0 read-only snapshots (evidence/p0/) and the
+# self-test transcript keep the literal path they were produced with; the config-path
+# contract test uses synthetic users on purpose.
+_home_re=re.compile(r'/(?:home|Users|persistent/home)/[A-Za-z0-9][A-Za-z0-9._-]*')
+_scan_roots=('scripts','native','src','schemas','examples','tests','evidence')
+_scan_skip=('evidence/p0/','tests/contract/config-paths.test.ts')
+_home_hits=[]
+for _root in _scan_roots:
+    for _f in glob.glob(f'{_root}/**/*',recursive=True):
+        if not os.path.isfile(_f) or any(_f.startswith(s) or _f==s for s in _scan_skip): continue
+        if _f.endswith(('.md','.txt','.jsonl','.wav','.pcm','.so','.a','.o','.onnx')): continue
+        try: _s=open(_f,encoding='utf-8').read()
+        except (UnicodeDecodeError,OSError): continue
+        if _home_re.search(_s): _home_hits.append(_f)
+check('no-hardcoded-user-home-paths',not _home_hits,str(_home_hits[:8]))
+
+# Evidence ledger (docs/13) and evidence records stay in lockstep: every
+# evidence/asr/EV-*.md has a ledger row, and every EV-<domain>-NNN citation in the
+# markdown corpus resolves to a committed record or a ledger-only row (doc/arch facts
+# such as EV-DOC-001 live in the ledger alone).
+_ledger=open('docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md',encoding='utf-8').read()
+_ledger_ids=set(re.findall(r'^\|\s*(EV-[A-Z0-9-]+)\s*\|',_ledger,flags=re.M))
+_ev_files={os.path.basename(_f)[:-3] for _f in glob.glob('evidence/**/EV-*.md',recursive=True)}
+_unledgered=sorted(_ev_files-_ledger_ids)
+check('evidence-ledger-covers-records',not _unledgered,str(_unledgered[:8]))
+_ev_refs=set()
+for _f in md:
+    _ev_refs|=set(re.findall(r'EV-[A-Z]+-\d{3}(?:-[A-Z]+)?(?![0-9A-Za-z])',open(_f).read()))
+# EV-ASR-003/004 were reserved then retired (DEC-P4-012); docs mention them only to
+# record the retirement, so they are allowed as citations without a record file.
+_ev_retired={'EV-ASR-003','EV-ASR-004'}
+_ev_unknown=sorted(_ev_refs-(_ev_files|_ledger_ids|_ev_retired))
+check('evidence-references-exist',not _ev_unknown,str(_ev_unknown))
+
+# Acceptance matrix (tests/acceptance-test-matrix.md) vs the spec (docs/11):
+# the status column is a single token (docs/15「状态词汇」: PLANNED/NOT RUN/BLOCKED/FAIL/PASS)
+# and must agree with the spec's「结果状态」leading token, so a backfill cannot land in one
+# file only. Annotation belongs in the Evidence column, never in the status cell.
+_STATUS_TOKENS=('PASS','PLANNED','NOT RUN','BLOCKED','FAIL')
+def _lead_token(s):
+    s=s.strip().strip('*').strip()
+    for _t in _STATUS_TOKENS:
+        if s.startswith(_t): return _t
+    return None
+_matrix_rows={}
+for _ln in open('tests/acceptance-test-matrix.md',encoding='utf-8').read().splitlines():
+    if not _ln.startswith('| TEST-'): continue
+    _cells=[c.strip() for c in _ln.strip().strip('|').split('|')]
+    if len(_cells)>=6: _matrix_rows[_cells[0]]=_cells
+_bad_tok=[(k,v[4]) for k,v in _matrix_rows.items() if v[4] not in _STATUS_TOKENS]
+check('matrix-status-single-token',not _bad_tok,str(_bad_tok[:8]))
+_spec_status={}
+for _blk in re.split(r'^### ',open('docs/11-ACCEPTANCE-TEST-SPECIFICATION.md',encoding='utf-8').read(),flags=re.M)[1:]:
+    _m=re.match(r'(TEST-[A-Z]+-\d{3})',_blk)
+    _ms=re.search(r'^\|\s*结果状态\s*\|\s*(.+?)\s*\|\s*$',_blk,flags=re.M)
+    if _m and _ms: _spec_status[_m.group(1)]=_ms.group(1)
+_mism=sorted((k,v[4],_spec_status.get(k,'<missing>')) for k,v in _matrix_rows.items()
+             if _lead_token(v[4])!=_lead_token(_spec_status.get(k,'')))
+_missing=[k for k in set(_matrix_rows)^set(_spec_status)]
+check('matrix-vs-spec-status',not _mism and not _missing,f'mismatch={_mism[:5]} missing={sorted(_missing)[:5]}')
+
+# Documentation Gate item count is authoritative in docs/15; PHASE-GATES.md and its
+#「当前 N 项」note must state the same count, and active docs must not cite an old count.
+_d15=open('docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md',encoding='utf-8').read()
+_gate_line=re.search(r'^## Documentation Gate\n+(.*)$',_d15,flags=re.M)
+_gate_n=len([x for x in _gate_line.group(1).split('；') if re.match(r'^\s*\d+\s',x)]) if _gate_line else 0
+_pg=open('lifecycle/PHASE-GATES.md',encoding='utf-8').read()
+_pg_block=re.search(r'^## Documentation Gate.*?\n(.*?)(?=^## |\Z)',_pg,flags=re.M|re.S)
+_pg_n=len(re.findall(r'^- \[[ x]\] ',(_pg_block.group(1) if _pg_block else ''),flags=re.M))
+_pg_decl=re.search(r'当前 (\d+) 项',_pg)
+_decl_n=int(_pg_decl.group(1)) if _pg_decl else -1
+_stale_gate=[f for f in md if not f.startswith(('lifecycle/P0/','lifecycle/P1/'))
+             and re.search(r'Documentation Gate (?:8|9|10|11|12) 项',open(f,encoding='utf-8').read())]
+check('gate-item-count-sync',_gate_n>0 and _gate_n==_pg_n==_decl_n and not _stale_gate,
+      f'docs15={_gate_n} phasegates={_pg_n} decl={_decl_n} stale={_stale_gate[:5]}')
 print('TOTAL_FAIL',len(fails)); sys.exit(1 if fails else 0)

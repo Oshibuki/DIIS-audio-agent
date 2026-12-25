@@ -39,7 +39,7 @@ void UnixControlServer::close() {
   }
 }
 
-bool UnixControlServer::listen(const std::string& socket_path, std::string& error) {
+bool UnixControlServer::listen(const std::string& socket_path, std::string& error, mode_t socket_mode) {
   close();
   if (!ensure_parent_dir(socket_path, error)) return false;
   ::unlink(socket_path.c_str());
@@ -64,7 +64,7 @@ bool UnixControlServer::listen(const std::string& socket_path, std::string& erro
     ::close(fd);
     return false;
   }
-  ::chmod(socket_path.c_str(), 0600);
+  ::chmod(socket_path.c_str(), socket_mode);
   if (::listen(fd, 4) != 0) {
     error = std::string("listen failed: ") + std::strerror(errno);
     ::close(fd);

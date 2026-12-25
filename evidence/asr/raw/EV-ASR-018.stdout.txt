@@ -1,0 +1,454 @@
+ENGINE sherpa num_threads=2 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8
+LISTENING /tmp/diis-asr-e4.ldibL9/asr.sock
+EVENT asr.partial uid=zh-mix-001 t_ms=15 text=我
+EVENT asr.partial uid=zh-mix-001 t_ms=25 text=我用
+EVENT asr.partial uid=zh-mix-001 t_ms=33 text=我用潘
+EVENT asr.partial uid=zh-mix-001 t_ms=42 text=我用潘嗓
+EVENT asr.partial uid=zh-mix-001 t_ms=58 text=我用潘嗓了一个
+EVENT asr.partial uid=zh-mix-001 t_ms=74 text=我用潘嗓了一个某
+EVENT asr.final uid=zh-mix-001 t_ms=75 text=我用潘嗓了一个某
+CLIP_JSON {"audio_end_t_ms":75,"audio_ms":2800,"blocked":false,"endpoint_timeout":false,"epoch":1,"error_code":"","error_events":0,"final_events":1,"final_text":"我用潘嗓了一个某","first_partial_before_audio_end":true,"first_partial_rel_ms":-60,"first_partial_t_ms":15,"id":"zh-mix-001","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-002 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-002 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-002 t_ms=32 text=这个 APP
+EVENT asr.partial uid=zh-mix-002 t_ms=57 text=这个 APP的
+EVENT asr.partial uid=zh-mix-002 t_ms=66 text=这个 APP的 RIS
+EVENT asr.partial uid=zh-mix-002 t_ms=73 text=这个 APP的 RISPON
+EVENT asr.partial uid=zh-mix-002 t_ms=82 text=这个 APP的 RISPONS
+EVENT asr.partial uid=zh-mix-002 t_ms=90 text=这个 APP的 RISPONS格式
+EVENT asr.partial uid=zh-mix-002 t_ms=99 text=这个 APP的 RISPONS格式变了
+EVENT asr.final uid=zh-mix-002 t_ms=99 text=这个 APP的 RISPONS格式变了
+CLIP_JSON {"audio_end_t_ms":99,"audio_ms":3612,"blocked":false,"endpoint_timeout":false,"epoch":2,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 APP的 RISPONS格式变了","first_partial_before_audio_end":true,"first_partial_rel_ms":-84,"first_partial_t_ms":15,"id":"zh-mix-002","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-003 t_ms=23 text=请
+EVENT asr.partial uid=zh-mix-003 t_ms=32 text=请把
+EVENT asr.partial uid=zh-mix-003 t_ms=39 text=请把康匪
+EVENT asr.partial uid=zh-mix-003 t_ms=56 text=请把康匪文件
+EVENT asr.partial uid=zh-mix-003 t_ms=66 text=请把康匪文件里的
+EVENT asr.partial uid=zh-mix-003 t_ms=82 text=请把康匪文件里的猜
+EVENT asr.partial uid=zh-mix-003 t_ms=91 text=请把康匪文件里的猜毛
+EVENT asr.partial uid=zh-mix-003 t_ms=100 text=请把康匪文件里的猜毛调
+EVENT asr.partial uid=zh-mix-003 t_ms=111 text=请把康匪文件里的猜毛调大一点
+EVENT asr.final uid=zh-mix-003 t_ms=111 text=请把康匪文件里的猜毛调大一点
+CLIP_JSON {"audio_end_t_ms":111,"audio_ms":3987,"blocked":false,"endpoint_timeout":false,"epoch":3,"error_code":"","error_events":0,"final_events":1,"final_text":"请把康匪文件里的猜毛调大一点","first_partial_before_audio_end":true,"first_partial_rel_ms":-88,"first_partial_t_ms":23,"id":"zh-mix-003","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-004 t_ms=22 text=WIF
+EVENT asr.partial uid=zh-mix-004 t_ms=30 text=WIFI
+EVENT asr.partial uid=zh-mix-004 t_ms=38 text=WIFI信号
+EVENT asr.partial uid=zh-mix-004 t_ms=47 text=WIFI信号在客
+EVENT asr.partial uid=zh-mix-004 t_ms=56 text=WIFI信号在客厅
+EVENT asr.partial uid=zh-mix-004 t_ms=66 text=WIFI信号在客厅里卧
+EVENT asr.final uid=zh-mix-004 t_ms=67 text=WIFI信号在客厅里卧
+CLIP_JSON {"audio_end_t_ms":67,"audio_ms":2625,"blocked":false,"endpoint_timeout":false,"epoch":4,"error_code":"","error_events":0,"final_events":1,"final_text":"WIFI信号在客厅里卧","first_partial_before_audio_end":true,"first_partial_rel_ms":-45,"first_partial_t_ms":22,"id":"zh-mix-004","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-005 t_ms=16 text=今
+EVENT asr.partial uid=zh-mix-005 t_ms=23 text=今天
+EVENT asr.partial uid=zh-mix-005 t_ms=34 text=今天的
+EVENT asr.partial uid=zh-mix-005 t_ms=58 text=今天的会
+EVENT asr.partial uid=zh-mix-005 t_ms=68 text=今天的会议改
+EVENT asr.partial uid=zh-mix-005 t_ms=76 text=今天的会议改到下午
+EVENT asr.final uid=zh-mix-005 t_ms=76 text=今天的会议改到下午
+CLIP_JSON {"audio_end_t_ms":76,"audio_ms":2750,"blocked":false,"endpoint_timeout":false,"epoch":5,"error_code":"","error_events":0,"final_events":1,"final_text":"今天的会议改到下午","first_partial_before_audio_end":true,"first_partial_rel_ms":-60,"first_partial_t_ms":16,"id":"zh-mix-005","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-006 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-006 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-006 t_ms=41 text=这个 BUG
+EVENT asr.partial uid=zh-mix-006 t_ms=51 text=这个 BUG已经
+EVENT asr.partial uid=zh-mix-006 t_ms=59 text=这个 BUG已经提了
+EVENT asr.final uid=zh-mix-006 t_ms=70 text=这个 BUG已经提了
+CLIP_JSON {"audio_end_t_ms":70,"audio_ms":2500,"blocked":false,"endpoint_timeout":false,"epoch":6,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 BUG已经提了","first_partial_before_audio_end":true,"first_partial_rel_ms":-56,"first_partial_t_ms":14,"id":"zh-mix-006","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-007 t_ms=15 text=我
+EVENT asr.partial uid=zh-mix-007 t_ms=23 text=我们
+EVENT asr.partial uid=zh-mix-007 t_ms=32 text=我们需要
+EVENT asr.partial uid=zh-mix-007 t_ms=40 text=我们需要先跑
+EVENT asr.partial uid=zh-mix-007 t_ms=50 text=我们需要先跑一遍
+EVENT asr.final uid=zh-mix-007 t_ms=69 text=我们需要先跑一遍
+CLIP_JSON {"audio_end_t_ms":69,"audio_ms":2450,"blocked":false,"endpoint_timeout":false,"epoch":7,"error_code":"","error_events":0,"final_events":1,"final_text":"我们需要先跑一遍","first_partial_before_audio_end":true,"first_partial_rel_ms":-54,"first_partial_t_ms":15,"id":"zh-mix-007","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-008 t_ms=24 text=C
+EVENT asr.partial uid=zh-mix-008 t_ms=34 text=CPU
+EVENT asr.partial uid=zh-mix-008 t_ms=43 text=CPU S
+EVENT asr.partial uid=zh-mix-008 t_ms=76 text=CPU S GPU
+EVENT asr.partial uid=zh-mix-008 t_ms=93 text=CPU S GPUD
+EVENT asr.partial uid=zh-mix-008 t_ms=101 text=CPU S GPUD很多
+EVENT asr.final uid=zh-mix-008 t_ms=101 text=CPU S GPUD很多
+CLIP_JSON {"audio_end_t_ms":101,"audio_ms":3612,"blocked":false,"endpoint_timeout":false,"epoch":8,"error_code":"","error_events":0,"final_events":1,"final_text":"CPU S GPUD很多","first_partial_before_audio_end":true,"first_partial_rel_ms":-77,"first_partial_t_ms":24,"id":"zh-mix-008","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-009 t_ms=31 text=READ ME
+EVENT asr.partial uid=zh-mix-009 t_ms=49 text=READ ME THE
+EVENT asr.partial uid=zh-mix-009 t_ms=66 text=READ ME THE INSTA
+EVENT asr.partial uid=zh-mix-009 t_ms=75 text=READ ME THE INSTALL
+EVENT asr.partial uid=zh-mix-009 t_ms=83 text=READ ME THE INSTALL不周
+EVENT asr.partial uid=zh-mix-009 t_ms=93 text=READ ME THE INSTALL不周补全
+EVENT asr.final uid=zh-mix-009 t_ms=93 text=READ ME THE INSTALL不周补全
+CLIP_JSON {"audio_end_t_ms":93,"audio_ms":3437,"blocked":false,"endpoint_timeout":false,"epoch":9,"error_code":"","error_events":0,"final_events":1,"final_text":"READ ME THE INSTALL不周补全","first_partial_before_audio_end":true,"first_partial_rel_ms":-62,"first_partial_t_ms":31,"id":"zh-mix-009","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-010 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-010 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-010 t_ms=32 text=这个 MODEL
+EVENT asr.partial uid=zh-mix-010 t_ms=49 text=这个 MODEL CHECK
+EVENT asr.partial uid=zh-mix-010 t_ms=57 text=这个 MODEL CHECKPOINT
+EVENT asr.partial uid=zh-mix-010 t_ms=66 text=这个 MODEL CHECKPOINT太大
+EVENT asr.final uid=zh-mix-010 t_ms=66 text=这个 MODEL CHECKPOINT太大
+CLIP_JSON {"audio_end_t_ms":66,"audio_ms":2537,"blocked":false,"endpoint_timeout":false,"epoch":10,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 MODEL CHECKPOINT太大","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":15,"id":"zh-mix-010","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-011 t_ms=21 text=请用
+EVENT asr.partial uid=zh-mix-011 t_ms=42 text=请用 UT
+EVENT asr.partial uid=zh-mix-011 t_ms=66 text=请用 UT编
+EVENT asr.partial uid=zh-mix-011 t_ms=76 text=请用 UT编码保存
+EVENT asr.final uid=zh-mix-011 t_ms=104 text=请用 UT编码保存
+CLIP_JSON {"audio_end_t_ms":104,"audio_ms":3875,"blocked":false,"endpoint_timeout":false,"epoch":11,"error_code":"","error_events":0,"final_events":1,"final_text":"请用 UT编码保存","first_partial_before_audio_end":true,"first_partial_rel_ms":-83,"first_partial_t_ms":21,"id":"zh-mix-011","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-012 t_ms=30 text=CI
+EVENT asr.partial uid=zh-mix-012 t_ms=39 text=CI流水
+EVENT asr.partial uid=zh-mix-012 t_ms=57 text=CI流水现在
+EVENT asr.partial uid=zh-mix-012 t_ms=66 text=CI流水现在 B
+EVENT asr.partial uid=zh-mix-012 t_ms=82 text=CI流水现在 B阶段
+EVENT asr.partial uid=zh-mix-012 t_ms=91 text=CI流水现在 B阶段失败
+EVENT asr.final uid=zh-mix-012 t_ms=92 text=CI流水现在 B阶段失败
+CLIP_JSON {"audio_end_t_ms":92,"audio_ms":3525,"blocked":false,"endpoint_timeout":false,"epoch":12,"error_code":"","error_events":0,"final_events":1,"final_text":"CI流水现在 B阶段失败","first_partial_before_audio_end":true,"first_partial_rel_ms":-62,"first_partial_t_ms":30,"id":"zh-mix-012","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-013 t_ms=22 text=他习
+EVENT asr.partial uid=zh-mix-013 t_ms=31 text=他习惯用
+EVENT asr.partial uid=zh-mix-013 t_ms=39 text=他习惯用 LEN
+EVENT asr.partial uid=zh-mix-013 t_ms=48 text=他习惯用 LENNIX
+EVENT asr.partial uid=zh-mix-013 t_ms=57 text=他习惯用 LENNIX而不
+EVENT asr.partial uid=zh-mix-013 t_ms=65 text=他习惯用 LENNIX而不是
+EVENT asr.partial uid=zh-mix-013 t_ms=74 text=他习惯用 LENNIX而不是 WIND
+EVENT asr.final uid=zh-mix-013 t_ms=75 text=他习惯用 LENNIX而不是 WIND
+CLIP_JSON {"audio_end_t_ms":75,"audio_ms":2812,"blocked":false,"endpoint_timeout":false,"epoch":13,"error_code":"","error_events":0,"final_events":1,"final_text":"他习惯用 LENNIX而不是 WIND","first_partial_before_audio_end":true,"first_partial_rel_ms":-53,"first_partial_t_ms":22,"id":"zh-mix-013","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-014 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-014 t_ms=22 text=这个
+EVENT asr.partial uid=zh-mix-014 t_ms=39 text=这个 FEATURE
+EVENT asr.partial uid=zh-mix-014 t_ms=49 text=这个 FEATURE还在
+EVENT asr.partial uid=zh-mix-014 t_ms=66 text=这个 FEATURE还在 REVI
+EVENT asr.partial uid=zh-mix-014 t_ms=75 text=这个 FEATURE还在 REVIEW
+EVENT asr.final uid=zh-mix-014 t_ms=76 text=这个 FEATURE还在 REVIEW
+CLIP_JSON {"audio_end_t_ms":76,"audio_ms":2925,"blocked":false,"endpoint_timeout":false,"epoch":14,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 FEATURE还在 REVIEW","first_partial_before_audio_end":true,"first_partial_rel_ms":-62,"first_partial_t_ms":14,"id":"zh-mix-014","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-015 t_ms=22 text=数
+EVENT asr.partial uid=zh-mix-015 t_ms=33 text=数据库
+EVENT asr.partial uid=zh-mix-015 t_ms=41 text=数据库里的
+EVENT asr.partial uid=zh-mix-015 t_ms=58 text=数据库里的 INDEX
+EVENT asr.partial uid=zh-mix-015 t_ms=76 text=数据库里的 INDEX需要
+EVENT asr.partial uid=zh-mix-015 t_ms=85 text=数据库里的 INDEX需要重
+EVENT asr.final uid=zh-mix-015 t_ms=86 text=数据库里的 INDEX需要重
+CLIP_JSON {"audio_end_t_ms":86,"audio_ms":3212,"blocked":false,"endpoint_timeout":false,"epoch":15,"error_code":"","error_events":0,"final_events":1,"final_text":"数据库里的 INDEX需要重","first_partial_before_audio_end":true,"first_partial_rel_ms":-64,"first_partial_t_ms":22,"id":"zh-mix-015","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-016 t_ms=25 text=先
+EVENT asr.partial uid=zh-mix-016 t_ms=35 text=先 CLOONE
+EVENT asr.partial uid=zh-mix-016 t_ms=43 text=先 CLOONE仓
+EVENT asr.partial uid=zh-mix-016 t_ms=52 text=先 CLOONE仓库
+EVENT asr.partial uid=zh-mix-016 t_ms=61 text=先 CLOONE仓库再切到
+EVENT asr.partial uid=zh-mix-016 t_ms=77 text=先 CLOONE仓库再切到妹
+EVENT asr.final uid=zh-mix-016 t_ms=77 text=先 CLOONE仓库再切到妹
+CLIP_JSON {"audio_end_t_ms":77,"audio_ms":2800,"blocked":false,"endpoint_timeout":false,"epoch":16,"error_code":"","error_events":0,"final_events":1,"final_text":"先 CLOONE仓库再切到妹","first_partial_before_audio_end":true,"first_partial_rel_ms":-52,"first_partial_t_ms":25,"id":"zh-mix-016","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-017 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-017 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-017 t_ms=40 text=这个 ER
+EVENT asr.partial uid=zh-mix-017 t_ms=48 text=这个 ER的
+EVENT asr.partial uid=zh-mix-017 t_ms=65 text=这个 ER的 STACK
+EVENT asr.partial uid=zh-mix-017 t_ms=74 text=这个 ER的 STACK TRACE
+EVENT asr.partial uid=zh-mix-017 t_ms=91 text=这个 ER的 STACK TRACE很清楚
+EVENT asr.final uid=zh-mix-017 t_ms=91 text=这个 ER的 STACK TRACE很清楚
+CLIP_JSON {"audio_end_t_ms":91,"audio_ms":3337,"blocked":false,"endpoint_timeout":false,"epoch":17,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 ER的 STACK TRACE很清楚","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":15,"id":"zh-mix-017","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-018 t_ms=24 text=音频
+EVENT asr.partial uid=zh-mix-018 t_ms=32 text=音频采样
+EVENT asr.partial uid=zh-mix-018 t_ms=40 text=音频采样要用
+EVENT asr.partial uid=zh-mix-018 t_ms=55 text=音频采样要用 SIX
+EVENT asr.partial uid=zh-mix-018 t_ms=71 text=音频采样要用 SIXTEEN
+EVENT asr.partial uid=zh-mix-018 t_ms=80 text=音频采样要用 SIXTEEN KLA
+EVENT asr.final uid=zh-mix-018 t_ms=112 text=音频采样要用 SIXTEEN KLA
+CLIP_JSON {"audio_end_t_ms":112,"audio_ms":5212,"blocked":false,"endpoint_timeout":false,"epoch":18,"error_code":"","error_events":0,"final_events":1,"final_text":"音频采样要用 SIXTEEN KLA","first_partial_before_audio_end":true,"first_partial_rel_ms":-88,"first_partial_t_ms":24,"id":"zh-mix-018","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-mix-019 t_ms=23 text=请把
+EVENT asr.partial uid=zh-mix-019 t_ms=31 text=请把 DOC
+EVENT asr.partial uid=zh-mix-019 t_ms=48 text=请把 DOCING像
+EVENT asr.partial uid=zh-mix-019 t_ms=57 text=请把 DOCING像迫
+EVENT asr.partial uid=zh-mix-019 t_ms=65 text=请把 DOCING像迫使当
+EVENT asr.partial uid=zh-mix-019 t_ms=74 text=请把 DOCING像迫使当 RAG
+EVENT asr.final uid=zh-mix-019 t_ms=74 text=请把 DOCING像迫使当 RAG
+CLIP_JSON {"audio_end_t_ms":74,"audio_ms":2900,"blocked":false,"endpoint_timeout":false,"epoch":19,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 DOCING像迫使当 RAG","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":23,"id":"zh-mix-019","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-020 t_ms=23 text=新版
+EVENT asr.partial uid=zh-mix-020 t_ms=32 text=新版的
+EVENT asr.partial uid=zh-mix-020 t_ms=48 text=新版的 UI
+EVENT asr.partial uid=zh-mix-020 t_ms=56 text=新版的 UI比
+EVENT asr.partial uid=zh-mix-020 t_ms=65 text=新版的 UI比旧版
+EVENT asr.partial uid=zh-mix-020 t_ms=74 text=新版的 UI比旧版更简
+EVENT asr.final uid=zh-mix-020 t_ms=75 text=新版的 UI比旧版更简
+CLIP_JSON {"audio_end_t_ms":75,"audio_ms":2912,"blocked":false,"endpoint_timeout":false,"epoch":20,"error_code":"","error_events":0,"final_events":1,"final_text":"新版的 UI比旧版更简","first_partial_before_audio_end":true,"first_partial_rel_ms":-52,"first_partial_t_ms":23,"id":"zh-mix-020","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-021 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-021 t_ms=22 text=这个
+EVENT asr.partial uid=zh-mix-021 t_ms=39 text=这个抽肯
+EVENT asr.partial uid=zh-mix-021 t_ms=47 text=这个抽肯的
+EVENT asr.partial uid=zh-mix-021 t_ms=55 text=这个抽肯的有效
+EVENT asr.partial uid=zh-mix-021 t_ms=63 text=这个抽肯的有效期
+EVENT asr.partial uid=zh-mix-021 t_ms=72 text=这个抽肯的有效期是
+EVENT asr.partial uid=zh-mix-021 t_ms=81 text=这个抽肯的有效期是二十四
+EVENT asr.partial uid=zh-mix-021 t_ms=89 text=这个抽肯的有效期是二十四小时
+EVENT asr.final uid=zh-mix-021 t_ms=90 text=这个抽肯的有效期是二十四小时
+CLIP_JSON {"audio_end_t_ms":90,"audio_ms":3500,"blocked":false,"endpoint_timeout":false,"epoch":21,"error_code":"","error_events":0,"final_events":1,"final_text":"这个抽肯的有效期是二十四小时","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":14,"id":"zh-mix-021","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-022 t_ms=16 text=我
+EVENT asr.partial uid=zh-mix-022 t_ms=25 text=我们
+EVENT asr.partial uid=zh-mix-022 t_ms=34 text=我们需要
+EVENT asr.partial uid=zh-mix-022 t_ms=42 text=我们需要一个
+EVENT asr.partial uid=zh-mix-022 t_ms=52 text=我们需要一个 MOCK
+EVENT asr.partial uid=zh-mix-022 t_ms=60 text=我们需要一个 MOCKSERV
+EVENT asr.partial uid=zh-mix-022 t_ms=69 text=我们需要一个 MOCKSERV坐
+EVENT asr.final uid=zh-mix-022 t_ms=70 text=我们需要一个 MOCKSERV坐
+CLIP_JSON {"audio_end_t_ms":70,"audio_ms":2550,"blocked":false,"endpoint_timeout":false,"epoch":22,"error_code":"","error_events":0,"final_events":1,"final_text":"我们需要一个 MOCKSERV坐","first_partial_before_audio_end":true,"first_partial_rel_ms":-54,"first_partial_t_ms":16,"id":"zh-mix-022","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-023 t_ms=15 text=日
+EVENT asr.partial uid=zh-mix-023 t_ms=23 text=日志
+EVENT asr.partial uid=zh-mix-023 t_ms=32 text=日志级别
+EVENT asr.partial uid=zh-mix-023 t_ms=40 text=日志级别设成
+EVENT asr.partial uid=zh-mix-023 t_ms=57 text=日志级别设成迪巴
+EVENT asr.partial uid=zh-mix-023 t_ms=75 text=日志级别设成迪巴方便
+EVENT asr.partial uid=zh-mix-023 t_ms=84 text=日志级别设成迪巴方便排查
+EVENT asr.final uid=zh-mix-023 t_ms=84 text=日志级别设成迪巴方便排查
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3012,"blocked":false,"endpoint_timeout":false,"epoch":23,"error_code":"","error_events":0,"final_events":1,"final_text":"日志级别设成迪巴方便排查","first_partial_before_audio_end":true,"first_partial_rel_ms":-69,"first_partial_t_ms":15,"id":"zh-mix-023","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-024 t_ms=16 text=这
+EVENT asr.partial uid=zh-mix-024 t_ms=25 text=这个
+EVENT asr.partial uid=zh-mix-024 t_ms=45 text=这个 PATCH
+EVENT asr.partial uid=zh-mix-024 t_ms=54 text=这个 PATCH修复
+EVENT asr.partial uid=zh-mix-024 t_ms=64 text=这个 PATCH修复了
+EVENT asr.partial uid=zh-mix-024 t_ms=82 text=这个 PATCH修复了 MEMO
+EVENT asr.partial uid=zh-mix-024 t_ms=94 text=这个 PATCH修复了 MEMORY
+EVENT asr.final uid=zh-mix-024 t_ms=95 text=这个 PATCH修复了 MEMORY
+CLIP_JSON {"audio_end_t_ms":94,"audio_ms":3100,"blocked":false,"endpoint_timeout":false,"epoch":24,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 PATCH修复了 MEMORY","first_partial_before_audio_end":true,"first_partial_rel_ms":-78,"first_partial_t_ms":16,"id":"zh-mix-024","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-025 t_ms=23 text=请把
+EVENT asr.partial uid=zh-mix-025 t_ms=33 text=请把 P
+EVENT asr.partial uid=zh-mix-025 t_ms=41 text=请把 P二的
+EVENT asr.partial uid=zh-mix-025 t_ms=50 text=请把 P二的 DIS
+EVENT asr.partial uid=zh-mix-025 t_ms=58 text=请把 P二的 DISCRIP
+EVENT asr.partial uid=zh-mix-025 t_ms=66 text=请把 P二的 DISCRIPTION
+EVENT asr.partial uid=zh-mix-025 t_ms=74 text=请把 P二的 DISCRIPTION写
+EVENT asr.partial uid=zh-mix-025 t_ms=83 text=请把 P二的 DISCRIPTION写详细
+EVENT asr.final uid=zh-mix-025 t_ms=83 text=请把 P二的 DISCRIPTION写详细
+CLIP_JSON {"audio_end_t_ms":83,"audio_ms":3087,"blocked":false,"endpoint_timeout":false,"epoch":25,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 P二的 DISCRIPTION写详细","first_partial_before_audio_end":true,"first_partial_rel_ms":-60,"first_partial_t_ms":23,"id":"zh-mix-025","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-026 t_ms=22 text=浏览
+EVENT asr.partial uid=zh-mix-026 t_ms=30 text=浏览器里的
+EVENT asr.partial uid=zh-mix-026 t_ms=49 text=浏览器里的 CASH
+EVENT asr.partial uid=zh-mix-026 t_ms=66 text=浏览器里的 CASH需要
+EVENT asr.partial uid=zh-mix-026 t_ms=74 text=浏览器里的 CASH需要手动
+EVENT asr.partial uid=zh-mix-026 t_ms=83 text=浏览器里的 CASH需要手动清
+EVENT asr.final uid=zh-mix-026 t_ms=83 text=浏览器里的 CASH需要手动清
+CLIP_JSON {"audio_end_t_ms":83,"audio_ms":3187,"blocked":false,"endpoint_timeout":false,"epoch":26,"error_code":"","error_events":0,"final_events":1,"final_text":"浏览器里的 CASH需要手动清","first_partial_before_audio_end":true,"first_partial_rel_ms":-61,"first_partial_t_ms":22,"id":"zh-mix-026","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-027 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-027 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-027 t_ms=32 text=这个算法
+EVENT asr.partial uid=zh-mix-027 t_ms=41 text=这个算法的
+EVENT asr.partial uid=zh-mix-027 t_ms=49 text=这个算法的时间
+EVENT asr.partial uid=zh-mix-027 t_ms=58 text=这个算法的时间复杂
+EVENT asr.partial uid=zh-mix-027 t_ms=74 text=这个算法的时间复杂度是
+EVENT asr.partial uid=zh-mix-027 t_ms=92 text=这个算法的时间复杂度是 ON
+EVENT asr.final uid=zh-mix-027 t_ms=93 text=这个算法的时间复杂度是 ON
+CLIP_JSON {"audio_end_t_ms":93,"audio_ms":3387,"blocked":false,"endpoint_timeout":false,"epoch":27,"error_code":"","error_events":0,"final_events":1,"final_text":"这个算法的时间复杂度是 ON","first_partial_before_audio_end":true,"first_partial_rel_ms":-79,"first_partial_t_ms":14,"id":"zh-mix-027","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-028 t_ms=25 text=次事
+EVENT asr.partial uid=zh-mix-028 t_ms=33 text=次事环境
+EVENT asr.partial uid=zh-mix-028 t_ms=41 text=次事环境用
+EVENT asr.partial uid=zh-mix-028 t_ms=49 text=次事环境用的是
+EVENT asr.partial uid=zh-mix-028 t_ms=58 text=次事环境用的是 S
+EVENT asr.partial uid=zh-mix-028 t_ms=66 text=次事环境用的是 SQ
+EVENT asr.partial uid=zh-mix-028 t_ms=74 text=次事环境用的是 SQLIGHT
+EVENT asr.partial uid=zh-mix-028 t_ms=84 text=次事环境用的是 SQLIGHT数
+EVENT asr.final uid=zh-mix-028 t_ms=85 text=次事环境用的是 SQLIGHT数
+CLIP_JSON {"audio_end_t_ms":85,"audio_ms":3237,"blocked":false,"endpoint_timeout":false,"epoch":28,"error_code":"","error_events":0,"final_events":1,"final_text":"次事环境用的是 SQLIGHT数","first_partial_before_audio_end":true,"first_partial_rel_ms":-60,"first_partial_t_ms":25,"id":"zh-mix-028","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-029 t_ms=24 text=亲吧
+EVENT asr.partial uid=zh-mix-029 t_ms=32 text=亲吧 BACK
+EVENT asr.partial uid=zh-mix-029 t_ms=49 text=亲吧 BACK文件
+EVENT asr.partial uid=zh-mix-029 t_ms=58 text=亲吧 BACK文件放
+EVENT asr.partial uid=zh-mix-029 t_ms=68 text=亲吧 BACK文件放到
+EVENT asr.partial uid=zh-mix-029 t_ms=84 text=亲吧 BACK文件放到 NA
+EVENT asr.partial uid=zh-mix-029 t_ms=92 text=亲吧 BACK文件放到 NAS
+EVENT asr.final uid=zh-mix-029 t_ms=100 text=亲吧 BACK文件放到 NAS
+CLIP_JSON {"audio_end_t_ms":100,"audio_ms":3625,"blocked":false,"endpoint_timeout":false,"epoch":29,"error_code":"","error_events":0,"final_events":1,"final_text":"亲吧 BACK文件放到 NAS","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":24,"id":"zh-mix-029","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-030 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-030 t_ms=24 text=这个
+EVENT asr.partial uid=zh-mix-030 t_ms=32 text=这个 S
+EVENT asr.partial uid=zh-mix-030 t_ms=41 text=这个 SERVICE
+EVENT asr.partial uid=zh-mix-030 t_ms=58 text=这个 SERVICE监听
+EVENT asr.partial uid=zh-mix-030 t_ms=67 text=这个 SERVICE监听在本
+EVENT asr.partial uid=zh-mix-030 t_ms=77 text=这个 SERVICE监听在本地
+EVENT asr.final uid=zh-mix-030 t_ms=78 text=这个 SERVICE监听在本地
+CLIP_JSON {"audio_end_t_ms":78,"audio_ms":2950,"blocked":false,"endpoint_timeout":false,"epoch":30,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 SERVICE监听在本地","first_partial_before_audio_end":true,"first_partial_rel_ms":-64,"first_partial_t_ms":14,"id":"zh-mix-030","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-031 t_ms=39 text=他
+EVENT asr.partial uid=zh-mix-031 t_ms=47 text=他主页
+EVENT asr.partial uid=zh-mix-031 t_ms=56 text=他主页有很多
+EVENT asr.partial uid=zh-mix-031 t_ms=65 text=他主页有很多开
+EVENT asr.partial uid=zh-mix-031 t_ms=76 text=他主页有很多开源项目
+EVENT asr.final uid=zh-mix-031 t_ms=76 text=他主页有很多开源项目
+CLIP_JSON {"audio_end_t_ms":76,"audio_ms":2675,"blocked":false,"endpoint_timeout":false,"epoch":31,"error_code":"","error_events":0,"final_events":1,"final_text":"他主页有很多开源项目","first_partial_before_audio_end":true,"first_partial_rel_ms":-37,"first_partial_t_ms":39,"id":"zh-mix-031","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-032 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-032 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-032 t_ms=32 text=这个参数
+EVENT asr.partial uid=zh-mix-032 t_ms=41 text=这个参数默认
+EVENT asr.partial uid=zh-mix-032 t_ms=49 text=这个参数默认值是
+EVENT asr.final uid=zh-mix-032 t_ms=67 text=这个参数默认值是
+CLIP_JSON {"audio_end_t_ms":67,"audio_ms":2437,"blocked":false,"endpoint_timeout":false,"epoch":32,"error_code":"","error_events":0,"final_events":1,"final_text":"这个参数默认值是","first_partial_before_audio_end":true,"first_partial_rel_ms":-53,"first_partial_t_ms":14,"id":"zh-mix-032","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-033 t_ms=17 text=我
+EVENT asr.partial uid=zh-mix-033 t_ms=25 text=我们
+EVENT asr.partial uid=zh-mix-033 t_ms=35 text=我们需要
+EVENT asr.partial uid=zh-mix-033 t_ms=42 text=我们需要更新
+EVENT asr.partial uid=zh-mix-033 t_ms=59 text=我们需要更新 DE
+EVENT asr.partial uid=zh-mix-033 t_ms=68 text=我们需要更新 DEPEND
+EVENT asr.partial uid=zh-mix-033 t_ms=75 text=我们需要更新 DEPENDENCY
+EVENT asr.partial uid=zh-mix-033 t_ms=84 text=我们需要更新 DEPENDENCY版
+EVENT asr.final uid=zh-mix-033 t_ms=85 text=我们需要更新 DEPENDENCY版
+CLIP_JSON {"audio_end_t_ms":85,"audio_ms":3175,"blocked":false,"endpoint_timeout":false,"epoch":33,"error_code":"","error_events":0,"final_events":1,"final_text":"我们需要更新 DEPENDENCY版","first_partial_before_audio_end":true,"first_partial_rel_ms":-68,"first_partial_t_ms":17,"id":"zh-mix-033","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-034 t_ms=23 text=请把
+EVENT asr.partial uid=zh-mix-034 t_ms=31 text=请把 G
+EVENT asr.partial uid=zh-mix-034 t_ms=39 text=请把 GS
+EVENT asr.partial uid=zh-mix-034 t_ms=48 text=请把 GSON
+EVENT asr.partial uid=zh-mix-034 t_ms=56 text=请把 GSON立
+EVENT asr.partial uid=zh-mix-034 t_ms=64 text=请把 GSON立特
+EVENT asr.partial uid=zh-mix-034 t_ms=72 text=请把 GSON立特 TIM
+EVENT asr.partial uid=zh-mix-034 t_ms=82 text=请把 GSON立特 TIMES
+EVENT asr.partial uid=zh-mix-034 t_ms=100 text=请把 GSON立特 TIMESTER
+EVENT asr.partial uid=zh-mix-034 t_ms=110 text=请把 GSON立特 TIMESTERNP
+EVENT asr.partial uid=zh-mix-034 t_ms=119 text=请把 GSON立特 TIMESTERNP转
+EVENT asr.partial uid=zh-mix-034 t_ms=128 text=请把 GSON立特 TIMESTERNP转成日期
+EVENT asr.final uid=zh-mix-034 t_ms=129 text=请把 GSON立特 TIMESTERNP转成日期
+CLIP_JSON {"audio_end_t_ms":129,"audio_ms":4687,"blocked":false,"endpoint_timeout":false,"epoch":34,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 GSON立特 TIMESTERNP转成日期","first_partial_before_audio_end":true,"first_partial_rel_ms":-106,"first_partial_t_ms":23,"id":"zh-mix-034","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-035 t_ms=15 text=键
+EVENT asr.partial uid=zh-mix-035 t_ms=23 text=键盘
+EVENT asr.partial uid=zh-mix-035 t_ms=32 text=键盘的
+EVENT asr.partial uid=zh-mix-035 t_ms=40 text=键盘的 C
+EVENT asr.partial uid=zh-mix-035 t_ms=49 text=键盘的 CT
+EVENT asr.partial uid=zh-mix-035 t_ms=57 text=键盘的 CTR
+EVENT asr.partial uid=zh-mix-035 t_ms=65 text=键盘的 CTRL
+EVENT asr.partial uid=zh-mix-035 t_ms=75 text=键盘的 CTRL键有点
+EVENT asr.partial uid=zh-mix-035 t_ms=83 text=键盘的 CTRL键有点失灵
+EVENT asr.final uid=zh-mix-035 t_ms=84 text=键盘的 CTRL键有点失灵
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3050,"blocked":false,"endpoint_timeout":false,"epoch":35,"error_code":"","error_events":0,"final_events":1,"final_text":"键盘的 CTRL键有点失灵","first_partial_before_audio_end":true,"first_partial_rel_ms":-69,"first_partial_t_ms":15,"id":"zh-mix-035","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-036 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-036 t_ms=24 text=这个
+EVENT asr.partial uid=zh-mix-036 t_ms=41 text=这个 PIP
+EVENT asr.partial uid=zh-mix-036 t_ms=51 text=这个 PIPE
+EVENT asr.partial uid=zh-mix-036 t_ms=61 text=这个 PIPE每
+EVENT asr.partial uid=zh-mix-036 t_ms=72 text=这个 PIPE每天凌
+EVENT asr.partial uid=zh-mix-036 t_ms=82 text=这个 PIPE每天凌晨
+EVENT asr.partial uid=zh-mix-036 t_ms=91 text=这个 PIPE每天凌晨定时跑
+EVENT asr.final uid=zh-mix-036 t_ms=92 text=这个 PIPE每天凌晨定时跑
+CLIP_JSON {"audio_end_t_ms":91,"audio_ms":3075,"blocked":false,"endpoint_timeout":false,"epoch":36,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 PIPE每天凌晨定时跑","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":15,"id":"zh-mix-036","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-037 t_ms=25 text=音频
+EVENT asr.partial uid=zh-mix-037 t_ms=35 text=音频设备
+EVENT asr.partial uid=zh-mix-037 t_ms=44 text=音频设备走的事
+EVENT asr.partial uid=zh-mix-037 t_ms=78 text=音频设备走的事而
+EVENT asr.partial uid=zh-mix-037 t_ms=87 text=音频设备走的事而不是
+EVENT asr.partial uid=zh-mix-037 t_ms=104 text=音频设备走的事而不是 PASS AU
+EVENT asr.final uid=zh-mix-037 t_ms=105 text=音频设备走的事而不是 PASS AU
+CLIP_JSON {"audio_end_t_ms":105,"audio_ms":3837,"blocked":false,"endpoint_timeout":false,"epoch":37,"error_code":"","error_events":0,"final_events":1,"final_text":"音频设备走的事而不是 PASS AU","first_partial_before_audio_end":true,"first_partial_rel_ms":-80,"first_partial_t_ms":25,"id":"zh-mix-037","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-038 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-038 t_ms=24 text=这个
+EVENT asr.partial uid=zh-mix-038 t_ms=32 text=这个脚本用
+EVENT asr.partial uid=zh-mix-038 t_ms=48 text=这个脚本用 BASH
+EVENT asr.partial uid=zh-mix-038 t_ms=65 text=这个脚本用 BASH和
+EVENT asr.partial uid=zh-mix-038 t_ms=74 text=这个脚本用 BASH和拍
+EVENT asr.partial uid=zh-mix-038 t_ms=82 text=这个脚本用 BASH和拍三
+EVENT asr.partial uid=zh-mix-038 t_ms=91 text=这个脚本用 BASH和拍三混血
+EVENT asr.final uid=zh-mix-038 t_ms=91 text=这个脚本用 BASH和拍三混血
+CLIP_JSON {"audio_end_t_ms":91,"audio_ms":3312,"blocked":false,"endpoint_timeout":false,"epoch":38,"error_code":"","error_events":0,"final_events":1,"final_text":"这个脚本用 BASH和拍三混血","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":15,"id":"zh-mix-038","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-039 t_ms=24 text=请把
+EVENT asr.partial uid=zh-mix-039 t_ms=42 text=请把 MAK
+EVENT asr.partial uid=zh-mix-039 t_ms=59 text=请把 MAKED
+EVENT asr.final uid=zh-mix-039 t_ms=93 text=请把 MAKED
+CLIP_JSON {"audio_end_t_ms":93,"audio_ms":4600,"blocked":false,"endpoint_timeout":false,"epoch":39,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 MAKED","first_partial_before_audio_end":true,"first_partial_rel_ms":-69,"first_partial_t_ms":24,"id":"zh-mix-039","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-mix-040 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-040 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-040 t_ms=31 text=这个 CONTAIN
+EVENT asr.partial uid=zh-mix-040 t_ms=40 text=这个 CONTAINER
+EVENT asr.partial uid=zh-mix-040 t_ms=49 text=这个 CONTAINER但是内
+EVENT asr.partial uid=zh-mix-040 t_ms=58 text=这个 CONTAINER但是内存
+EVENT asr.partial uid=zh-mix-040 t_ms=67 text=这个 CONTAINER但是内存现至
+EVENT asr.partial uid=zh-mix-040 t_ms=75 text=这个 CONTAINER但是内存现至 SIL
+EVENT asr.partial uid=zh-mix-040 t_ms=83 text=这个 CONTAINER但是内存现至 SIL出个
+EVENT asr.partial uid=zh-mix-040 t_ms=91 text=这个 CONTAINER但是内存现至 SIL出个白
+EVENT asr.final uid=zh-mix-040 t_ms=91 text=这个 CONTAINER但是内存现至 SIL出个白
+CLIP_JSON {"audio_end_t_ms":91,"audio_ms":3287,"blocked":false,"endpoint_timeout":false,"epoch":40,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 CONTAINER但是内存现至 SIL出个白","first_partial_before_audio_end":true,"first_partial_rel_ms":-77,"first_partial_t_ms":14,"id":"zh-mix-040","partial_events":10,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":10,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-041 t_ms=13 text=我
+EVENT asr.partial uid=zh-mix-041 t_ms=23 text=我们
+EVENT asr.partial uid=zh-mix-041 t_ms=31 text=我们对比
+EVENT asr.partial uid=zh-mix-041 t_ms=41 text=我们对比了
+EVENT asr.partial uid=zh-mix-041 t_ms=58 text=我们对比了 B
+EVENT asr.partial uid=zh-mix-041 t_ms=66 text=我们对比了 B两组的
+EVENT asr.partial uid=zh-mix-041 t_ms=85 text=我们对比了 B两组的 LATER
+EVENT asr.final uid=zh-mix-041 t_ms=86 text=我们对比了 B两组的 LATER
+CLIP_JSON {"audio_end_t_ms":86,"audio_ms":3225,"blocked":false,"endpoint_timeout":false,"epoch":41,"error_code":"","error_events":0,"final_events":1,"final_text":"我们对比了 B两组的 LATER","first_partial_before_audio_end":true,"first_partial_rel_ms":-73,"first_partial_t_ms":13,"id":"zh-mix-041","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-042 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-042 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-042 t_ms=33 text=这个 MAT
+EVENT asr.partial uid=zh-mix-042 t_ms=41 text=这个 MATRIC
+EVENT asr.partial uid=zh-mix-042 t_ms=49 text=这个 MATRIC的
+EVENT asr.partial uid=zh-mix-042 t_ms=66 text=这个 MATRIC的 P NINE
+EVENT asr.partial uid=zh-mix-042 t_ms=75 text=这个 MATRIC的 P NINETY
+EVENT asr.partial uid=zh-mix-042 t_ms=83 text=这个 MATRIC的 P NINETY FIVE
+EVENT asr.partial uid=zh-mix-042 t_ms=91 text=这个 MATRIC的 P NINETY FIVE偏
+EVENT asr.final uid=zh-mix-042 t_ms=92 text=这个 MATRIC的 P NINETY FIVE偏
+CLIP_JSON {"audio_end_t_ms":92,"audio_ms":3525,"blocked":false,"endpoint_timeout":false,"epoch":42,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 MATRIC的 P NINETY FIVE偏","first_partial_before_audio_end":true,"first_partial_rel_ms":-78,"first_partial_t_ms":14,"id":"zh-mix-042","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-043 t_ms=22 text=请把
+EVENT asr.partial uid=zh-mix-043 t_ms=30 text=请把 SKIM
+EVENT asr.partial uid=zh-mix-043 t_ms=50 text=请把 SKIM里的
+EVENT asr.partial uid=zh-mix-043 t_ms=59 text=请把 SKIM里的 RE
+EVENT asr.partial uid=zh-mix-043 t_ms=67 text=请把 SKIM里的 REQUIRED
+EVENT asr.partial uid=zh-mix-043 t_ms=83 text=请把 SKIM里的 REQUIRED自断标
+EVENT asr.final uid=zh-mix-043 t_ms=92 text=请把 SKIM里的 REQUIRED自断标出来
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3275,"blocked":false,"endpoint_timeout":false,"epoch":43,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 SKIM里的 REQUIRED自断标出来","first_partial_before_audio_end":true,"first_partial_rel_ms":-62,"first_partial_t_ms":22,"id":"zh-mix-043","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-044 t_ms=15 text=他
+EVENT asr.partial uid=zh-mix-044 t_ms=23 text=他最
+EVENT asr.partial uid=zh-mix-044 t_ms=31 text=他最近在
+EVENT asr.partial uid=zh-mix-044 t_ms=39 text=他最近在学
+EVENT asr.partial uid=zh-mix-044 t_ms=64 text=他最近在学和
+EVENT asr.partial uid=zh-mix-044 t_ms=72 text=他最近在学和 G
+EVENT asr.partial uid=zh-mix-044 t_ms=81 text=他最近在学和 GIRL语
+EVENT asr.final uid=zh-mix-044 t_ms=82 text=他最近在学和 GIRL语
+CLIP_JSON {"audio_end_t_ms":82,"audio_ms":3250,"blocked":false,"endpoint_timeout":false,"epoch":44,"error_code":"","error_events":0,"final_events":1,"final_text":"他最近在学和 GIRL语","first_partial_before_audio_end":true,"first_partial_rel_ms":-67,"first_partial_t_ms":15,"id":"zh-mix-044","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-045 t_ms=15 text=这
+EVENT asr.partial uid=zh-mix-045 t_ms=24 text=这个
+EVENT asr.partial uid=zh-mix-045 t_ms=33 text=这个 C
+EVENT asr.partial uid=zh-mix-045 t_ms=42 text=这个 CLIENT
+EVENT asr.partial uid=zh-mix-045 t_ms=58 text=这个 CLIENT支持
+EVENT asr.partial uid=zh-mix-045 t_ms=76 text=这个 CLIENT支持 DR
+EVENT asr.partial uid=zh-mix-045 t_ms=84 text=这个 CLIENT支持 DREAMING
+EVENT asr.partial uid=zh-mix-045 t_ms=92 text=这个 CLIENT支持 DREAMING模
+EVENT asr.final uid=zh-mix-045 t_ms=93 text=这个 CLIENT支持 DREAMING模
+CLIP_JSON {"audio_end_t_ms":93,"audio_ms":3512,"blocked":false,"endpoint_timeout":false,"epoch":45,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 CLIENT支持 DREAMING模","first_partial_before_audio_end":true,"first_partial_rel_ms":-78,"first_partial_t_ms":15,"id":"zh-mix-045","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-046 t_ms=22 text=请把
+EVENT asr.partial uid=zh-mix-046 t_ms=39 text=请把 SESSION
+EVENT asr.partial uid=zh-mix-046 t_ms=46 text=请把 SESSION的
+EVENT asr.partial uid=zh-mix-046 t_ms=57 text=请把 SESSION的 TIME OUT
+EVENT asr.partial uid=zh-mix-046 t_ms=76 text=请把 SESSION的 TIME OUT设置
+EVENT asr.partial uid=zh-mix-046 t_ms=85 text=请把 SESSION的 TIME OUT设置的保
+EVENT asr.final uid=zh-mix-046 t_ms=93 text=请把 SESSION的 TIME OUT设置的保守
+CLIP_JSON {"audio_end_t_ms":86,"audio_ms":3275,"blocked":false,"endpoint_timeout":false,"epoch":46,"error_code":"","error_events":0,"final_events":1,"final_text":"请把 SESSION的 TIME OUT设置的保守","first_partial_before_audio_end":true,"first_partial_rel_ms":-64,"first_partial_t_ms":22,"id":"zh-mix-046","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-047 t_ms=16 text=这
+EVENT asr.partial uid=zh-mix-047 t_ms=25 text=这个
+EVENT asr.partial uid=zh-mix-047 t_ms=42 text=这个 CASH
+EVENT asr.partial uid=zh-mix-047 t_ms=50 text=这个 CASH命
+EVENT asr.partial uid=zh-mix-047 t_ms=60 text=这个 CASH命中率
+EVENT asr.partial uid=zh-mix-047 t_ms=68 text=这个 CASH命中率已经
+EVENT asr.partial uid=zh-mix-047 t_ms=77 text=这个 CASH命中率已经到百分
+EVENT asr.partial uid=zh-mix-047 t_ms=85 text=这个 CASH命中率已经到百分之
+EVENT asr.partial uid=zh-mix-047 t_ms=95 text=这个 CASH命中率已经到百分之九十
+EVENT asr.final uid=zh-mix-047 t_ms=96 text=这个 CASH命中率已经到百分之九十
+CLIP_JSON {"audio_end_t_ms":96,"audio_ms":3450,"blocked":false,"endpoint_timeout":false,"epoch":47,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 CASH命中率已经到百分之九十","first_partial_before_audio_end":true,"first_partial_rel_ms":-80,"first_partial_t_ms":16,"id":"zh-mix-047","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-048 t_ms=21 text=下
+EVENT asr.partial uid=zh-mix-048 t_ms=30 text=下载
+EVENT asr.partial uid=zh-mix-048 t_ms=38 text=下载模型
+EVENT asr.partial uid=zh-mix-048 t_ms=46 text=下载模型前线
+EVENT asr.partial uid=zh-mix-048 t_ms=54 text=下载模型前线教研
+EVENT asr.partial uid=zh-mix-048 t_ms=78 text=下载模型前线教研杀 TOO
+EVENT asr.partial uid=zh-mix-048 t_ms=86 text=下载模型前线教研杀 TOO HUNDRED
+EVENT asr.partial uid=zh-mix-048 t_ms=104 text=下载模型前线教研杀 TOO HUNDRED FIF
+EVENT asr.partial uid=zh-mix-048 t_ms=114 text=下载模型前线教研杀 TOO HUNDRED FIFTY
+EVENT asr.final uid=zh-mix-048 t_ms=115 text=下载模型前线教研杀 TOO HUNDRED FIFTY
+CLIP_JSON {"audio_end_t_ms":115,"audio_ms":4437,"blocked":false,"endpoint_timeout":false,"epoch":48,"error_code":"","error_events":0,"final_events":1,"final_text":"下载模型前线教研杀 TOO HUNDRED FIFTY","first_partial_before_audio_end":true,"first_partial_rel_ms":-94,"first_partial_t_ms":21,"id":"zh-mix-048","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-049 t_ms=14 text=本
+EVENT asr.partial uid=zh-mix-049 t_ms=22 text=本地
+EVENT asr.partial uid=zh-mix-049 t_ms=31 text=本地网官
+EVENT asr.partial uid=zh-mix-049 t_ms=39 text=本地网官的
+EVENT asr.partial uid=zh-mix-049 t_ms=48 text=本地网官的地址
+EVENT asr.partial uid=zh-mix-049 t_ms=57 text=本地网官的地址是一百
+EVENT asr.partial uid=zh-mix-049 t_ms=65 text=本地网官的地址是一百二十
+EVENT asr.partial uid=zh-mix-049 t_ms=74 text=本地网官的地址是一百二十七
+EVENT asr.partial uid=zh-mix-049 t_ms=84 text=本地网官的地址是一百二十七点零
+EVENT asr.partial uid=zh-mix-049 t_ms=101 text=本地网官的地址是一百二十七点零零
+EVENT asr.final uid=zh-mix-049 t_ms=103 text=本地网官的地址是一百二十七点零零
+CLIP_JSON {"audio_end_t_ms":103,"audio_ms":3862,"blocked":false,"endpoint_timeout":false,"epoch":49,"error_code":"","error_events":0,"final_events":1,"final_text":"本地网官的地址是一百二十七点零零","first_partial_before_audio_end":true,"first_partial_rel_ms":-89,"first_partial_t_ms":14,"id":"zh-mix-049","partial_events":10,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":10,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-mix-050 t_ms=14 text=这
+EVENT asr.partial uid=zh-mix-050 t_ms=23 text=这个
+EVENT asr.partial uid=zh-mix-050 t_ms=32 text=这个 RE
+EVENT asr.partial uid=zh-mix-050 t_ms=41 text=这个 RELEASE
+EVENT asr.partial uid=zh-mix-050 t_ms=49 text=这个 RELEASE等
+EVENT asr.partial uid=zh-mix-050 t_ms=58 text=这个 RELEASE等说明
+EVENT asr.partial uid=zh-mix-050 t_ms=67 text=这个 RELEASE等说明显的
+EVENT asr.partial uid=zh-mix-050 t_ms=75 text=这个 RELEASE等说明显的很完整
+EVENT asr.final uid=zh-mix-050 t_ms=76 text=这个 RELEASE等说明显的很完整
+CLIP_JSON {"audio_end_t_ms":76,"audio_ms":2737,"blocked":false,"endpoint_timeout":false,"epoch":50,"error_code":"","error_events":0,"final_events":1,"final_text":"这个 RELEASE等说明显的很完整","first_partial_before_audio_end":true,"first_partial_rel_ms":-62,"first_partial_t_ms":14,"id":"zh-mix-050","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+HARNESS_SUMMARY clips=50 ok=50 blocked=0

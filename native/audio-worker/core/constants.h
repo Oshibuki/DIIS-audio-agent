@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+#include "audio_frame.h"
+
 namespace diis::audio {
 
 // Capture/playback geometry. 10 ms frames at 48 kHz keep the ring and clock
@@ -11,8 +13,6 @@ constexpr std::size_t kFrameSamples = 480;
 constexpr std::size_t kChannels = 2;
 constexpr std::size_t kBytesPerSample = 2;  // s16le
 constexpr std::size_t kFramePayloadBytes = kFrameSamples * kChannels * kBytesPerSample;
-
-constexpr std::size_t kMaxPayloadBytes = 8192;
 
 // Frozen P3 baselines (docs/09): capture ring 5 s, playback staging 2 s.
 constexpr std::size_t kCaptureRingSeconds = 5;

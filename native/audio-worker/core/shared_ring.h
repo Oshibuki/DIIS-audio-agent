@@ -11,6 +11,13 @@ struct SharedRing {
   void* region = nullptr;
   std::size_t bytes = 0;
   std::size_t capacity = 0;
+
+  SharedRing() = default;
+  SharedRing(const SharedRing&) = delete;
+  SharedRing& operator=(const SharedRing&) = delete;
+  SharedRing(SharedRing&& other) noexcept;
+  SharedRing& operator=(SharedRing&& other) noexcept;
+  ~SharedRing();
 };
 
 // Creates an anonymous memfd-backed ring, maps it and initialises the layout.

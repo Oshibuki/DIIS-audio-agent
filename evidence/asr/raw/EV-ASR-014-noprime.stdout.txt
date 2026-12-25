@@ -1,0 +1,332 @@
+ENGINE sherpa num_threads=2 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8
+LISTENING /tmp/diis-asr-e4.jJ1uj9/asr.sock
+EVENT asr.partial uid=zh-base-001 t_ms=32 text=著
+EVENT asr.partial uid=zh-base-001 t_ms=42 text=著名物
+EVENT asr.partial uid=zh-base-001 t_ms=53 text=著名物理
+EVENT asr.partial uid=zh-base-001 t_ms=62 text=著名物理化学
+EVENT asr.partial uid=zh-base-001 t_ms=70 text=著名物理化学家
+EVENT asr.partial uid=zh-base-001 t_ms=78 text=著名物理化学家田
+EVENT asr.partial uid=zh-base-001 t_ms=85 text=著名物理化学家田中群
+EVENT asr.partial uid=zh-base-001 t_ms=93 text=著名物理化学家田中群之
+EVENT asr.partial uid=zh-base-001 t_ms=102 text=著名物理化学家田中群之父
+EVENT asr.final uid=zh-base-001 t_ms=109 text=著名物理化学家田中群之父
+CLIP_JSON {"audio_end_t_ms":109,"audio_ms":3960,"blocked":false,"endpoint_timeout":false,"epoch":1,"error_code":"","error_events":0,"final_events":1,"final_text":"著名物理化学家田中群之父","first_partial_before_audio_end":true,"first_partial_rel_ms":-77,"first_partial_t_ms":32,"id":"zh-base-001","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-002 t_ms=43 text=占星
+EVENT asr.partial uid=zh-base-002 t_ms=59 text=占星级
+EVENT asr.partial uid=zh-base-002 t_ms=67 text=占星级星
+EVENT asr.partial uid=zh-base-002 t_ms=74 text=占星级星际
+EVENT asr.partial uid=zh-base-002 t_ms=109 text=占星级星际战
+EVENT asr.partial uid=zh-base-002 t_ms=117 text=占星级星际战舰
+EVENT asr.partial uid=zh-base-002 t_ms=125 text=占星级星际战舰的
+EVENT asr.partial uid=zh-base-002 t_ms=133 text=占星级星际战舰的两
+EVENT asr.partial uid=zh-base-002 t_ms=143 text=占星级星际战舰的两侧
+EVENT asr.partial uid=zh-base-002 t_ms=153 text=占星级星际战舰的两侧各
+EVENT asr.partial uid=zh-base-002 t_ms=161 text=占星级星际战舰的两侧各有一
+EVENT asr.partial uid=zh-base-002 t_ms=169 text=占星级星际战舰的两侧各有一个
+EVENT asr.partial uid=zh-base-002 t_ms=185 text=占星级星际战舰的两侧各有一个夹
+EVENT asr.partial uid=zh-base-002 t_ms=192 text=占星级星际战舰的两侧各有一个夹舱
+EVENT asr.final uid=zh-base-002 t_ms=208 text=占星级星际战舰的两侧各有一个夹舱
+CLIP_JSON {"audio_end_t_ms":208,"audio_ms":7848,"blocked":false,"endpoint_timeout":false,"epoch":2,"error_code":"","error_events":0,"final_events":1,"final_text":"占星级星际战舰的两侧各有一个夹舱","first_partial_before_audio_end":true,"first_partial_rel_ms":-165,"first_partial_t_ms":43,"id":"zh-base-002","partial_events":14,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":14,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-003 t_ms=38 text=他会
+EVENT asr.partial uid=zh-base-003 t_ms=48 text=他会一般
+EVENT asr.partial uid=zh-base-003 t_ms=64 text=他会一般在画
+EVENT asr.partial uid=zh-base-003 t_ms=71 text=他会一般在画面
+EVENT asr.partial uid=zh-base-003 t_ms=79 text=他会一般在画面右上角
+EVENT asr.partial uid=zh-base-003 t_ms=95 text=他会一般在画面右上角显示
+EVENT asr.final uid=zh-base-003 t_ms=104 text=他会一般在画面右上角显示
+CLIP_JSON {"audio_end_t_ms":104,"audio_ms":4152,"blocked":false,"endpoint_timeout":false,"epoch":3,"error_code":"","error_events":0,"final_events":1,"final_text":"他会一般在画面右上角显示","first_partial_before_audio_end":true,"first_partial_rel_ms":-66,"first_partial_t_ms":38,"id":"zh-base-003","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-004 t_ms=41 text=在
+EVENT asr.partial uid=zh-base-004 t_ms=50 text=在中
+EVENT asr.partial uid=zh-base-004 t_ms=57 text=在中国
+EVENT asr.partial uid=zh-base-004 t_ms=65 text=在中国与
+EVENT asr.partial uid=zh-base-004 t_ms=72 text=在中国与古代
+EVENT asr.partial uid=zh-base-004 t_ms=80 text=在中国与古代则
+EVENT asr.partial uid=zh-base-004 t_ms=88 text=在中国与古代则利用
+EVENT asr.partial uid=zh-base-004 t_ms=96 text=在中国与古代则利用风车
+EVENT asr.partial uid=zh-base-004 t_ms=115 text=在中国与古代则利用风车将收
+EVENT asr.partial uid=zh-base-004 t_ms=125 text=在中国与古代则利用风车将收集到
+EVENT asr.partial uid=zh-base-004 t_ms=133 text=在中国与古代则利用风车将收集到的
+EVENT asr.partial uid=zh-base-004 t_ms=141 text=在中国与古代则利用风车将收集到的机械
+EVENT asr.partial uid=zh-base-004 t_ms=149 text=在中国与古代则利用风车将收集到的机械能
+EVENT asr.partial uid=zh-base-004 t_ms=157 text=在中国与古代则利用风车将收集到的机械能用来
+EVENT asr.partial uid=zh-base-004 t_ms=165 text=在中国与古代则利用风车将收集到的机械能用来磨
+EVENT asr.partial uid=zh-base-004 t_ms=178 text=在中国与古代则利用风车将收集到的机械能用来磨碎
+EVENT asr.partial uid=zh-base-004 t_ms=186 text=在中国与古代则利用风车将收集到的机械能用来磨碎骨
+EVENT asr.partial uid=zh-base-004 t_ms=194 text=在中国与古代则利用风车将收集到的机械能用来磨碎骨或抽水
+EVENT asr.final uid=zh-base-004 t_ms=213 text=在中国与古代则利用风车将收集到的机械能用来磨碎骨或抽水
+CLIP_JSON {"audio_end_t_ms":213,"audio_ms":7968,"blocked":false,"endpoint_timeout":false,"epoch":4,"error_code":"","error_events":0,"final_events":1,"final_text":"在中国与古代则利用风车将收集到的机械能用来磨碎骨或抽水","first_partial_before_audio_end":true,"first_partial_rel_ms":-172,"first_partial_t_ms":41,"id":"zh-base-004","partial_events":18,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":18,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-005 t_ms=45 text=路
+EVENT asr.partial uid=zh-base-005 t_ms=54 text=路易斯
+EVENT asr.partial uid=zh-base-005 t_ms=62 text=路易斯女
+EVENT asr.partial uid=zh-base-005 t_ms=71 text=路易斯女节
+EVENT asr.partial uid=zh-base-005 t_ms=80 text=路易斯女节天生
+EVENT asr.partial uid=zh-base-005 t_ms=98 text=路易斯女节天生变换
+EVENT asr.partial uid=zh-base-005 t_ms=106 text=路易斯女节天生变换上
+EVENT asr.partial uid=zh-base-005 t_ms=114 text=路易斯女节天生变换上眼
+EVENT asr.final uid=zh-base-005 t_ms=124 text=路易斯女节天生变换上眼
+CLIP_JSON {"audio_end_t_ms":124,"audio_ms":4860,"blocked":false,"endpoint_timeout":false,"epoch":5,"error_code":"","error_events":0,"final_events":1,"final_text":"路易斯女节天生变换上眼","first_partial_before_audio_end":true,"first_partial_rel_ms":-79,"first_partial_t_ms":45,"id":"zh-base-005","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-006 t_ms=44 text=四年
+EVENT asr.partial uid=zh-base-006 t_ms=61 text=四年任
+EVENT asr.partial uid=zh-base-006 t_ms=69 text=四年任何
+EVENT asr.partial uid=zh-base-006 t_ms=77 text=四年任何南
+EVENT asr.partial uid=zh-base-006 t_ms=84 text=四年任何南到
+EVENT asr.partial uid=zh-base-006 t_ms=94 text=四年任何南到清铁路
+EVENT asr.partial uid=zh-base-006 t_ms=112 text=四年任何南到清铁路局局长
+EVENT asr.partial uid=zh-base-006 t_ms=135 text=四年任何南到清铁路局局长国民
+EVENT asr.partial uid=zh-base-006 t_ms=144 text=四年任何南到清铁路局局长国民党
+EVENT asr.partial uid=zh-base-006 t_ms=153 text=四年任何南到清铁路局局长国民党中央
+EVENT asr.partial uid=zh-base-006 t_ms=162 text=四年任何南到清铁路局局长国民党中央组织
+EVENT asr.partial uid=zh-base-006 t_ms=170 text=四年任何南到清铁路局局长国民党中央组织委员
+EVENT asr.partial uid=zh-base-006 t_ms=180 text=四年任何南到清铁路局局长国民党中央组织委员会委
+EVENT asr.partial uid=zh-base-006 t_ms=189 text=四年任何南到清铁路局局长国民党中央组织委员会委员
+EVENT asr.final uid=zh-base-006 t_ms=212 text=四年任何南到清铁路局局长国民党中央组织委员会委员
+CLIP_JSON {"audio_end_t_ms":212,"audio_ms":7896,"blocked":false,"endpoint_timeout":false,"epoch":6,"error_code":"","error_events":0,"final_events":1,"final_text":"四年任何南到清铁路局局长国民党中央组织委员会委员","first_partial_before_audio_end":true,"first_partial_rel_ms":-168,"first_partial_t_ms":44,"id":"zh-base-006","partial_events":14,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":14,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-007 t_ms=60 text=咦
+EVENT asr.partial uid=zh-base-007 t_ms=84 text=咦杏
+EVENT asr.partial uid=zh-base-007 t_ms=100 text=咦杏野
+EVENT asr.final uid=zh-base-007 t_ms=111 text=咦杏野
+CLIP_JSON {"audio_end_t_ms":111,"audio_ms":4176,"blocked":false,"endpoint_timeout":false,"epoch":7,"error_code":"","error_events":0,"final_events":1,"final_text":"咦杏野","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":60,"id":"zh-base-007","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-008 t_ms=48 text=笑
+EVENT asr.partial uid=zh-base-008 t_ms=64 text=笑着
+EVENT asr.partial uid=zh-base-008 t_ms=79 text=笑着世代
+EVENT asr.partial uid=zh-base-008 t_ms=87 text=笑着世代自己
+EVENT asr.partial uid=zh-base-008 t_ms=97 text=笑着世代自己的
+EVENT asr.partial uid=zh-base-008 t_ms=105 text=笑着世代自己的项链
+EVENT asr.final uid=zh-base-008 t_ms=137 text=笑着世代自己的项链
+CLIP_JSON {"audio_end_t_ms":137,"audio_ms":5232,"blocked":false,"endpoint_timeout":false,"epoch":8,"error_code":"","error_events":0,"final_events":1,"final_text":"笑着世代自己的项链","first_partial_before_audio_end":true,"first_partial_rel_ms":-89,"first_partial_t_ms":48,"id":"zh-base-008","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-009 t_ms=46 text=目前
+EVENT asr.partial uid=zh-base-009 t_ms=56 text=目前已
+EVENT asr.partial uid=zh-base-009 t_ms=65 text=目前已经举
+EVENT asr.partial uid=zh-base-009 t_ms=73 text=目前已经举办
+EVENT asr.final uid=zh-base-009 t_ms=81 text=目前已经举办两届
+CLIP_JSON {"audio_end_t_ms":74,"audio_ms":2951,"blocked":false,"endpoint_timeout":false,"epoch":9,"error_code":"","error_events":0,"final_events":1,"final_text":"目前已经举办两届","first_partial_before_audio_end":true,"first_partial_rel_ms":-28,"first_partial_t_ms":46,"id":"zh-base-009","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-010 t_ms=36 text=这
+EVENT asr.partial uid=zh-base-010 t_ms=44 text=这不受凉
+EVENT asr.partial uid=zh-base-010 t_ms=77 text=这不受凉子
+EVENT asr.partial uid=zh-base-010 t_ms=84 text=这不受凉子容易
+EVENT asr.partial uid=zh-base-010 t_ms=92 text=这不受凉子容易运行
+EVENT asr.partial uid=zh-base-010 t_ms=107 text=这不受凉子容易运行一
+EVENT asr.partial uid=zh-base-010 t_ms=118 text=这不受凉子容易运行一天
+EVENT asr.partial uid=zh-base-010 t_ms=134 text=这不受凉子容易运行一天塔
+EVENT asr.partial uid=zh-base-010 t_ms=142 text=这不受凉子容易运行一天塔即刻
+EVENT asr.partial uid=zh-base-010 t_ms=150 text=这不受凉子容易运行一天塔即刻发电
+EVENT asr.partial uid=zh-base-010 t_ms=158 text=这不受凉子容易运行一天塔即刻发电厂
+EVENT asr.final uid=zh-base-010 t_ms=158 text=这不受凉子容易运行一天塔即刻发电厂
+CLIP_JSON {"audio_end_t_ms":158,"audio_ms":6072,"blocked":false,"endpoint_timeout":false,"epoch":10,"error_code":"","error_events":0,"final_events":1,"final_text":"这不受凉子容易运行一天塔即刻发电厂","first_partial_before_audio_end":true,"first_partial_rel_ms":-122,"first_partial_t_ms":36,"id":"zh-base-010","partial_events":11,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":11,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-011 t_ms=52 text=为
+EVENT asr.partial uid=zh-base-011 t_ms=60 text=为生
+EVENT asr.partial uid=zh-base-011 t_ms=70 text=为生之间
+EVENT asr.partial uid=zh-base-011 t_ms=86 text=为生之间颤有
+EVENT asr.partial uid=zh-base-011 t_ms=95 text=为生之间颤有落
+EVENT asr.partial uid=zh-base-011 t_ms=102 text=为生之间颤有落空
+EVENT asr.partial uid=zh-base-011 t_ms=110 text=为生之间颤有落空火
+EVENT asr.partial uid=zh-base-011 t_ms=123 text=为生之间颤有落空火艳行
+EVENT asr.partial uid=zh-base-011 t_ms=132 text=为生之间颤有落空火艳行被
+EVENT asr.partial uid=zh-base-011 t_ms=141 text=为生之间颤有落空火艳行被光
+EVENT asr.partial uid=zh-base-011 t_ms=150 text=为生之间颤有落空火艳行被光背光
+EVENT asr.partial uid=zh-base-011 t_ms=158 text=为生之间颤有落空火艳行被光背光上
+EVENT asr.partial uid=zh-base-011 t_ms=167 text=为生之间颤有落空火艳行被光背光上是
+EVENT asr.partial uid=zh-base-011 t_ms=175 text=为生之间颤有落空火艳行被光背光上是有
+EVENT asr.partial uid=zh-base-011 t_ms=184 text=为生之间颤有落空火艳行被光背光上是有五例
+EVENT asr.partial uid=zh-base-011 t_ms=192 text=为生之间颤有落空火艳行被光背光上是有五例水
+EVENT asr.partial uid=zh-base-011 t_ms=202 text=为生之间颤有落空火艳行被光背光上是有五例水晶珠
+EVENT asr.final uid=zh-base-011 t_ms=212 text=为生之间颤有落空火艳行被光背光上是有五例水晶珠
+CLIP_JSON {"audio_end_t_ms":212,"audio_ms":7776,"blocked":false,"endpoint_timeout":false,"epoch":11,"error_code":"","error_events":0,"final_events":1,"final_text":"为生之间颤有落空火艳行被光背光上是有五例水晶珠","first_partial_before_audio_end":true,"first_partial_rel_ms":-160,"first_partial_t_ms":52,"id":"zh-base-011","partial_events":17,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":17,"stopped_on_endpoint":false}
+EVENT asr.final uid=zh-base-012 t_ms=72 text=
+CLIP_JSON {"audio_end_t_ms":72,"audio_ms":6480,"blocked":false,"endpoint_timeout":false,"epoch":12,"error_code":"","error_events":0,"final_events":1,"final_text":"","first_partial_before_audio_end":false,"first_partial_rel_ms":-1,"first_partial_t_ms":-1,"id":"zh-base-012","partial_events":0,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":0,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-013 t_ms=39 text=晚年
+EVENT asr.partial uid=zh-base-013 t_ms=47 text=晚年以浙
+EVENT asr.partial uid=zh-base-013 t_ms=54 text=晚年以浙江
+EVENT asr.partial uid=zh-base-013 t_ms=62 text=晚年以浙江如
+EVENT asr.partial uid=zh-base-013 t_ms=70 text=晚年以浙江如学
+EVENT asr.partial uid=zh-base-013 t_ms=79 text=晚年以浙江如学不
+EVENT asr.partial uid=zh-base-013 t_ms=88 text=晚年以浙江如学不提取
+EVENT asr.partial uid=zh-base-013 t_ms=95 text=晚年以浙江如学不提取退休
+EVENT asr.final uid=zh-base-013 t_ms=106 text=晚年以浙江如学不提取退休
+CLIP_JSON {"audio_end_t_ms":106,"audio_ms":4224,"blocked":false,"endpoint_timeout":false,"epoch":13,"error_code":"","error_events":0,"final_events":1,"final_text":"晚年以浙江如学不提取退休","first_partial_before_audio_end":true,"first_partial_rel_ms":-67,"first_partial_t_ms":39,"id":"zh-base-013","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-014 t_ms=42 text=该
+EVENT asr.partial uid=zh-base-014 t_ms=51 text=该组
+EVENT asr.partial uid=zh-base-014 t_ms=58 text=该组织
+EVENT asr.partial uid=zh-base-014 t_ms=66 text=该组织是圣
+EVENT asr.partial uid=zh-base-014 t_ms=76 text=该组织是圣保罗
+EVENT asr.partial uid=zh-base-014 t_ms=85 text=该组织是圣保罗论坛
+EVENT asr.partial uid=zh-base-014 t_ms=93 text=该组织是圣保罗论坛和
+EVENT asr.partial uid=zh-base-014 t_ms=101 text=该组织是圣保罗论坛和玻利
+EVENT asr.partial uid=zh-base-014 t_ms=109 text=该组织是圣保罗论坛和玻利瓦尔
+EVENT asr.partial uid=zh-base-014 t_ms=116 text=该组织是圣保罗论坛和玻利瓦尔人民
+EVENT asr.partial uid=zh-base-014 t_ms=124 text=该组织是圣保罗论坛和玻利瓦尔人民大会
+EVENT asr.partial uid=zh-base-014 t_ms=132 text=该组织是圣保罗论坛和玻利瓦尔人民大会的成
+EVENT asr.partial uid=zh-base-014 t_ms=142 text=该组织是圣保罗论坛和玻利瓦尔人民大会的成员
+EVENT asr.final uid=zh-base-014 t_ms=158 text=该组织是圣保罗论坛和玻利瓦尔人民大会的成员
+CLIP_JSON {"audio_end_t_ms":158,"audio_ms":5904,"blocked":false,"endpoint_timeout":false,"epoch":14,"error_code":"","error_events":0,"final_events":1,"final_text":"该组织是圣保罗论坛和玻利瓦尔人民大会的成员","first_partial_before_audio_end":true,"first_partial_rel_ms":-116,"first_partial_t_ms":42,"id":"zh-base-014","partial_events":13,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":13,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-015 t_ms=51 text=县
+EVENT asr.partial uid=zh-base-015 t_ms=59 text=县为
+EVENT asr.partial uid=zh-base-015 t_ms=67 text=县为无线
+EVENT asr.partial uid=zh-base-015 t_ms=77 text=县为无线电
+EVENT asr.partial uid=zh-base-015 t_ms=86 text=县为无线电视
+EVENT asr.partial uid=zh-base-015 t_ms=96 text=县为无线电视基
+EVENT asr.partial uid=zh-base-015 t_ms=104 text=县为无线电视基本
+EVENT asr.partial uid=zh-base-015 t_ms=112 text=县为无线电视基本艺人
+EVENT asr.partial uid=zh-base-015 t_ms=128 text=县为无线电视基本艺人合约
+EVENT asr.partial uid=zh-base-015 t_ms=136 text=县为无线电视基本艺人合约女
+EVENT asr.partial uid=zh-base-015 t_ms=147 text=县为无线电视基本艺人合约女艺
+EVENT asr.partial uid=zh-base-015 t_ms=157 text=县为无线电视基本艺人合约女艺人
+EVENT asr.final uid=zh-base-015 t_ms=192 text=县为无线电视基本艺人合约女艺人
+CLIP_JSON {"audio_end_t_ms":192,"audio_ms":6912,"blocked":false,"endpoint_timeout":false,"epoch":15,"error_code":"","error_events":0,"final_events":1,"final_text":"县为无线电视基本艺人合约女艺人","first_partial_before_audio_end":true,"first_partial_rel_ms":-141,"first_partial_t_ms":51,"id":"zh-base-015","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-016 t_ms=44 text=大师
+EVENT asr.partial uid=zh-base-016 t_ms=55 text=大师涂
+EVENT asr.partial uid=zh-base-016 t_ms=63 text=大师涂红
+EVENT asr.partial uid=zh-base-016 t_ms=73 text=大师涂红霸日子
+EVENT asr.final uid=zh-base-016 t_ms=83 text=大师涂红霸日子
+CLIP_JSON {"audio_end_t_ms":83,"audio_ms":3264,"blocked":false,"endpoint_timeout":false,"epoch":16,"error_code":"","error_events":0,"final_events":1,"final_text":"大师涂红霸日子","first_partial_before_audio_end":true,"first_partial_rel_ms":-39,"first_partial_t_ms":44,"id":"zh-base-016","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-017 t_ms=47 text=具体
+EVENT asr.partial uid=zh-base-017 t_ms=58 text=具体是
+EVENT asr.partial uid=zh-base-017 t_ms=67 text=具体是使用
+EVENT asr.partial uid=zh-base-017 t_ms=85 text=具体是使用类似
+EVENT asr.partial uid=zh-base-017 t_ms=93 text=具体是使用类似修辞
+EVENT asr.partial uid=zh-base-017 t_ms=102 text=具体是使用类似修辞方式
+EVENT asr.partial uid=zh-base-017 t_ms=118 text=具体是使用类似修辞方式和语
+EVENT asr.partial uid=zh-base-017 t_ms=125 text=具体是使用类似修辞方式和语言
+EVENT asr.partial uid=zh-base-017 t_ms=135 text=具体是使用类似修辞方式和语言材料
+EVENT asr.partial uid=zh-base-017 t_ms=145 text=具体是使用类似修辞方式和语言材料的
+EVENT asr.partial uid=zh-base-017 t_ms=153 text=具体是使用类似修辞方式和语言材料的选
+EVENT asr.partial uid=zh-base-017 t_ms=161 text=具体是使用类似修辞方式和语言材料的选择
+EVENT asr.final uid=zh-base-017 t_ms=185 text=具体是使用类似修辞方式和语言材料的选择
+CLIP_JSON {"audio_end_t_ms":185,"audio_ms":6864,"blocked":false,"endpoint_timeout":false,"epoch":17,"error_code":"","error_events":0,"final_events":1,"final_text":"具体是使用类似修辞方式和语言材料的选择","first_partial_before_audio_end":true,"first_partial_rel_ms":-138,"first_partial_t_ms":47,"id":"zh-base-017","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-018 t_ms=56 text=金
+EVENT asr.partial uid=zh-base-018 t_ms=64 text=金丝
+EVENT asr.partial uid=zh-base-018 t_ms=80 text=金丝该
+EVENT asr.partial uid=zh-base-018 t_ms=88 text=金丝该分
+EVENT asr.partial uid=zh-base-018 t_ms=103 text=金丝该分钟钟
+EVENT asr.partial uid=zh-base-018 t_ms=131 text=金丝该分钟钟情
+EVENT asr.partial uid=zh-base-018 t_ms=140 text=金丝该分钟钟情树
+EVENT asr.partial uid=zh-base-018 t_ms=149 text=金丝该分钟钟情树卓
+EVENT asr.final uid=zh-base-018 t_ms=166 text=金丝该分钟钟情树卓
+CLIP_JSON {"audio_end_t_ms":166,"audio_ms":6384,"blocked":false,"endpoint_timeout":false,"epoch":18,"error_code":"","error_events":0,"final_events":1,"final_text":"金丝该分钟钟情树卓","first_partial_before_audio_end":true,"first_partial_rel_ms":-110,"first_partial_t_ms":56,"id":"zh-base-018","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-019 t_ms=44 text=心理
+EVENT asr.partial uid=zh-base-019 t_ms=67 text=心理十
+EVENT asr.partial uid=zh-base-019 t_ms=76 text=心理十分
+EVENT asr.partial uid=zh-base-019 t_ms=84 text=心理十分难过
+EVENT asr.final uid=zh-base-019 t_ms=112 text=心理十分难过
+CLIP_JSON {"audio_end_t_ms":112,"audio_ms":3984,"blocked":false,"endpoint_timeout":false,"epoch":19,"error_code":"","error_events":0,"final_events":1,"final_text":"心理十分难过","first_partial_before_audio_end":true,"first_partial_rel_ms":-68,"first_partial_t_ms":44,"id":"zh-base-019","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-020 t_ms=49 text=诺
+EVENT asr.partial uid=zh-base-020 t_ms=58 text=诺人口
+EVENT asr.partial uid=zh-base-020 t_ms=65 text=诺人口变化
+EVENT asr.partial uid=zh-base-020 t_ms=73 text=诺人口变化图市
+EVENT asr.final uid=zh-base-020 t_ms=93 text=诺人口变化图市
+CLIP_JSON {"audio_end_t_ms":93,"audio_ms":3504,"blocked":false,"endpoint_timeout":false,"epoch":20,"error_code":"","error_events":0,"final_events":1,"final_text":"诺人口变化图市","first_partial_before_audio_end":true,"first_partial_rel_ms":-44,"first_partial_t_ms":49,"id":"zh-base-020","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-021 t_ms=54 text=此
+EVENT asr.partial uid=zh-base-021 t_ms=63 text=此问题
+EVENT asr.partial uid=zh-base-021 t_ms=74 text=此问题可
+EVENT asr.partial uid=zh-base-021 t_ms=82 text=此问题可以通
+EVENT asr.partial uid=zh-base-021 t_ms=90 text=此问题可以通过
+EVENT asr.partial uid=zh-base-021 t_ms=99 text=此问题可以通过基
+EVENT asr.partial uid=zh-base-021 t_ms=107 text=此问题可以通过基因咨
+EVENT asr.partial uid=zh-base-021 t_ms=115 text=此问题可以通过基因咨询
+EVENT asr.partial uid=zh-base-021 t_ms=123 text=此问题可以通过基因咨询或
+EVENT asr.partial uid=zh-base-021 t_ms=133 text=此问题可以通过基因咨询或者
+EVENT asr.partial uid=zh-base-021 t_ms=141 text=此问题可以通过基因咨询或者产
+EVENT asr.partial uid=zh-base-021 t_ms=161 text=此问题可以通过基因咨询或者产前
+EVENT asr.partial uid=zh-base-021 t_ms=180 text=此问题可以通过基因咨询或者产前筛查
+EVENT asr.partial uid=zh-base-021 t_ms=195 text=此问题可以通过基因咨询或者产前筛查减
+EVENT asr.partial uid=zh-base-021 t_ms=204 text=此问题可以通过基因咨询或者产前筛查减轻
+EVENT asr.final uid=zh-base-021 t_ms=204 text=此问题可以通过基因咨询或者产前筛查减轻
+CLIP_JSON {"audio_end_t_ms":204,"audio_ms":7320,"blocked":false,"endpoint_timeout":false,"epoch":21,"error_code":"","error_events":0,"final_events":1,"final_text":"此问题可以通过基因咨询或者产前筛查减轻","first_partial_before_audio_end":true,"first_partial_rel_ms":-150,"first_partial_t_ms":54,"id":"zh-base-021","partial_events":15,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":15,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-022 t_ms=43 text=同
+EVENT asr.partial uid=zh-base-022 t_ms=52 text=同时
+EVENT asr.partial uid=zh-base-022 t_ms=61 text=同时也是
+EVENT asr.partial uid=zh-base-022 t_ms=68 text=同时也是大
+EVENT asr.partial uid=zh-base-022 t_ms=77 text=同时也是大半家
+EVENT asr.partial uid=zh-base-022 t_ms=89 text=同时也是大半家时的
+EVENT asr.partial uid=zh-base-022 t_ms=104 text=同时也是大半家时的私募
+EVENT asr.partial uid=zh-base-022 t_ms=113 text=同时也是大半家时的私募监
+EVENT asr.partial uid=zh-base-022 t_ms=121 text=同时也是大半家时的私募监姑母
+EVENT asr.final uid=zh-base-022 t_ms=152 text=同时也是大半家时的私募监姑母
+CLIP_JSON {"audio_end_t_ms":152,"audio_ms":5568,"blocked":false,"endpoint_timeout":false,"epoch":22,"error_code":"","error_events":0,"final_events":1,"final_text":"同时也是大半家时的私募监姑母","first_partial_before_audio_end":true,"first_partial_rel_ms":-109,"first_partial_t_ms":43,"id":"zh-base-022","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-023 t_ms=51 text=明朝
+EVENT asr.partial uid=zh-base-023 t_ms=61 text=明朝的
+EVENT asr.partial uid=zh-base-023 t_ms=70 text=明朝的兵马
+EVENT asr.partial uid=zh-base-023 t_ms=78 text=明朝的兵马斯
+EVENT asr.partial uid=zh-base-023 t_ms=88 text=明朝的兵马斯隶
+EVENT asr.partial uid=zh-base-023 t_ms=96 text=明朝的兵马斯隶属
+EVENT asr.partial uid=zh-base-023 t_ms=105 text=明朝的兵马斯隶属宾
+EVENT asr.partial uid=zh-base-023 t_ms=112 text=明朝的兵马斯隶属宾部
+EVENT asr.final uid=zh-base-023 t_ms=130 text=明朝的兵马斯隶属宾部
+CLIP_JSON {"audio_end_t_ms":130,"audio_ms":4752,"blocked":false,"endpoint_timeout":false,"epoch":23,"error_code":"","error_events":0,"final_events":1,"final_text":"明朝的兵马斯隶属宾部","first_partial_before_audio_end":true,"first_partial_rel_ms":-79,"first_partial_t_ms":51,"id":"zh-base-023","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-024 t_ms=51 text=陆琪
+EVENT asr.partial uid=zh-base-024 t_ms=59 text=陆琪啊
+EVENT asr.partial uid=zh-base-024 t_ms=76 text=陆琪啊一样
+EVENT asr.partial uid=zh-base-024 t_ms=93 text=陆琪啊一样有
+EVENT asr.partial uid=zh-base-024 t_ms=101 text=陆琪啊一样有着奇
+EVENT asr.partial uid=zh-base-024 t_ms=110 text=陆琪啊一样有着奇特的
+EVENT asr.partial uid=zh-base-024 t_ms=128 text=陆琪啊一样有着奇特的审美
+EVENT asr.partial uid=zh-base-024 t_ms=136 text=陆琪啊一样有着奇特的审美观
+EVENT asr.final uid=zh-base-024 t_ms=151 text=陆琪啊一样有着奇特的审美观
+CLIP_JSON {"audio_end_t_ms":151,"audio_ms":5544,"blocked":false,"endpoint_timeout":false,"epoch":24,"error_code":"","error_events":0,"final_events":1,"final_text":"陆琪啊一样有着奇特的审美观","first_partial_before_audio_end":true,"first_partial_rel_ms":-100,"first_partial_t_ms":51,"id":"zh-base-024","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-025 t_ms=74 text=现任
+EVENT asr.partial uid=zh-base-025 t_ms=83 text=现任湖
+EVENT asr.partial uid=zh-base-025 t_ms=91 text=现任湖南
+EVENT asr.partial uid=zh-base-025 t_ms=99 text=现任湖南省
+EVENT asr.partial uid=zh-base-025 t_ms=107 text=现任湖南省做
+EVENT asr.partial uid=zh-base-025 t_ms=115 text=现任湖南省做协
+EVENT asr.partial uid=zh-base-025 t_ms=122 text=现任湖南省做协主席
+EVENT asr.final uid=zh-base-025 t_ms=153 text=现任湖南省做协主席
+CLIP_JSON {"audio_end_t_ms":153,"audio_ms":6072,"blocked":false,"endpoint_timeout":false,"epoch":25,"error_code":"","error_events":0,"final_events":1,"final_text":"现任湖南省做协主席","first_partial_before_audio_end":true,"first_partial_rel_ms":-79,"first_partial_t_ms":74,"id":"zh-base-025","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-026 t_ms=34 text=他
+EVENT asr.partial uid=zh-base-026 t_ms=42 text=他既是
+EVENT asr.partial uid=zh-base-026 t_ms=52 text=他既是口头
+EVENT asr.partial uid=zh-base-026 t_ms=62 text=他既是口头术语
+EVENT asr.partial uid=zh-base-026 t_ms=78 text=他既是口头术语也是
+EVENT asr.partial uid=zh-base-026 t_ms=86 text=他既是口头术语也是法律
+EVENT asr.partial uid=zh-base-026 t_ms=94 text=他既是口头术语也是法律中
+EVENT asr.partial uid=zh-base-026 t_ms=102 text=他既是口头术语也是法律中定义
+EVENT asr.partial uid=zh-base-026 t_ms=110 text=他既是口头术语也是法律中定义和
+EVENT asr.partial uid=zh-base-026 t_ms=118 text=他既是口头术语也是法律中定义和使用的
+EVENT asr.partial uid=zh-base-026 t_ms=127 text=他既是口头术语也是法律中定义和使用的术语
+EVENT asr.final uid=zh-base-026 t_ms=153 text=他既是口头术语也是法律中定义和使用的术语
+CLIP_JSON {"audio_end_t_ms":153,"audio_ms":5616,"blocked":false,"endpoint_timeout":false,"epoch":26,"error_code":"","error_events":0,"final_events":1,"final_text":"他既是口头术语也是法律中定义和使用的术语","first_partial_before_audio_end":true,"first_partial_rel_ms":-119,"first_partial_t_ms":34,"id":"zh-base-026","partial_events":11,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":11,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-027 t_ms=41 text=请
+EVENT asr.partial uid=zh-base-027 t_ms=49 text=请调节
+EVENT asr.partial uid=zh-base-027 t_ms=58 text=请调节都
+EVENT asr.partial uid=zh-base-027 t_ms=67 text=请调节都属于
+EVENT asr.partial uid=zh-base-027 t_ms=77 text=请调节都属于联
+EVENT asr.partial uid=zh-base-027 t_ms=86 text=请调节都属于联合
+EVENT asr.partial uid=zh-base-027 t_ms=94 text=请调节都属于联合国
+EVENT asr.partial uid=zh-base-027 t_ms=111 text=请调节都属于联合国教
+EVENT asr.partial uid=zh-base-027 t_ms=119 text=请调节都属于联合国教科
+EVENT asr.partial uid=zh-base-027 t_ms=143 text=请调节都属于联合国教科文
+EVENT asr.partial uid=zh-base-027 t_ms=158 text=请调节都属于联合国教科文组织
+EVENT asr.partial uid=zh-base-027 t_ms=167 text=请调节都属于联合国教科文组织世
+EVENT asr.partial uid=zh-base-027 t_ms=176 text=请调节都属于联合国教科文组织世界遗产
+EVENT asr.partial uid=zh-base-027 t_ms=184 text=请调节都属于联合国教科文组织世界遗产的一部
+EVENT asr.partial uid=zh-base-027 t_ms=192 text=请调节都属于联合国教科文组织世界遗产的一部分
+EVENT asr.final uid=zh-base-027 t_ms=192 text=请调节都属于联合国教科文组织世界遗产的一部分
+CLIP_JSON {"audio_end_t_ms":192,"audio_ms":7344,"blocked":false,"endpoint_timeout":false,"epoch":27,"error_code":"","error_events":0,"final_events":1,"final_text":"请调节都属于联合国教科文组织世界遗产的一部分","first_partial_before_audio_end":true,"first_partial_rel_ms":-151,"first_partial_t_ms":41,"id":"zh-base-027","partial_events":15,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":15,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-028 t_ms=47 text=现
+EVENT asr.partial uid=zh-base-028 t_ms=55 text=现在
+EVENT asr.partial uid=zh-base-028 t_ms=72 text=现在有
+EVENT asr.partial uid=zh-base-028 t_ms=81 text=现在有市场
+EVENT asr.partial uid=zh-base-028 t_ms=89 text=现在有市场重建
+EVENT asr.partial uid=zh-base-028 t_ms=105 text=现在有市场重建该镇
+EVENT asr.partial uid=zh-base-028 t_ms=115 text=现在有市场重建该镇的计
+EVENT asr.partial uid=zh-base-028 t_ms=123 text=现在有市场重建该镇的计划
+EVENT asr.final uid=zh-base-028 t_ms=156 text=现在有市场重建该镇的计划
+CLIP_JSON {"audio_end_t_ms":156,"audio_ms":5952,"blocked":false,"endpoint_timeout":false,"epoch":28,"error_code":"","error_events":0,"final_events":1,"final_text":"现在有市场重建该镇的计划","first_partial_before_audio_end":true,"first_partial_rel_ms":-109,"first_partial_t_ms":47,"id":"zh-base-028","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-base-029 t_ms=66 text=佐
+EVENT asr.partial uid=zh-base-029 t_ms=75 text=佐洛
+EVENT asr.partial uid=zh-base-029 t_ms=84 text=佐洛乔夫
+EVENT asr.final uid=zh-base-029 t_ms=112 text=佐洛乔夫
+CLIP_JSON {"audio_end_t_ms":112,"audio_ms":4104,"blocked":false,"endpoint_timeout":false,"epoch":29,"error_code":"","error_events":0,"final_events":1,"final_text":"佐洛乔夫","first_partial_before_audio_end":true,"first_partial_rel_ms":-46,"first_partial_t_ms":66,"id":"zh-base-029","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-base-030 t_ms=43 text=现在
+EVENT asr.partial uid=zh-base-030 t_ms=59 text=现在还不
+EVENT asr.partial uid=zh-base-030 t_ms=68 text=现在还不知道
+EVENT asr.partial uid=zh-base-030 t_ms=86 text=现在还不知道天
+EVENT asr.partial uid=zh-base-030 t_ms=94 text=现在还不知道天卫
+EVENT asr.partial uid=zh-base-030 t_ms=103 text=现在还不知道天卫室的
+EVENT asr.partial uid=zh-base-030 t_ms=123 text=现在还不知道天卫室的冰
+EVENT asr.partial uid=zh-base-030 t_ms=130 text=现在还不知道天卫室的冰质地
+EVENT asr.partial uid=zh-base-030 t_ms=140 text=现在还不知道天卫室的冰质地慢的
+EVENT asr.partial uid=zh-base-030 t_ms=151 text=现在还不知道天卫室的冰质地慢的状况
+EVENT asr.final uid=zh-base-030 t_ms=167 text=现在还不知道天卫室的冰质地慢的状况
+CLIP_JSON {"audio_end_t_ms":166,"audio_ms":5904,"blocked":false,"endpoint_timeout":false,"epoch":30,"error_code":"","error_events":0,"final_events":1,"final_text":"现在还不知道天卫室的冰质地慢的状况","first_partial_before_audio_end":true,"first_partial_rel_ms":-123,"first_partial_t_ms":43,"id":"zh-base-030","partial_events":10,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":10,"stopped_on_endpoint":false}
+HARNESS_SUMMARY clips=30 ok=30 blocked=0

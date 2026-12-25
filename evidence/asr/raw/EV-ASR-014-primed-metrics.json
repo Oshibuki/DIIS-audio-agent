@@ -1,0 +1,130 @@
+{
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "digits": "keep",
+  "first_partial_latency_ms": 36,
+  "first_partial_position_ms": 36,
+  "final_uniqueness": {
+    "zh-base-001": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-002": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-003": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-004": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-005": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-006": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-007": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-008": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-009": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-010": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-011": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-012": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-013": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-014": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-015": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-016": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-017": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-018": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-019": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-020": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-021": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-022": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-023": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-024": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-025": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-026": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-027": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-028": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-029": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-030": {
+      "final": 1,
+      "error": 0
+    }
+  },
+  "crosstalk": 0,
+  "first_char_retention": 0.6
+}

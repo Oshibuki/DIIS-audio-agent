@@ -2,6 +2,10 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+## 沙箱凭据
+
+沙箱内 `gh` 可能未登录；先运行 `gh auth status` 确认。需要 issue 操作时使用环境注入的 GitHub 凭据（不要把 token 写入仓库、日志或命令回显）；若 `gh` 不可用，可通过同一凭据调用 GitHub REST API。
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.

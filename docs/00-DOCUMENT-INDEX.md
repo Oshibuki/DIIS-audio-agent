@@ -1,6 +1,6 @@
 # 文档索引
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[全部文档](#全部文档)
 
@@ -9,6 +9,7 @@
 ### 根目录
 
 - [CHANGELOG.md](../CHANGELOG.md)
+- [CODING_STANDARDS.md](../CODING_STANDARDS.md)
 - [README.md](../README.md)
 
 ### adr
@@ -31,6 +32,7 @@
 - [ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)
 - [ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md)
 - [ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md)
+- [ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)
 - [ADR-INDEX.md](../adr/ADR-INDEX.md)
 
 ### docs
@@ -53,6 +55,8 @@
 - [15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)
 - [16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)
 - [17-COMPATIBILITY-POLICY.md](17-COMPATIBILITY-POLICY.md)
+- [18-ASR-PROVIDER-DESIGN.md](18-ASR-PROVIDER-DESIGN.md)
+- [19-CHINESE-ASR-TEST-SPEC.md](19-CHINESE-ASR-TEST-SPEC.md)
 
 ### evidence
 
@@ -68,7 +72,29 @@
 
 ### evidence/asr
 
+- [EV-ASR-001.md](../evidence/asr/EV-ASR-001.md)
+- [EV-ASR-002.md](../evidence/asr/EV-ASR-002.md)
+- [EV-ASR-005.md](../evidence/asr/EV-ASR-005.md)
+- [EV-ASR-006-RECOVERY.md](../evidence/asr/EV-ASR-006-RECOVERY.md)
+- [EV-ASR-006.md](../evidence/asr/EV-ASR-006.md)
+- [EV-ASR-007.md](../evidence/asr/EV-ASR-007.md)
+- [EV-ASR-008.md](../evidence/asr/EV-ASR-008.md)
+- [EV-ASR-010.md](../evidence/asr/EV-ASR-010.md)
+- [EV-ASR-011.md](../evidence/asr/EV-ASR-011.md)
+- [EV-ASR-012.md](../evidence/asr/EV-ASR-012.md)
+- [EV-ASR-013.md](../evidence/asr/EV-ASR-013.md)
+- [EV-ASR-014.md](../evidence/asr/EV-ASR-014.md)
+- [EV-ASR-015.md](../evidence/asr/EV-ASR-015.md)
+- [EV-ASR-016.md](../evidence/asr/EV-ASR-016.md)
+- [EV-ASR-017.md](../evidence/asr/EV-ASR-017.md)
+- [EV-ASR-018.md](../evidence/asr/EV-ASR-018.md)
+- [EV-ASR-019.md](../evidence/asr/EV-ASR-019.md)
+- [EV-ASR-020.md](../evidence/asr/EV-ASR-020.md)
 - [README.md](../evidence/asr/README.md)
+
+### evidence/asr/corpus
+
+- [README.md](../evidence/asr/corpus/README.md)
 
 ### evidence/audio
 
@@ -337,6 +363,7 @@
 - [examples/mock-tts-provider.ts](../examples/mock-tts-provider.ts)
 - [examples/provider-switching-example.ts](../examples/provider-switching-example.ts)
 - [schemas/agent-events.schema.json](../schemas/agent-events.schema.json)
+- [schemas/asr](../schemas/asr)
 - [schemas/audio-frame.schema.json](../schemas/audio-frame.schema.json)
 - [schemas/conversation-events.schema.json](../schemas/conversation-events.schema.json)
 - [schemas/diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts)
@@ -344,6 +371,12 @@
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
 - [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
+- [scripts/acceptance/asr_e4_report.py](../scripts/acceptance/asr_e4_report.py)
+- [scripts/acceptance/asr_e4_tests.py](../scripts/acceptance/asr_e4_tests.py)
+- [scripts/acceptance/asr_metrics.py](../scripts/acceptance/asr_metrics.py)
+- [scripts/acceptance/asr_normalize.py](../scripts/acceptance/asr_normalize.py)
+- [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
+- [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)

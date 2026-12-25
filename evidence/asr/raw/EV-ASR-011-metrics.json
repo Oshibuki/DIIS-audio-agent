@@ -1,0 +1,50 @@
+{
+  "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1",
+  "digits": "keep",
+  "first_partial_latency_ms": 1375,
+  "first_partial_position_ms": 1375,
+  "final_uniqueness": {
+    "zh-base-002": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-004": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-006": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-008": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-010": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-011": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-015": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-017": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-018": {
+      "final": 1,
+      "error": 0
+    },
+    "zh-base-021": {
+      "final": 1,
+      "error": 0
+    }
+  },
+  "crosstalk": 0,
+  "first_char_retention": 0.4
+}

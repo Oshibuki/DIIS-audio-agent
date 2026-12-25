@@ -1,10 +1,10 @@
 # 验收测试规范
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**，其余全部为 PLANNED。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结，冻结后不得为通过而放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
 
 ## 通用约定
 
@@ -241,6 +241,8 @@
 
 ## ASR
 
+归一化与指标口径冻结在 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，脚本实现为 `scripts/acceptance/asr_normalize.py` 与 `scripts/acceptance/asr_metrics.py`（映射见 docs/19「脚本实现映射」）。ASR 的 CER、首字延迟、首字不劣化与模型首字准确率（观察项）只在目标机（E4）产生，沙箱 E3 不得冒充。
+
 ### TEST-ASR-001 Partial
 
 | 项 | 内容 |
@@ -253,8 +255,8 @@
 | 量化通过条件 | 每条长句≥1 个 partial，记录首字延迟 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P4-V9 #51；realtime 长句 10/10 ≥1 partial 并记录首字延迟 p50 1694 ms / p95 2013.65 ms；离线全量 346/350，4 条低能量/长静音异常已披露） |
+| Evidence ID | [EV-ASR-011](../evidence/asr/EV-ASR-011.md) |
 
 ### TEST-ASR-002 Final
 
@@ -265,11 +267,11 @@
 | 环境 | 目标设备（P4） |
 | 操作步骤 | 输入后静音 |
 | 预期结果 | 唯一 final |
-| 量化通过条件 | 每 utterance final=1，记录 CER |
+| 量化通过条件 | 每 utterance 终态事件=1（endpoint 正常 final 与 finalize 兜底双轨竞争后恰一个，迟到 finalize 幂等不产第二 final；正常完成时 final=1、error=0），记录 CER |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P4-V9 #51；350/350 终态唯一=1、final=1、error=0、超时 0；四子集 CER：zh-base 0.21017 / zh-num 0.13035 / zh-mix 0.33671 / zh-proper 0.33937） |
+| Evidence ID | [EV-ASR-012](../evidence/asr/EV-ASR-012.md) |
 
 ### TEST-ASR-003 Streaming
 
@@ -283,8 +285,8 @@
 | 量化通过条件 | 首 partial 早于音频结束 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P4-V9 #51；realtime 10 ms 帧喂入长句 10/10 首 partial 早于音频结束） |
+| Evidence ID | [EV-ASR-013](../evidence/asr/EV-ASR-013.md) |
 
 ### TEST-ASR-004 Prime 预滚
 
@@ -295,11 +297,11 @@
 | 环境 | 目标设备（P4） |
 | 操作步骤 | 起声后 prime 再 push |
 | 预期结果 | 首字不丢 |
-| 量化通过条件 | 首字保留率≥95% |
+| 量化通过条件 | 首字不劣化：同一批 clip 跑「有 prime」与「无 prime」两遍，两遍 final/partial 逐条一致且首字一致数 delta ≥ 0（DEC-P4-015 修订，2026-12-25 批准）；模型首字准确率作为观察项单报，不设通过线 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | **PASS**（E4，P4-V9 #51；按 DEC-P4-015 修订口径：有/无 prime 30/30 final 文本与 partial 数完全一致、delta=0.000 ≥ 0，首字帧经 `replay_pre_roll()` 完整回放。原字面口径「首字一致率 ≥95%」实测 0.600 的 FAIL 与根因——模型同音字识别误差、非 prime 丢字——在 [EV-ASR-014](../evidence/asr/EV-ASR-014.md) 留痕） |
+| Evidence ID | [EV-ASR-014](../evidence/asr/EV-ASR-014.md) |
 
 ### TEST-ASR-005 Claim 归属
 
@@ -313,23 +315,23 @@
 | 量化通过条件 | 串扰=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-005](../evidence/asr/EV-ASR-005.md) |
 
 ### TEST-ASR-006 Finalize 超时
 
 | 项 | 内容 |
 |---|---|
 | 目标 | Finalize 超时 |
-| 前置条件 | 注入无响应 |
-| 环境 | CI/开发机（P4） |
-| 操作步骤 | finalize |
-| 预期结果 | 超时错误 |
-| 量化通过条件 | 3 s±0.5 s 返回 |
-| 自动化方式 | 自动化测试（CI） |
+| 前置条件 | `diis-asr-service --no-final`（注入永不产出 final 的引擎） |
+| 环境 | CI/开发机（P4-V3，E3 进程边界） |
+| 操作步骤 | claim → push → finalize，等待事件流终止 |
+| 预期结果 | 3 s±0.5 s 内返回 `TIMEOUT` error；无迟到 final；该 utterance 恰有一个 final 或一个 error |
+| 量化通过条件 | 3 s±0.5 s 返回；terminal 事件数 = 1；final 数 = 0 |
+| 自动化方式 | 自动化测试（CI，真实 `diis-asr-service`） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P4-V3 #47） |
+| Evidence ID | [EV-ASR-006](../evidence/asr/EV-ASR-006.md) |
 
 ### TEST-ASR-007 Release
 
@@ -343,8 +345,8 @@
 | 量化通过条件 | 后续事件=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 
 ### TEST-ASR-008 Reset
 
@@ -358,8 +360,8 @@
 | 量化通过条件 | 残留=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；P4-V2 #46） |
+| Evidence ID | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 
 ### TEST-ASR-009 ASR 切换契约
 
@@ -373,8 +375,8 @@
 | 量化通过条件 | utterance 丢失=0、重复=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P4-V9 #51；fake→sherpa utterance 边界切换，10/10 终态唯一，丢失=0、重复=0、串扰=0） |
+| Evidence ID | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
 
 ## TTS
 

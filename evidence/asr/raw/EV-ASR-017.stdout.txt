@@ -1,0 +1,398 @@
+ENGINE sherpa num_threads=2 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8
+LISTENING /tmp/diis-asr-e4.7yANOB/asr.sock
+EVENT asr.partial uid=zh-num-001 t_ms=26 text=今天
+EVENT asr.partial uid=zh-num-001 t_ms=36 text=今天一共
+EVENT asr.partial uid=zh-num-001 t_ms=47 text=今天一共下了
+EVENT asr.partial uid=zh-num-001 t_ms=56 text=今天一共下了三百
+EVENT asr.partial uid=zh-num-001 t_ms=66 text=今天一共下了三百二十
+EVENT asr.partial uid=zh-num-001 t_ms=76 text=今天一共下了三百二十五
+EVENT asr.partial uid=zh-num-001 t_ms=86 text=今天一共下了三百二十五毫米
+EVENT asr.partial uid=zh-num-001 t_ms=95 text=今天一共下了三百二十五毫米的雨
+EVENT asr.final uid=zh-num-001 t_ms=96 text=今天一共下了三百二十五毫米的雨
+CLIP_JSON {"audio_end_t_ms":96,"audio_ms":3112,"blocked":false,"endpoint_timeout":false,"epoch":1,"error_code":"","error_events":0,"final_events":1,"final_text":"今天一共下了三百二十五毫米的雨","first_partial_before_audio_end":true,"first_partial_rel_ms":-70,"first_partial_t_ms":26,"id":"zh-num-001","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-002 t_ms=16 text=这
+EVENT asr.partial uid=zh-num-002 t_ms=24 text=这个
+EVENT asr.partial uid=zh-num-002 t_ms=35 text=这个仓库
+EVENT asr.partial uid=zh-num-002 t_ms=44 text=这个仓库里存
+EVENT asr.partial uid=zh-num-002 t_ms=53 text=这个仓库里存放
+EVENT asr.partial uid=zh-num-002 t_ms=63 text=这个仓库里存放着一百
+EVENT asr.partial uid=zh-num-002 t_ms=71 text=这个仓库里存放着一百二十
+EVENT asr.partial uid=zh-num-002 t_ms=80 text=这个仓库里存放着一百二十八
+EVENT asr.partial uid=zh-num-002 t_ms=88 text=这个仓库里存放着一百二十八项物资
+EVENT asr.final uid=zh-num-002 t_ms=89 text=这个仓库里存放着一百二十八项物资
+CLIP_JSON {"audio_end_t_ms":89,"audio_ms":3012,"blocked":false,"endpoint_timeout":false,"epoch":2,"error_code":"","error_events":0,"final_events":1,"final_text":"这个仓库里存放着一百二十八项物资","first_partial_before_audio_end":true,"first_partial_rel_ms":-73,"first_partial_t_ms":16,"id":"zh-num-002","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-003 t_ms=22 text=会
+EVENT asr.partial uid=zh-num-003 t_ms=30 text=会一定
+EVENT asr.partial uid=zh-num-003 t_ms=39 text=会一定在三
+EVENT asr.partial uid=zh-num-003 t_ms=47 text=会一定在三点
+EVENT asr.partial uid=zh-num-003 t_ms=57 text=会一定在三点十五
+EVENT asr.partial uid=zh-num-003 t_ms=67 text=会一定在三点十五分
+EVENT asr.final uid=zh-num-003 t_ms=76 text=会一定在三点十五分开始
+CLIP_JSON {"audio_end_t_ms":69,"audio_ms":2637,"blocked":false,"endpoint_timeout":false,"epoch":3,"error_code":"","error_events":0,"final_events":1,"final_text":"会一定在三点十五分开始","first_partial_before_audio_end":true,"first_partial_rel_ms":-47,"first_partial_t_ms":22,"id":"zh-num-003","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-004 t_ms=25 text=他买
+EVENT asr.partial uid=zh-num-004 t_ms=33 text=他买了
+EVENT asr.partial uid=zh-num-004 t_ms=42 text=他买了七斤苹
+EVENT asr.partial uid=zh-num-004 t_ms=51 text=他买了七斤苹果
+EVENT asr.partial uid=zh-num-004 t_ms=59 text=他买了七斤苹果和二
+EVENT asr.final uid=zh-num-004 t_ms=60 text=他买了七斤苹果和二
+CLIP_JSON {"audio_end_t_ms":60,"audio_ms":2187,"blocked":false,"endpoint_timeout":false,"epoch":4,"error_code":"","error_events":0,"final_events":1,"final_text":"他买了七斤苹果和二","first_partial_before_audio_end":true,"first_partial_rel_ms":-35,"first_partial_t_ms":25,"id":"zh-num-004","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-005 t_ms=22 text=这趟
+EVENT asr.partial uid=zh-num-005 t_ms=30 text=这趟列车
+EVENT asr.partial uid=zh-num-005 t_ms=39 text=这趟列车共有
+EVENT asr.partial uid=zh-num-005 t_ms=47 text=这趟列车共有十六
+EVENT asr.partial uid=zh-num-005 t_ms=55 text=这趟列车共有十六节车
+EVENT asr.final uid=zh-num-005 t_ms=56 text=这趟列车共有十六节车
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2287,"blocked":false,"endpoint_timeout":false,"epoch":5,"error_code":"","error_events":0,"final_events":1,"final_text":"这趟列车共有十六节车","first_partial_before_audio_end":true,"first_partial_rel_ms":-34,"first_partial_t_ms":22,"id":"zh-num-005","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-006 t_ms=24 text=上
+EVENT asr.partial uid=zh-num-006 t_ms=33 text=上周一
+EVENT asr.partial uid=zh-num-006 t_ms=42 text=上周一共
+EVENT asr.partial uid=zh-num-006 t_ms=50 text=上周一共接
+EVENT asr.partial uid=zh-num-006 t_ms=59 text=上周一共接待了
+EVENT asr.partial uid=zh-num-006 t_ms=67 text=上周一共接待了四十
+EVENT asr.partial uid=zh-num-006 t_ms=76 text=上周一共接待了四十三位
+EVENT asr.partial uid=zh-num-006 t_ms=84 text=上周一共接待了四十三位房客
+EVENT asr.final uid=zh-num-006 t_ms=84 text=上周一共接待了四十三位房客
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3162,"blocked":false,"endpoint_timeout":false,"epoch":6,"error_code":"","error_events":0,"final_events":1,"final_text":"上周一共接待了四十三位房客","first_partial_before_audio_end":true,"first_partial_rel_ms":-60,"first_partial_t_ms":24,"id":"zh-num-006","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-007 t_ms=25 text=房间
+EVENT asr.partial uid=zh-num-007 t_ms=33 text=房间面积
+EVENT asr.partial uid=zh-num-007 t_ms=41 text=房间面积大
+EVENT asr.partial uid=zh-num-007 t_ms=49 text=房间面积大约是
+EVENT asr.partial uid=zh-num-007 t_ms=58 text=房间面积大约是二十
+EVENT asr.partial uid=zh-num-007 t_ms=66 text=房间面积大约是二十五平
+EVENT asr.final uid=zh-num-007 t_ms=66 text=房间面积大约是二十五平
+CLIP_JSON {"audio_end_t_ms":66,"audio_ms":2587,"blocked":false,"endpoint_timeout":false,"epoch":7,"error_code":"","error_events":0,"final_events":1,"final_text":"房间面积大约是二十五平","first_partial_before_audio_end":true,"first_partial_rel_ms":-41,"first_partial_t_ms":25,"id":"zh-num-007","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-008 t_ms=13 text=我
+EVENT asr.partial uid=zh-num-008 t_ms=22 text=我们
+EVENT asr.partial uid=zh-num-008 t_ms=30 text=我们需要准
+EVENT asr.partial uid=zh-num-008 t_ms=39 text=我们需要准备
+EVENT asr.partial uid=zh-num-008 t_ms=47 text=我们需要准备九十
+EVENT asr.partial uid=zh-num-008 t_ms=55 text=我们需要准备九十份材料
+EVENT asr.final uid=zh-num-008 t_ms=56 text=我们需要准备九十份材料
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2137,"blocked":false,"endpoint_timeout":false,"epoch":8,"error_code":"","error_events":0,"final_events":1,"final_text":"我们需要准备九十份材料","first_partial_before_audio_end":true,"first_partial_rel_ms":-43,"first_partial_t_ms":13,"id":"zh-num-008","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-009 t_ms=22 text=这
+EVENT asr.partial uid=zh-num-009 t_ms=31 text=这家店
+EVENT asr.partial uid=zh-num-009 t_ms=39 text=这家店营业
+EVENT asr.partial uid=zh-num-009 t_ms=47 text=这家店营业到晚
+EVENT asr.partial uid=zh-num-009 t_ms=56 text=这家店营业到晚上
+EVENT asr.partial uid=zh-num-009 t_ms=66 text=这家店营业到晚上十点
+EVENT asr.final uid=zh-num-009 t_ms=66 text=这家店营业到晚上十点
+CLIP_JSON {"audio_end_t_ms":66,"audio_ms":2512,"blocked":false,"endpoint_timeout":false,"epoch":9,"error_code":"","error_events":0,"final_events":1,"final_text":"这家店营业到晚上十点","first_partial_before_audio_end":true,"first_partial_rel_ms":-44,"first_partial_t_ms":22,"id":"zh-num-009","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-010 t_ms=22 text=第十
+EVENT asr.partial uid=zh-num-010 t_ms=31 text=第十二号
+EVENT asr.partial uid=zh-num-010 t_ms=39 text=第十二号文件
+EVENT asr.partial uid=zh-num-010 t_ms=47 text=第十二号文件已经
+EVENT asr.final uid=zh-num-010 t_ms=48 text=第十二号文件已经
+CLIP_JSON {"audio_end_t_ms":48,"audio_ms":1987,"blocked":false,"endpoint_timeout":false,"epoch":10,"error_code":"","error_events":0,"final_events":1,"final_text":"第十二号文件已经","first_partial_before_audio_end":true,"first_partial_rel_ms":-26,"first_partial_t_ms":22,"id":"zh-num-010","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-011 t_ms=27 text=预算
+EVENT asr.partial uid=zh-num-011 t_ms=34 text=预算控制
+EVENT asr.partial uid=zh-num-011 t_ms=45 text=预算控制在
+EVENT asr.partial uid=zh-num-011 t_ms=52 text=预算控制在五千
+EVENT asr.partial uid=zh-num-011 t_ms=61 text=预算控制在五千元以内
+EVENT asr.final uid=zh-num-011 t_ms=61 text=预算控制在五千元以内
+CLIP_JSON {"audio_end_t_ms":61,"audio_ms":2062,"blocked":false,"endpoint_timeout":false,"epoch":11,"error_code":"","error_events":0,"final_events":1,"final_text":"预算控制在五千元以内","first_partial_before_audio_end":true,"first_partial_rel_ms":-34,"first_partial_t_ms":27,"id":"zh-num-011","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-012 t_ms=16 text=一
+EVENT asr.partial uid=zh-num-012 t_ms=24 text=一共
+EVENT asr.partial uid=zh-num-012 t_ms=32 text=一共录了
+EVENT asr.partial uid=zh-num-012 t_ms=40 text=一共录了三十
+EVENT asr.partial uid=zh-num-012 t_ms=50 text=一共录了三十八
+EVENT asr.partial uid=zh-num-012 t_ms=58 text=一共录了三十八段
+EVENT asr.partial uid=zh-num-012 t_ms=68 text=一共录了三十八段测试
+EVENT asr.partial uid=zh-num-012 t_ms=76 text=一共录了三十八段测试语音
+EVENT asr.final uid=zh-num-012 t_ms=77 text=一共录了三十八段测试语音
+CLIP_JSON {"audio_end_t_ms":77,"audio_ms":2837,"blocked":false,"endpoint_timeout":false,"epoch":12,"error_code":"","error_events":0,"final_events":1,"final_text":"一共录了三十八段测试语音","first_partial_before_audio_end":true,"first_partial_rel_ms":-61,"first_partial_t_ms":16,"id":"zh-num-012","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-013 t_ms=14 text=温
+EVENT asr.partial uid=zh-num-013 t_ms=23 text=温度
+EVENT asr.partial uid=zh-num-013 t_ms=31 text=温度降到
+EVENT asr.partial uid=zh-num-013 t_ms=40 text=温度降到了
+EVENT asr.partial uid=zh-num-013 t_ms=48 text=温度降到了零下
+EVENT asr.final uid=zh-num-013 t_ms=49 text=温度降到了零下
+CLIP_JSON {"audio_end_t_ms":48,"audio_ms":1887,"blocked":false,"endpoint_timeout":false,"epoch":13,"error_code":"","error_events":0,"final_events":1,"final_text":"温度降到了零下","first_partial_before_audio_end":true,"first_partial_rel_ms":-34,"first_partial_t_ms":14,"id":"zh-num-013","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-014 t_ms=15 text=距
+EVENT asr.partial uid=zh-num-014 t_ms=23 text=距离
+EVENT asr.partial uid=zh-num-014 t_ms=34 text=距离终点
+EVENT asr.partial uid=zh-num-014 t_ms=42 text=距离终点还有
+EVENT asr.partial uid=zh-num-014 t_ms=51 text=距离终点还有二点
+EVENT asr.partial uid=zh-num-014 t_ms=60 text=距离终点还有二点五公里
+EVENT asr.final uid=zh-num-014 t_ms=60 text=距离终点还有二点五公里
+CLIP_JSON {"audio_end_t_ms":60,"audio_ms":2100,"blocked":false,"endpoint_timeout":false,"epoch":14,"error_code":"","error_events":0,"final_events":1,"final_text":"距离终点还有二点五公里","first_partial_before_audio_end":true,"first_partial_rel_ms":-45,"first_partial_t_ms":15,"id":"zh-num-014","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-015 t_ms=14 text=这
+EVENT asr.partial uid=zh-num-015 t_ms=22 text=这栋
+EVENT asr.partial uid=zh-num-015 t_ms=33 text=这栋楼一
+EVENT asr.partial uid=zh-num-015 t_ms=42 text=这栋楼一共有
+EVENT asr.partial uid=zh-num-015 t_ms=50 text=这栋楼一共有十
+EVENT asr.partial uid=zh-num-015 t_ms=59 text=这栋楼一共有十九层
+EVENT asr.final uid=zh-num-015 t_ms=60 text=这栋楼一共有十九层
+CLIP_JSON {"audio_end_t_ms":59,"audio_ms":2137,"blocked":false,"endpoint_timeout":false,"epoch":15,"error_code":"","error_events":0,"final_events":1,"final_text":"这栋楼一共有十九层","first_partial_before_audio_end":true,"first_partial_rel_ms":-45,"first_partial_t_ms":14,"id":"zh-num-015","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-016 t_ms=23 text=请核对
+EVENT asr.partial uid=zh-num-016 t_ms=40 text=请核对第七页
+EVENT asr.partial uid=zh-num-016 t_ms=48 text=请核对第七页的
+EVENT asr.final uid=zh-num-016 t_ms=49 text=请核对第七页的
+CLIP_JSON {"audio_end_t_ms":49,"audio_ms":1987,"blocked":false,"endpoint_timeout":false,"epoch":16,"error_code":"","error_events":0,"final_events":1,"final_text":"请核对第七页的","first_partial_before_audio_end":true,"first_partial_rel_ms":-26,"first_partial_t_ms":23,"id":"zh-num-016","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-017 t_ms=13 text=仓
+EVENT asr.partial uid=zh-num-017 t_ms=21 text=仓库
+EVENT asr.partial uid=zh-num-017 t_ms=29 text=仓库里
+EVENT asr.partial uid=zh-num-017 t_ms=38 text=仓库里还剩
+EVENT asr.partial uid=zh-num-017 t_ms=46 text=仓库里还剩六十四
+EVENT asr.partial uid=zh-num-017 t_ms=55 text=仓库里还剩六十四个
+EVENT asr.partial uid=zh-num-017 t_ms=64 text=仓库里还剩六十四个空箱
+EVENT asr.final uid=zh-num-017 t_ms=65 text=仓库里还剩六十四个空箱
+CLIP_JSON {"audio_end_t_ms":65,"audio_ms":2500,"blocked":false,"endpoint_timeout":false,"epoch":17,"error_code":"","error_events":0,"final_events":1,"final_text":"仓库里还剩六十四个空箱","first_partial_before_audio_end":true,"first_partial_rel_ms":-52,"first_partial_t_ms":13,"id":"zh-num-017","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-018 t_ms=23 text=活
+EVENT asr.partial uid=zh-num-018 t_ms=31 text=活动
+EVENT asr.partial uid=zh-num-018 t_ms=40 text=活动持续了
+EVENT asr.partial uid=zh-num-018 t_ms=51 text=活动持续了四
+EVENT asr.partial uid=zh-num-018 t_ms=60 text=活动持续了四十
+EVENT asr.partial uid=zh-num-018 t_ms=69 text=活动持续了四十五分
+EVENT asr.final uid=zh-num-018 t_ms=69 text=活动持续了四十五分
+CLIP_JSON {"audio_end_t_ms":69,"audio_ms":2550,"blocked":false,"endpoint_timeout":false,"epoch":18,"error_code":"","error_events":0,"final_events":1,"final_text":"活动持续了四十五分","first_partial_before_audio_end":true,"first_partial_rel_ms":-46,"first_partial_t_ms":23,"id":"zh-num-018","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-019 t_ms=22 text=他连
+EVENT asr.partial uid=zh-num-019 t_ms=33 text=他连续工
+EVENT asr.partial uid=zh-num-019 t_ms=41 text=他连续工作了
+EVENT asr.partial uid=zh-num-019 t_ms=52 text=他连续工作了十
+EVENT asr.partial uid=zh-num-019 t_ms=60 text=他连续工作了十一个
+EVENT asr.final uid=zh-num-019 t_ms=61 text=他连续工作了十一个
+CLIP_JSON {"audio_end_t_ms":61,"audio_ms":2287,"blocked":false,"endpoint_timeout":false,"epoch":19,"error_code":"","error_events":0,"final_events":1,"final_text":"他连续工作了十一个","first_partial_before_audio_end":true,"first_partial_rel_ms":-39,"first_partial_t_ms":22,"id":"zh-num-019","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-020 t_ms=22 text=这批
+EVENT asr.partial uid=zh-num-020 t_ms=30 text=这批货一
+EVENT asr.partial uid=zh-num-020 t_ms=40 text=这批货一共是二
+EVENT asr.partial uid=zh-num-020 t_ms=47 text=这批货一共是二百三
+EVENT asr.partial uid=zh-num-020 t_ms=57 text=这批货一共是二百三十
+EVENT asr.final uid=zh-num-020 t_ms=57 text=这批货一共是二百三十
+CLIP_JSON {"audio_end_t_ms":57,"audio_ms":2125,"blocked":false,"endpoint_timeout":false,"epoch":20,"error_code":"","error_events":0,"final_events":1,"final_text":"这批货一共是二百三十","first_partial_before_audio_end":true,"first_partial_rel_ms":-35,"first_partial_t_ms":22,"id":"zh-num-020","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-021 t_ms=25 text=请
+EVENT asr.partial uid=zh-num-021 t_ms=34 text=请把时
+EVENT asr.partial uid=zh-num-021 t_ms=42 text=请把时间掉
+EVENT asr.partial uid=zh-num-021 t_ms=50 text=请把时间掉到八
+EVENT asr.partial uid=zh-num-021 t_ms=59 text=请把时间掉到八点
+EVENT asr.partial uid=zh-num-021 t_ms=67 text=请把时间掉到八点四十
+EVENT asr.partial uid=zh-num-021 t_ms=75 text=请把时间掉到八点四十分
+EVENT asr.final uid=zh-num-021 t_ms=75 text=请把时间掉到八点四十分
+CLIP_JSON {"audio_end_t_ms":75,"audio_ms":2650,"blocked":false,"endpoint_timeout":false,"epoch":21,"error_code":"","error_events":0,"final_events":1,"final_text":"请把时间掉到八点四十分","first_partial_before_audio_end":true,"first_partial_rel_ms":-50,"first_partial_t_ms":25,"id":"zh-num-021","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-022 t_ms=23 text=解这
+EVENT asr.partial uid=zh-num-022 t_ms=31 text=解这道题
+EVENT asr.partial uid=zh-num-022 t_ms=40 text=解这道题需要
+EVENT asr.partial uid=zh-num-022 t_ms=48 text=解这道题需要三个
+EVENT asr.partial uid=zh-num-022 t_ms=56 text=解这道题需要三个步骤
+EVENT asr.final uid=zh-num-022 t_ms=56 text=解这道题需要三个步骤
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2025,"blocked":false,"endpoint_timeout":false,"epoch":22,"error_code":"","error_events":0,"final_events":1,"final_text":"解这道题需要三个步骤","first_partial_before_audio_end":true,"first_partial_rel_ms":-33,"first_partial_t_ms":23,"id":"zh-num-022","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-023 t_ms=15 text=我
+EVENT asr.partial uid=zh-num-023 t_ms=23 text=我们
+EVENT asr.partial uid=zh-num-023 t_ms=33 text=我们定了
+EVENT asr.partial uid=zh-num-023 t_ms=42 text=我们定了六张
+EVENT asr.partial uid=zh-num-023 t_ms=51 text=我们定了六张去上
+EVENT asr.partial uid=zh-num-023 t_ms=60 text=我们定了六张去上海的票
+EVENT asr.final uid=zh-num-023 t_ms=60 text=我们定了六张去上海的票
+CLIP_JSON {"audio_end_t_ms":60,"audio_ms":2112,"blocked":false,"endpoint_timeout":false,"epoch":23,"error_code":"","error_events":0,"final_events":1,"final_text":"我们定了六张去上海的票","first_partial_before_audio_end":true,"first_partial_rel_ms":-45,"first_partial_t_ms":15,"id":"zh-num-023","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-024 t_ms=32 text=水池
+EVENT asr.partial uid=zh-num-024 t_ms=40 text=水池容量
+EVENT asr.partial uid=zh-num-024 t_ms=49 text=水池容量是
+EVENT asr.partial uid=zh-num-024 t_ms=57 text=水池容量是一百
+EVENT asr.partial uid=zh-num-024 t_ms=66 text=水池容量是一百二十
+EVENT asr.final uid=zh-num-024 t_ms=67 text=水池容量是一百二十
+CLIP_JSON {"audio_end_t_ms":66,"audio_ms":2525,"blocked":false,"endpoint_timeout":false,"epoch":24,"error_code":"","error_events":0,"final_events":1,"final_text":"水池容量是一百二十","first_partial_before_audio_end":true,"first_partial_rel_ms":-34,"first_partial_t_ms":32,"id":"zh-num-024","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-025 t_ms=14 text=第
+EVENT asr.partial uid=zh-num-025 t_ms=22 text=第三
+EVENT asr.partial uid=zh-num-025 t_ms=31 text=第三次
+EVENT asr.partial uid=zh-num-025 t_ms=39 text=第三次测量
+EVENT asr.partial uid=zh-num-025 t_ms=48 text=第三次测量结果
+EVENT asr.partial uid=zh-num-025 t_ms=56 text=第三次测量结果最稳定
+EVENT asr.final uid=zh-num-025 t_ms=57 text=第三次测量结果最稳定
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2087,"blocked":false,"endpoint_timeout":false,"epoch":25,"error_code":"","error_events":0,"final_events":1,"final_text":"第三次测量结果最稳定","first_partial_before_audio_end":true,"first_partial_rel_ms":-42,"first_partial_t_ms":14,"id":"zh-num-025","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-026 t_ms=14 text=一
+EVENT asr.partial uid=zh-num-026 t_ms=24 text=一共
+EVENT asr.partial uid=zh-num-026 t_ms=31 text=一共有十
+EVENT asr.partial uid=zh-num-026 t_ms=40 text=一共有十四位
+EVENT asr.partial uid=zh-num-026 t_ms=48 text=一共有十四位专家
+EVENT asr.partial uid=zh-num-026 t_ms=56 text=一共有十四位专家到场
+EVENT asr.final uid=zh-num-026 t_ms=56 text=一共有十四位专家到场
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2025,"blocked":false,"endpoint_timeout":false,"epoch":26,"error_code":"","error_events":0,"final_events":1,"final_text":"一共有十四位专家到场","first_partial_before_audio_end":true,"first_partial_rel_ms":-42,"first_partial_t_ms":14,"id":"zh-num-026","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-027 t_ms=15 text=这
+EVENT asr.partial uid=zh-num-027 t_ms=22 text=这捆
+EVENT asr.partial uid=zh-num-027 t_ms=31 text=这捆电
+EVENT asr.partial uid=zh-num-027 t_ms=40 text=这捆电线
+EVENT asr.partial uid=zh-num-027 t_ms=49 text=这捆电线长
+EVENT asr.partial uid=zh-num-027 t_ms=57 text=这捆电线长七十
+EVENT asr.final uid=zh-num-027 t_ms=58 text=这捆电线长七十
+CLIP_JSON {"audio_end_t_ms":58,"audio_ms":2287,"blocked":false,"endpoint_timeout":false,"epoch":27,"error_code":"","error_events":0,"final_events":1,"final_text":"这捆电线长七十","first_partial_before_audio_end":true,"first_partial_rel_ms":-43,"first_partial_t_ms":15,"id":"zh-num-027","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-028 t_ms=23 text=成绩
+EVENT asr.partial uid=zh-num-028 t_ms=32 text=成绩从
+EVENT asr.partial uid=zh-num-028 t_ms=41 text=成绩从八十
+EVENT asr.partial uid=zh-num-028 t_ms=50 text=成绩从八十二分
+EVENT asr.partial uid=zh-num-028 t_ms=58 text=成绩从八十二分提高
+EVENT asr.partial uid=zh-num-028 t_ms=66 text=成绩从八十二分提高到了
+EVENT asr.partial uid=zh-num-028 t_ms=75 text=成绩从八十二分提高到了九
+EVENT asr.partial uid=zh-num-028 t_ms=84 text=成绩从八十二分提高到了九十五分
+EVENT asr.final uid=zh-num-028 t_ms=84 text=成绩从八十二分提高到了九十五分
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3075,"blocked":false,"endpoint_timeout":false,"epoch":28,"error_code":"","error_events":0,"final_events":1,"final_text":"成绩从八十二分提高到了九十五分","first_partial_before_audio_end":true,"first_partial_rel_ms":-61,"first_partial_t_ms":23,"id":"zh-num-028","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-029 t_ms=16 text=门
+EVENT asr.partial uid=zh-num-029 t_ms=25 text=门口
+EVENT asr.partial uid=zh-num-029 t_ms=34 text=门口停这
+EVENT asr.partial uid=zh-num-029 t_ms=42 text=门口停这酒量
+EVENT asr.partial uid=zh-num-029 t_ms=50 text=门口停这酒量自行车
+EVENT asr.final uid=zh-num-029 t_ms=51 text=门口停这酒量自行车
+CLIP_JSON {"audio_end_t_ms":51,"audio_ms":1862,"blocked":false,"endpoint_timeout":false,"epoch":29,"error_code":"","error_events":0,"final_events":1,"final_text":"门口停这酒量自行车","first_partial_before_audio_end":true,"first_partial_rel_ms":-35,"first_partial_t_ms":16,"id":"zh-num-029","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-030 t_ms=23 text=报告
+EVENT asr.partial uid=zh-num-030 t_ms=31 text=报告共
+EVENT asr.partial uid=zh-num-030 t_ms=39 text=报告共有二十
+EVENT asr.partial uid=zh-num-030 t_ms=48 text=报告共有二十七
+EVENT asr.final uid=zh-num-030 t_ms=49 text=报告共有二十七
+CLIP_JSON {"audio_end_t_ms":49,"audio_ms":1925,"blocked":false,"endpoint_timeout":false,"epoch":30,"error_code":"","error_events":0,"final_events":1,"final_text":"报告共有二十七","first_partial_before_audio_end":true,"first_partial_rel_ms":-26,"first_partial_t_ms":23,"id":"zh-num-030","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-031 t_ms=22 text=请把
+EVENT asr.partial uid=zh-num-031 t_ms=31 text=请把这份
+EVENT asr.partial uid=zh-num-031 t_ms=41 text=请把这份文件
+EVENT asr.partial uid=zh-num-031 t_ms=50 text=请把这份文件复印
+EVENT asr.partial uid=zh-num-031 t_ms=58 text=请把这份文件复印十
+EVENT asr.final uid=zh-num-031 t_ms=58 text=请把这份文件复印十
+CLIP_JSON {"audio_end_t_ms":58,"audio_ms":2250,"blocked":false,"endpoint_timeout":false,"epoch":31,"error_code":"","error_events":0,"final_events":1,"final_text":"请把这份文件复印十","first_partial_before_audio_end":true,"first_partial_rel_ms":-36,"first_partial_t_ms":22,"id":"zh-num-031","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-032 t_ms=24 text=航班
+EVENT asr.partial uid=zh-num-032 t_ms=33 text=航班号
+EVENT asr.partial uid=zh-num-032 t_ms=42 text=航班号是
+EVENT asr.partial uid=zh-num-032 t_ms=52 text=航班号是 CO
+EVENT asr.partial uid=zh-num-032 t_ms=62 text=航班号是 CO ONE THOUSAND
+EVENT asr.partial uid=zh-num-032 t_ms=80 text=航班号是 CO ONE THOUSAND EIGHT
+EVENT asr.partial uid=zh-num-032 t_ms=88 text=航班号是 CO ONE THOUSAND EIGHT HUNDRED
+EVENT asr.partial uid=zh-num-032 t_ms=104 text=航班号是 CO ONE THOUSAND EIGHT HUNDRED THIRTY
+EVENT asr.final uid=zh-num-032 t_ms=105 text=航班号是 CO ONE THOUSAND EIGHT HUNDRED THIRTY
+CLIP_JSON {"audio_end_t_ms":105,"audio_ms":3787,"blocked":false,"endpoint_timeout":false,"epoch":32,"error_code":"","error_events":0,"final_events":1,"final_text":"航班号是 CO ONE THOUSAND EIGHT HUNDRED THIRTY","first_partial_before_audio_end":true,"first_partial_rel_ms":-81,"first_partial_t_ms":24,"id":"zh-num-032","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-033 t_ms=25 text=他
+EVENT asr.partial uid=zh-num-033 t_ms=33 text=他身高
+EVENT asr.partial uid=zh-num-033 t_ms=42 text=他身高一米
+EVENT asr.partial uid=zh-num-033 t_ms=51 text=他身高一米七十
+EVENT asr.final uid=zh-num-033 t_ms=59 text=他身高一米七十八
+CLIP_JSON {"audio_end_t_ms":52,"audio_ms":2000,"blocked":false,"endpoint_timeout":false,"epoch":33,"error_code":"","error_events":0,"final_events":1,"final_text":"他身高一米七十八","first_partial_before_audio_end":true,"first_partial_rel_ms":-27,"first_partial_t_ms":25,"id":"zh-num-033","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-034 t_ms=16 text=粉
+EVENT asr.partial uid=zh-num-034 t_ms=25 text=粉丝
+EVENT asr.partial uid=zh-num-034 t_ms=34 text=粉丝采样
+EVENT asr.partial uid=zh-num-034 t_ms=42 text=粉丝采样率
+EVENT asr.partial uid=zh-num-034 t_ms=50 text=粉丝采样率为
+EVENT asr.partial uid=zh-num-034 t_ms=58 text=粉丝采样率为十六
+EVENT asr.partial uid=zh-num-034 t_ms=67 text=粉丝采样率为十六千赫兹
+EVENT asr.final uid=zh-num-034 t_ms=67 text=粉丝采样率为十六千赫兹
+CLIP_JSON {"audio_end_t_ms":67,"audio_ms":2362,"blocked":false,"endpoint_timeout":false,"epoch":34,"error_code":"","error_events":0,"final_events":1,"final_text":"粉丝采样率为十六千赫兹","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":16,"id":"zh-num-034","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-035 t_ms=13 text=总
+EVENT asr.partial uid=zh-num-035 t_ms=21 text=总重
+EVENT asr.partial uid=zh-num-035 t_ms=29 text=总重量
+EVENT asr.partial uid=zh-num-035 t_ms=39 text=总重量约为三
+EVENT asr.partial uid=zh-num-035 t_ms=46 text=总重量约为三百
+EVENT asr.partial uid=zh-num-035 t_ms=55 text=总重量约为三百四十
+EVENT asr.partial uid=zh-num-035 t_ms=63 text=总重量约为三百四十公斤
+EVENT asr.final uid=zh-num-035 t_ms=63 text=总重量约为三百四十公斤
+CLIP_JSON {"audio_end_t_ms":63,"audio_ms":2387,"blocked":false,"endpoint_timeout":false,"epoch":35,"error_code":"","error_events":0,"final_events":1,"final_text":"总重量约为三百四十公斤","first_partial_before_audio_end":true,"first_partial_rel_ms":-50,"first_partial_t_ms":13,"id":"zh-num-035","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-036 t_ms=14 text=还
+EVENT asr.partial uid=zh-num-036 t_ms=23 text=还有
+EVENT asr.partial uid=zh-num-036 t_ms=30 text=还有五
+EVENT asr.partial uid=zh-num-036 t_ms=39 text=还有五天就
+EVENT asr.partial uid=zh-num-036 t_ms=47 text=还有五天就到
+EVENT asr.partial uid=zh-num-036 t_ms=56 text=还有五天就到截止
+EVENT asr.partial uid=zh-num-036 t_ms=64 text=还有五天就到截止日期
+EVENT asr.final uid=zh-num-036 t_ms=65 text=还有五天就到截止日期
+CLIP_JSON {"audio_end_t_ms":65,"audio_ms":2512,"blocked":false,"endpoint_timeout":false,"epoch":36,"error_code":"","error_events":0,"final_events":1,"final_text":"还有五天就到截止日期","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":14,"id":"zh-num-036","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-037 t_ms=14 text=我
+EVENT asr.partial uid=zh-num-037 t_ms=23 text=我们
+EVENT asr.partial uid=zh-num-037 t_ms=30 text=我们测试
+EVENT asr.partial uid=zh-num-037 t_ms=39 text=我们测试了二
+EVENT asr.partial uid=zh-num-037 t_ms=48 text=我们测试了二十四
+EVENT asr.partial uid=zh-num-037 t_ms=58 text=我们测试了二十四种
+EVENT asr.final uid=zh-num-037 t_ms=59 text=我们测试了二十四种
+CLIP_JSON {"audio_end_t_ms":59,"audio_ms":2262,"blocked":false,"endpoint_timeout":false,"epoch":37,"error_code":"","error_events":0,"final_events":1,"final_text":"我们测试了二十四种","first_partial_before_audio_end":true,"first_partial_rel_ms":-45,"first_partial_t_ms":14,"id":"zh-num-037","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-038 t_ms=23 text=把音
+EVENT asr.partial uid=zh-num-038 t_ms=31 text=把音量调
+EVENT asr.partial uid=zh-num-038 t_ms=39 text=把音量调到百
+EVENT asr.partial uid=zh-num-038 t_ms=48 text=把音量调到百分之
+EVENT asr.partial uid=zh-num-038 t_ms=56 text=把音量调到百分之四十
+EVENT asr.partial uid=zh-num-038 t_ms=64 text=把音量调到百分之四十二
+EVENT asr.partial uid=zh-num-038 t_ms=73 text=把音量调到百分之四十二比较
+EVENT asr.final uid=zh-num-038 t_ms=75 text=把音量调到百分之四十二比较
+CLIP_JSON {"audio_end_t_ms":75,"audio_ms":2937,"blocked":false,"endpoint_timeout":false,"epoch":38,"error_code":"","error_events":0,"final_events":1,"final_text":"把音量调到百分之四十二比较","first_partial_before_audio_end":true,"first_partial_rel_ms":-52,"first_partial_t_ms":23,"id":"zh-num-038","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-039 t_ms=14 text=这
+EVENT asr.partial uid=zh-num-039 t_ms=35 text=这和彩笔
+EVENT asr.partial uid=zh-num-039 t_ms=44 text=这和彩笔有
+EVENT asr.partial uid=zh-num-039 t_ms=55 text=这和彩笔有三十
+EVENT asr.partial uid=zh-num-039 t_ms=66 text=这和彩笔有三十六
+EVENT asr.partial uid=zh-num-039 t_ms=77 text=这和彩笔有三十六种
+EVENT asr.partial uid=zh-num-039 t_ms=87 text=这和彩笔有三十六种颜色
+EVENT asr.final uid=zh-num-039 t_ms=87 text=这和彩笔有三十六种颜色
+CLIP_JSON {"audio_end_t_ms":87,"audio_ms":2650,"blocked":false,"endpoint_timeout":false,"epoch":39,"error_code":"","error_events":0,"final_events":1,"final_text":"这和彩笔有三十六种颜色","first_partial_before_audio_end":true,"first_partial_rel_ms":-73,"first_partial_t_ms":14,"id":"zh-num-039","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-040 t_ms=14 text=第
+EVENT asr.partial uid=zh-num-040 t_ms=22 text=第一
+EVENT asr.partial uid=zh-num-040 t_ms=31 text=第一批和
+EVENT asr.partial uid=zh-num-040 t_ms=40 text=第一批和第二批
+EVENT asr.partial uid=zh-num-040 t_ms=57 text=第一批和第二批都已
+EVENT asr.final uid=zh-num-040 t_ms=58 text=第一批和第二批都已
+CLIP_JSON {"audio_end_t_ms":58,"audio_ms":2225,"blocked":false,"endpoint_timeout":false,"epoch":40,"error_code":"","error_events":0,"final_events":1,"final_text":"第一批和第二批都已","first_partial_before_audio_end":true,"first_partial_rel_ms":-44,"first_partial_t_ms":14,"id":"zh-num-040","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-041 t_ms=24 text=图书
+EVENT asr.partial uid=zh-num-041 t_ms=34 text=图书馆新
+EVENT asr.partial uid=zh-num-041 t_ms=43 text=图书馆新天的
+EVENT asr.partial uid=zh-num-041 t_ms=53 text=图书馆新天的一千
+EVENT asr.partial uid=zh-num-041 t_ms=61 text=图书馆新天的一千五百
+EVENT asr.partial uid=zh-num-041 t_ms=70 text=图书馆新天的一千五百本书
+EVENT asr.final uid=zh-num-041 t_ms=71 text=图书馆新天的一千五百本书
+CLIP_JSON {"audio_end_t_ms":71,"audio_ms":2400,"blocked":false,"endpoint_timeout":false,"epoch":41,"error_code":"","error_events":0,"final_events":1,"final_text":"图书馆新天的一千五百本书","first_partial_before_audio_end":true,"first_partial_rel_ms":-47,"first_partial_t_ms":24,"id":"zh-num-041","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-042 t_ms=31 text=会一桌
+EVENT asr.partial uid=zh-num-042 t_ms=40 text=会一桌能
+EVENT asr.partial uid=zh-num-042 t_ms=49 text=会一桌能坐下
+EVENT asr.partial uid=zh-num-042 t_ms=57 text=会一桌能坐下十二
+EVENT asr.partial uid=zh-num-042 t_ms=67 text=会一桌能坐下十二个人
+EVENT asr.final uid=zh-num-042 t_ms=67 text=会一桌能坐下十二个人
+CLIP_JSON {"audio_end_t_ms":67,"audio_ms":2437,"blocked":false,"endpoint_timeout":false,"epoch":42,"error_code":"","error_events":0,"final_events":1,"final_text":"会一桌能坐下十二个人","first_partial_before_audio_end":true,"first_partial_rel_ms":-36,"first_partial_t_ms":31,"id":"zh-num-042","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-043 t_ms=24 text=这台
+EVENT asr.partial uid=zh-num-043 t_ms=32 text=这台机器
+EVENT asr.partial uid=zh-num-043 t_ms=41 text=这台机器每分
+EVENT asr.partial uid=zh-num-043 t_ms=49 text=这台机器每分钟
+EVENT asr.partial uid=zh-num-043 t_ms=57 text=这台机器每分钟转三
+EVENT asr.final uid=zh-num-043 t_ms=66 text=这台机器每分钟转三千圈
+CLIP_JSON {"audio_end_t_ms":58,"audio_ms":2312,"blocked":false,"endpoint_timeout":false,"epoch":43,"error_code":"","error_events":0,"final_events":1,"final_text":"这台机器每分钟转三千圈","first_partial_before_audio_end":true,"first_partial_rel_ms":-34,"first_partial_t_ms":24,"id":"zh-num-043","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-044 t_ms=22 text=月
+EVENT asr.partial uid=zh-num-044 t_ms=31 text=月季用十
+EVENT asr.partial uid=zh-num-044 t_ms=41 text=月季用十二小
+EVENT asr.partial uid=zh-num-044 t_ms=50 text=月季用十二小时二
+EVENT asr.partial uid=zh-num-044 t_ms=59 text=月季用十二小时二十分
+EVENT asr.final uid=zh-num-044 t_ms=59 text=月季用十二小时二十分
+CLIP_JSON {"audio_end_t_ms":59,"audio_ms":2250,"blocked":false,"endpoint_timeout":false,"epoch":44,"error_code":"","error_events":0,"final_events":1,"final_text":"月季用十二小时二十分","first_partial_before_audio_end":true,"first_partial_rel_ms":-37,"first_partial_t_ms":22,"id":"zh-num-044","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-045 t_ms=16 text=一
+EVENT asr.partial uid=zh-num-045 t_ms=23 text=一共
+EVENT asr.partial uid=zh-num-045 t_ms=33 text=一共录了
+EVENT asr.partial uid=zh-num-045 t_ms=41 text=一共录了三
+EVENT asr.partial uid=zh-num-045 t_ms=50 text=一共录了三遍
+EVENT asr.partial uid=zh-num-045 t_ms=58 text=一共录了三遍才通过
+EVENT asr.final uid=zh-num-045 t_ms=59 text=一共录了三遍才通过
+CLIP_JSON {"audio_end_t_ms":59,"audio_ms":2100,"blocked":false,"endpoint_timeout":false,"epoch":45,"error_code":"","error_events":0,"final_events":1,"final_text":"一共录了三遍才通过","first_partial_before_audio_end":true,"first_partial_rel_ms":-43,"first_partial_t_ms":16,"id":"zh-num-045","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-046 t_ms=22 text=一片
+EVENT asr.partial uid=zh-num-046 t_ms=32 text=一片长度
+EVENT asr.partial uid=zh-num-046 t_ms=41 text=一片长度约
+EVENT asr.partial uid=zh-num-046 t_ms=50 text=一片长度约八厘米
+EVENT asr.final uid=zh-num-046 t_ms=50 text=一片长度约八厘米
+CLIP_JSON {"audio_end_t_ms":50,"audio_ms":1687,"blocked":false,"endpoint_timeout":false,"epoch":46,"error_code":"","error_events":0,"final_events":1,"final_text":"一片长度约八厘米","first_partial_before_audio_end":true,"first_partial_rel_ms":-28,"first_partial_t_ms":22,"id":"zh-num-046","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-047 t_ms=13 text=本
+EVENT asr.partial uid=zh-num-047 t_ms=21 text=本季
+EVENT asr.partial uid=zh-num-047 t_ms=31 text=本季度增长
+EVENT asr.partial uid=zh-num-047 t_ms=39 text=本季度增长了
+EVENT asr.partial uid=zh-num-047 t_ms=48 text=本季度增长了百分
+EVENT asr.partial uid=zh-num-047 t_ms=56 text=本季度增长了百分之十
+EVENT asr.partial uid=zh-num-047 t_ms=65 text=本季度增长了百分之十七点
+EVENT asr.final uid=zh-num-047 t_ms=65 text=本季度增长了百分之十七点
+CLIP_JSON {"audio_end_t_ms":65,"audio_ms":2512,"blocked":false,"endpoint_timeout":false,"epoch":47,"error_code":"","error_events":0,"final_events":1,"final_text":"本季度增长了百分之十七点","first_partial_before_audio_end":true,"first_partial_rel_ms":-52,"first_partial_t_ms":13,"id":"zh-num-047","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-048 t_ms=21 text=请
+EVENT asr.partial uid=zh-num-048 t_ms=29 text=请从十
+EVENT asr.partial uid=zh-num-048 t_ms=37 text=请从十倒数
+EVENT asr.partial uid=zh-num-048 t_ms=45 text=请从十倒数到一
+EVENT asr.final uid=zh-num-048 t_ms=46 text=请从十倒数到一
+CLIP_JSON {"audio_end_t_ms":46,"audio_ms":1750,"blocked":false,"endpoint_timeout":false,"epoch":48,"error_code":"","error_events":0,"final_events":1,"final_text":"请从十倒数到一","first_partial_before_audio_end":true,"first_partial_rel_ms":-25,"first_partial_t_ms":21,"id":"zh-num-048","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-049 t_ms=23 text=箱子
+EVENT asr.partial uid=zh-num-049 t_ms=31 text=箱子编号
+EVENT asr.partial uid=zh-num-049 t_ms=40 text=箱子编号从
+EVENT asr.partial uid=zh-num-049 t_ms=48 text=箱子编号从零零
+EVENT asr.partial uid=zh-num-049 t_ms=57 text=箱子编号从零零一排
+EVENT asr.partial uid=zh-num-049 t_ms=64 text=箱子编号从零零一排到
+EVENT asr.partial uid=zh-num-049 t_ms=73 text=箱子编号从零零一排到零五
+EVENT asr.final uid=zh-num-049 t_ms=74 text=箱子编号从零零一排到零五
+CLIP_JSON {"audio_end_t_ms":73,"audio_ms":2662,"blocked":false,"endpoint_timeout":false,"epoch":49,"error_code":"","error_events":0,"final_events":1,"final_text":"箱子编号从零零一排到零五","first_partial_before_audio_end":true,"first_partial_rel_ms":-50,"first_partial_t_ms":23,"id":"zh-num-049","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-num-050 t_ms=14 text=总
+EVENT asr.partial uid=zh-num-050 t_ms=24 text=总共
+EVENT asr.partial uid=zh-num-050 t_ms=34 text=总共需要
+EVENT asr.partial uid=zh-num-050 t_ms=44 text=总共需要四十
+EVENT asr.partial uid=zh-num-050 t_ms=52 text=总共需要四十八个
+EVENT asr.partial uid=zh-num-050 t_ms=61 text=总共需要四十八个螺丝
+EVENT asr.final uid=zh-num-050 t_ms=61 text=总共需要四十八个螺丝
+CLIP_JSON {"audio_end_t_ms":61,"audio_ms":2162,"blocked":false,"endpoint_timeout":false,"epoch":50,"error_code":"","error_events":0,"final_events":1,"final_text":"总共需要四十八个螺丝","first_partial_before_audio_end":true,"first_partial_rel_ms":-47,"first_partial_t_ms":14,"id":"zh-num-050","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+HARNESS_SUMMARY clips=50 ok=50 blocked=0

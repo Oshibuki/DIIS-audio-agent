@@ -1,6 +1,6 @@
 # DIIS 0.3 开发路线与行动纲要
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.4 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[1. 总体定位与不可违背基线](#1-总体定位与不可违背基线) · [2. ADR 决策基线总表](#2-adr-决策基线总表) · [3. 目标运行拓扑与代码目录基线](#3-目标运行拓扑与代码目录基线) · [4. 阶段依赖、关键路径与并行窗口](#4-阶段依赖关键路径与并行窗口) · [5. 分阶段行动纲要（P0–P13）](#5-分阶段行动纲要p0p13) · [6. 跨阶段外部资源与授权清单](#6-跨阶段外部资源与授权清单) · [7. 工程治理、证据链与 Git / GitHub Issues 规则](#7-工程治理证据链与-git--github-issues-规则) · [8. 风险与回退预案汇总](#8-风险与回退预案汇总) · [9. 确认后的立即行动顺序（本轮最终确认后执行）](#9-确认后的立即行动顺序本轮最终确认后执行) · [附录：GitHub Issue 映射](#附录github-issue-映射)
 
@@ -99,8 +99,8 @@ src/                        # TypeScript / Node 22（voice-runtime 侧）
   testing/mocks/            # P2 正式 Mock（examples/mock-*.ts 改为轻量 re-export，兼容现有校验）
 native/                     # C++20 / CMake
   audio-worker/             # PipeWire 采集播放、Playback Controller、AEC、Audio Clock、memfd ring
-  models/asr-sherpa/        # 本地 ASR 独立模型服务（sherpa-onnx，P4）
-  models/tts-ltvox/         # 本地 TTS 独立模型服务（LtVox 外部适配，P5）
+  services/asr/             # 本地 ASR 独立模型服务（sherpa-onnx，P4）
+  services/tts-ltvox/       # 本地 TTS 独立模型服务（LtVox 外部适配，P5）
 tests/
   contract/                 # 正式契约测试套件（P2，所有 Provider 共用）
   unit/                     # TS 核心单测（Node 22 内置 node:test，含属性测试）
@@ -197,7 +197,7 @@ flowchart LR
 
 - **入口条件**：P3 门禁签字通过；确认 ASR 模型权重与推理依赖方案（如需下载，先获用户批准）。
 - **关键行动**：
-  1. P4.1 在 `native/models/asr-sherpa/` 构建 sherpa-onnx 流式 ASR 独立服务进程（通过 IPC/本地套接字与 DIIS 通信），主基线候选为 Zipformer zh int8（参考 Chotu ADR-0002 实测 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089）。
+  1. P4.1 在 `native/services/asr/` 构建 sherpa-onnx 流式 ASR 独立服务进程（通过 IPC/本地套接字与 DIIS 通信），主基线候选为 Zipformer zh int8（参考 Chotu ADR-0002 实测 CER clean 13.57% / challenge 32.11%、PSS ~300 MB、RTF ~0.089）。
   2. 构建纪律：规避 CMake 自动拉取静态 onnxruntime 与系统 GCC 12 ABI 冲突的已知坑（使用兼容共享 ORT 或同工具链源码构建，并在构建文档固定方案）。
   3. P4.2 实现 TS 侧 ASR Adapter 与 Provider Registry（`ProviderCapabilities` 如实填写流式、部分结果、语言、location 与资源占用）；用 P2 契约测试套件验证接口一致性。
   4. P4.3–P4.4 准备 `zh-base`（200 条，≥10 说话人）、`zh-num`（50）、`zh-mix`（50）、`zh-proper`（50）清单：优先从本机 Common Voice 语料盘点筛选（核对条数/说话人数/CC0 授权，入库仅 JSON 清单）；不足部分如实登记并经用户批准补取公开评测集子集（绝不抓训练集）。在共同测试集上与至少一个对比候选（优先利用本机已缓存模型，需新下载先报批）及 Mock 对照，实测 CER、RTF 与首字延迟。
@@ -210,7 +210,7 @@ flowchart LR
 
 - **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）。
 - **关键行动**：
-  1. P5.1 在 `native/models/tts-ltvox/` 编写薄外部适配层，将 LtVox 作为**独立本地 TTS 模型服务进程**运行（链接 `ltvox_tts`/`ch8_say_utf8` 或调用其构建出的库，走 stdin/stdout 或本地套接字通信；不驱动 Chotu 的 `resident_loop`、不改其仓库文件、不整段复制无 LICENSE 文件的 kit 源码）。
+  1. P5.1 在 `native/services/tts-ltvox/` 编写薄外部适配层，将 LtVox 作为**独立本地 TTS 模型服务进程**运行（链接 `ltvox_tts`/`ch8_say_utf8` 或调用其构建出的库，走 stdin/stdout 或本地套接字通信；不驱动 Chotu 的 `resident_loop`、不改其仓库文件、不整段复制无 LICENSE 文件的 kit 源码）。
   2. P5.2–P5.3 实现流式 16 kHz 单声道 PCM 输出、重采样到 DIIS 播放格式、音色配置（本机 3 个音色）与**回调返回非零/进程信号取消**的 TS 桥接映射（取消请求映射为停止合成并排空边界清晰）。
   3. 按 Q18 口径验证 `TEST-TTS-007`：用两个独立 LtVox 服务实例（或实例 A/B 音色切换）以及「实例 + Mock TTS」故障注入验证切换无重叠（重叠样本=0）。
   4. 同集评估第二真实 TTS 候选（用于选型报告，许可证风险单列；若需下载权重如 Qwen3-TTS 相关权重须单独报批），完成听测与首包延迟实测（E4）。
@@ -314,7 +314,7 @@ flowchart LR
   3. P13.3 编写 Known Issues 与 Release Notes，显著标注：**非商业研究范围**（AISHELL-3 CC BY-NC-ND 4.0 与 kit 无 LICENSE 约束）、默认 LLM 为云端 Magpie 上游（文本上云、音频不上传）与断网限制、Gemini Live 实测状态、未插 USB 声卡等未覆盖硬件项。
   4. P13.4 汇总最终验收报告，更新全部生命周期文档与 `CHANGELOG.md`。
 
-- **交付物与验收**：所有发布阻断用例 PASS；需求矩阵无空 Evidence；Documentation Gate 10 项全部满足。
+- **交付物与验收**：所有发布阻断用例 PASS；需求矩阵无空 Evidence；Documentation Gate 13 项全部满足。
 - **需用户批准/签字**：最终发布验收人工签字；是否 `git tag`、是否 push 到 GitHub（push 必须单独批准）。
 
 ## 6. 跨阶段外部资源与授权清单
@@ -346,9 +346,9 @@ flowchart LR
 3. **阶段生命周期 00–06 填写节奏**：
    - 阶段开始：更新 `00-PHASE-PLAN.md`（执行者、任务拆解、关联 ADR/测试）与 `01-INPUT-AND-DEPENDENCIES.md`（核对前置阶段签字与输入证据 ID）。
    - 实施中：实时追加 `02-IMPLEMENTATION-LOG.md`；任何架构/口径偏差或临时决定写入 `04-DEVIATIONS-AND-DECISIONS.md`（未记录偏差视为违规）。
-   - 验收时：填 `03-TEST-REPORT.md`（每个 Test ID 标 PASS/FAIL/BLOCKED/NOT RUN 并填真实 Evidence ID，严禁无证据写 PASS），同步 `docs/11` 对应测试的结果状态与 Evidence ID、`tests/acceptance-test-matrix.md`；填 `05-PHASE-ACCEPTANCE.md`（10 项 Documentation Gate 自检 + 人工签字栏）与 `06-NEXT-PHASE-HANDOFF.md`（给下一阶段的接口/配置/已知坑说明）。
+   - 验收时：填 `03-TEST-REPORT.md`（每个 Test ID 标 PASS/FAIL/BLOCKED/NOT RUN 并填真实 Evidence ID，严禁无证据写 PASS），同步 `docs/11` 对应测试的结果状态与 Evidence ID、`tests/acceptance-test-matrix.md`；填 `05-PHASE-ACCEPTANCE.md`（13 项 Documentation Gate 自检 + 人工签字栏）与 `06-NEXT-PHASE-HANDOFF.md`（给下一阶段的接口/配置/已知坑说明）。
    - 收尾：更新 `docs/10` 对应阶段状态、`traceability/REQUIREMENT-TRACEABILITY.md` 的 Evidence 列与 `docs/13` 的 Evidence Ledger / Open Questions，并**同步全部状态镜像文件**（`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的「当前阶段状态：」规范行逐字一致，清除过期措辞；见 `docs/15`「阶段状态同步」），再跑 `finalize.py` 与 `validate.py`。**人工签字通过前，下一阶段不得开工**；签字后在阶段内或合并到下一阶段启动提交中做本地 commit。
-4. **Documentation Gate 11 项标准清单**（来自 `lifecycle/PHASE-GATES.md`）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成、阶段状态同步（由 `validate.py` `phase-status-sync` / `no-stale-status-phrases` 强制）。
+4. **Documentation Gate 13 项标准清单**（来自 [docs/15 Documentation Gate](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)，`lifecycle/PHASE-GATES.md` 同步）：交付文件齐全、必填字段无缺失、接口与代码一致、Test ID 真实存在、测试状态有证据、无未记录的架构变化、技术资料未过期、文档链接有效、Roadmap 已更新、下阶段 Handoff 完成、阶段状态同步（`phase-status-sync` / `no-stale-status-phrases`）、证据台账与证据记录一致（`evidence-ledger-covers-records` / `evidence-references-exist`）、无硬编码用户家目录路径（`no-hardcoded-user-home-paths`）；第 11、12、13 项由 `validate.py` 强制。
 5. **Evidence 规范**：等级为 E0 假设 / E1 官方声明 / E2 源码静态 / E3 自动化测试 / E4 目标设备实测。证据记录按 `templates/EVIDENCE-RECORD-TEMPLATE.md` 或现有 `EV-<域>-NNN.md` 表格格式写入 `evidence/<分类>/`，并在 `docs/13` 的 `## Evidence Ledger` 表登记 Evidence ID、阶段、对应项、等级、摘要与相对链接。录音/PCM 文件遵守 `.gitignore` 的 `*.wav`/`*.pcm` 不入库（只提交测试脚本、配置与 JSON 指标/转写文本）。
 6. **测试集来源（Q13）**：`zh-base`/`zh-num`/`zh-mix`/`zh-proper` 优先从本机 Common Voice zh-CN 筛选并核对 CC0；`zh-barge`（40 条插话）与 P6/P7 外放回采**必须在 P4/P6 阶段本机物理 HDA 现场实录**（P0 禁录音）。
 7. **Git 提交策略（Q21）**：仅做**本地 `git commit`** 形成可追溯里程碑（初始基线一次、每阶段门禁签字通过后一次）；任何 `git push` 都必须先单独征得你同意。
@@ -383,9 +383,9 @@ flowchart LR
 | P00 | #1 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/1](https://github.com/Oshibuki/DIIS-audio-agent/issues/1) | 已批准通过（2026-12-25 人工签字；本地 commit 后关闭，未 push） |
 | P01 | #2 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/2](https://github.com/Oshibuki/DIIS-audio-agent/issues/2) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
-| P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | OPEN（未开始） |
-| P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | OPEN（可与 P5 并行，Blocked by #4） |
-| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（可与 P4 并行，Blocked by #4） |
+| P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
+| P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | P4 已通过（2026-12-26 人工签字；spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
+| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（未开始；用户裁决 P4 完成后另行开工，不再并行） |
 | P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |
 | P08 | #9 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/9](https://github.com/Oshibuki/DIIS-audio-agent/issues/9) | OPEN（未开始） |

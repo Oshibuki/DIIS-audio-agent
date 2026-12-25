@@ -1,0 +1,596 @@
+ENGINE sherpa num_threads=2 endpoint=1 model_dir=/home/chjlxxc/WorkBuddy/spaces/2026_12_22_21-18-52/ltvox-personal-voice/tools/asr/models/bilingual-zh-en-int8
+LISTENING /tmp/diis-asr-e4.v9Xmqi/asr.sock
+EVENT asr.partial uid=zh-proper-001 t_ms=19 text=嗯
+EVENT asr.final uid=zh-proper-001 t_ms=46 text=嗯
+CLIP_JSON {"audio_end_t_ms":46,"audio_ms":4224,"blocked":false,"endpoint_timeout":false,"epoch":1,"error_code":"","error_events":0,"final_events":1,"final_text":"嗯","first_partial_before_audio_end":true,"first_partial_rel_ms":-27,"first_partial_t_ms":19,"id":"zh-proper-001","partial_events":1,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":1,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-002 t_ms=23 text=败类
+EVENT asr.partial uid=zh-proper-002 t_ms=31 text=败类车
+EVENT asr.partial uid=zh-proper-002 t_ms=40 text=败类车DE
+EVENT asr.partial uid=zh-proper-002 t_ms=74 text=败类车DE你的
+EVENT asr.partial uid=zh-proper-002 t_ms=82 text=败类车DE你的任务
+EVENT asr.partial uid=zh-proper-002 t_ms=91 text=败类车DE你的任务还
+EVENT asr.partial uid=zh-proper-002 t_ms=102 text=败类车DE你的任务还没完
+EVENT asr.partial uid=zh-proper-002 t_ms=111 text=败类车DE你的任务还没完成
+EVENT asr.final uid=zh-proper-002 t_ms=144 text=败类车DE你的任务还没完成
+CLIP_JSON {"audio_end_t_ms":144,"audio_ms":7184,"blocked":false,"endpoint_timeout":false,"epoch":2,"error_code":"","error_events":0,"final_events":1,"final_text":"败类车DE你的任务还没完成","first_partial_before_audio_end":true,"first_partial_rel_ms":-121,"first_partial_t_ms":23,"id":"zh-proper-002","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-003 t_ms=21 text=所以
+EVENT asr.partial uid=zh-proper-003 t_ms=30 text=所以你明
+EVENT asr.partial uid=zh-proper-003 t_ms=43 text=所以你明白了
+EVENT asr.partial uid=zh-proper-003 t_ms=52 text=所以你明白了吗
+EVENT asr.partial uid=zh-proper-003 t_ms=62 text=所以你明白了吗 S
+EVENT asr.partial uid=zh-proper-003 t_ms=73 text=所以你明白了吗 SIL小
+EVENT asr.partial uid=zh-proper-003 t_ms=81 text=所以你明白了吗 SIL小姑娘
+EVENT asr.partial uid=zh-proper-003 t_ms=114 text=所以你明白了吗 SIL小姑娘没有
+EVENT asr.partial uid=zh-proper-003 t_ms=123 text=所以你明白了吗 SIL小姑娘没有结果
+EVENT asr.partial uid=zh-proper-003 t_ms=147 text=所以你明白了吗 SIL小姑娘没有结果过
+EVENT asr.partial uid=zh-proper-003 t_ms=156 text=所以你明白了吗 SIL小姑娘没有结果过程
+EVENT asr.partial uid=zh-proper-003 t_ms=165 text=所以你明白了吗 SIL小姑娘没有结果过程毫无意
+EVENT asr.final uid=zh-proper-003 t_ms=165 text=所以你明白了吗 SIL小姑娘没有结果过程毫无意
+CLIP_JSON {"audio_end_t_ms":165,"audio_ms":5628,"blocked":false,"endpoint_timeout":false,"epoch":3,"error_code":"","error_events":0,"final_events":1,"final_text":"所以你明白了吗 SIL小姑娘没有结果过程毫无意","first_partial_before_audio_end":true,"first_partial_rel_ms":-144,"first_partial_t_ms":21,"id":"zh-proper-003","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-004 t_ms=13 text=我
+EVENT asr.partial uid=zh-proper-004 t_ms=22 text=我仅
+EVENT asr.partial uid=zh-proper-004 t_ms=30 text=我仅代表
+EVENT asr.partial uid=zh-proper-004 t_ms=39 text=我仅代表西风骑
+EVENT asr.partial uid=zh-proper-004 t_ms=49 text=我仅代表西风骑士团
+EVENT asr.partial uid=zh-proper-004 t_ms=76 text=我仅代表西风骑士团向你为
+EVENT asr.partial uid=zh-proper-004 t_ms=85 text=我仅代表西风骑士团向你为蒙德
+EVENT asr.partial uid=zh-proper-004 t_ms=93 text=我仅代表西风骑士团向你为蒙德所做
+EVENT asr.partial uid=zh-proper-004 t_ms=102 text=我仅代表西风骑士团向你为蒙德所做的一切
+EVENT asr.partial uid=zh-proper-004 t_ms=110 text=我仅代表西风骑士团向你为蒙德所做的一切知以
+EVENT asr.partial uid=zh-proper-004 t_ms=119 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢
+EVENT asr.partial uid=zh-proper-004 t_ms=127 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意
+EVENT asr.partial uid=zh-proper-004 t_ms=144 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你
+EVENT asr.partial uid=zh-proper-004 t_ms=152 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸
+EVENT asr.partial uid=zh-proper-004 t_ms=160 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸结合
+EVENT asr.partial uid=zh-proper-004 t_ms=177 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸结合亮丽
+EVENT asr.partial uid=zh-proper-004 t_ms=185 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸结合亮丽儿
+EVENT asr.final uid=zh-proper-004 t_ms=217 text=我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸结合亮丽儿
+CLIP_JSON {"audio_end_t_ms":217,"audio_ms":13341,"blocked":false,"endpoint_timeout":false,"epoch":4,"error_code":"","error_events":0,"final_events":1,"final_text":"我仅代表西风骑士团向你为蒙德所做的一切知以谢意还请你劳逸结合亮丽儿","first_partial_before_audio_end":true,"first_partial_rel_ms":-204,"first_partial_t_ms":13,"id":"zh-proper-004","partial_events":17,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":17,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-005 t_ms=15 text=我
+EVENT asr.partial uid=zh-proper-005 t_ms=23 text=我想
+EVENT asr.partial uid=zh-proper-005 t_ms=40 text=我想她今天
+EVENT asr.partial uid=zh-proper-005 t_ms=57 text=我想她今天应该是
+EVENT asr.partial uid=zh-proper-005 t_ms=65 text=我想她今天应该是在
+EVENT asr.partial uid=zh-proper-005 t_ms=74 text=我想她今天应该是在南风之
+EVENT asr.partial uid=zh-proper-005 t_ms=83 text=我想她今天应该是在南风之师的
+EVENT asr.partial uid=zh-proper-005 t_ms=92 text=我想她今天应该是在南风之师的庙宇
+EVENT asr.partial uid=zh-proper-005 t_ms=100 text=我想她今天应该是在南风之师的庙宇冒险吧
+EVENT asr.partial uid=zh-proper-005 t_ms=127 text=我想她今天应该是在南风之师的庙宇冒险吧跟斯
+EVENT asr.partial uid=zh-proper-005 t_ms=136 text=我想她今天应该是在南风之师的庙宇冒险吧跟斯坦
+EVENT asr.partial uid=zh-proper-005 t_ms=144 text=我想她今天应该是在南风之师的庙宇冒险吧跟斯坦丽先
+EVENT asr.final uid=zh-proper-005 t_ms=146 text=我想她今天应该是在南风之师的庙宇冒险吧跟斯坦丽先
+CLIP_JSON {"audio_end_t_ms":145,"audio_ms":5501,"blocked":false,"endpoint_timeout":false,"epoch":5,"error_code":"","error_events":0,"final_events":1,"final_text":"我想她今天应该是在南风之师的庙宇冒险吧跟斯坦丽先","first_partial_before_audio_end":true,"first_partial_rel_ms":-130,"first_partial_t_ms":15,"id":"zh-proper-005","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-006 t_ms=32 text=领主
+EVENT asr.partial uid=zh-proper-006 t_ms=65 text=领主另
+EVENT asr.partial uid=zh-proper-006 t_ms=74 text=领主另一个我
+EVENT asr.final uid=zh-proper-006 t_ms=108 text=领主另一个我
+CLIP_JSON {"audio_end_t_ms":108,"audio_ms":5965,"blocked":false,"endpoint_timeout":false,"epoch":6,"error_code":"","error_events":0,"final_events":1,"final_text":"领主另一个我","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":32,"id":"zh-proper-006","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-007 t_ms=14 text=我
+EVENT asr.partial uid=zh-proper-007 t_ms=23 text=我是
+EVENT asr.partial uid=zh-proper-007 t_ms=32 text=我是客情
+EVENT asr.partial uid=zh-proper-007 t_ms=61 text=我是客情离月
+EVENT asr.partial uid=zh-proper-007 t_ms=69 text=我是客情离月七星
+EVENT asr.partial uid=zh-proper-007 t_ms=79 text=我是客情离月七星中的
+EVENT asr.partial uid=zh-proper-007 t_ms=87 text=我是客情离月七星中的玉横
+EVENT asr.final uid=zh-proper-007 t_ms=121 text=我是客情离月七星中的玉横
+CLIP_JSON {"audio_end_t_ms":121,"audio_ms":13826,"blocked":false,"endpoint_timeout":false,"epoch":7,"error_code":"","error_events":0,"final_events":1,"final_text":"我是客情离月七星中的玉横","first_partial_before_audio_end":true,"first_partial_rel_ms":-107,"first_partial_t_ms":14,"id":"zh-proper-007","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-008 t_ms=24 text=死
+EVENT asr.partial uid=zh-proper-008 t_ms=34 text=死亡已
+EVENT asr.partial uid=zh-proper-008 t_ms=42 text=死亡已在身
+EVENT asr.partial uid=zh-proper-008 t_ms=52 text=死亡已在身边
+EVENT asr.partial uid=zh-proper-008 t_ms=87 text=死亡已在身边我们
+EVENT asr.partial uid=zh-proper-008 t_ms=96 text=死亡已在身边我们中
+EVENT asr.partial uid=zh-proper-008 t_ms=105 text=死亡已在身边我们中间混入
+EVENT asr.partial uid=zh-proper-008 t_ms=113 text=死亡已在身边我们中间混入了死
+EVENT asr.partial uid=zh-proper-008 t_ms=121 text=死亡已在身边我们中间混入了死者
+EVENT asr.partial uid=zh-proper-008 t_ms=148 text=死亡已在身边我们中间混入了死者这就是
+EVENT asr.partial uid=zh-proper-008 t_ms=156 text=死亡已在身边我们中间混入了死者这就是真相
+EVENT asr.final uid=zh-proper-008 t_ms=157 text=死亡已在身边我们中间混入了死者这就是真相
+CLIP_JSON {"audio_end_t_ms":157,"audio_ms":5661,"blocked":false,"endpoint_timeout":false,"epoch":8,"error_code":"","error_events":0,"final_events":1,"final_text":"死亡已在身边我们中间混入了死者这就是真相","first_partial_before_audio_end":true,"first_partial_rel_ms":-133,"first_partial_t_ms":24,"id":"zh-proper-008","partial_events":11,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":11,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-009 t_ms=58 text=凯奇
+EVENT asr.partial uid=zh-proper-009 t_ms=67 text=凯奇来应
+EVENT asr.partial uid=zh-proper-009 t_ms=76 text=凯奇来应家族的
+EVENT asr.partial uid=zh-proper-009 t_ms=84 text=凯奇来应家族的猎手
+EVENT asr.partial uid=zh-proper-009 t_ms=101 text=凯奇来应家族的猎手就算
+EVENT asr.partial uid=zh-proper-009 t_ms=110 text=凯奇来应家族的猎手就算独
+EVENT asr.partial uid=zh-proper-009 t_ms=118 text=凯奇来应家族的猎手就算独自出
+EVENT asr.partial uid=zh-proper-009 t_ms=127 text=凯奇来应家族的猎手就算独自出行也
+EVENT asr.partial uid=zh-proper-009 t_ms=135 text=凯奇来应家族的猎手就算独自出行也能圆
+EVENT asr.partial uid=zh-proper-009 t_ms=144 text=凯奇来应家族的猎手就算独自出行也能圆满完
+EVENT asr.partial uid=zh-proper-009 t_ms=153 text=凯奇来应家族的猎手就算独自出行也能圆满完成狩
+EVENT asr.partial uid=zh-proper-009 t_ms=161 text=凯奇来应家族的猎手就算独自出行也能圆满完成狩猎任
+EVENT asr.final uid=zh-proper-009 t_ms=162 text=凯奇来应家族的猎手就算独自出行也能圆满完成狩猎任
+CLIP_JSON {"audio_end_t_ms":162,"audio_ms":5962,"blocked":false,"endpoint_timeout":false,"epoch":9,"error_code":"","error_events":0,"final_events":1,"final_text":"凯奇来应家族的猎手就算独自出行也能圆满完成狩猎任","first_partial_before_audio_end":true,"first_partial_rel_ms":-104,"first_partial_t_ms":58,"id":"zh-proper-009","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-010 t_ms=32 text=好
+EVENT asr.partial uid=zh-proper-010 t_ms=40 text=好吧
+EVENT asr.partial uid=zh-proper-010 t_ms=57 text=好吧希望
+EVENT asr.partial uid=zh-proper-010 t_ms=66 text=好吧希望钟离
+EVENT asr.partial uid=zh-proper-010 t_ms=76 text=好吧希望钟离不要
+EVENT asr.partial uid=zh-proper-010 t_ms=85 text=好吧希望钟离不要介
+EVENT asr.final uid=zh-proper-010 t_ms=86 text=好吧希望钟离不要介
+CLIP_JSON {"audio_end_t_ms":86,"audio_ms":3110,"blocked":false,"endpoint_timeout":false,"epoch":10,"error_code":"","error_events":0,"final_events":1,"final_text":"好吧希望钟离不要介","first_partial_before_audio_end":true,"first_partial_rel_ms":-54,"first_partial_t_ms":32,"id":"zh-proper-010","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-011 t_ms=14 text=真
+EVENT asr.partial uid=zh-proper-011 t_ms=24 text=真的吗
+EVENT asr.partial uid=zh-proper-011 t_ms=50 text=真的吗哎呀
+EVENT asr.partial uid=zh-proper-011 t_ms=77 text=真的吗哎呀没想
+EVENT asr.partial uid=zh-proper-011 t_ms=85 text=真的吗哎呀没想到我这
+EVENT asr.partial uid=zh-proper-011 t_ms=94 text=真的吗哎呀没想到我这样的人
+EVENT asr.partial uid=zh-proper-011 t_ms=104 text=真的吗哎呀没想到我这样的人也
+EVENT asr.partial uid=zh-proper-011 t_ms=114 text=真的吗哎呀没想到我这样的人也能写出
+EVENT asr.partial uid=zh-proper-011 t_ms=123 text=真的吗哎呀没想到我这样的人也能写出被人
+EVENT asr.partial uid=zh-proper-011 t_ms=132 text=真的吗哎呀没想到我这样的人也能写出被人夸奖
+EVENT asr.partial uid=zh-proper-011 t_ms=142 text=真的吗哎呀没想到我这样的人也能写出被人夸奖的情
+EVENT asr.partial uid=zh-proper-011 t_ms=151 text=真的吗哎呀没想到我这样的人也能写出被人夸奖的情诗
+EVENT asr.final uid=zh-proper-011 t_ms=185 text=真的吗哎呀没想到我这样的人也能写出被人夸奖的情诗
+CLIP_JSON {"audio_end_t_ms":185,"audio_ms":7844,"blocked":false,"endpoint_timeout":false,"epoch":11,"error_code":"","error_events":0,"final_events":1,"final_text":"真的吗哎呀没想到我这样的人也能写出被人夸奖的情诗","first_partial_before_audio_end":true,"first_partial_rel_ms":-171,"first_partial_t_ms":14,"id":"zh-proper-011","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-012 t_ms=14 text=这
+EVENT asr.partial uid=zh-proper-012 t_ms=22 text=这家店
+EVENT asr.partial uid=zh-proper-012 t_ms=31 text=这家店的烤肉
+EVENT asr.partial uid=zh-proper-012 t_ms=40 text=这家店的烤肉排
+EVENT asr.partial uid=zh-proper-012 t_ms=57 text=这家店的烤肉排用
+EVENT asr.partial uid=zh-proper-012 t_ms=66 text=这家店的烤肉排用的都
+EVENT asr.partial uid=zh-proper-012 t_ms=74 text=这家店的烤肉排用的都是当
+EVENT asr.partial uid=zh-proper-012 t_ms=84 text=这家店的烤肉排用的都是当日
+EVENT asr.partial uid=zh-proper-012 t_ms=92 text=这家店的烤肉排用的都是当日新鲜运来
+EVENT asr.partial uid=zh-proper-012 t_ms=100 text=这家店的烤肉排用的都是当日新鲜运来的
+EVENT asr.partial uid=zh-proper-012 t_ms=112 text=这家店的烤肉排用的都是当日新鲜运来的清泉
+EVENT asr.partial uid=zh-proper-012 t_ms=120 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉
+EVENT asr.partial uid=zh-proper-012 t_ms=136 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推
+EVENT asr.partial uid=zh-proper-012 t_ms=145 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐
+EVENT asr.partial uid=zh-proper-012 t_ms=153 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分
+EVENT asr.partial uid=zh-proper-012 t_ms=162 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟
+EVENT asr.partial uid=zh-proper-012 t_ms=187 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼
+EVENT asr.partial uid=zh-proper-012 t_ms=195 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼出天
+EVENT asr.partial uid=zh-proper-012 t_ms=204 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼出天然回
+EVENT asr.partial uid=zh-proper-012 t_ms=213 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼出天然回刚的
+EVENT asr.final uid=zh-proper-012 t_ms=213 text=这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼出天然回刚的
+CLIP_JSON {"audio_end_t_ms":213,"audio_ms":7950,"blocked":false,"endpoint_timeout":false,"epoch":12,"error_code":"","error_events":0,"final_events":1,"final_text":"这家店的烤肉排用的都是当日新鲜运来的清泉镇猪肉推荐五分熟能嚼出天然回刚的","first_partial_before_audio_end":true,"first_partial_rel_ms":-199,"first_partial_t_ms":14,"id":"zh-proper-012","partial_events":20,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":20,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-013 t_ms=13 text=真
+EVENT asr.partial uid=zh-proper-013 t_ms=21 text=真是
+EVENT asr.partial uid=zh-proper-013 t_ms=30 text=真是太好了
+EVENT asr.partial uid=zh-proper-013 t_ms=63 text=真是太好了太
+EVENT asr.partial uid=zh-proper-013 t_ms=72 text=真是太好了太萌终于
+EVENT asr.partial uid=zh-proper-013 t_ms=80 text=真是太好了太萌终于可以
+EVENT asr.partial uid=zh-proper-013 t_ms=88 text=真是太好了太萌终于可以放心了
+EVENT asr.final uid=zh-proper-013 t_ms=89 text=真是太好了太萌终于可以放心了
+CLIP_JSON {"audio_end_t_ms":89,"audio_ms":3450,"blocked":false,"endpoint_timeout":false,"epoch":13,"error_code":"","error_events":0,"final_events":1,"final_text":"真是太好了太萌终于可以放心了","first_partial_before_audio_end":true,"first_partial_rel_ms":-76,"first_partial_t_ms":13,"id":"zh-proper-013","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-014 t_ms=22 text=而
+EVENT asr.partial uid=zh-proper-014 t_ms=30 text=而且
+EVENT asr.partial uid=zh-proper-014 t_ms=39 text=而且宝珠
+EVENT asr.partial uid=zh-proper-014 t_ms=48 text=而且宝珠的
+EVENT asr.partial uid=zh-proper-014 t_ms=57 text=而且宝珠的理智
+EVENT asr.partial uid=zh-proper-014 t_ms=65 text=而且宝珠的理智增幅
+EVENT asr.partial uid=zh-proper-014 t_ms=74 text=而且宝珠的理智增幅会
+EVENT asr.partial uid=zh-proper-014 t_ms=82 text=而且宝珠的理智增幅会让驯兽
+EVENT asr.partial uid=zh-proper-014 t_ms=91 text=而且宝珠的理智增幅会让驯兽的
+EVENT asr.partial uid=zh-proper-014 t_ms=100 text=而且宝珠的理智增幅会让驯兽的元素
+EVENT asr.partial uid=zh-proper-014 t_ms=109 text=而且宝珠的理智增幅会让驯兽的元素力异常
+EVENT asr.partial uid=zh-proper-014 t_ms=117 text=而且宝珠的理智增幅会让驯兽的元素力异常活跃
+EVENT asr.partial uid=zh-proper-014 t_ms=136 text=而且宝珠的理智增幅会让驯兽的元素力异常活跃影响
+EVENT asr.partial uid=zh-proper-014 t_ms=144 text=而且宝珠的理智增幅会让驯兽的元素力异常活跃影响周围
+EVENT asr.partial uid=zh-proper-014 t_ms=153 text=而且宝珠的理智增幅会让驯兽的元素力异常活跃影响周围的环境
+EVENT asr.final uid=zh-proper-014 t_ms=187 text=而且宝珠的理智增幅会让驯兽的元素力异常活跃影响周围的环境
+CLIP_JSON {"audio_end_t_ms":188,"audio_ms":10758,"blocked":false,"endpoint_timeout":false,"epoch":14,"error_code":"","error_events":0,"final_events":1,"final_text":"而且宝珠的理智增幅会让驯兽的元素力异常活跃影响周围的环境","first_partial_before_audio_end":true,"first_partial_rel_ms":-166,"first_partial_t_ms":22,"id":"zh-proper-014","partial_events":15,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":15,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-015 t_ms=15 text=我也
+EVENT asr.partial uid=zh-proper-015 t_ms=23 text=我也只
+EVENT asr.partial uid=zh-proper-015 t_ms=32 text=我也只是偶然
+EVENT asr.partial uid=zh-proper-015 t_ms=39 text=我也只是偶然听
+EVENT asr.partial uid=zh-proper-015 t_ms=49 text=我也只是偶然听说过
+EVENT asr.final uid=zh-proper-015 t_ms=84 text=我也只是偶然听说过
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":7618,"blocked":false,"endpoint_timeout":false,"epoch":15,"error_code":"","error_events":0,"final_events":1,"final_text":"我也只是偶然听说过","first_partial_before_audio_end":true,"first_partial_rel_ms":-69,"first_partial_t_ms":15,"id":"zh-proper-015","partial_events":5,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":5,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-016 t_ms=15 text=这
+EVENT asr.partial uid=zh-proper-016 t_ms=24 text=这位
+EVENT asr.partial uid=zh-proper-016 t_ms=33 text=这位小姐
+EVENT asr.partial uid=zh-proper-016 t_ms=49 text=这位小姐这是
+EVENT asr.partial uid=zh-proper-016 t_ms=57 text=这位小姐这是越是
+EVENT asr.partial uid=zh-proper-016 t_ms=65 text=这位小姐这是越是少有
+EVENT asr.partial uid=zh-proper-016 t_ms=91 text=这位小姐这是越是少有带领
+EVENT asr.partial uid=zh-proper-016 t_ms=100 text=这位小姐这是越是少有带领丁等
+EVENT asr.partial uid=zh-proper-016 t_ms=108 text=这位小姐这是越是少有带领丁等班级
+EVENT asr.partial uid=zh-proper-016 t_ms=125 text=这位小姐这是越是少有带领丁等班级在毕
+EVENT asr.partial uid=zh-proper-016 t_ms=133 text=这位小姐这是越是少有带领丁等班级在毕业战
+EVENT asr.partial uid=zh-proper-016 t_ms=142 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜
+EVENT asr.partial uid=zh-proper-016 t_ms=151 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾
+EVENT asr.partial uid=zh-proper-016 t_ms=161 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级
+EVENT asr.partial uid=zh-proper-016 t_ms=169 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的
+EVENT asr.partial uid=zh-proper-016 t_ms=177 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的传奇
+EVENT asr.partial uid=zh-proper-016 t_ms=185 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的传奇人物
+EVENT asr.partial uid=zh-proper-016 t_ms=211 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的传奇人物人称
+EVENT asr.final uid=zh-proper-016 t_ms=212 text=这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的传奇人物人称
+CLIP_JSON {"audio_end_t_ms":212,"audio_ms":8037,"blocked":false,"endpoint_timeout":false,"epoch":16,"error_code":"","error_events":0,"final_events":1,"final_text":"这位小姐这是越是少有带领丁等班级在毕业战役战胜贾等班级的传奇人物人称","first_partial_before_audio_end":true,"first_partial_rel_ms":-197,"first_partial_t_ms":15,"id":"zh-proper-016","partial_events":18,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":18,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-017 t_ms=33 text=那个
+EVENT asr.partial uid=zh-proper-017 t_ms=50 text=那个我在
+EVENT asr.partial uid=zh-proper-017 t_ms=59 text=那个我在那个蜜
+EVENT asr.partial uid=zh-proper-017 t_ms=68 text=那个我在那个蜜网管
+EVENT asr.partial uid=zh-proper-017 t_ms=76 text=那个我在那个蜜网管里约了
+EVENT asr.partial uid=zh-proper-017 t_ms=85 text=那个我在那个蜜网管里约了面谈
+EVENT asr.partial uid=zh-proper-017 t_ms=103 text=那个我在那个蜜网管里约了面谈时间
+EVENT asr.partial uid=zh-proper-017 t_ms=113 text=那个我在那个蜜网管里约了面谈时间差不多到
+EVENT asr.partial uid=zh-proper-017 t_ms=122 text=那个我在那个蜜网管里约了面谈时间差不多到了
+EVENT asr.partial uid=zh-proper-017 t_ms=131 text=那个我在那个蜜网管里约了面谈时间差不多到了我
+EVENT asr.final uid=zh-proper-017 t_ms=140 text=那个我在那个蜜网管里约了面谈时间差不多到了我走啦
+CLIP_JSON {"audio_end_t_ms":132,"audio_ms":4871,"blocked":false,"endpoint_timeout":false,"epoch":17,"error_code":"","error_events":0,"final_events":1,"final_text":"那个我在那个蜜网管里约了面谈时间差不多到了我走啦","first_partial_before_audio_end":true,"first_partial_rel_ms":-99,"first_partial_t_ms":33,"id":"zh-proper-017","partial_events":10,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":10,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-018 t_ms=13 text=再
+EVENT asr.partial uid=zh-proper-018 t_ms=22 text=再加上
+EVENT asr.partial uid=zh-proper-018 t_ms=30 text=再加上你偷走
+EVENT asr.partial uid=zh-proper-018 t_ms=39 text=再加上你偷走了奖品
+EVENT asr.partial uid=zh-proper-018 t_ms=66 text=再加上你偷走了奖品没有
+EVENT asr.partial uid=zh-proper-018 t_ms=75 text=再加上你偷走了奖品没有参加
+EVENT asr.partial uid=zh-proper-018 t_ms=83 text=再加上你偷走了奖品没有参加决赛
+EVENT asr.partial uid=zh-proper-018 t_ms=109 text=再加上你偷走了奖品没有参加决赛让
+EVENT asr.partial uid=zh-proper-018 t_ms=118 text=再加上你偷走了奖品没有参加决赛让男
+EVENT asr.partial uid=zh-proper-018 t_ms=126 text=再加上你偷走了奖品没有参加决赛让男十四
+EVENT asr.partial uid=zh-proper-018 t_ms=134 text=再加上你偷走了奖品没有参加决赛让男十四船队
+EVENT asr.partial uid=zh-proper-018 t_ms=142 text=再加上你偷走了奖品没有参加决赛让男十四船队的首领
+EVENT asr.partial uid=zh-proper-018 t_ms=150 text=再加上你偷走了奖品没有参加决赛让男十四船队的首领北斗
+EVENT asr.partial uid=zh-proper-018 t_ms=169 text=再加上你偷走了奖品没有参加决赛让男十四船队的首领北斗丢了
+EVENT asr.final uid=zh-proper-018 t_ms=169 text=再加上你偷走了奖品没有参加决赛让男十四船队的首领北斗丢了
+CLIP_JSON {"audio_end_t_ms":169,"audio_ms":6328,"blocked":false,"endpoint_timeout":false,"epoch":18,"error_code":"","error_events":0,"final_events":1,"final_text":"再加上你偷走了奖品没有参加决赛让男十四船队的首领北斗丢了","first_partial_before_audio_end":true,"first_partial_rel_ms":-156,"first_partial_t_ms":13,"id":"zh-proper-018","partial_events":14,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":14,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-019 t_ms=15 text=嗯
+EVENT asr.partial uid=zh-proper-019 t_ms=39 text=嗯尽管很
+EVENT asr.partial uid=zh-proper-019 t_ms=47 text=嗯尽管很想和你
+EVENT asr.partial uid=zh-proper-019 t_ms=55 text=嗯尽管很想和你们
+EVENT asr.partial uid=zh-proper-019 t_ms=64 text=嗯尽管很想和你们一起去
+EVENT asr.partial uid=zh-proper-019 t_ms=74 text=嗯尽管很想和你们一起去离越
+EVENT asr.partial uid=zh-proper-019 t_ms=98 text=嗯尽管很想和你们一起去离越但我
+EVENT asr.partial uid=zh-proper-019 t_ms=107 text=嗯尽管很想和你们一起去离越但我身上
+EVENT asr.partial uid=zh-proper-019 t_ms=115 text=嗯尽管很想和你们一起去离越但我身上还有
+EVENT asr.partial uid=zh-proper-019 t_ms=123 text=嗯尽管很想和你们一起去离越但我身上还有骑士团
+EVENT asr.final uid=zh-proper-019 t_ms=132 text=嗯尽管很想和你们一起去离越但我身上还有骑士团的工作
+CLIP_JSON {"audio_end_t_ms":124,"audio_ms":4880,"blocked":false,"endpoint_timeout":false,"epoch":19,"error_code":"","error_events":0,"final_events":1,"final_text":"嗯尽管很想和你们一起去离越但我身上还有骑士团的工作","first_partial_before_audio_end":true,"first_partial_rel_ms":-109,"first_partial_t_ms":15,"id":"zh-proper-019","partial_events":10,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":10,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-020 t_ms=16 text=这么
+EVENT asr.partial uid=zh-proper-020 t_ms=24 text=这么说
+EVENT asr.partial uid=zh-proper-020 t_ms=32 text=这么说来
+EVENT asr.partial uid=zh-proper-020 t_ms=57 text=这么说来在巨
+EVENT asr.partial uid=zh-proper-020 t_ms=66 text=这么说来在巨型魔术
+EVENT asr.partial uid=zh-proper-020 t_ms=74 text=这么说来在巨型魔术箱
+EVENT asr.partial uid=zh-proper-020 t_ms=82 text=这么说来在巨型魔术箱中感
+EVENT asr.partial uid=zh-proper-020 t_ms=94 text=这么说来在巨型魔术箱中感受到
+EVENT asr.partial uid=zh-proper-020 t_ms=105 text=这么说来在巨型魔术箱中感受到的地震
+EVENT asr.partial uid=zh-proper-020 t_ms=142 text=这么说来在巨型魔术箱中感受到的地震其实是
+EVENT asr.partial uid=zh-proper-020 t_ms=150 text=这么说来在巨型魔术箱中感受到的地震其实是整
+EVENT asr.partial uid=zh-proper-020 t_ms=158 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子
+EVENT asr.partial uid=zh-proper-020 t_ms=175 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在
+EVENT asr.partial uid=zh-proper-020 t_ms=184 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下
+EVENT asr.partial uid=zh-proper-020 t_ms=192 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行
+EVENT asr.partial uid=zh-proper-020 t_ms=201 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行转移的
+EVENT asr.partial uid=zh-proper-020 t_ms=208 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行转移的时候
+EVENT asr.partial uid=zh-proper-020 t_ms=217 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行转移的时候产生的
+EVENT asr.final uid=zh-proper-020 t_ms=218 text=这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行转移的时候产生的
+CLIP_JSON {"audio_end_t_ms":218,"audio_ms":7840,"blocked":false,"endpoint_timeout":false,"epoch":20,"error_code":"","error_events":0,"final_events":1,"final_text":"这么说来在巨型魔术箱中感受到的地震其实是整栋房子正在地下进行转移的时候产生的","first_partial_before_audio_end":true,"first_partial_rel_ms":-202,"first_partial_t_ms":16,"id":"zh-proper-020","partial_events":18,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":18,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-021 t_ms=15 text=不
+EVENT asr.partial uid=zh-proper-021 t_ms=24 text=不太
+EVENT asr.partial uid=zh-proper-021 t_ms=33 text=不太对吧
+EVENT asr.partial uid=zh-proper-021 t_ms=62 text=不太对吧我
+EVENT asr.partial uid=zh-proper-021 t_ms=71 text=不太对吧我觉得下
+EVENT asr.partial uid=zh-proper-021 t_ms=80 text=不太对吧我觉得下次还是
+EVENT asr.partial uid=zh-proper-021 t_ms=97 text=不太对吧我觉得下次还是在
+EVENT asr.partial uid=zh-proper-021 t_ms=106 text=不太对吧我觉得下次还是在湘江
+EVENT asr.partial uid=zh-proper-021 t_ms=123 text=不太对吧我觉得下次还是在湘江一
+EVENT asr.final uid=zh-proper-021 t_ms=123 text=不太对吧我觉得下次还是在湘江一
+CLIP_JSON {"audio_end_t_ms":123,"audio_ms":4380,"blocked":false,"endpoint_timeout":false,"epoch":21,"error_code":"","error_events":0,"final_events":1,"final_text":"不太对吧我觉得下次还是在湘江一","first_partial_before_audio_end":true,"first_partial_rel_ms":-108,"first_partial_t_ms":15,"id":"zh-proper-021","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-022 t_ms=14 text=还
+EVENT asr.partial uid=zh-proper-022 t_ms=23 text=还要
+EVENT asr.partial uid=zh-proper-022 t_ms=32 text=还要母亲来
+EVENT asr.partial uid=zh-proper-022 t_ms=41 text=还要母亲来应多特
+EVENT asr.partial uid=zh-proper-022 t_ms=58 text=还要母亲来应多特留下
+EVENT asr.partial uid=zh-proper-022 t_ms=67 text=还要母亲来应多特留下的部
+EVENT asr.partial uid=zh-proper-022 t_ms=76 text=还要母亲来应多特留下的部分胚胎
+EVENT asr.final uid=zh-proper-022 t_ms=77 text=还要母亲来应多特留下的部分胚胎
+CLIP_JSON {"audio_end_t_ms":77,"audio_ms":2710,"blocked":false,"endpoint_timeout":false,"epoch":22,"error_code":"","error_events":0,"final_events":1,"final_text":"还要母亲来应多特留下的部分胚胎","first_partial_before_audio_end":true,"first_partial_rel_ms":-63,"first_partial_t_ms":14,"id":"zh-proper-022","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-023 t_ms=14 text=说
+EVENT asr.partial uid=zh-proper-023 t_ms=32 text=说起大
+EVENT asr.partial uid=zh-proper-023 t_ms=41 text=说起大声降
+EVENT asr.partial uid=zh-proper-023 t_ms=50 text=说起大声降机
+EVENT asr.partial uid=zh-proper-023 t_ms=60 text=说起大声降机 SIL
+EVENT asr.partial uid=zh-proper-023 t_ms=77 text=说起大声降机 SIL我以
+EVENT asr.partial uid=zh-proper-023 t_ms=85 text=说起大声降机 SIL我以前
+EVENT asr.partial uid=zh-proper-023 t_ms=94 text=说起大声降机 SIL我以前听陈传
+EVENT asr.partial uid=zh-proper-023 t_ms=102 text=说起大声降机 SIL我以前听陈传的
+EVENT asr.partial uid=zh-proper-023 t_ms=110 text=说起大声降机 SIL我以前听陈传的工程师
+EVENT asr.partial uid=zh-proper-023 t_ms=136 text=说起大声降机 SIL我以前听陈传的工程师提
+EVENT asr.partial uid=zh-proper-023 t_ms=145 text=说起大声降机 SIL我以前听陈传的工程师提到过一
+EVENT asr.partial uid=zh-proper-023 t_ms=152 text=说起大声降机 SIL我以前听陈传的工程师提到过一种
+EVENT asr.partial uid=zh-proper-023 t_ms=161 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇
+EVENT asr.partial uid=zh-proper-023 t_ms=169 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的
+EVENT asr.partial uid=zh-proper-023 t_ms=179 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史
+EVENT asr.partial uid=zh-proper-023 t_ms=187 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿
+EVENT asr.partial uid=zh-proper-023 t_ms=196 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 S
+EVENT asr.partial uid=zh-proper-023 t_ms=204 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL
+EVENT asr.partial uid=zh-proper-023 t_ms=213 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用
+EVENT asr.partial uid=zh-proper-023 t_ms=222 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来
+EVENT asr.partial uid=zh-proper-023 t_ms=230 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬
+EVENT asr.partial uid=zh-proper-023 t_ms=241 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更
+EVENT asr.partial uid=zh-proper-023 t_ms=250 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更大
+EVENT asr.partial uid=zh-proper-023 t_ms=260 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更大更重
+EVENT asr.partial uid=zh-proper-023 t_ms=268 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更大更重的
+EVENT asr.final uid=zh-proper-023 t_ms=268 text=说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更大更重的
+CLIP_JSON {"audio_end_t_ms":268,"audio_ms":9928,"blocked":false,"endpoint_timeout":false,"epoch":23,"error_code":"","error_events":0,"final_events":1,"final_text":"说起大声降机 SIL我以前听陈传的工程师提到过一种神奇的史籍矿 SIL能用来抬起更大更重的","first_partial_before_audio_end":true,"first_partial_rel_ms":-254,"first_partial_t_ms":14,"id":"zh-proper-023","partial_events":26,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":26,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-024 t_ms=16 text=太
+EVENT asr.partial uid=zh-proper-024 t_ms=24 text=太帅
+EVENT asr.partial uid=zh-proper-024 t_ms=33 text=太帅的没错
+EVENT asr.final uid=zh-proper-024 t_ms=64 text=太帅的没错
+CLIP_JSON {"audio_end_t_ms":64,"audio_ms":6841,"blocked":false,"endpoint_timeout":false,"epoch":24,"error_code":"","error_events":0,"final_events":1,"final_text":"太帅的没错","first_partial_before_audio_end":true,"first_partial_rel_ms":-48,"first_partial_t_ms":16,"id":"zh-proper-024","partial_events":3,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":3,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-025 t_ms=13 text=谢
+EVENT asr.partial uid=zh-proper-025 t_ms=23 text=谢谢你
+EVENT asr.partial uid=zh-proper-025 t_ms=32 text=谢谢你寄
+EVENT asr.partial uid=zh-proper-025 t_ms=43 text=谢谢你寄给我的
+EVENT asr.final uid=zh-proper-025 t_ms=44 text=谢谢你寄给我的
+CLIP_JSON {"audio_end_t_ms":43,"audio_ms":1649,"blocked":false,"endpoint_timeout":false,"epoch":25,"error_code":"","error_events":0,"final_events":1,"final_text":"谢谢你寄给我的","first_partial_before_audio_end":true,"first_partial_rel_ms":-30,"first_partial_t_ms":13,"id":"zh-proper-025","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-026 t_ms=33 text=谢
+EVENT asr.partial uid=zh-proper-026 t_ms=42 text=谢天谢地
+EVENT asr.partial uid=zh-proper-026 t_ms=76 text=谢天谢地燃酥一
+EVENT asr.partial uid=zh-proper-026 t_ms=83 text=谢天谢地燃酥一都还
+EVENT asr.final uid=zh-proper-026 t_ms=84 text=谢天谢地燃酥一都还
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3205,"blocked":false,"endpoint_timeout":false,"epoch":26,"error_code":"","error_events":0,"final_events":1,"final_text":"谢天谢地燃酥一都还","first_partial_before_audio_end":true,"first_partial_rel_ms":-51,"first_partial_t_ms":33,"id":"zh-proper-026","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-027 t_ms=25 text=天
+EVENT asr.partial uid=zh-proper-027 t_ms=33 text=天呐
+EVENT asr.partial uid=zh-proper-027 t_ms=49 text=天呐难
+EVENT asr.partial uid=zh-proper-027 t_ms=59 text=天呐难道我
+EVENT asr.partial uid=zh-proper-027 t_ms=69 text=天呐难道我们也要
+EVENT asr.partial uid=zh-proper-027 t_ms=78 text=天呐难道我们也要一直被
+EVENT asr.partial uid=zh-proper-027 t_ms=87 text=天呐难道我们也要一直被困在
+EVENT asr.partial uid=zh-proper-027 t_ms=95 text=天呐难道我们也要一直被困在这里
+EVENT asr.final uid=zh-proper-027 t_ms=120 text=天呐难道我们也要一直被困在这里
+CLIP_JSON {"audio_end_t_ms":120,"audio_ms":4281,"blocked":false,"endpoint_timeout":false,"epoch":27,"error_code":"","error_events":0,"final_events":1,"final_text":"天呐难道我们也要一直被困在这里","first_partial_before_audio_end":true,"first_partial_rel_ms":-95,"first_partial_t_ms":25,"id":"zh-proper-027","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-028 t_ms=38 text=我
+EVENT asr.partial uid=zh-proper-028 t_ms=54 text=我还
+EVENT asr.partial uid=zh-proper-028 t_ms=62 text=我还远远
+EVENT asr.partial uid=zh-proper-028 t_ms=73 text=我还远远担不起
+EVENT asr.partial uid=zh-proper-028 t_ms=83 text=我还远远担不起智
+EVENT asr.partial uid=zh-proper-028 t_ms=90 text=我还远远担不起智慧之神
+EVENT asr.partial uid=zh-proper-028 t_ms=99 text=我还远远担不起智慧之神的
+EVENT asr.partial uid=zh-proper-028 t_ms=107 text=我还远远担不起智慧之神的名号
+EVENT asr.final uid=zh-proper-028 t_ms=139 text=我还远远担不起智慧之神的名号
+CLIP_JSON {"audio_end_t_ms":139,"audio_ms":12609,"blocked":false,"endpoint_timeout":false,"epoch":28,"error_code":"","error_events":0,"final_events":1,"final_text":"我还远远担不起智慧之神的名号","first_partial_before_audio_end":true,"first_partial_rel_ms":-101,"first_partial_t_ms":38,"id":"zh-proper-028","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-029 t_ms=14 text=不
+EVENT asr.partial uid=zh-proper-029 t_ms=33 text=不过
+EVENT asr.partial uid=zh-proper-029 t_ms=42 text=不过那场
+EVENT asr.partial uid=zh-proper-029 t_ms=50 text=不过那场大
+EVENT asr.partial uid=zh-proper-029 t_ms=59 text=不过那场大洪水
+EVENT asr.partial uid=zh-proper-029 t_ms=67 text=不过那场大洪水之后
+EVENT asr.partial uid=zh-proper-029 t_ms=92 text=不过那场大洪水之后冯
+EVENT asr.partial uid=zh-proper-029 t_ms=100 text=不过那场大洪水之后冯大人已
+EVENT asr.partial uid=zh-proper-029 t_ms=109 text=不过那场大洪水之后冯大人已经成
+EVENT asr.partial uid=zh-proper-029 t_ms=118 text=不过那场大洪水之后冯大人已经成为了
+EVENT asr.partial uid=zh-proper-029 t_ms=127 text=不过那场大洪水之后冯大人已经成为了真正的
+EVENT asr.partial uid=zh-proper-029 t_ms=138 text=不过那场大洪水之后冯大人已经成为了真正的人类
+EVENT asr.final uid=zh-proper-029 t_ms=172 text=不过那场大洪水之后冯大人已经成为了真正的人类
+CLIP_JSON {"audio_end_t_ms":172,"audio_ms":10904,"blocked":false,"endpoint_timeout":false,"epoch":29,"error_code":"","error_events":0,"final_events":1,"final_text":"不过那场大洪水之后冯大人已经成为了真正的人类","first_partial_before_audio_end":true,"first_partial_rel_ms":-158,"first_partial_t_ms":14,"id":"zh-proper-029","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-030 t_ms=21 text=呀
+EVENT asr.partial uid=zh-proper-030 t_ms=30 text=呀是
+EVENT asr.partial uid=zh-proper-030 t_ms=38 text=呀是旅行者
+EVENT asr.partial uid=zh-proper-030 t_ms=48 text=呀是旅行者和派
+EVENT asr.partial uid=zh-proper-030 t_ms=56 text=呀是旅行者和派萌啊
+EVENT asr.partial uid=zh-proper-030 t_ms=82 text=呀是旅行者和派萌啊什么
+EVENT asr.partial uid=zh-proper-030 t_ms=90 text=呀是旅行者和派萌啊什么风把你
+EVENT asr.partial uid=zh-proper-030 t_ms=99 text=呀是旅行者和派萌啊什么风把你们吹
+EVENT asr.final uid=zh-proper-030 t_ms=100 text=呀是旅行者和派萌啊什么风把你们吹
+CLIP_JSON {"audio_end_t_ms":99,"audio_ms":3828,"blocked":false,"endpoint_timeout":false,"epoch":30,"error_code":"","error_events":0,"final_events":1,"final_text":"呀是旅行者和派萌啊什么风把你们吹","first_partial_before_audio_end":true,"first_partial_rel_ms":-78,"first_partial_t_ms":21,"id":"zh-proper-030","partial_events":8,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":8,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-031 t_ms=15 text=他
+EVENT asr.partial uid=zh-proper-031 t_ms=24 text=他就
+EVENT asr.partial uid=zh-proper-031 t_ms=32 text=他就有一
+EVENT asr.partial uid=zh-proper-031 t_ms=40 text=他就有一搭
+EVENT asr.partial uid=zh-proper-031 t_ms=49 text=他就有一搭没一搭
+EVENT asr.partial uid=zh-proper-031 t_ms=56 text=他就有一搭没一搭地说
+EVENT asr.partial uid=zh-proper-031 t_ms=84 text=他就有一搭没一搭地说他觉得
+EVENT asr.partial uid=zh-proper-031 t_ms=93 text=他就有一搭没一搭地说他觉得有
+EVENT asr.partial uid=zh-proper-031 t_ms=102 text=他就有一搭没一搭地说他觉得有必要
+EVENT asr.partial uid=zh-proper-031 t_ms=119 text=他就有一搭没一搭地说他觉得有必要总会
+EVENT asr.partial uid=zh-proper-031 t_ms=129 text=他就有一搭没一搭地说他觉得有必要总会用得
+EVENT asr.partial uid=zh-proper-031 t_ms=137 text=他就有一搭没一搭地说他觉得有必要总会用得上之
+EVENT asr.final uid=zh-proper-031 t_ms=138 text=他就有一搭没一搭地说他觉得有必要总会用得上之
+CLIP_JSON {"audio_end_t_ms":137,"audio_ms":5177,"blocked":false,"endpoint_timeout":false,"epoch":31,"error_code":"","error_events":0,"final_events":1,"final_text":"他就有一搭没一搭地说他觉得有必要总会用得上之","first_partial_before_audio_end":true,"first_partial_rel_ms":-122,"first_partial_t_ms":15,"id":"zh-proper-031","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-032 t_ms=23 text=明明
+EVENT asr.partial uid=zh-proper-032 t_ms=32 text=明明你们也
+EVENT asr.partial uid=zh-proper-032 t_ms=41 text=明明你们也说是
+EVENT asr.partial uid=zh-proper-032 t_ms=49 text=明明你们也说是神秘
+EVENT asr.partial uid=zh-proper-032 t_ms=59 text=明明你们也说是神秘的馈赠
+EVENT asr.partial uid=zh-proper-032 t_ms=75 text=明明你们也说是神秘的馈赠就能
+EVENT asr.partial uid=zh-proper-032 t_ms=83 text=明明你们也说是神秘的馈赠就能应付过
+EVENT asr.final uid=zh-proper-032 t_ms=84 text=明明你们也说是神秘的馈赠就能应付过
+CLIP_JSON {"audio_end_t_ms":84,"audio_ms":3141,"blocked":false,"endpoint_timeout":false,"epoch":32,"error_code":"","error_events":0,"final_events":1,"final_text":"明明你们也说是神秘的馈赠就能应付过","first_partial_before_audio_end":true,"first_partial_rel_ms":-61,"first_partial_t_ms":23,"id":"zh-proper-032","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-033 t_ms=14 text=这
+EVENT asr.partial uid=zh-proper-033 t_ms=24 text=这是
+EVENT asr.partial uid=zh-proper-033 t_ms=31 text=这是找出
+EVENT asr.partial uid=zh-proper-033 t_ms=40 text=这是找出死神的
+EVENT asr.partial uid=zh-proper-033 t_ms=49 text=这是找出死神的重要
+EVENT asr.partial uid=zh-proper-033 t_ms=58 text=这是找出死神的重要选择
+EVENT asr.final uid=zh-proper-033 t_ms=91 text=这是找出死神的重要选择
+CLIP_JSON {"audio_end_t_ms":91,"audio_ms":3959,"blocked":false,"endpoint_timeout":false,"epoch":33,"error_code":"","error_events":0,"final_events":1,"final_text":"这是找出死神的重要选择","first_partial_before_audio_end":true,"first_partial_rel_ms":-77,"first_partial_t_ms":14,"id":"zh-proper-033","partial_events":6,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":6,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-034 t_ms=14 text=给
+EVENT asr.partial uid=zh-proper-034 t_ms=22 text=给我一
+EVENT asr.partial uid=zh-proper-034 t_ms=31 text=给我一块
+EVENT asr.partial uid=zh-proper-034 t_ms=40 text=给我一块铁矿
+EVENT asr.partial uid=zh-proper-034 t_ms=65 text=给我一块铁矿我就
+EVENT asr.partial uid=zh-proper-034 t_ms=74 text=给我一块铁矿我就当作
+EVENT asr.partial uid=zh-proper-034 t_ms=82 text=给我一块铁矿我就当作抵了
+EVENT asr.partial uid=zh-proper-034 t_ms=90 text=给我一块铁矿我就当作抵了这段额
+EVENT asr.partial uid=zh-proper-034 t_ms=99 text=给我一块铁矿我就当作抵了这段额外路费
+EVENT asr.partial uid=zh-proper-034 t_ms=124 text=给我一块铁矿我就当作抵了这段额外路费再去
+EVENT asr.partial uid=zh-proper-034 t_ms=132 text=给我一块铁矿我就当作抵了这段额外路费再去找那个
+EVENT asr.partial uid=zh-proper-034 t_ms=142 text=给我一块铁矿我就当作抵了这段额外路费再去找那个什么
+EVENT asr.partial uid=zh-proper-034 t_ms=151 text=给我一块铁矿我就当作抵了这段额外路费再去找那个什么公子
+EVENT asr.partial uid=zh-proper-034 t_ms=169 text=给我一块铁矿我就当作抵了这段额外路费再去找那个什么公子 SIL
+EVENT asr.final uid=zh-proper-034 t_ms=170 text=给我一块铁矿我就当作抵了这段额外路费再去找那个什么公子 SIL
+CLIP_JSON {"audio_end_t_ms":170,"audio_ms":6318,"blocked":false,"endpoint_timeout":false,"epoch":34,"error_code":"","error_events":0,"final_events":1,"final_text":"给我一块铁矿我就当作抵了这段额外路费再去找那个什么公子 SIL","first_partial_before_audio_end":true,"first_partial_rel_ms":-156,"first_partial_t_ms":14,"id":"zh-proper-034","partial_events":14,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":14,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-035 t_ms=31 text=秀
+EVENT asr.partial uid=zh-proper-035 t_ms=40 text=秀是我
+EVENT asr.partial uid=zh-proper-035 t_ms=49 text=秀是我的第一
+EVENT asr.partial uid=zh-proper-035 t_ms=58 text=秀是我的第一件作品
+EVENT asr.final uid=zh-proper-035 t_ms=92 text=秀是我的第一件作品
+CLIP_JSON {"audio_end_t_ms":92,"audio_ms":12904,"blocked":false,"endpoint_timeout":false,"epoch":35,"error_code":"","error_events":0,"final_events":1,"final_text":"秀是我的第一件作品","first_partial_before_audio_end":true,"first_partial_rel_ms":-61,"first_partial_t_ms":31,"id":"zh-proper-035","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-036 t_ms=24 text=我会
+EVENT asr.partial uid=zh-proper-036 t_ms=33 text=我会在里
+EVENT asr.partial uid=zh-proper-036 t_ms=41 text=我会在里月
+EVENT asr.partial uid=zh-proper-036 t_ms=50 text=我会在里月进行
+EVENT asr.partial uid=zh-proper-036 t_ms=59 text=我会在里月进行一段时
+EVENT asr.partial uid=zh-proper-036 t_ms=67 text=我会在里月进行一段时间的
+EVENT asr.partial uid=zh-proper-036 t_ms=78 text=我会在里月进行一段时间的考古
+EVENT asr.partial uid=zh-proper-036 t_ms=87 text=我会在里月进行一段时间的考古勘探
+EVENT asr.partial uid=zh-proper-036 t_ms=104 text=我会在里月进行一段时间的考古勘探所
+EVENT asr.partial uid=zh-proper-036 t_ms=113 text=我会在里月进行一段时间的考古勘探所有的
+EVENT asr.partial uid=zh-proper-036 t_ms=123 text=我会在里月进行一段时间的考古勘探所有的勘探
+EVENT asr.partial uid=zh-proper-036 t_ms=132 text=我会在里月进行一段时间的考古勘探所有的勘探结果
+EVENT asr.partial uid=zh-proper-036 t_ms=142 text=我会在里月进行一段时间的考古勘探所有的勘探结果都
+EVENT asr.partial uid=zh-proper-036 t_ms=150 text=我会在里月进行一段时间的考古勘探所有的勘探结果都会
+EVENT asr.partial uid=zh-proper-036 t_ms=159 text=我会在里月进行一段时间的考古勘探所有的勘探结果都会和官方
+EVENT asr.partial uid=zh-proper-036 t_ms=168 text=我会在里月进行一段时间的考古勘探所有的勘探结果都会和官方共享
+EVENT asr.final uid=zh-proper-036 t_ms=169 text=我会在里月进行一段时间的考古勘探所有的勘探结果都会和官方共享
+CLIP_JSON {"audio_end_t_ms":169,"audio_ms":6000,"blocked":false,"endpoint_timeout":false,"epoch":36,"error_code":"","error_events":0,"final_events":1,"final_text":"我会在里月进行一段时间的考古勘探所有的勘探结果都会和官方共享","first_partial_before_audio_end":true,"first_partial_rel_ms":-145,"first_partial_t_ms":24,"id":"zh-proper-036","partial_events":16,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":16,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-037 t_ms=22 text=才
+EVENT asr.partial uid=zh-proper-037 t_ms=30 text=才甜
+EVENT asr.partial uid=zh-proper-037 t_ms=39 text=才甜你先
+EVENT asr.partial uid=zh-proper-037 t_ms=47 text=才甜你先去忙吧
+EVENT asr.partial uid=zh-proper-037 t_ms=74 text=才甜你先去忙吧我与
+EVENT asr.partial uid=zh-proper-037 t_ms=82 text=才甜你先去忙吧我与旅行者
+EVENT asr.partial uid=zh-proper-037 t_ms=92 text=才甜你先去忙吧我与旅行者叙叙旧
+EVENT asr.final uid=zh-proper-037 t_ms=92 text=才甜你先去忙吧我与旅行者叙叙旧
+CLIP_JSON {"audio_end_t_ms":92,"audio_ms":3282,"blocked":false,"endpoint_timeout":false,"epoch":37,"error_code":"","error_events":0,"final_events":1,"final_text":"才甜你先去忙吧我与旅行者叙叙旧","first_partial_before_audio_end":true,"first_partial_rel_ms":-70,"first_partial_t_ms":22,"id":"zh-proper-037","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-038 t_ms=21 text=双
+EVENT asr.partial uid=zh-proper-038 t_ms=30 text=双月之
+EVENT asr.partial uid=zh-proper-038 t_ms=38 text=双月之子那边
+EVENT asr.partial uid=zh-proper-038 t_ms=55 text=双月之子那边出
+EVENT asr.final uid=zh-proper-038 t_ms=56 text=双月之子那边出
+CLIP_JSON {"audio_end_t_ms":56,"audio_ms":2257,"blocked":false,"endpoint_timeout":false,"epoch":38,"error_code":"","error_events":0,"final_events":1,"final_text":"双月之子那边出","first_partial_before_audio_end":true,"first_partial_rel_ms":-35,"first_partial_t_ms":21,"id":"zh-proper-038","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-039 t_ms=26 text=燃
+EVENT asr.partial uid=zh-proper-039 t_ms=46 text=燃素
+EVENT asr.partial uid=zh-proper-039 t_ms=57 text=燃素是提瓦
+EVENT asr.partial uid=zh-proper-039 t_ms=66 text=燃素是提瓦特
+EVENT asr.partial uid=zh-proper-039 t_ms=74 text=燃素是提瓦特圆出
+EVENT asr.partial uid=zh-proper-039 t_ms=83 text=燃素是提瓦特圆出的力
+EVENT asr.partial uid=zh-proper-039 t_ms=91 text=燃素是提瓦特圆出的力量
+EVENT asr.partial uid=zh-proper-039 t_ms=117 text=燃素是提瓦特圆出的力量而
+EVENT asr.partial uid=zh-proper-039 t_ms=128 text=燃素是提瓦特圆出的力量而元素
+EVENT asr.partial uid=zh-proper-039 t_ms=146 text=燃素是提瓦特圆出的力量而元素粒
+EVENT asr.partial uid=zh-proper-039 t_ms=155 text=燃素是提瓦特圆出的力量而元素粒则是
+EVENT asr.partial uid=zh-proper-039 t_ms=164 text=燃素是提瓦特圆出的力量而元素粒则是由
+EVENT asr.partial uid=zh-proper-039 t_ms=173 text=燃素是提瓦特圆出的力量而元素粒则是由天理
+EVENT asr.partial uid=zh-proper-039 t_ms=192 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染
+EVENT asr.partial uid=zh-proper-039 t_ms=204 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基
+EVENT asr.partial uid=zh-proper-039 t_ms=214 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础
+EVENT asr.partial uid=zh-proper-039 t_ms=225 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上
+EVENT asr.partial uid=zh-proper-039 t_ms=236 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造
+EVENT asr.partial uid=zh-proper-039 t_ms=245 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成
+EVENT asr.partial uid=zh-proper-039 t_ms=283 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番
+EVENT asr.partial uid=zh-proper-039 t_ms=294 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造
+EVENT asr.partial uid=zh-proper-039 t_ms=321 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本
+EVENT asr.partial uid=zh-proper-039 t_ms=331 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是
+EVENT asr.partial uid=zh-proper-039 t_ms=341 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应
+EVENT asr.partial uid=zh-proper-039 t_ms=351 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应对
+EVENT asr.partial uid=zh-proper-039 t_ms=359 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应对深渊
+EVENT asr.partial uid=zh-proper-039 t_ms=368 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应对深渊威胁
+EVENT asr.final uid=zh-proper-039 t_ms=403 text=燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应对深渊威胁
+CLIP_JSON {"audio_end_t_ms":403,"audio_ms":13802,"blocked":false,"endpoint_timeout":false,"epoch":39,"error_code":"","error_events":0,"final_events":1,"final_text":"燃素是提瓦特圆出的力量而元素粒则是由天理在染素的基础上改造而成此番改造本就是为了应对深渊威胁","first_partial_before_audio_end":true,"first_partial_rel_ms":-377,"first_partial_t_ms":26,"id":"zh-proper-039","partial_events":27,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":27,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-040 t_ms=16 text=要
+EVENT asr.partial uid=zh-proper-040 t_ms=25 text=要不再
+EVENT asr.partial uid=zh-proper-040 t_ms=33 text=要不再去
+EVENT asr.partial uid=zh-proper-040 t_ms=42 text=要不再去找点
+EVENT asr.partial uid=zh-proper-040 t_ms=51 text=要不再去找点赚钱
+EVENT asr.partial uid=zh-proper-040 t_ms=60 text=要不再去找点赚钱的
+EVENT asr.partial uid=zh-proper-040 t_ms=69 text=要不再去找点赚钱的生意
+EVENT asr.final uid=zh-proper-040 t_ms=70 text=要不再去找点赚钱的生意
+CLIP_JSON {"audio_end_t_ms":70,"audio_ms":2410,"blocked":false,"endpoint_timeout":false,"epoch":40,"error_code":"","error_events":0,"final_events":1,"final_text":"要不再去找点赚钱的生意","first_partial_before_audio_end":true,"first_partial_rel_ms":-54,"first_partial_t_ms":16,"id":"zh-proper-040","partial_events":7,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":7,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-041 t_ms=14 text=啊
+EVENT asr.final uid=zh-proper-041 t_ms=40 text=啊
+CLIP_JSON {"audio_end_t_ms":40,"audio_ms":4492,"blocked":false,"endpoint_timeout":false,"epoch":41,"error_code":"","error_events":0,"final_events":1,"final_text":"啊","first_partial_before_audio_end":true,"first_partial_rel_ms":-26,"first_partial_t_ms":14,"id":"zh-proper-041","partial_events":1,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":1,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-042 t_ms=22 text=父
+EVENT asr.partial uid=zh-proper-042 t_ms=31 text=父亲是
+EVENT asr.partial uid=zh-proper-042 t_ms=40 text=父亲是说
+EVENT asr.partial uid=zh-proper-042 t_ms=57 text=父亲是说决斗吗
+EVENT asr.final uid=zh-proper-042 t_ms=57 text=父亲是说决斗吗
+CLIP_JSON {"audio_end_t_ms":57,"audio_ms":2100,"blocked":false,"endpoint_timeout":false,"epoch":42,"error_code":"","error_events":0,"final_events":1,"final_text":"父亲是说决斗吗","first_partial_before_audio_end":true,"first_partial_rel_ms":-35,"first_partial_t_ms":22,"id":"zh-proper-042","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-043 t_ms=29 text=要我
+EVENT asr.partial uid=zh-proper-043 t_ms=37 text=要我说
+EVENT asr.partial uid=zh-proper-043 t_ms=66 text=要我说这
+EVENT asr.partial uid=zh-proper-043 t_ms=74 text=要我说这事
+EVENT asr.partial uid=zh-proper-043 t_ms=82 text=要我说这事说不
+EVENT asr.partial uid=zh-proper-043 t_ms=90 text=要我说这事说不定
+EVENT asr.partial uid=zh-proper-043 t_ms=98 text=要我说这事说不定跟
+EVENT asr.partial uid=zh-proper-043 t_ms=106 text=要我说这事说不定跟颜寿
+EVENT asr.partial uid=zh-proper-043 t_ms=116 text=要我说这事说不定跟颜寿另有
+EVENT asr.final uid=zh-proper-043 t_ms=116 text=要我说这事说不定跟颜寿另有
+CLIP_JSON {"audio_end_t_ms":116,"audio_ms":4492,"blocked":false,"endpoint_timeout":false,"epoch":43,"error_code":"","error_events":0,"final_events":1,"final_text":"要我说这事说不定跟颜寿另有","first_partial_before_audio_end":true,"first_partial_rel_ms":-87,"first_partial_t_ms":29,"id":"zh-proper-043","partial_events":9,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":9,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-044 t_ms=29 text=死
+EVENT asr.partial uid=zh-proper-044 t_ms=37 text=死穴
+EVENT asr.partial uid=zh-proper-044 t_ms=68 text=死穴今天你们
+EVENT asr.partial uid=zh-proper-044 t_ms=76 text=死穴今天你们走的
+EVENT asr.partial uid=zh-proper-044 t_ms=84 text=死穴今天你们走的这条路
+EVENT asr.partial uid=zh-proper-044 t_ms=91 text=死穴今天你们走的这条路线
+EVENT asr.partial uid=zh-proper-044 t_ms=108 text=死穴今天你们走的这条路线应该
+EVENT asr.partial uid=zh-proper-044 t_ms=117 text=死穴今天你们走的这条路线应该是一
+EVENT asr.partial uid=zh-proper-044 t_ms=125 text=死穴今天你们走的这条路线应该是一周前刚
+EVENT asr.partial uid=zh-proper-044 t_ms=132 text=死穴今天你们走的这条路线应该是一周前刚彻底
+EVENT asr.partial uid=zh-proper-044 t_ms=141 text=死穴今天你们走的这条路线应该是一周前刚彻底清理
+EVENT asr.partial uid=zh-proper-044 t_ms=148 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对
+EVENT asr.partial uid=zh-proper-044 t_ms=182 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然
+EVENT asr.partial uid=zh-proper-044 t_ms=190 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然这么
+EVENT asr.partial uid=zh-proper-044 t_ms=198 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然这么快就
+EVENT asr.partial uid=zh-proper-044 t_ms=206 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然这么快就又出现
+EVENT asr.final uid=zh-proper-044 t_ms=207 text=死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然这么快就又出现
+CLIP_JSON {"audio_end_t_ms":207,"audio_ms":8220,"blocked":false,"endpoint_timeout":false,"epoch":44,"error_code":"","error_events":0,"final_events":1,"final_text":"死穴今天你们走的这条路线应该是一周前刚彻底清理过才对竟然这么快就又出现","first_partial_before_audio_end":true,"first_partial_rel_ms":-178,"first_partial_t_ms":29,"id":"zh-proper-044","partial_events":16,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":16,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-045 t_ms=23 text=呼
+EVENT asr.final uid=zh-proper-045 t_ms=25 text=呼
+CLIP_JSON {"audio_end_t_ms":25,"audio_ms":974,"blocked":false,"endpoint_timeout":false,"epoch":45,"error_code":"","error_events":0,"final_events":1,"final_text":"呼","first_partial_before_audio_end":true,"first_partial_rel_ms":-2,"first_partial_t_ms":23,"id":"zh-proper-045","partial_events":1,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":1,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-046 t_ms=14 text=唉
+EVENT asr.partial uid=zh-proper-046 t_ms=52 text=唉好嘞
+EVENT asr.partial uid=zh-proper-046 t_ms=85 text=唉好嘞这
+EVENT asr.partial uid=zh-proper-046 t_ms=92 text=唉好嘞这样你应
+EVENT asr.partial uid=zh-proper-046 t_ms=100 text=唉好嘞这样你应该注
+EVENT asr.partial uid=zh-proper-046 t_ms=108 text=唉好嘞这样你应该注意到
+EVENT asr.partial uid=zh-proper-046 t_ms=123 text=唉好嘞这样你应该注意到哪些
+EVENT asr.partial uid=zh-proper-046 t_ms=131 text=唉好嘞这样你应该注意到哪些光芒
+EVENT asr.partial uid=zh-proper-046 t_ms=142 text=唉好嘞这样你应该注意到哪些光芒很
+EVENT asr.partial uid=zh-proper-046 t_ms=151 text=唉好嘞这样你应该注意到哪些光芒很刺眼的
+EVENT asr.partial uid=zh-proper-046 t_ms=159 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵
+EVENT asr.partial uid=zh-proper-046 t_ms=168 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧
+EVENT asr.partial uid=zh-proper-046 t_ms=202 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些
+EVENT asr.partial uid=zh-proper-046 t_ms=218 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些就是
+EVENT asr.partial uid=zh-proper-046 t_ms=227 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些就是坏掉的
+EVENT asr.partial uid=zh-proper-046 t_ms=236 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些就是坏掉的兵处了
+EVENT asr.final uid=zh-proper-046 t_ms=236 text=唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些就是坏掉的兵处了
+CLIP_JSON {"audio_end_t_ms":236,"audio_ms":8775,"blocked":false,"endpoint_timeout":false,"epoch":46,"error_code":"","error_events":0,"final_events":1,"final_text":"唉好嘞这样你应该注意到哪些光芒很刺眼的真兵珠了吧那些就是坏掉的兵处了","first_partial_before_audio_end":true,"first_partial_rel_ms":-222,"first_partial_t_ms":14,"id":"zh-proper-046","partial_events":16,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":16,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-047 t_ms=31 text=西米
+EVENT asr.partial uid=zh-proper-047 t_ms=38 text=西米正处
+EVENT asr.partial uid=zh-proper-047 t_ms=46 text=西米正处于
+EVENT asr.partial uid=zh-proper-047 t_ms=54 text=西米正处于灾厄
+EVENT asr.partial uid=zh-proper-047 t_ms=62 text=西米正处于灾厄中
+EVENT asr.partial uid=zh-proper-047 t_ms=87 text=西米正处于灾厄中勿忘
+EVENT asr.partial uid=zh-proper-047 t_ms=121 text=西米正处于灾厄中勿忘斥王
+EVENT asr.partial uid=zh-proper-047 t_ms=130 text=西米正处于灾厄中勿忘斥王阿
+EVENT asr.partial uid=zh-proper-047 t_ms=137 text=西米正处于灾厄中勿忘斥王阿赫
+EVENT asr.partial uid=zh-proper-047 t_ms=146 text=西米正处于灾厄中勿忘斥王阿赫玛尔
+EVENT asr.partial uid=zh-proper-047 t_ms=154 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是
+EVENT asr.partial uid=zh-proper-047 t_ms=171 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的
+EVENT asr.partial uid=zh-proper-047 t_ms=188 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者
+EVENT asr.partial uid=zh-proper-047 t_ms=214 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是
+EVENT asr.partial uid=zh-proper-047 t_ms=231 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧
+EVENT asr.partial uid=zh-proper-047 t_ms=239 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧的
+EVENT asr.partial uid=zh-proper-047 t_ms=247 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧的传
+EVENT asr.partial uid=zh-proper-047 t_ms=258 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧的传道者
+EVENT asr.final uid=zh-proper-047 t_ms=259 text=西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧的传道者
+CLIP_JSON {"audio_end_t_ms":259,"audio_ms":9684,"blocked":false,"endpoint_timeout":false,"epoch":47,"error_code":"","error_events":0,"final_events":1,"final_text":"西米正处于灾厄中勿忘斥王阿赫玛尔虽是严苛的王者亦是智慧的传道者","first_partial_before_audio_end":true,"first_partial_rel_ms":-228,"first_partial_t_ms":31,"id":"zh-proper-047","partial_events":18,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":18,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-048 t_ms=23 text=不必
+EVENT asr.partial uid=zh-proper-048 t_ms=31 text=不必那么
+EVENT asr.partial uid=zh-proper-048 t_ms=39 text=不必那么大惊
+EVENT asr.partial uid=zh-proper-048 t_ms=47 text=不必那么大惊小怪
+EVENT asr.final uid=zh-proper-048 t_ms=82 text=不必那么大惊小怪
+CLIP_JSON {"audio_end_t_ms":82,"audio_ms":6111,"blocked":false,"endpoint_timeout":false,"epoch":48,"error_code":"","error_events":0,"final_events":1,"final_text":"不必那么大惊小怪","first_partial_before_audio_end":true,"first_partial_rel_ms":-59,"first_partial_t_ms":23,"id":"zh-proper-048","partial_events":4,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":4,"stopped_on_endpoint":true}
+EVENT asr.partial uid=zh-proper-049 t_ms=23 text=搬过
+EVENT asr.final uid=zh-proper-049 t_ms=23 text=搬过
+CLIP_JSON {"audio_end_t_ms":23,"audio_ms":780,"blocked":false,"endpoint_timeout":false,"epoch":49,"error_code":"","error_events":0,"final_events":1,"final_text":"搬过","first_partial_before_audio_end":false,"first_partial_rel_ms":0,"first_partial_t_ms":23,"id":"zh-proper-049","partial_events":1,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":1,"stopped_on_endpoint":false}
+EVENT asr.partial uid=zh-proper-050 t_ms=15 text=你
+EVENT asr.partial uid=zh-proper-050 t_ms=24 text=你去那塔
+EVENT asr.partial uid=zh-proper-050 t_ms=33 text=你去那塔的这段
+EVENT asr.partial uid=zh-proper-050 t_ms=42 text=你去那塔的这段时间
+EVENT asr.partial uid=zh-proper-050 t_ms=59 text=你去那塔的这段时间反尔
+EVENT asr.partial uid=zh-proper-050 t_ms=67 text=你去那塔的这段时间反尔家天天
+EVENT asr.partial uid=zh-proper-050 t_ms=75 text=你去那塔的这段时间反尔家天天都来
+EVENT asr.partial uid=zh-proper-050 t_ms=85 text=你去那塔的这段时间反尔家天天都来这里
+EVENT asr.partial uid=zh-proper-050 t_ms=94 text=你去那塔的这段时间反尔家天天都来这里打抱
+EVENT asr.partial uid=zh-proper-050 t_ms=101 text=你去那塔的这段时间反尔家天天都来这里打抱一份
+EVENT asr.partial uid=zh-proper-050 t_ms=110 text=你去那塔的这段时间反尔家天天都来这里打抱一份浆果
+EVENT asr.partial uid=zh-proper-050 t_ms=118 text=你去那塔的这段时间反尔家天天都来这里打抱一份浆果煎肉
+EVENT asr.final uid=zh-proper-050 t_ms=126 text=你去那塔的这段时间反尔家天天都来这里打抱一份浆果煎肉带给艾诺
+CLIP_JSON {"audio_end_t_ms":118,"audio_ms":4557,"blocked":false,"endpoint_timeout":false,"epoch":50,"error_code":"","error_events":0,"final_events":1,"final_text":"你去那塔的这段时间反尔家天天都来这里打抱一份浆果煎肉带给艾诺","first_partial_before_audio_end":true,"first_partial_rel_ms":-103,"first_partial_t_ms":15,"id":"zh-proper-050","partial_events":12,"service_error_count":0,"service_final_count":1,"service_finalize_timeout_count":0,"service_partial_count":12,"stopped_on_endpoint":false}
+HARNESS_SUMMARY clips=50 ok=50 blocked=0

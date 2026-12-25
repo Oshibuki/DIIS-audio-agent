@@ -1,6 +1,6 @@
 # P0 初始风险登记
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[风险](#风险)
 
@@ -18,10 +18,10 @@
 | RK-08 | 云端地区、费用或条款限制 | 中 | 中 | 本地链路兜底 | Open |
 | RK-09 | Magpie 上游为云端模型：文本转录出域与断网/上游故障导致 LLM 不可用；模型误配或误报 local 标签 | 中 | 高 | location 如实标 cloud、音频不外发（ADR-014）、`model` 手动指定缺失拒启、TEST-SEC-002 双 profile（ADR-015） | Open |
 | RK-10 | ACP 桥接器跨版本权限/取消语义漂移；跨用户路径配置错误导致启动失败或越权 | 中 | 高 | 预置 Profile 实测验收（本机已有 codex-acp 2.16.1 与 codebuddy --acp，claude-agent-acp 未装待 P11 报批）；权限只回 once 且 DIIS 裁决（ADR-016）；可移植路径解析单测与 `realpath` 校验 | Open |
-| RK-11 | 测试集素材构成缺口：Common Voice `test.tsv` 无阿拉伯数字与拉丁词；`cache/clips` 仅 852 个 mp3 落盘；challenge 100 条中 70 条为 TTS 合成 | 高 | 中 | `zh-base` 用 clean 400 条（267 人）；`zh-num` 汉字数字用 CV 筛选，阿拉伯数字/中英混读 `zh-mix` 在 P4 入口裁决真人补录或显式标注合成来源；`zh-proper` 真人专有名词可优先从用户已授权的 Genshin 中文语料清洗筛选（本地评测不入 git，须与开源测试集分开标注来源）；合成 CER 与真人 CER 分开报告（[证据](../../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)） | Open |
+| RK-11 | 测试集素材构成缺口：Common Voice `test.tsv` 无阿拉伯数字与拉丁词；`cache/clips` 仅 852 个 mp3 落盘；challenge 100 条中 70 条为 TTS 合成 | 高 | 中 | **P4 已按裁决缓解并如实披露**（DEC-P4-003/014，`EV-ASR-011`/`016..019`）：`zh-base` 用 CV clean 200 条（165 说话人）；`zh-num` 50 与 `zh-mix` 50 由 LtVox 上游合成并标注 `synthetic`（无真人来源，绕开 P5）；`zh-proper` 50 条 Genshin 真人专有名词（仅本机非商业评测，不入 git）；四子集清单入库 `evidence/asr/corpus/`（同清单/同参考/同归一化，`zh-num` 用 `digits="hanzi"`）；真人 CER 与合成 CER 分表报告，不合并头条 CER | **Open（已缓解，残余披露）**——`zh-num`/`zh-mix` 仍无真人来源；14M Zipformer 基线权重未下载，未复现 kit ADR-0002 的 13.57%/32.11%（DEC-P4-004）；`digits="hanzi"` 与逐字母英文计分口径交互诊断见 DEC-P4-017 |
 | RK-12 | 内存可用余量偏紧（采集时 MemAvailable 约 5.63 GiB）且 Swap 已用 2.1 GiB，多模型与 Agent 进程并发引发换页与音频实时抖动 | 中 | 高 | 模型进程独立并限制 ORT 线程；音频缓冲预分配；P4 起逐阶段记录 RSS/PSS 与 Swap；P11 默认单活跃 Agent 会话；继续弃用常驻 Lemonade（[证据](../../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)） | Open |
 | RK-13 | LtVox 封装层忽略 `request_id` 且覆盖全局 `acoustic`/`vocoder` 指针、共享全局 arena，同进程多实例或并发合成会串音/串状态 | 高 | 高 | 每个 LtVox 实例独立 OS 进程（`TEST-TTS-007` 用两个独立进程或实例+Mock）；DIIS 自有桥接 TU 不写死用户路径；Sink 回调核对活跃 `request_id` 与取消标志并以非零返回触发引擎 `-15`（[证据](../../evidence/p0/02-SOURCE-AUDIT-REPORT.md)） | Open |
-| RK-14 | sherpa 构建与权重断档：`/tmp/g2` 与 14M Zipformer 权重已随 tmpfs 清空；本机 sherpa 预编译库缺 C/C++ 头文件；多套 ORT 版本并存易混链 | 高 | 中 | 模型与依赖只放持久盘（禁 `/tmp`）；P4 入口报批补齐同版本 sherpa 官方头文件（或固定版本源码构建共享 ORT）；每进程固定单一 sherpa+ORT 组合；先用本机已齐的 `bilingual-zh-en-int8` 流式权重开测（[证据](../../evidence/p0/02-SOURCE-AUDIT-REPORT.md)） | Open |
+| RK-14 | sherpa 构建与权重断档：`/tmp/g2` 与 14M Zipformer 权重已随 tmpfs 清空；本机 sherpa 预编译库缺 C/C++ 头文件；多套 ORT 版本并存易混链 | 高 | 中 | **P4 已缓解**（DEC-P4-002/013，`EV-ASR-002`/`EV-ASR-010`）：只补 sherpa-onnx v1.13.8 官方头文件（SHA-256 入档），链接本机 pub-cache 预编译库与随附 ORT 1.28.2；`SherpaOnnxPrebuilt.cmake` 用 `-Wl,--disable-new-dtags` 写 `DT_RPATH` 固定单一 sherpa+ORT 组合，抗 `LD_LIBRARY_PATH` 混链已在目标机 `/proc/<pid>/maps` 验证；模型与依赖只放持久盘（禁 `/tmp`）；14M 基线权重未下载（DEC-P4-004） | **Open（已缓解，残余披露）**——依赖位于本机 `~/.pub-cache` 持久盘路径，换机/换版本须重建并按 `sherpa-service-check.sh` 复核；多套 ORT 仍存在，仅靠 `DT_RPATH` 隔离 |
 | RK-15 | Magpie 本地网关未运行（P0 时 127.0.0.1:3425 连接拒绝、无进程）或上游故障导致 LLM 调用阻塞 | 中 | 高 | P8/P11 入口检查 Magpie 已启动且 `/v1/models` 可达、用户已显式配置 `model`；连接失败快速失败不静默切换未知模型（ADR-014）（[证据](../../evidence/p0/01-ENVIRONMENT-REPORT.md)） | Open |
 | RK-16 | FlClash TUN（28.0.0.0/30）与本地代理监听干扰 `TEST-SEC-002` 流量抓包与进程归因 | 中 | 高 | `TEST-SEC-002` 抓包覆盖 TUN+物理网卡并结合 PID/UID socket 归因，区分回环与本机虚拟网桥；Profile B 采用物理断网/硬隔离验证公网出站=0（届时现场报批）（[证据](../../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md)） | Open |
 | RK-17 | Chotu 仓库预存 5 个修改文件与 `tools/soak/` 未跟踪目录，后续自动化误写或基线内容漂移 | 中 | 高 | 严禁在 kit 目录构建/写入/执行 git 变更命令；同时比对 HEAD、`git status --porcelain` 与 `git diff` 哈希；编译 TTS 只读引用独立 LtVox 上游目录（`811d669`）（[证据](../../evidence/p0/06-PROJECT-BASELINE.md)） | Open |

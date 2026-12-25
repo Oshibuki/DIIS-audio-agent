@@ -1,0 +1,1822 @@
+{
+  "subset": "zh-base",
+  "description": "Common Voice zh-CN clean pool, 200 clips, >=10 speakers, human reference.",
+  "synthetic": false,
+  "source": {
+    "name": "common_voice_zh_cn_clean_pool",
+    "license": "CC0-1.0",
+    "retrieved_at": "2026-12-25",
+    "selection": {
+      "pool": "clean",
+      "seed": 20261225,
+      "criteria": "16 kHz mono s16le; duration 2000-8000 ms; no placeholder chars",
+      "upstream_manifest": "~/chotu_eval/clean/clean_manifest.tsv",
+      "metadata_sha256": "52f76e21956a2ff3efcb47b6e6a04dba2639c777f53d99c1df44cd781e9d1363",
+      "speaker_field": "source_client_id",
+      "speaker_count": 165
+    },
+    "seed": 20261225
+  },
+  "items": [
+    {
+      "id": "zh-base-001",
+      "audio_ref": "cv:cv-0015-06350562.wav",
+      "ref_text": "著名物理化学家田中群之父。",
+      "synthetic": false,
+      "speaker_id": "3a7c6219cd8f40f708ece930b44c145fbe8314a8d0d17d40de936e6219e96ee852e7c40b5854c1b635c9e4e783529caea6c6aeb36f02206b99f651f37fbd6e49",
+      "duration_ms": 3960,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-002",
+      "audio_ref": "cv:cv-0041-152ddacf.wav",
+      "ref_text": "战星级星际战舰的两侧各有一个荚舱。",
+      "synthetic": false,
+      "speaker_id": "586be085cfb89a549ae82c1bd9f541a1aea81b4236e582a1fe3f1c70863b900f8fee8b70b1347c7ab45189f6208ddc07f33e85c670eed6b15f4dfacd075c9029",
+      "duration_ms": 7848,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-003",
+      "audio_ref": "cv:cv-0194-10a8391c.wav",
+      "ref_text": "台徽一般在画面右上角显示。",
+      "synthetic": false,
+      "speaker_id": "594634d0d2bf0b722ee8c681f4d673101d7121434768f9864202e5185b4104e036a36c90033844685c1e739050ee1e5cefa59e4e148affb74723240252d0d8b6",
+      "duration_ms": 4152,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-004",
+      "audio_ref": "cv:cv-0244-150f4fc7.wav",
+      "ref_text": "在中古与古代则利用风车将搜集到的机械能用来磨碎谷物或抽水。",
+      "synthetic": false,
+      "speaker_id": "7c6152355de76f3d86cbec09402ad788fa14c5dc02efb51621b1d774e4737338238d1644bd616b913fedf505d75db52eb5921c2113a3424385fcea898567a048",
+      "duration_ms": 7968,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-005",
+      "audio_ref": "cv:cv-0125-3aecbb2f.wav",
+      "ref_text": "路易丝女爵天生便患上眼疾。",
+      "synthetic": false,
+      "speaker_id": "b7f5a9b64b37c4203a38edf60452b784666ad71fbd1733f68cd7b22d784191da8239403e6bf78a538b4a7e13c104fce84b63c9a7a74274fb5a943a3191cbbcd3",
+      "duration_ms": 4860,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-006",
+      "audio_ref": "cv:cv-0251-1577e405.wav",
+      "ref_text": "次年，任河南道清铁路局局长、国民党中央组织委员会委员。",
+      "synthetic": false,
+      "speaker_id": "884adfdaef19a30a7be24edf3f55994d5f82a265bcb35ca04a4e6b3cd9375963aae63df40c80632f368356208a9b71d89873a7c38d829388f1c9fb6c91b70437",
+      "duration_ms": 7896,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-007",
+      "audio_ref": "cv:cv-0255-1650f79b.wav",
+      "ref_text": "夷姓也。",
+      "synthetic": false,
+      "speaker_id": "5ff66905eede4b078d71c266213f3953a711353eccea0a51b1b4de9da216ee0af7b7358d575ec8707f9e08ea47734a98a35b471523c2c4933b97a93dfd446234",
+      "duration_ms": 4176,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-008",
+      "audio_ref": "cv:cv-0272-19352379.wav",
+      "ref_text": "笑着试戴自己的项鍊",
+      "synthetic": false,
+      "speaker_id": "2c194371a667299319a747def7f281536109991d23f4ebe8160f7e145ce3c6c04dd68b2612684b3523cb51d9c4feec62bc3e8ea49ee2a5e1374f1f92a3098de5",
+      "duration_ms": 5232,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-009",
+      "audio_ref": "cv:cv-0076-069f65e4.wav",
+      "ref_text": "目前已经举办两届。",
+      "synthetic": false,
+      "speaker_id": "994670f1c1da1b8baad67b0a8c65e583024306e81ee729e4ffae64e0e6ef97e7b63fd2b1ceb20950ac6beb03c202078ce47be48d7059c13fb4398d484331cc8e",
+      "duration_ms": 2952,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-010",
+      "audio_ref": "cv:cv-0130-0b6ac8f1.wav",
+      "ref_text": "这个数量只足以运行一间塔吉克发电厂。",
+      "synthetic": false,
+      "speaker_id": "22466ef3a60fd82be130753007fb1c627c1d78f46415d16fdb0325660130dd3d6926eabf0025d588f51cf5f444f1e8bc62062754e8a0d07b23bb56105d9219e4",
+      "duration_ms": 6072,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-011",
+      "audio_ref": "cv:cv-0286-1be5eaee.wav",
+      "ref_text": "尾、身之间插有镂空火焰形背光，背光上饰有五粒水晶珠。",
+      "synthetic": false,
+      "speaker_id": "abee2421592d7439cdf2b65aa6a3c246b87f575abf9632a81629ad9d36ce6622b8d7b26e77035b0f71712ff42c990b72f659051f06f4fc640cb5a3af2cab9abb",
+      "duration_ms": 7776,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-012",
+      "audio_ref": "cv:cv-0229-afcee6e3.wav",
+      "ref_text": "虞姬光面介为光面介科光面介属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "110565485a4e56744379afb4b51b86e672c4bd7fe3f741757310e2d530b0539a3af96f8ff9a4e0902f2e4422a0dd4a2b23e06f481d1a765defdece5be45a071b",
+      "duration_ms": 6480,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-013",
+      "audio_ref": "cv:cv-0224-131b7180.wav",
+      "ref_text": "晚年以浙江儒学副提举退休。",
+      "synthetic": false,
+      "speaker_id": "63aaf2487b0bb6742a5d8df18991bfd036374986cb5f9cafe4a74560d09cd69a2779cf8329fff73c446a0fd47760ca7e155f8b76005c735f4fffaaa4aaadb55a",
+      "duration_ms": 4224,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-014",
+      "audio_ref": "cv:cv-0171-5c627235.wav",
+      "ref_text": "该组织是圣保罗论坛和玻利瓦尔人民大会的成员。",
+      "synthetic": false,
+      "speaker_id": "5313f8df366c2e2b45dedfa1af1c7a976f572d6784c3bc1798661aeb69943868ffd533db5cf2dbd6417a739124cc832dc57e51eca203ff6afe9c6d589edc7c7d",
+      "duration_ms": 5904,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-015",
+      "audio_ref": "cv:cv-0278-1aef7804.wav",
+      "ref_text": "现为无线电视基本艺人合约女艺员。",
+      "synthetic": false,
+      "speaker_id": "abf4c44fff07d2617072984d9878767cf35b3e749758a4fc34b730bcf78c2c41bac1908a59270c269fe7ad5b8b103910b4c73af56f08703be82abdeea7ba65e7",
+      "duration_ms": 6912,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-016",
+      "audio_ref": "cv:cv-0022-028b9a2a.wav",
+      "ref_text": "大司徒侯霸之子。",
+      "synthetic": false,
+      "speaker_id": "2c194371a667299319a747def7f281536109991d23f4ebe8160f7e145ce3c6c04dd68b2612684b3523cb51d9c4feec62bc3e8ea49ee2a5e1374f1f92a3098de5",
+      "duration_ms": 3264,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-017",
+      "audio_ref": "cv:cv-0261-174bd45e.wav",
+      "ref_text": "语体是使用类似修辞方式和语言材料的选泽。",
+      "synthetic": false,
+      "speaker_id": "87bb2af4419088b823efdc4f3c698b012c1df9d056d71396572f2cd702bbd8158fe3705ae4decf69659ede66eb636cb18df002f95d1afcf208e03388fe0a6f98",
+      "duration_ms": 6864,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-018",
+      "audio_ref": "cv:cv-0361-29d61346.wav",
+      "ref_text": "今思该藩忠勤素着。",
+      "synthetic": false,
+      "speaker_id": "2f18163387a9ca0e1c746f88c6b9f031b20fd2357b2168446d0f8e22b19566b9129842991ad3993817ff11d05e85814950dd3238c07813aae3c66f9587f24e20",
+      "duration_ms": 6384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-019",
+      "audio_ref": "cv:cv-0343-269cddfd.wav",
+      "ref_text": "心里十分难过",
+      "synthetic": false,
+      "speaker_id": "1b43f819f1bfbc9f2371e501edb0daa2ed2aff6f0a919b3d8f767fd41ac4d190d51884cdc45b64013c4de31604e63e0fea2beba15203162efe476a7ff2227263",
+      "duration_ms": 3984,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-020",
+      "audio_ref": "cv:cv-0231-b4bc5a36.wav",
+      "ref_text": "诺人口变化图示",
+      "synthetic": false,
+      "speaker_id": "fe7d0f476d5d9d6c8a80c33cb1ea5b7f6aea60da2183cf0755761745070e2a6b43c05f63a2b1ddcdba2938c614ee5c20474912ce4cc81b8779132ab545023da6",
+      "duration_ms": 3504,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-021",
+      "audio_ref": "cv:cv-0064-05420db5.wav",
+      "ref_text": "此问题可以通过基因咨询或者产前筛查减轻。",
+      "synthetic": false,
+      "speaker_id": "050fb423ecf2cf7600e4020a11235826adb91ef12f9e117eeb248c8bd0f5de2f776025a3b4c8eee6880678af40393d23b520b796076e1c5082a7efbfffa03291",
+      "duration_ms": 7320,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-022",
+      "audio_ref": "cv:cv-0199-7a5a4e61.wav",
+      "ref_text": "同时也是大伴家持的叔母兼姑母。",
+      "synthetic": false,
+      "speaker_id": "c58c9192bd0e5ff0c9787b65df874b9941c271de4206342d69c4860e34a92b18db20459928c8996a80971e118b613c062962b35a1e6c13e6cddaaf1b9623078a",
+      "duration_ms": 5568,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-023",
+      "audio_ref": "cv:cv-0187-66109cf8.wav",
+      "ref_text": "明朝的兵马司隶属兵部。",
+      "synthetic": false,
+      "speaker_id": "e65828b8bc002a01910c52f2d8bbc61fdd13957a9f220ebff5ac01ad2cb64f86ba025f46406308e56e16b6fdab8bf1013ad8b0974d6493af85bce9e6151a7543",
+      "duration_ms": 4752,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-024",
+      "audio_ref": "cv:cv-0176-0f03b4db.wav",
+      "ref_text": "跟露琪亚一样有着奇特的审美观。",
+      "synthetic": false,
+      "speaker_id": "81088217ea239a9bacfff479a5aec64448a268b316055c8d3b53f2096cfd903b4ae8802e9352eb8dcadad49e14aa0c52ec42e8ced833f85c01c858104e3176bc",
+      "duration_ms": 5544,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-025",
+      "audio_ref": "cv:cv-0289-1c801a8a.wav",
+      "ref_text": "现任湖南省作协主席。",
+      "synthetic": false,
+      "speaker_id": "e7a79a524f10564b4fb18a942dc17fc1b580f9742c9cf875981f82a22f0474047c502c045d5d1c3cc2c3afe795f862f1798691a102f94e746e7055cc00f15c49",
+      "duration_ms": 6072,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-026",
+      "audio_ref": "cv:cv-0160-0dc2f535.wav",
+      "ref_text": "它既是口头术语，也是法律中定义和使用的术语。",
+      "synthetic": false,
+      "speaker_id": "1b43f819f1bfbc9f2371e501edb0daa2ed2aff6f0a919b3d8f767fd41ac4d190d51884cdc45b64013c4de31604e63e0fea2beba15203162efe476a7ff2227263",
+      "duration_ms": 5616,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-027",
+      "audio_ref": "cv:cv-0383-2fe54498.wav",
+      "ref_text": "整条街都属于联合国教科文组织世界遗产的一部分。",
+      "synthetic": false,
+      "speaker_id": "c731c187b199cf2523bb2cdf6ff9a981262cc218153f6645dc45dab5fa8d97636caea392a6c1778aa957c1a0d250162e50f4d4a2f34b71b5d5ed9ad93a5ba0d9",
+      "duration_ms": 7344,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-028",
+      "audio_ref": "cv:cv-0369-2bb5f1dd.wav",
+      "ref_text": "现在有试图重建该镇的计划。",
+      "synthetic": false,
+      "speaker_id": "efe9323dff76c38b77561ee0fe61f9440f52b6457f843e1920c1e3b29db99b61685df66192f0de51b7a923e7bad0e77aa871d43c5a3f331fb7e049575f8715ca",
+      "duration_ms": 5952,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-029",
+      "audio_ref": "cv:cv-0198-10eb529e.wav",
+      "ref_text": "佐洛乔夫。",
+      "synthetic": false,
+      "speaker_id": "2905277cbeb7d5d910110a469f0ba3a72fd444798175bc005f3804582e1c4865118f8c9db7366a011295a69c3382c67c08338334aaa23da06bc2b7f408d90dda",
+      "duration_ms": 4104,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-030",
+      "audio_ref": "cv:cv-0392-33633902.wav",
+      "ref_text": "现在还不知道天卫四的冰质地幔的状况。",
+      "synthetic": false,
+      "speaker_id": "47ab07db3f097540df3ce55cc3a50a93de10d7d1ffe9b2294551e9d6e097d133f8a509a23fed13ed60aea07b15b7d797848da1d972fde3381bbcc8bd7b29f242",
+      "duration_ms": 5904,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-031",
+      "audio_ref": "cv:cv-0044-03d1aa0e.wav",
+      "ref_text": "杰西生于美国纽约韦斯特的一个基督教家庭。",
+      "synthetic": false,
+      "speaker_id": "5251709a4342d4841831813fbb9dbf23da206fe33d90ff930e8e06c73790567c9032f77da97d877661564cac224d6c934633491a3b917cd99ea7cd8592c5865d",
+      "duration_ms": 5976,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-032",
+      "audio_ref": "cv:cv-0227-a7ea5e12.wav",
+      "ref_text": "尼德罗。",
+      "synthetic": false,
+      "speaker_id": "539ddf27c6aef0509a3c7c7e17003b5ac612189825ababfcb8f26f8de98a180220aee8349cc931dc21e0c8ca79633bb3fece93003f1d1d4a7d3cba8bce1c703c",
+      "duration_ms": 2352,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-033",
+      "audio_ref": "cv:cv-0207-8a640359.wav",
+      "ref_text": "电渣焊是指利用电流通过液体熔渣所产生的电阻热进行焊接的一种方法。",
+      "synthetic": false,
+      "speaker_id": "fe7d0f476d5d9d6c8a80c33cb1ea5b7f6aea60da2183cf0755761745070e2a6b43c05f63a2b1ddcdba2938c614ee5c20474912ce4cc81b8779132ab545023da6",
+      "duration_ms": 7488,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-034",
+      "audio_ref": "cv:cv-0285-1bdb50a3.wav",
+      "ref_text": "四川汽车制造厂为中国重庆双桥区的一家重型汽车制造厂。",
+      "synthetic": false,
+      "speaker_id": "4266f6c611fca10d9c2c1c2c0b88d0c0daff1b40974d87f14006140b907f7318217d83f41822a47ad59c40527fdaa109cd589408027c7d896ab59e3259af8dc3",
+      "duration_ms": 6696,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-035",
+      "audio_ref": "cv:cv-0129-3bd6c3a5.wav",
+      "ref_text": "不同的材料会应用于不同的环境。",
+      "synthetic": false,
+      "speaker_id": "324b7245490320d01fe45b3163f6af9714103886a3aeb94d0c81fa21928798dc9ffe925991e7bc69ffe741c3ee7d22be39255f71bc6fc8fc949bbe48c1a1d4bd",
+      "duration_ms": 4224,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-036",
+      "audio_ref": "cv:cv-0139-42b50e02.wav",
+      "ref_text": "吏员出身。",
+      "synthetic": false,
+      "speaker_id": "afd2a5a8b9a43e17691980b99d7d5777ae23c57e6e2e4e5b3dfaf1d1b6ddd0e889a38629a06899db885144f154d80ebc4ce21f54667af196c197b2e7c3f17b69",
+      "duration_ms": 3768,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-037",
+      "audio_ref": "cv:cv-0219-9e28687c.wav",
+      "ref_text": "诏安东溪是福建省诏安县的一条河流。",
+      "synthetic": false,
+      "speaker_id": "e9362b0e52703b567279c56a60d46afdfa7fb7b91a4ced94d2964b10b356ee44acba7929964d428b7c2921117db20e058a9e52fe55971b81752dbbf4e850b9f4",
+      "duration_ms": 7032,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-038",
+      "audio_ref": "cv:cv-0300-1e86b573.wav",
+      "ref_text": "白花油麻藤为豆科黎豆属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "c58b819adb8a24f4b374b1688bd7aae90eb4a2dca8217410a016993a981de223933a1a9e79ae4663f897ff7b752033e83d5eb867889d7bf40c01a7ab982d504c",
+      "duration_ms": 6840,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-039",
+      "audio_ref": "cv:cv-0048-043c35ea.wav",
+      "ref_text": "他也代表爱沙尼亚国家篮球队参赛。",
+      "synthetic": false,
+      "speaker_id": "d0f37a0a74c0f15388f6b86d150edc9e5077a1e05b125cacdc5e505bd66fbdab5d1c4580e6609707631883de5a01d638096f5ec0267540ddc46a8c7ccea6962e",
+      "duration_ms": 4248,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-040",
+      "audio_ref": "cv:cv-0033-0d60efb9.wav",
+      "ref_text": "津山城是日本古城。",
+      "synthetic": false,
+      "speaker_id": "0a513868608e88513ebb0c54430d347aa563d10be91b7fa7576796b11650bf7fee755163d466d128089d05375c391380815fd2c294cbaadf421a55ca8744f76a",
+      "duration_ms": 3552,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-041",
+      "audio_ref": "cv:cv-0134-0b7bf20d.wav",
+      "ref_text": "巴赫为处理独奏乐器和乐队提供了不同方式。",
+      "synthetic": false,
+      "speaker_id": "1c4c7b95bd6ae2b34ffec60bbf8a6b9fdb53188a52bbd1fc0718189ca1b71f8f8e4a82374acfeb69f267388ea09d0365f828e310108b486cb0634861191bafea",
+      "duration_ms": 6528,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-042",
+      "audio_ref": "cv:cv-0280-1b5fecec.wav",
+      "ref_text": "其余为第二天以后未能存活的住院伤者。",
+      "synthetic": false,
+      "speaker_id": "90b2703dc6a44e429791c762c3bf9a088d9ff62a664be603837eba5f5176b6b9001237edf59358835c00d51bcec189427d27b1bff5a591fb7bfb9d546239797d",
+      "duration_ms": 6216,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-043",
+      "audio_ref": "cv:cv-0084-07124f81.wav",
+      "ref_text": "被废的王室家族居住在博登湖以北的阿尔茨豪森城堡。",
+      "synthetic": false,
+      "speaker_id": "53cdffb6886686677b8d18d4584f2286984ed8f01fb9a7e7d7866ecd45182530f2c27d0461da2169b1636cac1eed4cbf9e9682ed1409c741067fbf032a67ab2f",
+      "duration_ms": 7200,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-044",
+      "audio_ref": "cv:cv-0005-027458ba.wav",
+      "ref_text": "广场周边的放射状街道名称顺序排列。",
+      "synthetic": false,
+      "speaker_id": "a293e316e146ddada35590e3ff07fcf9899376dcf304179ff49506ba9690a122648f54d6c03bd7136e97dcae2220119352813e6826c7ba9a2be9c38ba5f479ad",
+      "duration_ms": 5832,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-045",
+      "audio_ref": "cv:cv-0003-024465e9.wav",
+      "ref_text": "其所在地为新营寻常高等小学校原址。",
+      "synthetic": false,
+      "speaker_id": "f5fe7aa98a5576fddd83ec8cad94ac7c54d7d1558d391588ecd33d788723ddd26c6f256694fa519a42d5e9ebe0cc4889ec48abf55cc20ce4259b14058eeae812",
+      "duration_ms": 7344,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-046",
+      "audio_ref": "cv:cv-0338-25afa9ff.wav",
+      "ref_text": "该物种的模式产地在几内亚。",
+      "synthetic": false,
+      "speaker_id": "bd5bba1b20c8a76313618884c9d0426ef4af4f946cee2e550ee3a3169fabc0c4caac651d2fce9fccdafb42a064419b9dafbd9d013d1b9339189fbfded8c6e22a",
+      "duration_ms": 4680,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-047",
+      "audio_ref": "cv:cv-0299-1e5e0a38.wav",
+      "ref_text": "他的母亲八岁时因产下其兄弟时所患的并发症而去世。",
+      "synthetic": false,
+      "speaker_id": "0560950d0470d90b0099dab599fe48b01c0f080aeeb7fe28fd501260a4d53616688388a7be04369b38d20ce70fafa348beb244b45952f2f246db11b0bf303154",
+      "duration_ms": 6336,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-048",
+      "audio_ref": "cv:cv-0161-5054addf.wav",
+      "ref_text": "革命社会党是澳大利亚的一个已不存在的共产主义政党。",
+      "synthetic": false,
+      "speaker_id": "e811a08438f0a543ee5342eff8ad40d8f431d4ec9d4da3b16d204142db2e3d6776468e590c4fbf0cb30e3f6cbc438b394b459ae7d960c4d532a56cc6cf869973",
+      "duration_ms": 7488,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-049",
+      "audio_ref": "cv:cv-0166-0e0e7c03.wav",
+      "ref_text": "极少数还会发生颜面神经麻痹。",
+      "synthetic": false,
+      "speaker_id": "2fee1f8b7b2dc1babb9c02c9c3bb8d013fb28537a426afb1ef0687601117c5ca636797660536a3546b445fb5dc7e1b29fa7c0ab5d3864b00bafb0e328a9176cb",
+      "duration_ms": 6072,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-050",
+      "audio_ref": "cv:cv-0089-29bd6942.wav",
+      "ref_text": "官方网页",
+      "synthetic": false,
+      "speaker_id": "7bff89bb017a8b47357b9a35d2e40da169d3880c5536764803b69df5effa56424944b998b9d9488b09ecc290106151536f2998804c23c76a782c129a77b30f59",
+      "duration_ms": 3384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-051",
+      "audio_ref": "cv:cv-0205-8326a8da.wav",
+      "ref_text": "她是托勒密十二世唯一确认的妻子。",
+      "synthetic": false,
+      "speaker_id": "39722a7061dd43d5a1205d0c3e489f90d66a79dae7e385cd0584f4f9c49aee6c4e9407212fb6ab2eb6983b822c45a2983abb2841e5c186792aa91e07a7415ab6",
+      "duration_ms": 5088,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-052",
+      "audio_ref": "cv:cv-0121-3a5f2346.wav",
+      "ref_text": "中队长则经常欺负布尔。",
+      "synthetic": false,
+      "speaker_id": "c2d45577cd236050ee90b7f73bda880040b18f44f2bb6dd3881366b52830cc99efc2b33d4236704b4a6fdf4fb55825e83662cb83a79e909c1a558604bb5c0dd9",
+      "duration_ms": 5232,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-053",
+      "audio_ref": "cv:cv-0195-78321363.wav",
+      "ref_text": "大王杜鹃为杜鹃花科杜鹃属下的一个亚种。",
+      "synthetic": false,
+      "speaker_id": "b47378168f32b83a798dfcb04f2dac1eb05e1ce355c263b5e74fd05c259e69b4a14b83351ec68131eb3dd832012f9bc17e999c4fb3837f994beb738aa01482c7",
+      "duration_ms": 6024,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-054",
+      "audio_ref": "cv:cv-0104-093c7c30.wav",
+      "ref_text": "汉传佛教地论宗的根本论书。",
+      "synthetic": false,
+      "speaker_id": "603a510683bd69670dcc45f10faf36d4abb7cc1e096e0472220f8b489c2e22f58d47a8b119e9fc97376385904279117e93511fc28e8c05041501211f1979418f",
+      "duration_ms": 6048,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-055",
+      "audio_ref": "cv:cv-0203-83232bef.wav",
+      "ref_text": "又作谛受。",
+      "synthetic": false,
+      "speaker_id": "b0a9c1096f7298520bd303bd875557ffe42b8d88d8caf51081a38bd61a8c200f7ae582fd4517f62d7715fdf9e8b95d736660271c1d6fff2dc5feab734931e2a3",
+      "duration_ms": 3864,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-056",
+      "audio_ref": "cv:cv-0049-17b85fab.wav",
+      "ref_text": "任湄云舰。",
+      "synthetic": false,
+      "speaker_id": "cbe6a51015adba07ebc0ccc75a25c02252dfaecccf0709e3a06b4f87e93b95f2296ce37a9dbc3824477c6c62df1ea59decb71126f892672269d884cdc8e0e42c",
+      "duration_ms": 3888,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-057",
+      "audio_ref": "cv:cv-0013-05869ec2.wav",
+      "ref_text": "这些条约结束了哈布斯堡及其天主教派盟友与新教势力。",
+      "synthetic": false,
+      "speaker_id": "3a7c6219cd8f40f708ece930b44c145fbe8314a8d0d17d40de936e6219e96ee852e7c40b5854c1b635c9e4e783529caea6c6aeb36f02206b99f651f37fbd6e49",
+      "duration_ms": 7296,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-058",
+      "audio_ref": "cv:cv-0107-3271fbf0.wav",
+      "ref_text": "唔好乱黎！",
+      "synthetic": false,
+      "speaker_id": "b27a38ad78735f4f3cbd840d3e8c823195efddf0279ecb791606dd61dfd7fcef913a140b25d20ff4b973ea26ec9583b502fadabaf07dc154017af492e9bf67a1",
+      "duration_ms": 2664,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-059",
+      "audio_ref": "cv:cv-0007-02b7b174.wav",
+      "ref_text": "当时固守以奇兵诱败元军数万人的围攻。",
+      "synthetic": false,
+      "speaker_id": "a293e316e146ddada35590e3ff07fcf9899376dcf304179ff49506ba9690a122648f54d6c03bd7136e97dcae2220119352813e6826c7ba9a2be9c38ba5f479ad",
+      "duration_ms": 6336,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-060",
+      "audio_ref": "cv:cv-0101-3084619a.wav",
+      "ref_text": "县太爷限黄麒英要在七天内将铁猴子捉拿归案。",
+      "synthetic": false,
+      "speaker_id": "2af2207918840800c086ea501c23d86a72f17dc63ac8b1806b3d78ed4f715eede35306ec342d3301fe1e1ddfc2bd0cbe8222dacfee9b6c8f2d41f156face41ec",
+      "duration_ms": 6600,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-061",
+      "audio_ref": "cv:cv-0145-48223299.wav",
+      "ref_text": "阿泰尔。",
+      "synthetic": false,
+      "speaker_id": "13c8a2ea7e2181e2c7a4eaced33391eb9bdbba25e9f02e57a52d07c0435073cd09abf9c58e4effcf04d3a6dae5c103ab00cf2ed8d058e54129e5ab4160c81901",
+      "duration_ms": 2352,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-062",
+      "audio_ref": "cv:cv-0269-18bc174b.wav",
+      "ref_text": "巴士站名皆为新松田站。",
+      "synthetic": false,
+      "speaker_id": "cd07c25b9967718c8a132c7cc4d201c9601d52fc7cebbcc97732dd71097f64049beabea4c66c05cd0b48dc6bbad767959cbe023088bdf36164cb2521d7598b69",
+      "duration_ms": 6024,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-063",
+      "audio_ref": "cv:cv-0213-8e2cc6a8.wav",
+      "ref_text": "曼彻斯特是英国很早就有名的纺织业中心。",
+      "synthetic": false,
+      "speaker_id": "1193f7653f4eb436e59d408acafab489dbf4577ef9c47c9317221d3b210cee243de6dd15293149fcb106fd5fe4c21b25068c18ad3c56650d51b44f4da6c2e5b1",
+      "duration_ms": 6384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-064",
+      "audio_ref": "cv:cv-0078-06b328a4.wav",
+      "ref_text": "毕业于天津商学院。",
+      "synthetic": false,
+      "speaker_id": "855c2d601dad96d81715c1181cc7ed600b2ca64042a58312f52fb23ef30571e53c8ba9cd3ea6334ff5547665357eab240d614b85ca7682f33641797d41898044",
+      "duration_ms": 3744,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-065",
+      "audio_ref": "cv:cv-0290-1cc9a73f.wav",
+      "ref_text": "波陂雀麦为禾本科雀麦属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "8f0432c6461976fb35ecc02ad0b63d74c7b22655daea0e24de7629e4cc5899d91efc907f152f863481cdcb683f8ea2ce4a6eba01f2431ab9916aaa1c19fbdf32",
+      "duration_ms": 7296,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-066",
+      "audio_ref": "cv:cv-0196-10c7f082.wav",
+      "ref_text": "它是十月天龙座流星雨的母体。",
+      "synthetic": false,
+      "speaker_id": "0a74a5cd441246466d9e91b7c9c90d6f9fce94484c7f998c7c6f9a3a8510c4bab8dcc1bb814cdb60ce5702942b6b59d2929d4ace6f6a76b9d4dae80b2f627351",
+      "duration_ms": 4560,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-067",
+      "audio_ref": "cv:cv-0391-32d9be3a.wav",
+      "ref_text": "满脑子都在思考可能性",
+      "synthetic": false,
+      "speaker_id": "4abaa9251115d86b86a70bff4adfbd8f28366aed2596179fc5675922c561757d465b1bc9df8ba6df4ba45b73e4f0dfa4a378fa16f2411c72d9de683a49356a4f",
+      "duration_ms": 5400,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-068",
+      "audio_ref": "cv:cv-0259-16b8107d.wav",
+      "ref_text": "黑斯堡是英国诺福克郡的一个村庄及民政教区。",
+      "synthetic": false,
+      "speaker_id": "9e0ea913cf30348032b73e41f445f859ffee5faf99ed6fef27fdc63be7e6b0149a297649499d9a32d54ce14e27b5f38e46f7dce2165046889f102563bc3a1ffe",
+      "duration_ms": 7464,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-069",
+      "audio_ref": "cv:cv-0085-26d61a9f.wav",
+      "ref_text": "泡一壺武田的红茶",
+      "synthetic": false,
+      "speaker_id": "324b7245490320d01fe45b3163f6af9714103886a3aeb94d0c81fa21928798dc9ffe925991e7bc69ffe741c3ee7d22be39255f71bc6fc8fc949bbe48c1a1d4bd",
+      "duration_ms": 4392,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-070",
+      "audio_ref": "cv:cv-0308-20238f1d.wav",
+      "ref_text": "该书标题取自川普之前对朝鲜发出威胁时所采用的词句。",
+      "synthetic": false,
+      "speaker_id": "603a510683bd69670dcc45f10faf36d4abb7cc1e096e0472220f8b489c2e22f58d47a8b119e9fc97376385904279117e93511fc28e8c05041501211f1979418f",
+      "duration_ms": 7080,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-071",
+      "audio_ref": "cv:cv-0339-25cb2298.wav",
+      "ref_text": "突尼西亚历史上鲜见如此大规模的示威骚乱事件。",
+      "synthetic": false,
+      "speaker_id": "689bd01521fc8a67e2713b5bd55b81f5be84502ee49928e384f5446abfbebbcc53ae243fb8a95f2c4939d16a416b47e2f1842af60cdddca110178d7fc36efe53",
+      "duration_ms": 6192,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-072",
+      "audio_ref": "cv:cv-0083-25d4ed02.wav",
+      "ref_text": "经常与朱元璋交谈解惑。",
+      "synthetic": false,
+      "speaker_id": "5af6d7047239cbaf1ddfa934c56701328740bbda3f3a55c63367aedfa985413862d24b9f40652c4162cbd3020c27d22011cb2299bc70824b0954be15e5a6d342",
+      "duration_ms": 4704,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-073",
+      "audio_ref": "cv:cv-0175-5ed54b99.wav",
+      "ref_text": "锡波塔内阿是巴西米纳斯吉拉斯州的一个市镇。",
+      "synthetic": false,
+      "speaker_id": "631ff6ac7b178a5d8b7558d12442d98b6f85eab1af4aba811a5fde49010977374d89d784bb48be6309cc6b0a4d78cecb800efb03653c1e5abe3a4c92ddd5e17a",
+      "duration_ms": 6984,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-074",
+      "audio_ref": "cv:cv-0253-15b17041.wav",
+      "ref_text": "选区范围为同兴花园、定安大厦、七喜大厦、新城中心一带。",
+      "synthetic": false,
+      "speaker_id": "e269057b2108c0a0c24a7ebec948d4144936df35ea1b434b0d3308b0250387f3b000b30228a2bc82851dc3a6cb5d8778674a96aa49e14eec77d269218e4d8560",
+      "duration_ms": 7536,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-075",
+      "audio_ref": "cv:cv-0119-395221d8.wav",
+      "ref_text": "城堡也是莱茵河下游一个受欢迎的旅游胜地。",
+      "synthetic": false,
+      "speaker_id": "9e0b9915a201e34072196a908eee5686740ff73c9376b9edc5818ce8e94b7ee5f61d4015015f007c88f12d73780a2c5b9e8de50c22f24e55c437cf6736a1e694",
+      "duration_ms": 7944,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-076",
+      "audio_ref": "cv:cv-0054-04bf1ac4.wav",
+      "ref_text": "过程的调控是通过底物和产物浓度的变化实现的。",
+      "synthetic": false,
+      "speaker_id": "b7f91392817db537d569edce467a8b70e4746d77d83e47a8082428a7b54ae5272502a3343a8475c40ea01c71f81013d3d113c4a48d625f6788ec6e50c12ff4ff",
+      "duration_ms": 7536,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-077",
+      "audio_ref": "cv:cv-0326-244f3a0d.wav",
+      "ref_text": "拥有安宁和缓医疗病栋。",
+      "synthetic": false,
+      "speaker_id": "2f95b68a973cc46fe10955fc165ac06a1e4ae02ddfea14061cc662f2d3d18c14e5e0cbb7d926eb5e898d63030278b7fe341b764336393b41c7be73b800033b86",
+      "duration_ms": 6216,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-078",
+      "audio_ref": "cv:cv-0237-bfd0db3e.wav",
+      "ref_text": "马拉罗萨是巴西戈亚斯州的一个市镇。",
+      "synthetic": false,
+      "speaker_id": "bed329bff31bf6ed778e83c51c0035380f4963a9faccaf8449cc448393703d70407a90275ce3755aa010b2b292a1b0e11ac200815a0275ceedf3c06c99f662d8",
+      "duration_ms": 5184,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-079",
+      "audio_ref": "cv:cv-0230-138e4b76.wav",
+      "ref_text": "三民主义作为独立课程在中华民国教育上走入历史。",
+      "synthetic": false,
+      "speaker_id": "63aaf2487b0bb6742a5d8df18991bfd036374986cb5f9cafe4a74560d09cd69a2779cf8329fff73c446a0fd47760ca7e155f8b76005c735f4fffaaa4aaadb55a",
+      "duration_ms": 6120,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-080",
+      "audio_ref": "cv:cv-0352-281d35f6.wav",
+      "ref_text": "三棱齿兽拥有许多哺乳类的特征。",
+      "synthetic": false,
+      "speaker_id": "77c654b44e3889412c066f803d232ccd040ed451de6e65d8334d5b6453b8ff85db26deeeb01870c9c26703ae029790c9a5d0d5a7b29aa390505a479e5a537733",
+      "duration_ms": 4944,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-081",
+      "audio_ref": "cv:cv-0010-00e1b9b5.wav",
+      "ref_text": "字符集可以使用字符范围缩写。",
+      "synthetic": false,
+      "speaker_id": "454968bbc7baf259b3b48e4ce63cde8b4f9695bcaa4c09f738f082135126ab5bd9c177f8e63c5185001c490e7a2d0963e69414ddf5d887327c37958eeb0bc93a",
+      "duration_ms": 4320,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-082",
+      "audio_ref": "cv:cv-0305-1f393e2c.wav",
+      "ref_text": "当皮耶尔莱沙托。",
+      "synthetic": false,
+      "speaker_id": "f7dd8935c22eaa45c674d788efa955164cc517590f2a04a93b6113bd789080e391ea439b1a7a2b851cf5dc43ca418c192c46332f67863593259a84c4c3b95384",
+      "duration_ms": 4824,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-083",
+      "audio_ref": "cv:cv-0080-06f15efd.wav",
+      "ref_text": "犒赏系统。",
+      "synthetic": false,
+      "speaker_id": "efa8cddfa92ca35febf64d8025206197dd249d6b6ede7b2c9461ae4369ee371d562fc79ebee876ad798e91a84984d4d0c047103eea989a571f4dc205afa3c01a",
+      "duration_ms": 3456,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-084",
+      "audio_ref": "cv:cv-0188-10325df7.wav",
+      "ref_text": "北部循环线",
+      "synthetic": false,
+      "speaker_id": "5f2c89e5386cf0ef2a9611f7b229bb8f490b2b56fb8111892e505d01db466e82b567dcceaa33dbbe0c221a582b0303b248fbcafdeda67f7538273a70129e0686",
+      "duration_ms": 4056,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-085",
+      "audio_ref": "cv:cv-0177-62da9b7d.wav",
+      "ref_text": "明朝洪武元年改为郴州府。",
+      "synthetic": false,
+      "speaker_id": "bed43c89a789431dfbd077fb344c7bf2b19da8f99933ad19fa81798d678c4eb8f5fa7d83f225ffaca12439fed2b10ad76fa792cd1ccde883ebbcfa2021cc5b39",
+      "duration_ms": 7752,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-086",
+      "audio_ref": "cv:cv-0266-17e255ef.wav",
+      "ref_text": "工业时代兴建了铁路和运河。",
+      "synthetic": false,
+      "speaker_id": "0e2b958c4e1bca2410447e7858558732b263f6deda17fa562dcf69e62da1bf438a466de6affaa0443987edbeda1ac8788e6bd2ca46c1c7faa1b9c412e9bc57f9",
+      "duration_ms": 4680,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-087",
+      "audio_ref": "cv:cv-0053-189d0c54.wav",
+      "ref_text": "卡罗尔顿镇区是位于美国阿肯色州布恩县的一个行政镇区。",
+      "synthetic": false,
+      "speaker_id": "6fe3e133e3cd4f53f03b46d430da6300f0b95c9fab269eb8b1eb318b23f30d830dd64f1a05d9b1f9060eb8ed56cf6b60c2865c868468501755bbdde8ceba6357",
+      "duration_ms": 7464,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-088",
+      "audio_ref": "cv:cv-0165-5234f3cf.wav",
+      "ref_text": "布林克利是一个位于美国阿肯色州门罗县的城市。",
+      "synthetic": false,
+      "speaker_id": "6fe3e133e3cd4f53f03b46d430da6300f0b95c9fab269eb8b1eb318b23f30d830dd64f1a05d9b1f9060eb8ed56cf6b60c2865c868468501755bbdde8ceba6357",
+      "duration_ms": 6384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-089",
+      "audio_ref": "cv:cv-0325-2438c222.wav",
+      "ref_text": "父辈移居函关。",
+      "synthetic": false,
+      "speaker_id": "1054f79c1540b1ae9298115285d69a0dc3560525b124489da3464c1d817e7c2c2b03110cda955331860082f18808d0960db9853753c41ddce013b496dae5d152",
+      "duration_ms": 3576,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-090",
+      "audio_ref": "cv:cv-0200-1100bb17.wav",
+      "ref_text": "宝拉有一个哥哥尹在锡。",
+      "synthetic": false,
+      "speaker_id": "d0f37a0a74c0f15388f6b86d150edc9e5077a1e05b125cacdc5e505bd66fbdab5d1c4580e6609707631883de5a01d638096f5ec0267540ddc46a8c7ccea6962e",
+      "duration_ms": 3552,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-091",
+      "audio_ref": "cv:cv-0307-1fcc71d7.wav",
+      "ref_text": "该馆位于拉萨市东城区。",
+      "synthetic": false,
+      "speaker_id": "43df936742e5047c789d25a1bd57641fe8d9e4bfa9969b46170bcd562105e2c733c69a9fdf8e2749e1af1e971725ff0886cbacd732087cd1fc95927535bf6735",
+      "duration_ms": 4296,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-092",
+      "audio_ref": "cv:cv-0074-069cff03.wav",
+      "ref_text": "维米岭是法国阿拉斯以北维米镇附近的山岭。",
+      "synthetic": false,
+      "speaker_id": "0d78d223724c46b916b99c29649b47cee6c62e1a3200f85759825bafa8e88dbcbf4fa3850b02c9db10e9057730ab6200e9b374752976fe3e84f029b38d0a269c",
+      "duration_ms": 6840,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-093",
+      "audio_ref": "cv:cv-0356-2865ab57.wav",
+      "ref_text": "龙门核能发电厂即以位于此地而命名。",
+      "synthetic": false,
+      "speaker_id": "4abaa9251115d86b86a70bff4adfbd8f28366aed2596179fc5675922c561757d465b1bc9df8ba6df4ba45b73e4f0dfa4a378fa16f2411c72d9de683a49356a4f",
+      "duration_ms": 5856,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-094",
+      "audio_ref": "cv:cv-0036-03566a31.wav",
+      "ref_text": "日本称为目白。",
+      "synthetic": false,
+      "speaker_id": "9bcc6603d0c46c9a4c1b8679cb69c912fbec6274452a50e08a2a0d836e6221ec4a686fd0877e92febc0eb237eda747465dc19fbbb6419227e262fb9309ef46de",
+      "duration_ms": 3432,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-095",
+      "audio_ref": "cv:cv-0248-1544aaa2.wav",
+      "ref_text": "第一种与他的堕落学说有相联系。",
+      "synthetic": false,
+      "speaker_id": "598425019452b11928d07783ab3e3c3efe854930abae765beebf110bf8ce6a9742e053fc05ac698bc13f0b77c18160e711e375799ec5bbf968294d74f82c2cf5",
+      "duration_ms": 5376,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-096",
+      "audio_ref": "cv:cv-0046-03ecb417.wav",
+      "ref_text": "有很多传统习俗和过年活动",
+      "synthetic": false,
+      "speaker_id": "50926e6eb822f377107183959167001973e8ffe66f811bec38b8eac44615d9233b2803b37644a431c812a99fcc180217a2c88af8740d571cba1ef186d6e3c7aa",
+      "duration_ms": 4704,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-097",
+      "audio_ref": "cv:cv-0245-e52bdb9a.wav",
+      "ref_text": "种下分类群使用于三名法中。",
+      "synthetic": false,
+      "speaker_id": "e9362b0e52703b567279c56a60d46afdfa7fb7b91a4ced94d2964b10b356ee44acba7929964d428b7c2921117db20e058a9e52fe55971b81752dbbf4e850b9f4",
+      "duration_ms": 5952,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-098",
+      "audio_ref": "cv:cv-0334-25279029.wav",
+      "ref_text": "弘治八年河南乡试第五十五名。",
+      "synthetic": false,
+      "speaker_id": "8f0432c6461976fb35ecc02ad0b63d74c7b22655daea0e24de7629e4cc5899d91efc907f152f863481cdcb683f8ea2ce4a6eba01f2431ab9916aaa1c19fbdf32",
+      "duration_ms": 5544,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-099",
+      "audio_ref": "cv:cv-0321-237d293c.wav",
+      "ref_text": "卡武尔。",
+      "synthetic": false,
+      "speaker_id": "3a55142f1774e82e60ee3a58ae0bab2463839250500d9efcdb358a79d1afd19bf1b972553e9ae5d9bfb9cfda42ab7c12cbc14fc5ef9214b247004862413cfe5a",
+      "duration_ms": 3072,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-100",
+      "audio_ref": "cv:cv-0082-070a98e7.wav",
+      "ref_text": "主要城镇为罗纳河畔图尔农。",
+      "synthetic": false,
+      "speaker_id": "4d345ef9a3927c68a247bbafe98ee5b837eaab460143d705fd8a32bb93eb72d725b0160e7c32238e606a16e131f1a8fdf7a9b90476ef40ae1200a8eb560a20d3",
+      "duration_ms": 5160,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-101",
+      "audio_ref": "cv:cv-0341-25fccff8.wav",
+      "ref_text": "山口县长门市出身。",
+      "synthetic": false,
+      "speaker_id": "09b64fe940c99098e33a61ad7a889c8bd530c5a2b81946733f1108c17d187d73329ae4abbc9699f1c8058cd4468a8b6af20ab0b012bcb9301568598e8f0175d6",
+      "duration_ms": 4608,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-102",
+      "audio_ref": "cv:cv-0355-285c8461.wav",
+      "ref_text": "为爱知县内人口最少的自治体。",
+      "synthetic": false,
+      "speaker_id": "5faff860e22b73c448e7e5c2b5ee4c27c984e8574de594340f39e0c5223e0f94df86b98b7a1a2f6d7b2faa5c97b908befa0f18060fe5c8cfa97470f93ef00f28",
+      "duration_ms": 4608,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-103",
+      "audio_ref": "cv:cv-0367-2b25156e.wav",
+      "ref_text": "球队的主场为加鲁阿综合运动体育场。",
+      "synthetic": false,
+      "speaker_id": "6faa52f3938f8bae27f0039448ef391e70b9878b6448c2024989ae3ebe006b1dc9c61e2324fb36d1ea4700030d2074538aa6da3e113ba9b2fdae029baacc6b3c",
+      "duration_ms": 4176,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-104",
+      "audio_ref": "cv:cv-0318-2310a270.wav",
+      "ref_text": "束花石斛为兰科石斛属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "855f54116925215ed0e18407e29d9d80bd7dcbd283db973d2aab7735f7193e9d75cd5fe9186b2b15624cfcb875eefc989bec307353d4611fe609c5eb6a64501f",
+      "duration_ms": 5928,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-105",
+      "audio_ref": "cv:cv-0070-0643ad62.wav",
+      "ref_text": "顺治二年开设。",
+      "synthetic": false,
+      "speaker_id": "56d4c2383019edc5e42c0c1c7784a32e5df3662b3bfb076292efe8a13b7caa0566a29adf455531eb81f4c4e61c78eee3e833ae5a933127565383f9cb9f2ace3c",
+      "duration_ms": 3672,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-106",
+      "audio_ref": "cv:cv-0118-0a315de8.wav",
+      "ref_text": "浙江慈溪人。",
+      "synthetic": false,
+      "speaker_id": "ddf9ebe81d7921dff7f35c3e76a13268d21ee25810b2154e5a86bdb17bf7fc77ca889ad9c78576bba93c7e48bc6d651940d9104c8cdb9e837dc861ce62c6c463",
+      "duration_ms": 2664,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-107",
+      "audio_ref": "cv:cv-0140-0bada13f.wav",
+      "ref_text": "当初只是虔诚的天主教徒的小集会。",
+      "synthetic": false,
+      "speaker_id": "ea35658ff8159886f9dcf33d9bc5089de385491feef22dcbbe6b46dcbd529a7b9eb7468c79f0daf6da7126d1612149cf202c0e4e0a23380b728ca2b914554a0a",
+      "duration_ms": 5688,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-108",
+      "audio_ref": "cv:cv-0102-08bc82ab.wav",
+      "ref_text": "辽国官员。",
+      "synthetic": false,
+      "speaker_id": "c11741285f7c6c5bfcf7536fc608f6d4192fa0e411257f57d05a160c71bd9d0aea35ca49a4dfa2e8fad5cbfcd6c0f7fca6081a65439d8bec84ed7017fb11ccee",
+      "duration_ms": 3240,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-109",
+      "audio_ref": "cv:cv-0071-225c1e4d.wav",
+      "ref_text": "始建于清康熙十三年重修。",
+      "synthetic": false,
+      "speaker_id": "ebf014cffc63797dc017668d975f9d90dcb29d0298b6380261d07996195ecf587efba939cb70c85928ef754e33b7040c273a421618dd39004a721caad534e47d",
+      "duration_ms": 5856,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-110",
+      "audio_ref": "cv:cv-0335-2588772b.wav",
+      "ref_text": "内萨瓦尔科约特尔是与马特拉西瓦特辛为名。",
+      "synthetic": false,
+      "speaker_id": "140d68277559ef46ef89e661527ee96587c64fc91854886dfec51e41cb1846f86dd6c35a25ba2a1dd06c06ae953e4fb0134f373c4547c52566527ba5b59d04d0",
+      "duration_ms": 7752,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-111",
+      "audio_ref": "cv:cv-0246-15347a34.wav",
+      "ref_text": "翼柄蒲公英为菊科蒲公英属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "fc4f86f8ec986ad02cb779d78a24355277a06719b7ed6baa952deab21b40ba9dda3adbdea05877240fc15d820b90a818f4fce06a5496d6f40136d301c5e69456",
+      "duration_ms": 6912,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-112",
+      "audio_ref": "cv:cv-0020-024838d6.wav",
+      "ref_text": "两者之间亦长期存在军种对立的情形。",
+      "synthetic": false,
+      "speaker_id": "373ace2c479111528f4c8714a36325039538e5e8cfae6ea50cbdb853169ffad34523755479498a2c0bffb86a35b3ba8bfc29c48e59a7fd03e4c653f63c308711",
+      "duration_ms": 6000,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-113",
+      "audio_ref": "cv:cv-0042-03a22d1d.wav",
+      "ref_text": "琉球大学名誉教授。",
+      "synthetic": false,
+      "speaker_id": "8f762536e3645e202bb2704b21e19ae07e3efafb10a074f012810c1bbcd2e7c03c94d2da87259ea7f94e57c0c593880aa3797b5f36194ae0ed96efdaac0f3403",
+      "duration_ms": 5088,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-114",
+      "audio_ref": "cv:cv-0018-01e74ccf.wav",
+      "ref_text": "布勒尼。",
+      "synthetic": false,
+      "speaker_id": "fdfe5508bea5892c959ff79314a7c07626aa86ddb06d044cc6a02375bffc175c8c3a48035d24d6533ba3f2de1abda2c13c5fd5502149f429055e99c9cb713916",
+      "duration_ms": 2400,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-115",
+      "audio_ref": "cv:cv-0212-120a04e2.wav",
+      "ref_text": "厚叶蛛毛苣苔为苦苣苔科蛛毛苣苔属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "44df82af2841bb103cc456201840a6972158acc5a67ab03f4c5c245838624154cbcccd7b612bacc4439cdef786436cb0936e519bec7353ec3c2a9ea1bf845bfe",
+      "duration_ms": 7776,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-116",
+      "audio_ref": "cv:cv-0288-1bf32d68.wav",
+      "ref_text": "宽羽鳞毛蕨为鳞毛蕨科鳞毛蕨属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "8bd2258c3a4caf6e83d4537b30366c517bebeb2f934eed660af61eba7c40765a937addaf0d1fdd021139a467c31a705edeba33f0513327b015bb116c62d26ee9",
+      "duration_ms": 6864,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-117",
+      "audio_ref": "cv:cv-0058-04f0cad1.wav",
+      "ref_text": "马叙伦对此严词痛斥。",
+      "synthetic": false,
+      "speaker_id": "57144fbc48c752c74a33ce078dfe81197f47efc2db2534c2b1cd2fb98741b2e850a0ccca1ede802213e35a0a92f181591112fd2c16b57e10d01373bba0f86524",
+      "duration_ms": 5160,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-118",
+      "audio_ref": "cv:cv-0298-1e21c255.wav",
+      "ref_text": "当时的故事题材主要是琼瑶的爱情小说。",
+      "synthetic": false,
+      "speaker_id": "5f9f2087a5ca29556e69014e4f8da5bb8a4772f5fa6c7094f816b12d95332f38611f06b05d0cf073e8f8ca3857a3247b21df934effb8ed330f9a533a03efcd03",
+      "duration_ms": 5112,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-119",
+      "audio_ref": "cv:cv-0009-04051920.wav",
+      "ref_text": "麻茸包是包子的一种。",
+      "synthetic": false,
+      "speaker_id": "417e68992a5218e5caf836ae61ff9397f980122f166bc33d78c0ba07c02fc48dd9216f815bc2298fd291d9d299a4f7effe8948e57860a85f9c71231cd2f37904",
+      "duration_ms": 5376,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-120",
+      "audio_ref": "cv:cv-0090-07fabd7c.wav",
+      "ref_text": "奥伯隆。",
+      "synthetic": false,
+      "speaker_id": "70abba6b0d6a64b064f6a28e2ec5116d2b656656380929775f5f79de9b6d86bf25ac9d8afe0fb9e400ec2ada7f85bee91ed75db7aad575ff23d7f9f83498af99",
+      "duration_ms": 3456,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-121",
+      "audio_ref": "cv:cv-0201-7b7e13c9.wav",
+      "ref_text": "广东省财经学校分为南海校区和广州校区。",
+      "synthetic": false,
+      "speaker_id": "94237bc664f50df06ed00df0e0207e05da83bd78325557bf4c1a902a534b244b3d701652094a82f35e570afa226fdde2f6b67f323001feb64b9fbb2616ab0ac6",
+      "duration_ms": 6384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-122",
+      "audio_ref": "cv:cv-0396-348b8dc5.wav",
+      "ref_text": "后来越来越变本加厉",
+      "synthetic": false,
+      "speaker_id": "af454a435a270d6fa8f23a1c60da4fac0fef538c9c026432742f70352a360bed29bb6d5bc5d2e0c91ecc185313d5cb0c0957ba0691965495801ca510a3527470",
+      "duration_ms": 4344,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-123",
+      "audio_ref": "cv:cv-0393-33dfd6ad.wav",
+      "ref_text": "一个类似的传说区。",
+      "synthetic": false,
+      "speaker_id": "6b493d9dfaa86356780c12eb598139a76691f010dd3bf538bc3f23b6f8a319d02caea3ab9fd1b0be9d2e696df652423550a1b3e2a2055f44d6e028623c0dd063",
+      "duration_ms": 3672,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-124",
+      "audio_ref": "cv:cv-0282-1b7aca2f.wav",
+      "ref_text": "全线共设有车站七座。",
+      "synthetic": false,
+      "speaker_id": "5fb6410534469c4f9017e0b892a56bdc4d23cb6a60e8537a662189d2e325cf38fa679fd925ba5f29b78d3aa94ffe305a0b1423542e46645e3372abd5c1f34c51",
+      "duration_ms": 5064,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-125",
+      "audio_ref": "cv:cv-0270-18da53ce.wav",
+      "ref_text": "胡睿，直隶大名府长垣县人。",
+      "synthetic": false,
+      "speaker_id": "4d504ed2c12a12c3d19c211e376979b4e1074f647cf68cbb2fd293b254ef0f0c59c7ab62f5b06f4db53b22c7bc05236670831ffa4e72a3a62d7d686a78f4bf99",
+      "duration_ms": 4512,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-126",
+      "audio_ref": "cv:cv-0328-24779d35.wav",
+      "ref_text": "台南市亦为台湾教育的发源地。",
+      "synthetic": false,
+      "speaker_id": "a86a25a636959c86318de7471b06a2f112b3d073b82a784b9f7b2cea65b7e4ea504b1f28f14f8394c37b9b3565510a720ca0907b41e7895e9b6858cfd0c4eabc",
+      "duration_ms": 3984,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-127",
+      "audio_ref": "cv:cv-0389-31a15180.wav",
+      "ref_text": "高丽成为后来元朝侵略日本的协力者。",
+      "synthetic": false,
+      "speaker_id": "095ee88c36f72e7d18f67731bc5fb67a0cc434bd0e1f2f7026f6c1d3cb6a56015d5995f799ed94f16bd2eafc1e092e67a0a162501b7befb4bc75140f098cf191",
+      "duration_ms": 4968,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-128",
+      "audio_ref": "cv:cv-0292-1cf168ff.wav",
+      "ref_text": "乞伏智达等人在大夏击败乞伏公府。",
+      "synthetic": false,
+      "speaker_id": "1548d7281b3c26749427e49c65dea5d75692406172f19203adbf85082c92b84d5d15b2616efcd55c1091c9ed57c7e2a87d6bcfdfafbd18c56462303c22911dfd",
+      "duration_ms": 6144,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-129",
+      "audio_ref": "cv:cv-0342-268693ea.wav",
+      "ref_text": "这一地区的主要城市是北九州市。",
+      "synthetic": false,
+      "speaker_id": "43d49ac1d6b5049e61a4c2ba8ccdaebd9d930b52caf852a77629791f247735218874841dcfda0615981049530e46250454e5990fb748b179f54e2354e5bff61e",
+      "duration_ms": 5760,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-130",
+      "audio_ref": "cv:cv-0243-d465bc96.wav",
+      "ref_text": "因为看了试阅版本",
+      "synthetic": false,
+      "speaker_id": "b47378168f32b83a798dfcb04f2dac1eb05e1ce355c263b5e74fd05c259e69b4a14b83351ec68131eb3dd832012f9bc17e999c4fb3837f994beb738aa01482c7",
+      "duration_ms": 3936,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-131",
+      "audio_ref": "cv:cv-0277-19d9701c.wav",
+      "ref_text": "自此红军票退出历史舞台。",
+      "synthetic": false,
+      "speaker_id": "050fb423ecf2cf7600e4020a11235826adb91ef12f9e117eeb248c8bd0f5de2f776025a3b4c8eee6880678af40393d23b520b796076e1c5082a7efbfffa03291",
+      "duration_ms": 6192,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-132",
+      "audio_ref": "cv:cv-0060-052fd368.wav",
+      "ref_text": "苦试良久不可得的秘密",
+      "synthetic": false,
+      "speaker_id": "f584b3839f7a8367a71504b0f5c3a72003647142dadc4f2bf475aa24ebaa9c96d40c9d5b20cfd5f5e569185e114608f86a7764d1c3728710494d753aa474a7df",
+      "duration_ms": 3312,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-133",
+      "audio_ref": "cv:cv-0350-27f993a2.wav",
+      "ref_text": "迈基尼基是巴西巴伊亚州的一个市镇。",
+      "synthetic": false,
+      "speaker_id": "61b513b906bc54f90b700a7ac0f9e9decc3b03374401abc3dc1b1773621addf6212a6d435d0eb83763431a5b9eb1d7d0e2d6eb903ee45563a4e24b623fdc7977",
+      "duration_ms": 6456,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-134",
+      "audio_ref": "cv:cv-0294-1d47c1d1.wav",
+      "ref_text": "为地球作战。",
+      "synthetic": false,
+      "speaker_id": "22e9d020183f125f8da4d63224a231d218965020c3560f83cc7779dff0cc02ec81fe7c93e98042dbb26c42d3a3e2217a54ca888fc38bc8ac7e7c7da683274b4a",
+      "duration_ms": 2400,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-135",
+      "audio_ref": "cv:cv-0146-0cbe4330.wav",
+      "ref_text": "高山柳",
+      "synthetic": false,
+      "speaker_id": "7c6152355de76f3d86cbec09402ad788fa14c5dc02efb51621b1d774e4737338238d1644bd616b913fedf505d75db52eb5921c2113a3424385fcea898567a048",
+      "duration_ms": 3792,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-136",
+      "audio_ref": "cv:cv-0306-1f8d17e7.wav",
+      "ref_text": "前身是冶金工业部有色金属局。",
+      "synthetic": false,
+      "speaker_id": "f0166b443b47f8fd51a84892828f3afb36c05ae602cba0b2fd564a20e48d9e3d44926e98c931a4e8b36f1b1c102d5240c0ca7ee0ad53a47507eb03f4d2c98292",
+      "duration_ms": 5184,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-137",
+      "audio_ref": "cv:cv-0250-155c032d.wav",
+      "ref_text": "阿尔博拉。",
+      "synthetic": false,
+      "speaker_id": "8659eb62961626095b458ecfb8ee9f91237009cafa872cdc5fef0363fc3be5cf02ae852c722209bde25a84408082264d0ac8584e415b2626b5b69e1a9ae5378d",
+      "duration_ms": 2760,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-138",
+      "audio_ref": "cv:cv-0363-2a04ba3b.wav",
+      "ref_text": "带有独特薄荷肉桂香及甜甜的焦糖味。",
+      "synthetic": false,
+      "speaker_id": "51aa5ad958860c9f55849f7cc454f3c600d8851ec3ba7a6375ba8ae0b4cbdbc856466becc041fb0d587cb491ab321e8a919a5674e1c74d888cc62b43818385b8",
+      "duration_ms": 5760,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-139",
+      "audio_ref": "cv:cv-0347-274cef6d.wav",
+      "ref_text": "他是进步党党员。",
+      "synthetic": false,
+      "speaker_id": "1c65021d0e8eb161929b65c39bf9ca3319110e3dd522db6339339de4da12cd18e66b63fe4a5d20798bc2be677d4f4e7bf6584feb18610c495868df7fd2cfae04",
+      "duration_ms": 2556,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-140",
+      "audio_ref": "cv:cv-0226-13285045.wav",
+      "ref_text": "最终落败。",
+      "synthetic": false,
+      "speaker_id": "072e7c5cfc736d0474d9d133a91b6cb6b6085175ebea4e1685f1c3125d859d7dcbc9b855b4b28c1f8ed8f9a45e07142c06aade7be2ccca4e1e8a0c94185806a5",
+      "duration_ms": 2280,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-141",
+      "audio_ref": "cv:cv-0039-14b00121.wav",
+      "ref_text": "帕绍也是一座大学城。",
+      "synthetic": false,
+      "speaker_id": "261cd9845f2d4a6ee66d058c74a2c65633bf7c7956ad58c5666627a30d974497264e8683c90764e1a71ba32a0f19d621261a83e02709a5f393d2a823675277c1",
+      "duration_ms": 4704,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-142",
+      "audio_ref": "cv:cv-0030-02f389bc.wav",
+      "ref_text": "阿诺库尔。",
+      "synthetic": false,
+      "speaker_id": "c8bd3cade9769519fa96aa36cf305a538f685f30ee5e73596bae71cde80ed1f6e11797db2c6f2e7a10ca954d7c8b649f1f5b45e7383fb2704da0dc6b9ce741fa",
+      "duration_ms": 3720,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-143",
+      "audio_ref": "cv:cv-0330-24dd6069.wav",
+      "ref_text": "何嘉伟到午夜还没写完企划书，最后要开夜车赶工。",
+      "synthetic": false,
+      "speaker_id": "a763b7f90c7b33f45cdfee6bbba9365bba8dde331e0af67ab08160ad995f5a809ca611e5bca04779e00cae5c63debed77a3041805cf90876aee4cb7f4912419c",
+      "duration_ms": 7524,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-144",
+      "audio_ref": "cv:cv-0122-0aa3a54e.wav",
+      "ref_text": "犹太人和犹太教是密切相连的。",
+      "synthetic": false,
+      "speaker_id": "f36197a386d9ea334c84167d2954e40a92712bab11fddb66b7d2ce46c98266644aee762965c8faeff9c4584f7edacfc753e88581693850ab6d8720011599d0c4",
+      "duration_ms": 5064,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-145",
+      "audio_ref": "cv:cv-0114-0a0de711.wav",
+      "ref_text": "东鲁乌县是印度尼西亚南苏拉威西省的一个县。",
+      "synthetic": false,
+      "speaker_id": "082766cf9a2ef3243d4ceda5f3f11c942e81fe13b686072f0a2a82040aa9697a9f8026062a100ab0204f724d59fb84d9d6785ef7cffcffa986c8081d61b43260",
+      "duration_ms": 3960,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-146",
+      "audio_ref": "cv:cv-0388-319f2102.wav",
+      "ref_text": "铁道线钢索线",
+      "synthetic": false,
+      "speaker_id": "943e80cb30059257bca4e8d3ea4795356cc0d640af6f504b9595b969f537464ce6722a4498258297f987078f62b019db7ebb2e0e984a9baba13db7e253f73f7f",
+      "duration_ms": 4728,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-147",
+      "audio_ref": "cv:cv-0017-06574619.wav",
+      "ref_text": "阿库尔纳瓦卡特尔是阿斯卡波特萨尔科之统治者之子。",
+      "synthetic": false,
+      "speaker_id": "39722a7061dd43d5a1205d0c3e489f90d66a79dae7e385cd0584f4f9c49aee6c4e9407212fb6ab2eb6983b822c45a2983abb2841e5c186792aa91e07a7415ab6",
+      "duration_ms": 6960,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-148",
+      "audio_ref": "cv:cv-0296-1e057d95.wav",
+      "ref_text": "玉山瘤节蜱为节蜱科瘤节蜱属下的一个种。",
+      "synthetic": false,
+      "speaker_id": "74535e940b666bc37609a29c37adeddd75962a7835e35d6974f9910ccfd1a8dd90251fbd5439ac0e6d4bc81fbad97d5ff9fd7d10fa3b4781f17d5d234c69b11a",
+      "duration_ms": 6744,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-149",
+      "audio_ref": "cv:cv-0376-2dda2370.wav",
+      "ref_text": "巴布亚鲹为鲹科鲹属的鱼类。",
+      "synthetic": false,
+      "speaker_id": "dc7a6023dfc9411f69e3d4e85fba3a5057d4764767116e35eaed241a8aa49b90f3e8cd602c9713c38ab7323df96cf2281352772a4b11ec5d5d71735b1eaf9ca1",
+      "duration_ms": 5040,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-150",
+      "audio_ref": "cv:cv-0384-302af780.wav",
+      "ref_text": "占军便改由神符海口才撤出。",
+      "synthetic": false,
+      "speaker_id": "8470b5315c51118510da2c49e82211b113dd53b7697cebdf7d9b7c0919d58991d2342e2ff0e39f0b28f719324c43be6f2304e54a6a7d17fc6c191a9746ed4ba7",
+      "duration_ms": 6480,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-151",
+      "audio_ref": "cv:cv-0111-366dfa29.wav",
+      "ref_text": "本片同时有许多有名的艺人客串。",
+      "synthetic": false,
+      "speaker_id": "f5fe7aa98a5576fddd83ec8cad94ac7c54d7d1558d391588ecd33d788723ddd26c6f256694fa519a42d5e9ebe0cc4889ec48abf55cc20ce4259b14058eeae812",
+      "duration_ms": 6696,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-152",
+      "audio_ref": "cv:cv-0081-2537f86a.wav",
+      "ref_text": "建构主义是被用来解释国际关系的一种新方式。",
+      "synthetic": false,
+      "speaker_id": "0fd6465c81cd07f9ab135f193a179724823445d1a82e0aeb875676bd00d74c8db4fcc733ce5108ff4dce5c6cf3cad577626ee18c65e223d6b903879f6b127a58",
+      "duration_ms": 6504,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-153",
+      "audio_ref": "cv:cv-0004-0061b687.wav",
+      "ref_text": "许多画家都曾以利克尔风车及其附近的风景作画。",
+      "synthetic": false,
+      "speaker_id": "0a74a5cd441246466d9e91b7c9c90d6f9fce94484c7f998c7c6f9a3a8510c4bab8dcc1bb814cdb60ce5702942b6b59d2929d4ace6f6a76b9d4dae80b2f627351",
+      "duration_ms": 6528,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-154",
+      "audio_ref": "cv:cv-0137-3f50e3f1.wav",
+      "ref_text": "三弟吴廷琰是南越首任总统。",
+      "synthetic": false,
+      "speaker_id": "ebf014cffc63797dc017668d975f9d90dcb29d0298b6380261d07996195ecf587efba939cb70c85928ef754e33b7040c273a421618dd39004a721caad534e47d",
+      "duration_ms": 7056,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-155",
+      "audio_ref": "cv:cv-0215-98f4e16c.wav",
+      "ref_text": "石筋草是荨麻科冷水花属的植物。",
+      "synthetic": false,
+      "speaker_id": "259b4d70ad3703bb2f6eb2b32682e582ab6fa8790bab810d89089ccde63c31b1c566820a812adad08d0c6b190c079b9e1571a5cf2cd9f382f4bfad66f2cce632",
+      "duration_ms": 6144,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-156",
+      "audio_ref": "cv:cv-0002-005bf4f7.wav",
+      "ref_text": "拉滕基尔兴是德国巴伐利亚州的一个市镇。",
+      "synthetic": false,
+      "speaker_id": "8f762536e3645e202bb2704b21e19ae07e3efafb10a074f012810c1bbcd2e7c03c94d2da87259ea7f94e57c0c593880aa3797b5f36194ae0ed96efdaac0f3403",
+      "duration_ms": 5688,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-157",
+      "audio_ref": "cv:cv-0233-bd9a44c7.wav",
+      "ref_text": "以低山为主。",
+      "synthetic": false,
+      "speaker_id": "cbe6a51015adba07ebc0ccc75a25c02252dfaecccf0709e3a06b4f87e93b95f2296ce37a9dbc3824477c6c62df1ea59decb71126f892672269d884cdc8e0e42c",
+      "duration_ms": 4632,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-158",
+      "audio_ref": "cv:cv-0028-02bf376c.wav",
+      "ref_text": "该剧的简体中文版已经由翻译家罗念生翻译出版。",
+      "synthetic": false,
+      "speaker_id": "8bd4e6bf2e9d682989e7927d95c6efd10c027ead7f7d5cba4ab9029754afb4b1554ff1d1d1ff5192c272fd416759b0c2d0c28a063698fad27f38402efce3c64b",
+      "duration_ms": 7632,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-159",
+      "audio_ref": "cv:cv-0153-4ac0e7c8.wav",
+      "ref_text": "活动行销有限公司",
+      "synthetic": false,
+      "speaker_id": "1891458fa983e077ceec91640800cf8d6172352b6d0eb746e418fd3b075c76c5ab37468ef25a28a6aa5a515799172f1d35b4163f734270a43b197b3d53a0a6b5",
+      "duration_ms": 4704,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-160",
+      "audio_ref": "cv:cv-0322-23ab8f7e.wav",
+      "ref_text": "普林斯顿历史悠久。",
+      "synthetic": false,
+      "speaker_id": "44df82af2841bb103cc456201840a6972158acc5a67ab03f4c5c245838624154cbcccd7b612bacc4439cdef786436cb0936e519bec7353ec3c2a9ea1bf845bfe",
+      "duration_ms": 3816,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-161",
+      "audio_ref": "cv:cv-0346-27459891.wav",
+      "ref_text": "徐尚田有时间便打小念头。",
+      "synthetic": false,
+      "speaker_id": "4c123ef1d0e632b81ca09a7164cf8e894594d07804290b1a17907f55ffad68162e5753a0fcc7da5ffef6f066835026f3eaa97bb7229cfba2125a549627982672",
+      "duration_ms": 5712,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-162",
+      "audio_ref": "cv:cv-0092-082f28a0.wav",
+      "ref_text": "站区位于成功二路与复兴三路口的北侧。",
+      "synthetic": false,
+      "speaker_id": "8fce749d78987a633b49d025084f946a09ab3756838cf2b083ddc5e1dec61b73663dcb29e8b70ff1f462baba34e040f31fce3328cbec4dbefdf61fdb78295e09",
+      "duration_ms": 7584,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-163",
+      "audio_ref": "cv:cv-0079-247691de.wav",
+      "ref_text": "西波托马克公园是美国首都华盛顿的一处公园。",
+      "synthetic": false,
+      "speaker_id": "e1b0920239f42f4a749e8787f3b043a8569926fa00e85b1a7d9ed0ed794ee63900dbd4e5637c2ce0fde38238b81c328c3d31742a19157c1a0b631e6c2ffa8670",
+      "duration_ms": 6864,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-164",
+      "audio_ref": "cv:cv-0142-0c1f571f.wav",
+      "ref_text": "一位作家因此形容诺盖人是草原上的吉普赛人。",
+      "synthetic": false,
+      "speaker_id": "743a4185c7278b75541647ecef347502713b223d414b1f035970aacad49d86a466b23e4f6813acec1ba8c5bb7a703f17d8d386d7dcc1d4328b0273135afa7c48",
+      "duration_ms": 6504,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-165",
+      "audio_ref": "cv:cv-0091-2ad2ab2b.wav",
+      "ref_text": "清政府从此在西藏驻军。",
+      "synthetic": false,
+      "speaker_id": "e65828b8bc002a01910c52f2d8bbc61fdd13957a9f220ebff5ac01ad2cb64f86ba025f46406308e56e16b6fdab8bf1013ad8b0974d6493af85bce9e6151a7543",
+      "duration_ms": 5016,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-166",
+      "audio_ref": "cv:cv-0336-259e2ffe.wav",
+      "ref_text": "朱环出生于河北省秦皇岛市。",
+      "synthetic": false,
+      "speaker_id": "c58b819adb8a24f4b374b1688bd7aae90eb4a2dca8217410a016993a981de223933a1a9e79ae4663f897ff7b752033e83d5eb867889d7bf40c01a7ab982d504c",
+      "duration_ms": 5712,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-167",
+      "audio_ref": "cv:cv-0314-21deea5b.wav",
+      "ref_text": "不能让你进来",
+      "synthetic": false,
+      "speaker_id": "924b36b77ecbb70732cee01ac12fb31f362027af73d6ca213b24d7842d549d9dc97be0ebae2e030fb888f3f69a319de25bcdeb10b309126a804fa46dfa342bdd",
+      "duration_ms": 2448,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-168",
+      "audio_ref": "cv:cv-0126-0b18bd15.wav",
+      "ref_text": "该剧在日本拍摄了歌舞场面和部分外景。",
+      "synthetic": false,
+      "speaker_id": "68167f242a00976d0c99d2ffaa916162117c9d5b8301bcb02e117a2581c3a9ebf866bcc367637aff85ba17fbaa275469f5a2427b7ac728c2e5167fababa20bee",
+      "duration_ms": 6528,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-169",
+      "audio_ref": "cv:cv-0144-0c710db9.wav",
+      "ref_text": "首府喀山。",
+      "synthetic": false,
+      "speaker_id": "eba2122b1ae3bcdc559f09e0a0bc02c74d078cf576b32f8ec736d586182fb2596cdc9ab9b2f65e252a3080b8dc2dbb1482d8dfd9245101bd073dde2f2c7386d6",
+      "duration_ms": 3216,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-170",
+      "audio_ref": "cv:cv-0264-179e53ce.wav",
+      "ref_text": "无线广播电视节目电视动画音乐剧",
+      "synthetic": false,
+      "speaker_id": "525187ccc6372961804760496332d0499ca61b42ca7425627c226ec182af1ee8047138d528dc874238a7e9d995e17355da86e282d56c5808c4a9462c3905fcb1",
+      "duration_ms": 4896,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-171",
+      "audio_ref": "cv:cv-0329-248e46cb.wav",
+      "ref_text": "殿试登进士第二甲第三十八名。",
+      "synthetic": false,
+      "speaker_id": "b0f148cb5888c5875fa7e0d5ce12abe619d31c37be7535ab0e1a683963d736e66dedaacc80ae27cb29fc29c964392c548cbb91593f2f4d6abc8933a8edd342b9",
+      "duration_ms": 7104,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-172",
+      "audio_ref": "cv:cv-0281-1b65180b.wav",
+      "ref_text": "第五代肃亲王。",
+      "synthetic": false,
+      "speaker_id": "e0e17d354e3eeba55c5dc437c862e1baaf6bc323fda0140725453a3036430364d09ef0b208a79b0c96a021e89a2917bb35736c6f857d4fbb5980c539a6057711",
+      "duration_ms": 3888,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-173",
+      "audio_ref": "cv:cv-0222-12efabb0.wav",
+      "ref_text": "巴勒斯坦犹太人。",
+      "synthetic": false,
+      "speaker_id": "689bd01521fc8a67e2713b5bd55b81f5be84502ee49928e384f5446abfbebbcc53ae243fb8a95f2c4939d16a416b47e2f1842af60cdddca110178d7fc36efe53",
+      "duration_ms": 2952,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-174",
+      "audio_ref": "cv:cv-0315-2207ec5f.wav",
+      "ref_text": "至今为止，元气火箭总共发行了两张专辑。",
+      "synthetic": false,
+      "speaker_id": "91be8f1d80e937342a645cf8218b5d52318c6f56851925981e63e94ad9c01687718198e8501c8ae65fa468529331ec636be23fa4af2b7bd78003b18d38a166ed",
+      "duration_ms": 5064,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-175",
+      "audio_ref": "cv:cv-0059-1d05ef1a.wav",
+      "ref_text": "一切都归零了",
+      "synthetic": false,
+      "speaker_id": "261cd9845f2d4a6ee66d058c74a2c65633bf7c7956ad58c5666627a30d974497264e8683c90764e1a71ba32a0f19d621261a83e02709a5f393d2a823675277c1",
+      "duration_ms": 3888,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-176",
+      "audio_ref": "cv:cv-0260-16fb33d6.wav",
+      "ref_text": "交易毒品时，联邦调查局攻入交易现场。",
+      "synthetic": false,
+      "speaker_id": "884adfdaef19a30a7be24edf3f55994d5f82a265bcb35ca04a4e6b3cd9375963aae63df40c80632f368356208a9b71d89873a7c38d829388f1c9fb6c91b70437",
+      "duration_ms": 7896,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-177",
+      "audio_ref": "cv:cv-0331-2503968c.wav",
+      "ref_text": "秀体尖额蚤为盘肠蚤科尖额蚤属的动物。",
+      "synthetic": false,
+      "speaker_id": "13bed31610054d786ebd5a306535443186fbfc4cc79abd2a55c860fb2f1a71ab6488a07f69dcbb9b7eaf07df740e5611a37da01f464f7bbdf93953c7c6a236a8",
+      "duration_ms": 5976,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-178",
+      "audio_ref": "cv:cv-0387-31551b1a.wav",
+      "ref_text": "赫维什。",
+      "synthetic": false,
+      "speaker_id": "1054f79c1540b1ae9298115285d69a0dc3560525b124489da3464c1d817e7c2c2b03110cda955331860082f18808d0960db9853753c41ddce013b496dae5d152",
+      "duration_ms": 2784,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-179",
+      "audio_ref": "cv:cv-0268-1872252f.wav",
+      "ref_text": "古典音乐",
+      "synthetic": false,
+      "speaker_id": "db3105debd557279a777dee8a84ecb323b3b63f83e1d939111fe3f232d72bf04767da13a8383344d428a5a9ad767c044bce3837e3623d98f38591cac317d2932",
+      "duration_ms": 3384,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-180",
+      "audio_ref": "cv:cv-0327-245003bd.wav",
+      "ref_text": "产品的分类和选择也集成于检测功能中。",
+      "synthetic": false,
+      "speaker_id": "56d138a29f7850e806c48289e68a284506907d6d3ff2d7653f67391b4e9722bfedfc47b4a5069940c6b756b69a62e1dd8964bf3a5117920a556d14a0bbe33df8",
+      "duration_ms": 6072,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-181",
+      "audio_ref": "cv:cv-0364-2a68ae05.wav",
+      "ref_text": "庶长鲍当时的国君是秦景公。",
+      "synthetic": false,
+      "speaker_id": "fd9c400cad00dd26f3936c66bdba0757df4efa41957192072ce4c3b7af710209ea2a22a686faac5d15eeb1470cc6a09d2ec09bcfffbc0a70a8b5d08f14c3fba1",
+      "duration_ms": 4632,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-182",
+      "audio_ref": "cv:cv-0128-0b405154.wav",
+      "ref_text": "过去多数家庭",
+      "synthetic": false,
+      "speaker_id": "095ee88c36f72e7d18f67731bc5fb67a0cc434bd0e1f2f7026f6c1d3cb6a56015d5995f799ed94f16bd2eafc1e092e67a0a162501b7befb4bc75140f098cf191",
+      "duration_ms": 2832,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-183",
+      "audio_ref": "cv:cv-0206-11bcecff.wav",
+      "ref_text": "是极度庞大的数字",
+      "synthetic": false,
+      "speaker_id": "6271012fdf3568dea048b2590b0b73cd6603e5caa03018d18aac5241aae6f727ab685da864cb9f074df5343b5c0e897a5d4f616345b64307aac0ec90bdaf7aab",
+      "duration_ms": 4032,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-184",
+      "audio_ref": "cv:cv-0105-31730045.wav",
+      "ref_text": "波兰总统是波兰的国家元首。",
+      "synthetic": false,
+      "speaker_id": "7005e4a95ed1b37e57d7a97199644947b5ac1403dbd62b2c8f9b0df08d6652c00f7574a3335e4e1bee910c78c7ec8d8d250d92aaff835b59162e5abc500427fd",
+      "duration_ms": 6456,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-185",
+      "audio_ref": "cv:cv-0380-2ed27a8b.wav",
+      "ref_text": "其中大教堂和钟楼都被联合国教科文组织列为世界文化遗产。",
+      "synthetic": false,
+      "speaker_id": "66d53963379ba238acbfe1f20db28ab6271e0df0295f6d852f967df52215b5ea7b8c2b7096164840fc6dfe5f26db5807dbbb1b53cf0c8bba5083b32c30b86094",
+      "duration_ms": 7440,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-186",
+      "audio_ref": "cv:cv-0008-00c7f84f.wav",
+      "ref_text": "至正六年农历四月五日颁行天下。",
+      "synthetic": false,
+      "speaker_id": "25ff27747918fec37023b6868eab3f2942456991e2e4a87a6612b900fafdeb2edf08f8e6c3c70d3577347f36667682acecb0fbf5d0f411ee4ca0a1a7d5f93289",
+      "duration_ms": 5760,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-187",
+      "audio_ref": "cv:cv-0024-028d4397.wav",
+      "ref_text": "野迫川村是奈良西南部的一村。",
+      "synthetic": false,
+      "speaker_id": "f7a62720a5ff5f8fb5ef92978c67f53859bcf76edc586207a0a78f7d5d2b9aa45d3360369568fd79c53e34f537df7e79bac2ac7ebbb808e30ad7f8a071f1beeb",
+      "duration_ms": 7680,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-188",
+      "audio_ref": "cv:cv-0026-0293acad.wav",
+      "ref_text": "中国对此拥有无可争辩的主权。",
+      "synthetic": false,
+      "speaker_id": "f724e16f1e8c05b28d6266268f72dc514bccf15ce9c7626b4f68a9b9951454705bf3d1f67f567c2ca2a94574c54150d45bd9093fb0dd94ca1deb5f9d6d70052c",
+      "duration_ms": 6096,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-189",
+      "audio_ref": "cv:cv-0056-04c73e62.wav",
+      "ref_text": "初鼷鹿属是已灭绝的反刍动物。",
+      "synthetic": false,
+      "speaker_id": "5f9f2087a5ca29556e69014e4f8da5bb8a4772f5fa6c7094f816b12d95332f38611f06b05d0cf073e8f8ca3857a3247b21df934effb8ed330f9a533a03efcd03",
+      "duration_ms": 4536,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-190",
+      "audio_ref": "cv:cv-0086-07c03baa.wav",
+      "ref_text": "该公司总部设在田纳西州孟菲斯。",
+      "synthetic": false,
+      "speaker_id": "66d53963379ba238acbfe1f20db28ab6271e0df0295f6d852f967df52215b5ea7b8c2b7096164840fc6dfe5f26db5807dbbb1b53cf0c8bba5083b32c30b86094",
+      "duration_ms": 5064,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-191",
+      "audio_ref": "cv:cv-0283-1b8602e8.wav",
+      "ref_text": "盖世太保与纳粹党卫队一起被定性为犯罪组织。",
+      "synthetic": false,
+      "speaker_id": "e1f89e13d699997d65e132e68c682c5e3fa8b0b338f57e345c23cd18897f5d4b3676c61bee1e2e4513dfcf86fab0c617113fa691e0d277cbb823d53c1b912bde",
+      "duration_ms": 5544,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-192",
+      "audio_ref": "cv:cv-0348-27d01d48.wav",
+      "ref_text": "其喜之因是灵甫给我国军寻找了一个歼灭解放军陈粟部于孟良崮的大好机会。",
+      "synthetic": false,
+      "speaker_id": "e80e3aa9380776b74a2ea44c422035195b875ea600e4e8603c2a7553062eeaab7c824eb3fd67e7acdd21e781725242636d7e36a319e304a18fe771f72cc212ef",
+      "duration_ms": 7632,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-193",
+      "audio_ref": "cv:cv-0256-1683919e.wav",
+      "ref_text": "瓦利德·侯赛尼是巴勒斯坦散文家，作家和博客作家。",
+      "synthetic": false,
+      "speaker_id": "f7d752ed88196cf3a38ea142e67482f5f2f3deadce9f99da9c645b395500c5f1fd6d026d31e4aa8d142d0a753f6f812ab697871bfb685a8a1b56446f660ce882",
+      "duration_ms": 6696,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-194",
+      "audio_ref": "cv:cv-0398-3568aee2.wav",
+      "ref_text": "杀人海啸执导。",
+      "synthetic": false,
+      "speaker_id": "f411525979c97a6728bed96c37ba14832c140ecc443a44119efc2e5393ba15b40cc4a87ca75eb5e22f33983d0150e1f0d09241cd548f05df2ac72dc317438aa1",
+      "duration_ms": 3144,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-195",
+      "audio_ref": "cv:cv-0029-0a07a089.wav",
+      "ref_text": "西太平洋大学没有得到过所有美国教育部门认可的机构所授予的认证。",
+      "synthetic": false,
+      "speaker_id": "82c47012aeef2d728c5c1cc56333393dee86efeab6fbe6323191ec55a7d016144367c4b45c5a9191118c4dd7bf4cd6d70c3e68635618a8c8f695c14504e0a1fd",
+      "duration_ms": 6984,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-196",
+      "audio_ref": "cv:cv-0204-1123bd42.wav",
+      "ref_text": "舰内装饰以实用为主。",
+      "synthetic": false,
+      "speaker_id": "c11741285f7c6c5bfcf7536fc608f6d4192fa0e411257f57d05a160c71bd9d0aea35ca49a4dfa2e8fad5cbfcd6c0f7fca6081a65439d8bec84ed7017fb11ccee",
+      "duration_ms": 4392,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-197",
+      "audio_ref": "cv:cv-0265-17dd9cc2.wav",
+      "ref_text": "虽然共生体拥有智慧，但却没有性格。",
+      "synthetic": false,
+      "speaker_id": "e269057b2108c0a0c24a7ebec948d4144936df35ea1b434b0d3308b0250387f3b000b30228a2bc82851dc3a6cb5d8778674a96aa49e14eec77d269218e4d8560",
+      "duration_ms": 5664,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-198",
+      "audio_ref": "cv:cv-0157-4ccd9e90.wav",
+      "ref_text": "区璟智。",
+      "synthetic": false,
+      "speaker_id": "7005e4a95ed1b37e57d7a97199644947b5ac1403dbd62b2c8f9b0df08d6652c00f7574a3335e4e1bee910c78c7ec8d8d250d92aaff835b59162e5abc500427fd",
+      "duration_ms": 3264,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-199",
+      "audio_ref": "cv:cv-0344-26a6d663.wav",
+      "ref_text": "东接一番町。",
+      "synthetic": false,
+      "speaker_id": "c67738f13ab875d0dea8571195579003cfaf4fe4cda6f834a8adbcb15ee12b9d97cf5ad745887a8c81a271dc79519ce09287a59b61801d07e709c47ec5352388",
+      "duration_ms": 3456,
+      "status": "ok"
+    },
+    {
+      "id": "zh-base-200",
+      "audio_ref": "cv:cv-0192-107ccde2.wav",
+      "ref_text": "而棉质和棉毛混纺的无底袜则较具保暖功效。",
+      "synthetic": false,
+      "speaker_id": "5c119d7940c053e2acad3bc3c44249e3ca0e42b93decada66f1e6d838201513a95aa1ebc6eb4accd4b495d904d7b2d8e1b4e3c8ad9887787c54c9fa726d0ab64",
+      "duration_ms": 6456,
+      "status": "ok"
+    }
+  ]
+}

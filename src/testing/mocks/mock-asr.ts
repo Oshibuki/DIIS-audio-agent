@@ -2,6 +2,22 @@ import type { ASRProvider, ASRSession, AsrEvent, AudioFrame, OpenOptions } from 
 import { BoundedQueue, PCM16K, caps } from "./support.ts";
 import { FaultRuntime, NO_FAULTS, type FaultInjectionConfig } from "./faults.ts";
 
+const PREROLL_FRAMES = 200;
+const PREROLL_SAMPLES = 32000;
+
+function trimPreRoll(input: AudioFrame[]): AudioFrame[] {
+  const window = input.slice(-PREROLL_FRAMES);
+  let samples = 0;
+  let start = window.length;
+  while (start > 0) {
+    const next = window[start - 1].data.byteLength / 2;
+    if (samples + next > PREROLL_SAMPLES && samples > 0) break;
+    start--;
+    samples += next;
+  }
+  return window.slice(start);
+}
+
 export class MockAsrProvider implements ASRProvider {
   readonly kind = "asr";
   readonly id: string;
@@ -25,6 +41,7 @@ export class MockAsrProvider implements ASRProvider {
     if (err) throw new Error(`${err.code}: ${err.message}`);
     const q = new BoundedQueue<AsrEvent>(this.faults.queueCapacity);
     let frames: AudioFrame[] = []; let utt = ""; let rev = 0; let dead = false;
+    let primed = false;
     let lateInjected = false;
     const emit = (type: "partial" | "final", text: string, epoch = o.epoch) => {
       const a = frames[0]; const z = frames.at(-1);
@@ -38,14 +55,15 @@ export class MockAsrProvider implements ASRProvider {
     const stop = async () => { dead = true; frames = []; q.abort(); };
     return {
       session_id: o.session_id, epoch: o.epoch,
-      prime: (f) => { frames = f.slice(-50); },
-      claim: (id) => { utt = id; rev = 0; },
+      prime: (f) => { if (dead || utt) return; frames = trimPreRoll(f); primed = true; },
+      claim: (id) => { if (dead || utt) return; if (!primed) frames = []; utt = id; rev = 0; primed = false; },
       push: (f) => {
         const e = this.faults.before("push");
         if (e) throw new Error(`${e.code}: ${e.message}`);
         if (dead || frames.length >= 500) return "backpressure";
         if (this.faults.shouldDrop()) return "backpressure";
         frames.push(f);
+        if (primed && !utt) frames = trimPreRoll(frames);
         if (utt && this.faults.partialResults) emit("partial", `部分结果${frames.length}`);
         // 迟到/旧 epoch 事件注入：消费端须凭 epoch fencing 丢弃（TEST-CON-005）。
         const late = this.faults.lateEvents();
@@ -55,9 +73,13 @@ export class MockAsrProvider implements ASRProvider {
         }
         return "accepted";
       },
-      finalize: async (id) => { if (id === utt) emit("final", "你好，DIIS。"); },
-      release: (id) => { if (id === utt) { utt = ""; frames = []; } },
-      reset: async () => { utt = ""; frames = []; rev = 0; },
+      finalize: async (id) => {
+        if (id !== utt) return;
+        emit("final", "你好，DIIS。");
+        utt = ""; frames = []; primed = false;
+      },
+      release: (id) => { if (id === utt) { utt = ""; frames = []; primed = false; } },
+      reset: async () => { if (dead) return; utt = ""; frames = []; rev = 0; primed = false; q.clear(); },
       events: () => q[Symbol.asyncIterator](),
       cancel: stop, close: async () => { dead = true; q.close(); },
     };

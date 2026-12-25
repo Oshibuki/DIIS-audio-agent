@@ -1,10 +1,10 @@
 # 状态机
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[AudioSource](#audiosource) · [ASR Session](#asr-session) · [AEC](#aec) · [Barge-in](#barge-in) · [TTS Generation](#tts-generation) · [Playback](#playback) · [Delivery Ledger](#delivery-ledger) · [Conversation Turn](#conversation-turn) · [Realtime Session](#realtime-session) · [Provider Switching](#provider-switching) · [Agent Task](#agent-task) · [Barge-in 强制规则](#barge-in-强制规则)
 
-未列出的 (状态, 事件) 组合一律为非法转换：忽略、记录并计数，绝不隐式跳转。超时值为 Proposed 初值，须在对应阶段实测后冻结。测试定义见 [验收规范](11-ACCEPTANCE-TEST-SPECIFICATION.md)。
+未列出的 (状态, 事件) 组合一律为非法转换：忽略并记录，计数口径以各状态机小节为准，绝不隐式跳转。超时值为 Proposed 初值，须在对应阶段实测后冻结。测试定义见 [验收规范](11-ACCEPTANCE-TEST-SPECIFICATION.md)。
 
 ## AudioSource
 
@@ -38,22 +38,33 @@ stateDiagram-v2
 stateDiagram-v2
   IDLE --> PRIMED: prime
   IDLE --> CLAIMED: claim
+  PRIMED --> PRIMED: prime
   PRIMED --> CLAIMED: claim
   CLAIMED --> FINALIZING: finalize
+  CLAIMED --> IDLE: endpoint final
   FINALIZING --> IDLE: final
+  FINALIZING --> IDLE: timeout
   CLAIMED --> IDLE: release
+  IDLE --> IDLE: reset
   PRIMED --> IDLE: reset
+  CLAIMED --> IDLE: reset
+  FINALIZING --> IDLE: reset
   IDLE --> CLOSED: close
+  PRIMED --> CLOSED: close
+  CLAIMED --> CLOSED: close
+  FINALIZING --> CLOSED: close
 ```
 
 | 项 | 规定 |
 |---|---|
-| 显式非法转换 | 未 claim 就 finalize；CLOSED 后 push |
-| Timeout | finalize 3 s |
-| Retry | 流断开重建一次，用预滚缓冲 prime |
-| Cancel | cancel→CLOSED，零后续事件 |
-| Failure Recovery | 超时丢弃 utterance，提示复述 |
-| Test Cases | TEST-ASR-002, TEST-ASR-004 |
+| 显式非法转换 | 未 claim 就 finalize；CLOSED 后 push；CLAIMED/FINALIZING 下 claim |
+| reset / close | reset 从任意非 CLOSED 状态回到 IDLE（幂等）；close 从任意状态幂等进入 CLOSED；PRIMED 下 `prime` 重新武装预滚、`push` 继续填充预滚；CLAIMED 下正常路径由引擎 endpoint 直接产出 `final` 回 IDLE，`finalize` 为强制/兜底路径 |
+| Endpoint 断句 | CLAIMED 下引擎 endpoint 规则命中即产出 `final` 并回 IDLE（`CLAIMED --> IDLE: endpoint final`）；同批后续 hypothesis 丢弃，迟到同 `utterance_id` 的 finalize 幂等返回 `final` ack，不产生第二个 final（P4-V7 起） |
+| Timeout | finalize 3 s（±0.5 s）；超时从 FINALIZING 回 IDLE，产出 `TIMEOUT` error，不产出迟到 final |
+| Retry | 流断开按 100 ms 退避重建一次，用预滚缓冲 prime 并重放已推帧；重连失败即失败态，不无限重试 |
+| Cancel | cancel→CLOSED，零后续事件；cancel 是客户端本地语义，不存在 `asr.cancel` 控制消息 |
+| Failure Recovery | 超时丢弃 utterance，提示复述；正常路径由 endpoint final 收尾、异常/强制路径由 finalize 兜底，竞争时该 utterance 恰有一个 final 或一个 error（release 为显式放弃，不产出 terminal） |
+| Test Cases | TEST-ASR-002, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008 |
 
 ## AEC
 

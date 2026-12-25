@@ -4,7 +4,7 @@ DOC_DIRS=('docs/','adr/','lifecycle/','evidence/','tests/','traceability/','temp
 def in_scope(f):
     if f.startswith('docs/agents/') or f.startswith('.workbuddy-ai/') or f.startswith('.venv/'):
         return False
-    return f.startswith(DOC_DIRS) or f in ('README.md','CHANGELOG.md')
+    return f.startswith(DOC_DIRS) or f in ('README.md','CHANGELOG.md','CODING_STANDARDS.md')
 files=sorted(f for f in glob.glob('**/*.md',recursive=True) if in_scope(f))
 gen={'docs/00-DOCUMENT-INDEX.md','traceability/DOCUMENT-TRACEABILITY.md'}
 files=sorted(set(files)|gen)

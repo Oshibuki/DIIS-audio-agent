@@ -1,6 +1,6 @@
 # 文档追踪
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -9,6 +9,7 @@
 | 文档 | 生成阶段 | 更新责任 | 状态 |
 |---|---|---|---|
 | [CHANGELOG.md](../CHANGELOG.md) | 每阶段 | 文档负责人 | Draft |
+| [CODING_STANDARDS.md](../CODING_STANDARDS.md) | 每阶段 | 文档负责人 | Draft |
 | [README.md](../README.md) | 每阶段 | 文档负责人 | Draft |
 | [adr/ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md](../adr/ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-002-DUAL-SPEECH-ROUTE.md](../adr/ADR-002-DUAL-SPEECH-ROUTE.md) | P1 起 | 架构师 | 见“状态”节 |
@@ -28,6 +29,7 @@
 | [adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -47,10 +49,31 @@
 | [docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md](../docs/15-DOCUMENT-LIFECYCLE-MANAGEMENT.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md](../docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/17-COMPATIBILITY-POLICY.md](../docs/17-COMPATIBILITY-POLICY.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/18-ASR-PROVIDER-DESIGN.md](../docs/18-ASR-PROVIDER-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/19-CHINESE-ASR-TEST-SPEC.md](../docs/19-CHINESE-ASR-TEST-SPEC.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [evidence/README.md](../evidence/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-001.md](../evidence/asr/EV-ASR-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-002.md](../evidence/asr/EV-ASR-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-005.md](../evidence/asr/EV-ASR-005.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-006-RECOVERY.md](../evidence/asr/EV-ASR-006-RECOVERY.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-006.md](../evidence/asr/EV-ASR-006.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-007.md](../evidence/asr/EV-ASR-007.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-008.md](../evidence/asr/EV-ASR-008.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-010.md](../evidence/asr/EV-ASR-010.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-011.md](../evidence/asr/EV-ASR-011.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-012.md](../evidence/asr/EV-ASR-012.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-013.md](../evidence/asr/EV-ASR-013.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-014.md](../evidence/asr/EV-ASR-014.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-015.md](../evidence/asr/EV-ASR-015.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-016.md](../evidence/asr/EV-ASR-016.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-017.md](../evidence/asr/EV-ASR-017.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-018.md](../evidence/asr/EV-ASR-018.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-019.md](../evidence/asr/EV-ASR-019.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/EV-ASR-020.md](../evidence/asr/EV-ASR-020.md) | P0 起 | 执行者 | Draft |
 | [evidence/asr/README.md](../evidence/asr/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/asr/corpus/README.md](../evidence/asr/corpus/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/audio/EV-AUD-001.md](../evidence/audio/EV-AUD-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/audio/EV-AUD-002.md](../evidence/audio/EV-AUD-002.md) | P0 起 | 执行者 | Draft |
 | [evidence/audio/EV-AUD-003.md](../evidence/audio/EV-AUD-003.md) | P0 起 | 执行者 | Draft |

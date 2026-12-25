@@ -1,6 +1,6 @@
 # P12 性能和稳定性 — Phase Acceptance
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [Acceptance Criteria](#acceptance-criteria) · [Exit Criteria](#exit-criteria) · [结论](#结论)
 
@@ -25,7 +25,7 @@
 ## Exit Criteria
 
 - [ ] 上述条件全部有证据
-- [ ] [Documentation Gate](../PHASE-GATES.md) 十项通过
+- [ ] [Documentation Gate](../PHASE-GATES.md) 十三项通过
 
 ## 结论
 

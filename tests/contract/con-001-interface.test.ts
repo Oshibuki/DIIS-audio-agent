@@ -8,6 +8,7 @@ import { MockRealtimeProvider } from "../../src/testing/mocks/mock-realtime.ts";
 import { MockAgentProvider } from "../../src/testing/mocks/mock-agent.ts";
 import { PROTOCOL_VERSION } from "../../schemas/diis-v0.3.schema.ts";
 import { O0, O1, TTS_OPEN, AGENT_SPEC, frame, drain } from "./_helpers.ts";
+import { asrInterfaceContract } from "./asr-conformance.ts";
 
 test("TEST-CON-001 五类 Provider 接口方法与 capabilities 一致", async () => {
   const asr = new MockAsrProvider();
@@ -23,9 +24,7 @@ test("TEST-CON-001 五类 Provider 接口方法与 capabilities 一致", async (
   assert.equal(asr.kind, "asr"); assert.equal(tts.kind, "tts");
   assert.equal(llm.kind, "llm"); assert.equal(rt.kind, "realtime"); assert.equal(agent.kind, "agent");
 
-  const s = await asr.open(O0); s.claim("u1"); s.push(frame()); await s.finalize("u1");
-  await s.close();
-  assert.deepEqual((await drain(s.events())).map((e) => e.type), ["partial", "final"]);
+  await asrInterfaceContract(asr, (i) => frame({ sequence: i, start_sample: i * 160, end_sample: (i + 1) * 160 }));
 
   const ts = await tts.open(TTS_OPEN);
   await ts.speak({ segment_id: "g1", revision: 0, text: "你好", final: true }); await ts.end();

@@ -28,6 +28,8 @@ export class BoundedQueue<T> {
 
   /** cancel 语义：丢弃未消费事件并关闭。 */
   abort(): void { this.#dropped += this.#items.length; this.#items = []; this.close(); }
+  /** 丢弃未消费事件但不关闭；ASR reset 用它清除旧 utterance 的残留事件。 */
+  clear(): void { this.#dropped += this.#items.length; this.#items = []; }
   close(): void { this.#closed = true; this.#wake?.(); }
 
   async *[Symbol.asyncIterator](): AsyncGenerator<T> {

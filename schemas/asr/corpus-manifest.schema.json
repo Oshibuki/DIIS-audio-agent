@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.local/schemas/asr/corpus-manifest.schema.json",
+  "title": "DIIS ASR corpus manifest",
+  "description": "One manifest per test subset (docs/19). Audio stays on the target device; only this manifest is committed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subset", "synthetic", "source", "items"],
+  "properties": {
+    "subset": {
+      "description": "Which frozen subset this manifest describes.",
+      "enum": ["zh-base", "zh-num", "zh-mix", "zh-proper"]
+    },
+    "description": { "type": "string" },
+    "synthetic": {
+      "description": "true when every clip in this subset is machine-synthesised.",
+      "type": "boolean"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "license", "retrieved_at"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string" },
+        "license": { "type": "string", "minLength": 1 },
+        "retrieved_at": { "type": "string", "format": "date" },
+        "selection": {
+          "description": "Reproducibility record: filters applied to the upstream corpus.",
+          "type": "object"
+        },
+        "seed": { "type": "integer" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "audio_ref", "ref_text", "synthetic"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+          "audio_ref": {
+            "description": "Device-local path or relative reference; never a committed audio file.",
+            "type": "string",
+            "minLength": 1
+          },
+          "ref_text": { "type": "string", "minLength": 1 },
+          "speaker_id": { "type": "string" },
+          "duration_ms": { "type": "integer", "minimum": 1 },
+          "synthetic": { "type": "boolean" },
+          "status": { "enum": ["ok", "blocked"] },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

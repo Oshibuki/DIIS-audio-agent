@@ -5,6 +5,35 @@
 
 namespace diis::audio {
 
+SharedRing::SharedRing(SharedRing&& other) noexcept
+    : fd(other.fd), region(other.region), bytes(other.bytes), capacity(other.capacity) {
+  other.fd = -1;
+  other.region = nullptr;
+  other.bytes = 0;
+  other.capacity = 0;
+}
+
+SharedRing& SharedRing::operator=(SharedRing&& other) noexcept {
+  if (this != &other) {
+    if (region != nullptr) ::munmap(region, bytes);
+    if (fd >= 0) ::close(fd);
+    fd = other.fd;
+    region = other.region;
+    bytes = other.bytes;
+    capacity = other.capacity;
+    other.fd = -1;
+    other.region = nullptr;
+    other.bytes = 0;
+    other.capacity = 0;
+  }
+  return *this;
+}
+
+SharedRing::~SharedRing() {
+  if (region != nullptr) ::munmap(region, bytes);
+  if (fd >= 0) ::close(fd);
+}
+
 SharedRing create_shared_ring(std::size_t capacity) {
   SharedRing ring;
   ring.capacity = capacity;
