@@ -241,6 +241,8 @@
 
 ## ASR
 
+归一化与指标口径冻结在 [docs/19](19-CHINESE-ASR-TEST-SPEC.md)，脚本实现为 `scripts/acceptance/asr_normalize.py` 与 `scripts/acceptance/asr_metrics.py`（映射见 docs/19「脚本实现映射」）。ASR 的 CER、首字延迟与首字保留率只在目标机（E4）产生，沙箱 E3 不得冒充。
+
 ### TEST-ASR-001 Partial
 
 | 项 | 内容 |

@@ -114,6 +114,24 @@ class EventMetricTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             asr_metrics.rtf(0.5, 0.0)
 
+    def test_summarize_reports_mean_and_percentiles(self):
+        summary = asr_metrics.summarize([10, 20, 30, 40, 50])
+        self.assertEqual(summary["count"], 5)
+        self.assertAlmostEqual(summary["mean"], 30.0)
+        self.assertAlmostEqual(summary["p50"], 30.0)
+        self.assertAlmostEqual(summary["p95"], 48.0)
+
+    def test_summarize_empty_or_none_values(self):
+        self.assertEqual(
+            asr_metrics.summarize([]),
+            {"count": 0, "mean": None, "p50": None, "p95": None},
+        )
+        self.assertAlmostEqual(asr_metrics.summarize([None, 5])["p50"], 5.0)
+
+    def test_percentile_rejects_out_of_range(self):
+        with self.assertRaises(ValueError):
+            asr_metrics.percentile([1, 2], 101)
+
     def test_first_char_retention_compares_first_character(self):
         refs = {"u1": "你好世界", "u2": "打开灯"}
         finals = {"u1": "你号世界", "u2": "打灯"}

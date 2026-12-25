@@ -1,6 +1,6 @@
 # Coding Agent 交接
 
-> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[从哪里开始](#从哪里开始) · [当前状态](#当前状态) · [需要人决定](#需要人决定) · [验证本文档包](#验证本文档包)
 
@@ -28,7 +28,7 @@ Agent Gateway 已定（[ADR-016](../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)�
 
 ## 验证本文档包
 
-`python3 scripts/validate.py`（需 jsonschema）；`npm install && npx tsc -p . && node --experimental-strip-types examples/contract-smoke.ts`。
+`python3 scripts/validate.py`（需 jsonschema）；`npm run check`（lint + typecheck + unit + Python + 文档/Schema 校验）；native 与契约测试见下节。
 
 P4 ASR 沙箱链路（E3）：`npm run test:native:model-services`、`npm run test:contract`、`npm run demo:asr`。三者均不需要 sherpa、模型或声卡；`DIIS_BUILD_SHERPA_ASR` 默认 OFF。ASR socket 父目录必须 0700。当前切片与测试状态以 [lifecycle/P4/03-TEST-REPORT.md](../lifecycle/P4/03-TEST-REPORT.md)、[docs/11](11-ACCEPTANCE-TEST-SPECIFICATION.md)、[docs/18](18-ASR-PROVIDER-DESIGN.md) 为准；E3 ≠ E4。
 

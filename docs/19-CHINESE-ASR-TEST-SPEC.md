@@ -1,12 +1,12 @@
 # 中文 ASR 测试规范
 
-> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.2 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
+**目录**：[范围](#范围) · [测试集构成](#测试集构成) · [清单格式](#清单格式) · [音频预处理](#音频预处理) · [文本归一化](#文本归一化) · [指标定义](#指标定义) · [脚本实现映射](#脚本实现映射) · [报告口径](#报告口径) · [测试到证据的映射](#测试到证据的映射) · [不入库与授权边界](#不入库与授权边界)
 
 ## 范围
 
-本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。
+本文冻结 P4 中文 ASR 的测试集来源、归一化规则与指标定义。**未按本文口径测得的数字不得写入 ASR 报告**，否则不同轮次结果不可比。设计与进程边界见 [docs/18](18-ASR-PROVIDER-DESIGN.md)，裁决见 [ADR-019](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)。P4-V5（#49）已把本文的归一化与指标定义逐项对齐到 `scripts/acceptance/` 的脚本实现（见「脚本实现映射」）；引擎语义（sherpa endpoint 真机断句行为）与 E4 数字留 P4-V11（#53）最终对齐。
 
 ## 测试集构成
 
@@ -57,7 +57,7 @@
 2. 英文统一小写。
 3. 汉字数字与阿拉伯数字互转后比较：`zh-num` 子集把参考文本中的阿拉伯数字转为汉字读法（如 `3` → `三`、`12` → `十二`），识别结果同样转汉字后比较；报告须注明该转换规则。
 4. 不删除语气词、不合并同音字、不做拼音近似匹配（同音不同字一律算错）。
-5. 归一化脚本随仓库入库（`scripts/acceptance/asr_normalize.py`），报告附脚本版本哈希。
+5. 归一化脚本随仓库入库（`scripts/acceptance/asr_normalize.py`），数字转写通过 `digits="hanzi"`（CLI `--digits hanzi`）启用；报告附 `normalizer_sha256`。
 
 ## 指标定义
 
@@ -70,6 +70,25 @@
 | RTF | 引擎解码 CPU 时间 / 音频时长；报告均值与 p95 | 资源与选型对比 |
 | final 唯一性 | 正常断句（endpoint）与兜底（`finalize`）双轨下，每个 utterance 的终态事件（`final` + `error`）合计必须为 1；正常完成时 `final` 计数为 1、`error` 计数为 0 | `TEST-ASR-002` |
 | 串扰 | 事件 `utterance_id` 与当前 claim 不一致的条数，必须为 0 | `TEST-ASR-005` |
+
+## 脚本实现映射
+
+每个口径都有对应脚本，报告中的数字必须能追溯到下列函数：
+
+| 口径 | 脚本与入口 |
+|---|---|
+| 去标点/空白、小写 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="keep")` |
+| 阿拉伯数字→汉字读法 | `scripts/acceptance/asr_normalize.py` → `normalize(text, digits="hanzi")` / `int_to_hanzi(n)` |
+| CER（含 S/D/I 分解） | `scripts/acceptance/asr_metrics.py` → `units()`、`cer()`；CLI `cer --ref --hyp [--digits hanzi]` |
+| 首字延迟 | `scripts/acceptance/asr_metrics.py` → `first_partial_latency_ms()`（单条）+ `summarize()`（p50/p95） |
+| 首 partial 时刻 | `scripts/acceptance/asr_metrics.py` → `first_partial_position_ms()` |
+| 首字保留率 | `scripts/acceptance/asr_metrics.py` → `first_char_retention()` |
+| RTF | `scripts/acceptance/asr_metrics.py` → `rtf(cpu_seconds, audio_seconds)`（单条）+ `summarize()`（均值/p95） |
+| final 唯一性 | `scripts/acceptance/asr_metrics.py` → `final_uniqueness()` |
+| 串扰 | `scripts/acceptance/asr_metrics.py` → `crosstalk(events, claimed)` |
+| 一次汇总 | `scripts/acceptance/asr_metrics.py report --events --refs [--digits hanzi]`，输出内嵌 `normalizer_sha256` 与 `digits` |
+
+`asr_e4_run.sh` 只调用上述脚本，不内联另一套度量逻辑；`tests/python/test_asr_metrics.py` 覆盖归一化与各指标函数的边界（空参考、空 partial、错误 utterance、空样本与分位插值）。
 
 ## 报告口径
 
@@ -97,7 +116,7 @@ ASR 报告须包含以下表格，缺一不可：
 | TEST-ASR-008 | CI（E3） | reset 后新 utterance，残留文本=0 | `evidence/asr/EV-ASR-008.md` |
 | TEST-ASR-009 | 目标机（E4） | utterance 边界切换两个实现，丢失=0、重复=0 | `evidence/asr/EV-ASR-015.md`（V9 填写） |
 
-证据编号口径（P4-V7 修正，DEC-P4-008）：`EV-ASR-001`（V1 E3）、`EV-ASR-002`（V6 自检）、`EV-ASR-005..008`（V2/V3 E3）已被占用，不再指向本表对应 E4 TEST；原留给 V9 的 `EV-ASR-003/004` 及与 `005/006` 冲突的旧四子集区间 `EV-ASR-003..006` 废止，V9 四子集分次原始运行改用 `--evidence-id EV-ASR-016..019`（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`），汇总证据写 `EV-ASR-011..015.md`（不存在的文件在 V9 执行前不建空壳）。`final` 双轨口径下「final 唯一性」指该 utterance 终态事件总数（endpoint 自发 `final` + `finalize` 兜底产生的 `final`/`error` 合计）恰为 1。`EV-ASR-010` 是 V7 切片自测（E4），不对应任何正式 TEST ID。
+证据编号口径（P4-V7 修正，DEC-P4-012）：`EV-ASR-001`（V1 E3）、`EV-ASR-002`（V6 自检）、`EV-ASR-005..008`（V2/V3 E3）已被占用，不再指向本表对应 E4 TEST；原留给 V9 的 `EV-ASR-003/004` 及与 `005/006` 冲突的旧四子集区间 `EV-ASR-003..006` 废止，V9 四子集分次原始运行改用 `--evidence-id EV-ASR-016..019`（`zh-base`/`zh-num`/`zh-mix`/`zh-proper`），汇总证据写 `EV-ASR-011..015.md`（不存在的文件在 V9 执行前不建空壳）。`final` 双轨口径下「final 唯一性」指该 utterance 终态事件总数（endpoint 自发 `final` + `finalize` 兜底产生的 `final`/`error` 合计）恰为 1。`EV-ASR-010` 是 V7 切片自测（E4），不对应任何正式 TEST ID。
 
 CI 侧只用合成夹具（`tests/fixtures/`）验证协议与状态机，**不得**用于产生 CER 数字。
 

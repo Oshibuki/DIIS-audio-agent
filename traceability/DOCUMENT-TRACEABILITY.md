@@ -9,6 +9,7 @@
 | 文档 | 生成阶段 | 更新责任 | 状态 |
 |---|---|---|---|
 | [CHANGELOG.md](../CHANGELOG.md) | 每阶段 | 文档负责人 | Draft |
+| [CODING_STANDARDS.md](../CODING_STANDARDS.md) | 每阶段 | 文档负责人 | Draft |
 | [README.md](../README.md) | 每阶段 | 文档负责人 | Draft |
 | [adr/ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md](../adr/ADR-001-PROVIDER-NEUTRAL-ARCHITECTURE.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-002-DUAL-SPEECH-ROUTE.md](../adr/ADR-002-DUAL-SPEECH-ROUTE.md) | P1 起 | 架构师 | 见“状态”节 |

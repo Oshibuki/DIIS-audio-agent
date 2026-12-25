@@ -1,6 +1,6 @@
 # P4 ASR Provider — Test Report
 
-> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08 |
+| 相关 Commit | d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, V5（#49） |
 
 ## 自动化测试
 
@@ -29,7 +29,7 @@ npm run demo:asr                    # partial → final 文本演示
 npm run check                       # typecheck + unit + python + docs/schema
 ```
 
-当前结果：native `ctest` **9/9**（其中 `diis_asr_tests` **26/26**；`DIIS_BUILD_SHERPA_ASR=OFF` 时多 segment 真引擎用例不编译）、contract TS **53 pass / 3 skipped / 0 fail**（3 skipped 为目标机 opt-in 真引擎测试 `asr-sherpa-service.test.ts`，未设 `DIIS_SHERPA_ASR_TEST=1` 时按设计 SKIP）、`check` TOTAL_FAIL 0、`demo:asr` PASS。目标机开 `DIIS_BUILD_SHERPA_ASR=ON` 后 `ctest` 同为 9/9，opt-in TS 真引擎测试 **3/3 PASS**（`npm run test:sherpa:target`）。
+当前结果：沙箱 `DIIS_BUILD_SHERPA_ASR=OFF` 下 native `ctest` **9/9**（其中 `diis_asr_tests` **25/25**，多 segment 真引擎用例不编译）、contract TS **53 pass / 3 skipped / 0 fail**（3 skipped 为目标机 opt-in 真引擎测试 `asr-sherpa-service.test.ts`，未设 `DIIS_SHERPA_ASR_TEST=1` 时按设计 SKIP）、`check` TOTAL_FAIL 0、`demo:asr` PASS、python 单测通过。目标机开 `DIIS_BUILD_SHERPA_ASR=ON` 后 `ctest` 同为 **9/9**（`diis_asr_tests` **26/26**，含多 segment 复位回归），opt-in TS 真引擎测试 **3/3 PASS**（`npm run test:sherpa:target`）。
 
 ## 设备测试
 

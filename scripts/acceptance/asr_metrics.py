@@ -9,6 +9,7 @@ CLI:
 """
 import argparse
 import json
+import math
 import sys
 from dataclasses import dataclass, asdict
 
@@ -138,6 +139,34 @@ def rtf(cpu_seconds: float, audio_seconds: float) -> float:
     if audio_seconds <= 0:
         raise ValueError("audio_seconds must be positive")
     return cpu_seconds / audio_seconds
+
+
+def percentile(values, p: float):
+    """Linear-interpolated percentile; `p` in [0, 100]. Empty input -> None."""
+    ordered = sorted(float(v) for v in values if v is not None)
+    if not ordered:
+        return None
+    if not 0 <= p <= 100:
+        raise ValueError("p must be in [0, 100]")
+    rank = (len(ordered) - 1) * p / 100.0
+    lower = math.floor(rank)
+    upper = math.ceil(rank)
+    if lower == upper:
+        return ordered[lower]
+    return ordered[lower] + (ordered[upper] - ordered[lower]) * (rank - lower)
+
+
+def summarize(values) -> dict:
+    """Mean / p50 / p95 used by the latency and RTF report tables."""
+    ordered = [float(v) for v in values if v is not None]
+    if not ordered:
+        return {"count": 0, "mean": None, "p50": None, "p95": None}
+    return {
+        "count": len(ordered),
+        "mean": sum(ordered) / len(ordered),
+        "p50": percentile(ordered, 50),
+        "p95": percentile(ordered, 95),
+    }
 
 
 def first_char_retention(refs: dict, finals: dict, digits: str = "keep") -> float:

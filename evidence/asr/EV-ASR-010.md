@@ -73,7 +73,7 @@ TS 客户端未修改测试（`tests/contract/asr-sherpa-service.test.ts`）：3
 
 - 未产出 CER、未计算首字保留率 ≥95% 指标；正式 E4 指标与 `TEST-ASR-001/002/003/004/009` PASS 归 V9（#51）。
 - 失败模式未绕过：模型路径在 `/tmp`、缺模型文件、线程数越界（<1 或 >64）、`DIIS_BUILD_SHERPA_ASR=OFF` 时请求 `--engine sherpa` 均在启动时以非零码拒绝；socket 父目录非 0700 仍拒绝启动。
-- 修正了文档遗留的证据编号错位（记入 `DEC-P4-008`）：原 `docs/19` 把 `TEST-ASR-001..004` 指向已被 V1/V6 等占用的 `EV-ASR-001..004`，而 V4 手册原写四子集用 `EV-ASR-003..006` 又会撞上 `EV-ASR-005/006`。本切片证据取未占用的 `EV-ASR-010`；并同步 `docs/19`、`asr-device-acceptance.md` 与 `evidence/asr/README.md`，将 V9 正式 TEST 汇总证据改配 `EV-ASR-011..015`、四子集分次运行改配 `EV-ASR-016..019`，旧 `EV-ASR-003/004` 停用（对应 `.md` 尚未创建，不改动任何已有证据文件）。另 `scripts/acceptance/asr_e4_run.sh` 原实现未给服务传 `--engine sherpa`/`--model-dir` 且 CMakeCache 校验多了引号，本切片已修正并接入 `diis-asr-harness` 供 V9 直接使用。
+- 修正了文档遗留的证据编号错位（记入 `DEC-P4-012`）：原 `docs/19` 把 `TEST-ASR-001..004` 指向已被 V1/V6 等占用的 `EV-ASR-001..004`，而 V4 手册原写四子集用 `EV-ASR-003..006` 又会撞上 `EV-ASR-005/006`。本切片证据取未占用的 `EV-ASR-010`；并同步 `docs/19`、`asr-device-acceptance.md` 与 `evidence/asr/README.md`，将 V9 正式 TEST 汇总证据改配 `EV-ASR-011..015`、四子集分次运行改配 `EV-ASR-016..019`，旧 `EV-ASR-003/004` 停用（对应 `.md` 尚未创建，不改动任何已有证据文件）。另 `scripts/acceptance/asr_e4_run.sh` 原实现未给服务传 `--engine sherpa`/`--model-dir` 且 CMakeCache 校验多了引号，本切片已修正并接入 `diis-asr-harness` 供 V9 直接使用。
 
 ## 结论
 

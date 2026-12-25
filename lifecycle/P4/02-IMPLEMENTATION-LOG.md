@@ -1,6 +1,6 @@
 # P4 ASR Provider — Implementation Log
 
-> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.2 ｜ 状态：In Progress ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -16,11 +16,11 @@
 | 关联任务 | P4.1; P4.2; P4.3; P4.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-ASR-001, TEST-ASR-002, TEST-ASR-003, TEST-ASR-004, TEST-ASR-005, TEST-ASR-006, TEST-ASR-007, TEST-ASR-008, TEST-ASR-009 |
-| 相关 Commit | 0f837cc, ab839a5, 4e09fb3, d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08 |
+| 相关 Commit | 0f837cc, ab839a5, 4e09fb3, d7a35d9, 70df081, 70b0583, d383b16..0d9b7cf, e415057, 2e21cff, 0709c08, V5（#49，本切片） |
 
 ## 记录
 
-P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐）待做。泳道 B 的 V6、V7 已完成（EV-ASR-002、EV-ASR-010，均 E4）；V8–V10 待执行（V7 不产 CER，正式 E4 TEST 仍待 V9）。泳道 C 的 V11 未开始。
+P4 进行中：泳道 A 的 V0–V5 已完成（V5 完成控制面消息表/字段/状态迁移/capabilities、归一化与指标脚本映射、决策记录对齐）。泳道 B 的 V6、V7 已完成（EV-ASR-002、EV-ASR-010，均 E4）；V8–V10 待执行（V7 不产 CER，正式 E4 TEST 仍待 V9）。泳道 C 的 V11 未开始，负责 E4 回填与门禁最终对齐。
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
@@ -31,4 +31,5 @@ P4 进行中：泳道 A 的 V0–V4 已完成，V3 已 push；V5（文档对齐�
 | 2026-12-25 | V2 会话生命周期 | `src/asr/`、`native/services/asr/session.cpp`、`tests/contract/` | prime/claim/release/reset/close、epoch/generation、背压 | `TEST-ASR-005/007/008` E3 PASS | d383b16..0d9b7cf |
 | 2026-12-25 | V3 异常路径 | `src/asr/`、`native/services/asr/`、`tests/contract/` | finalize 超时与引擎崩溃单次重连 | `TEST-ASR-006` E3 PASS；崩溃恢复行为断言补充 | e415057, 2e21cff |
 | 2026-12-25 | 文档同步 | `docs/00`、`traceability/`、`docs/13`、`docs/18`、`evidence/asr/` | 索引、追踪矩阵、证据计数与验收措辞对齐 | `validate.py` TOTAL_FAIL 0 | 0709c08 |
-| 2026-12-25 | V7 真引擎接入与 endpoint 双轨 | `native/services/asr/sherpa_engine.*`、`sherpa/SherpaOnnxPrebuilt.cmake`、`session.cpp`、`service.*`、`main.cpp`、`cli/asr_harness.cpp`、`tests/contract/asr-sherpa-service.test.ts`、`scripts/acceptance/sherpa-service-check.sh`、`scripts/acceptance/asr_e4_run.sh`、`evidence/asr/EV-ASR-010.md` | 在 `IAsrEngine` 接缝落地真引擎且不改客户端/IPC；保证 endpoint 与 finalize 竞争恰一个 final | #48 五条 AC 全 PASS（E4 `EV-ASR-010`，不产 CER）；`TEST-ASR-001/002/003/004/009` 保持 NOT RUN；修正 `docs/19` 证据编号冲突与 `asr_e4_run.sh` 真引擎启动参数 | 本次提交（#48） |
+| 2026-12-25 | V5 文档与实现对齐 | `docs/18`、`docs/05`、`docs/11`、`docs/19`、`scripts/acceptance/asr_metrics.py`、`lifecycle/P4/` | 控制面消息表/字段/状态迁移/capabilities 逐字对齐；归一化与指标脚本映射（补 p50/p95 汇总）；决策记录补构建开关与重采样归属；引擎语义留 V11 | 文档与 V1–V4 沙箱实现一致，`validate.py` TOTAL_FAIL 0 | 2cd64b2, 1f84b13 |
+| 2026-12-25 | V7 真引擎接入与 endpoint 双轨 | `native/services/asr/sherpa_engine.*`、`sherpa/SherpaOnnxPrebuilt.cmake`、`session.cpp`、`service.*`、`main.cpp`、`cli/asr_harness.cpp`、`tests/contract/asr-sherpa-service.test.ts`、`scripts/acceptance/sherpa-service-check.sh`、`scripts/acceptance/asr_e4_run.sh`、`evidence/asr/EV-ASR-010.md` | 在 `IAsrEngine` 接缝落地真引擎且不改客户端/IPC；保证 endpoint 与 finalize 竞争恰一个 final | #48 五条 AC 全 PASS（E4 `EV-ASR-010`，不产 CER）；`TEST-ASR-001/002/003/004/009` 保持 NOT RUN；修正 `docs/19` 证据编号冲突与 `asr_e4_run.sh` 真引擎启动参数 | b27d6e6, 00b4d1e |
