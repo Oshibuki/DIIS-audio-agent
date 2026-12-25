@@ -1,0 +1,30 @@
+{
+  "subset": "zh-num",
+  "description": "Sample manifest used by validate.py to prove the schema accepts a well-formed subset and rejects a broken one. Not a real corpus.",
+  "synthetic": true,
+  "source": {
+    "name": "LtVox upstream binary (synthesis)",
+    "license": "see LtVox upstream LICENSE (Apache-2.0)",
+    "retrieved_at": "2026-12-25",
+    "selection": { "voice": "placeholder", "text_source": "numeric phrases 0-9999" },
+    "seed": 20261225
+  },
+  "items": [
+    {
+      "id": "zh-num-0001",
+      "audio_ref": "corpus/zh-num/zh-num-0001.wav",
+      "ref_text": "一共三百二十五个",
+      "duration_ms": 1850,
+      "synthetic": true,
+      "status": "ok"
+    },
+    {
+      "id": "zh-num-0002",
+      "audio_ref": "corpus/zh-num/zh-num-0002.wav",
+      "ref_text": "温度是零下十二度",
+      "duration_ms": 2100,
+      "synthetic": true,
+      "status": "ok"
+    }
+  ]
+}
