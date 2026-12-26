@@ -188,3 +188,15 @@
 8. **F11（`lifecycle/P6/02`、`04`）**：元数据「最后更新时间」→ 2026-12-27。
 9. **S-6/F3 记录预留**：profile `bargein` 配置节与 harness 标定参数 flag 暴露由 B 组处理；仅在 `lifecycle/P6/04` 预留 DEC-P6-010 行位，本文不写该 DEC 内容。
 10. **验证**：`npm run test:native:model-services`、`npm run test:native:aec`、`npm run check`、`.venv/bin/python scripts/validate.py` 全绿（见提交与报告）。
+
+## P6 评审修复 C（p6/fixc）：E4 TTS 模型目录预检展开修复
+
+| 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
+|---|---|---|---|---|---|
+| 2026-12-27 | **FixP6C：真实 TTS 播放素材合成端到端已验证**（模型目录预检与 provider 同口径展开） | `scripts/acceptance/brg-e4-tts.ts`、`tests/unit/brg-e4-tts.test.ts`、`evidence/p6/corpus/README.md`、`lifecycle/P6/02-IMPLEMENTATION-LOG.md` | P6 评审遗留：`synthesizeTtsPcm` 预检 `existsSync(args.ttsModelDir)` 不展开 `~`/`${HOME}`/`${DIIS_ROOT}`，而 `TtsServiceProvider` 拒绝硬编码家目录绝对路径，两种写法都失败，阻断 Phase B 001/002/009/010 真 TTS 播放素材路径 | 新增 `preflightTtsPlaybackPaths` 复用 `resolvePortablePath`/`resolveServiceBin`；`ttsServiceBin` 兼容相对路径与可移植展开；硬编码家目录、`/tmp`、缺目录/二进制仍拒绝；单元测试覆盖；真实 ltvox 合成 PCM 验证通过（PCM 仅落持久盘缓存不入库）；冻结 schema/P3 零改动、无出声测量 | 见 p6/fixc 提交 |
+
+### p6/fixc 偏差与决策
+
+1. **根因与修复（`brg-e4-tts.ts`）**：预检改为 `preflightTtsPlaybackPaths(args, env, fs)`——服务二进制经 `resolveServiceBin`（相对路径保持相对、`~`/`${HOME}`/`${DIIS_ROOT}` 展开、`/tmp` 拒绝），模型目录经 `resolvePortablePath`（`baseDir=env.DIIS_ROOT`、`mustExist=true`、`forbidTmp=true`，与 `resolveTtsLaunchConfig` 的 `--model-dir` 完全相同口径），因此硬编码用户家目录仍被拒；`defaultTtsModelDir()` 保留 `LTVOX_MODEL_DIR` 原值（含 `~/…`）交预检/provider 展开；runbook 已更新推荐写法与拒绝口径。
+2. **端到端实测（FixP6C：真实 TTS 播放素材合成端到端已验证）**：纯 CPU、不出声；worktree 构建 `build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service`（`DIIS_BUILD_MODEL_SERVICES=ON`、`DIIS_BUILD_LTVOX_TTS=ON`，上游 pin `811d669b…`），模型目录用可移植写法 `~/…/ltvox-esp32c3/models`，调用 `ensureTtsPlaybackPcm` 合成 `evidence/p6/brg-e4-freeze.json` 的 `v10.tts_playback`（8 句）。产物 `playback-c8f776a1a2c42748-ltvox-01-s1.pcm` 落持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/`（不入库）：**2,619,600 B，`duration_ms=27288`**（48 kHz mono s16le），**`sha256=4f775649de8bacd1674a5df470198e2409ba4cec6afdada8efc1c29acfd97a6d`**（前 16 位 `4f775649de8bacd1`），**RMS −22.28 dBFS**，峰值 −2.92 dBFS，非零样本占比 0.9012（非全静音）。meta 的 `manifest_sha256`（`c8f776a1a2c42748…`，与冻结清单及 `ttsManifestSha256` 一致）、`sha256`（与磁盘文件及 `playbackPcmSha256` 一致）、`bytes`/`duration_ms`/`format` 全部自洽；二次调用 `cache_hit=true` 且摘要一致。
+3. **验证**：`node --test --experimental-strip-types tests/unit/brg-e4-tts.test.ts`（覆盖 `~/`、`${HOME}/`、`${DIIS_ROOT}/`、相对模型目录展开，硬编码家目录/`/tmp`/缺失目录/缺二进制拒绝，`defaultTtsModelDir` 保留 `LTVOX_MODEL_DIR` 写法）；`npm run check` 全绿；冻结面零改动、无音频/PCM 入库。

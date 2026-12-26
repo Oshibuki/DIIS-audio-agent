@@ -13,6 +13,14 @@ import { basename, join } from "node:path";
 import process from "node:process";
 
 import type { TtsEvent } from "../../schemas/diis-v0.3.schema.ts";
+import {
+  isUnderTmp,
+  nodePathFS,
+  resolvePortablePath,
+  type PathFS,
+  type PathResolverEnv,
+} from "../../src/config/paths.ts";
+import { resolveServiceBin } from "../../src/tts/config.ts";
 import { TtsServiceProvider } from "../../src/tts/provider.ts";
 
 export interface TtsPlaybackFormat {
@@ -173,18 +181,55 @@ function sha256Bytes(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+export interface TtsPlaybackPaths {
+  serviceBin: string;
+  modelDir: string;
+}
+
+/**
+ * Preflight before `synthesizeTtsPcm`. Shares the provider's exact portable
+ * path rules (`src/config/paths.ts` via `resolveServiceBin` and
+ * `resolvePortablePath`): `~`/`${HOME}`/`${DIIS_ROOT}` expand, relative model
+ * dirs resolve against `DIIS_ROOT`, hardcoded user homes and `/tmp` model paths
+ * are refused, and a missing binary/model dir fails before spawning. The
+ * service binary keeps plain relative paths resolving against the process cwd,
+ * matching `resolveServiceBin`.
+ */
+export function preflightTtsPlaybackPaths(
+  args: TtsPlaybackArgs,
+  env: Record<string, string | undefined> = process.env,
+  fs: PathFS = nodePathFS(),
+): TtsPlaybackPaths {
+  const serviceBin = resolveServiceBin({ bin: args.ttsServiceBin }, env);
+  if (!serviceBin || !fs.exists(serviceBin)) {
+    throw new Error(`TTS service binary missing: ${serviceBin || "<empty>"} ` +
+      "(build DIIS_BUILD_MODEL_SERVICES=ON DIIS_BUILD_LTVOX_TTS=ON, or pass --tts-service-bin)");
+  }
+  if (isUnderTmp(serviceBin)) {
+    throw new Error(`TTS service binary under /tmp forbidden: ${serviceBin}`);
+  }
+  const pathEnv: PathResolverEnv = { HOME: env.HOME ?? homedir() };
+  if (env.DIIS_ROOT) pathEnv.DIIS_ROOT = env.DIIS_ROOT;
+  const model = resolvePortablePath({
+    raw: args.ttsModelDir,
+    baseDir: env.DIIS_ROOT,
+    mustExist: true,
+    forbidTmp: true,
+    env: pathEnv,
+    fs,
+  });
+  if (!model.ok || model.path === undefined) {
+    throw new Error(`LtVox model dir invalid: ${model.error ?? "unresolved"} ` +
+      "(set LTVOX_MODEL_DIR or pass --tts-model-dir; portable ~/${HOME}/${DIIS_ROOT}, not a hardcoded home or /tmp)");
+  }
+  return { serviceBin, modelDir: model.path };
+}
+
 async function synthesizeTtsPcm(
   args: TtsPlaybackArgs,
   spec: TtsPlaybackSpec,
 ): Promise<{ bytes: Buffer; serviceBinBasename: string }> {
-  if (!args.ttsServiceBin || !existsSync(args.ttsServiceBin)) {
-    throw new Error(`TTS service binary missing: ${args.ttsServiceBin || "<empty>"} ` +
-      "(build DIIS_BUILD_MODEL_SERVICES=ON DIIS_BUILD_LTVOX_TTS=ON, or pass --tts-service-bin)");
-  }
-  if (!args.ttsModelDir || !existsSync(args.ttsModelDir)) {
-    throw new Error(`LtVox model dir missing: ${args.ttsModelDir || "<empty>"} ` +
-      "(set LTVOX_MODEL_DIR or pass --tts-model-dir)");
-  }
+  preflightTtsPlaybackPaths(args);
   const provider = new TtsServiceProvider({
     bin: args.ttsServiceBin,
     modelDir: args.ttsModelDir,
