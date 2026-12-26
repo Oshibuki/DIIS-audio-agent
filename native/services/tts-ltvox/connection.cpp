@@ -184,6 +184,9 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["stale_or_discarded_chunk_count"] =
         JsonValue::make_number(static_cast<double>(stats.stale_or_discarded_chunk_count));
     body["end_count"] = JsonValue::make_number(static_cast<double>(stats.end_count));
+    body["cancel_count"] = JsonValue::make_number(static_cast<double>(stats.cancel_count));
+    body["sink_fault_count"] =
+        JsonValue::make_number(static_cast<double>(stats.sink_fault_count));
     body["queued_segment_count"] =
         JsonValue::make_number(static_cast<double>(stats.queued_segment_count));
     body["active_segment_id"] = JsonValue::make_string(stats.active_segment_id);
@@ -207,8 +210,8 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
   }
 
   if (type == "tts.end") {
-    // Submit-window close only: draining the accepted queue into `tts.ended` and
-    // the session-level abort belong to issue #58.
+    // Submit-window close; the accepted queue keeps draining and the worker emits
+    // `tts.ended` once it is empty (docs/20 §tts.end, issue #58).
     std::string error;
     const EndResult result = conn.session.end(error);
     if (result != EndResult::Ok) {
@@ -218,13 +221,23 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     JsonObject body;
     body["status"] = JsonValue::make_string("draining");
     respond(conn.fd, "tts.end_ack", request, std::move(body));
+    // An already-drained session emitted `tts.ended` inside end(); wake the loop so
+    // the terminator reaches the client without waiting for another event.
+    conn.session.start_pending_job();
     return true;
   }
 
-  // tts.cancel (session-level abort, -15 mapping, CANCELLED terminal) is issue
-  // #58 scope; refuse explicitly instead of pretending to support it.
+  // Session-level abort (issue #58): cancel flag + attempt fence decide the `-15`
+  // mapping, the queue and undispatched events are dropped, and GENERATING moves to
+  // CANCELLED. Idempotent: a repeat (or a cancel of a closed session) still acks.
   if (type == "tts.cancel") {
-    reject(conn.fd, request, "UNSUPPORTED", "tts.cancel semantics land in a later P5 slice");
+    std::string reason;
+    if (!get_string(request, "reason", reason, false)) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.cancel fields");
+      return true;
+    }
+    conn.session.cancel();
+    respond(conn.fd, "tts.cancelled", request, JsonObject{});
     return true;
   }
 

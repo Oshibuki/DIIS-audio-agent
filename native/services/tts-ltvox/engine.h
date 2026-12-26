@@ -31,6 +31,25 @@ struct TtsEngineConfig {
   std::string spk01;
   std::string spk02;
   std::string spk03;
+  // FakeTtsEngine fault injection (docs/20 §取消与 -15 区分映射, issue #58). Only the
+  // CI engine consumes these; `LtVoxEngine` ignores them.
+  // - `fault_sink_error_after_chunks >= 0`: after that many Sink callbacks of the
+  //   current `synthesize` call the engine surfaces upstream `-15` **without** the
+  //   session having cancelled (`--fault-sink-error-after-chunks N`).
+  //   `0` means "right after the first published chunk" (5 x 200-sample callbacks).
+  // - `fault_sink_hold_at_callback >= 0`: park at that Sink callback for
+  //   `fault_sink_hold_ms` milliseconds (`--fault-sink-hold-at-callback N`). With no
+  //   error armed this is a pure race window: the attempt is provably inside
+  //   `synthesize` (and, at callback 0, has committed nothing) while the control
+  //   thread runs.
+  // - `fault_sink_hold_ms`: how long that park lasts (`--fault-sink-hold-ms M`); a
+  //   negative value parks until an in-process test releases it
+  //   (`FakeTtsEngine::release_sink_fault`). Combined with
+  //   `fault_sink_error_after_chunks` it decides *which side* of the `-15` a
+  //   `cancel()` lands on, so the cancel race is forced rather than timed.
+  int fault_sink_error_after_chunks = -1;
+  int fault_sink_hold_at_callback = -1;
+  int fault_sink_hold_ms = 0;
 };
 
 struct TtsSynthStats {

@@ -254,6 +254,12 @@ export class TtsServiceSession implements TTSSession {
   #closePromise: Promise<void> | null = null;
   #terminalError = false;
   #ringClosed = false;
+  #cancelPromise: Promise<void> | null = null;
+  #streamEndedDone = false;
+  // Executor form is required: `tsconfig` targets es2022, where the typed
+  // `Promise.withResolvers` does not exist (same shape as TtsControlConnection).
+  #streamEnded: Promise<void>;
+  #resolveStreamEnded!: () => void;
   #stats: TtsClientStats = {
     received_audio_chunks: 0,
     received_audio_bytes: 0,
@@ -272,6 +278,7 @@ export class TtsServiceSession implements TTSSession {
     this.epoch = options.epoch;
     this.format = options.format;
     this.service = transport.service;
+    this.#streamEnded = new Promise<void>((resolve) => { this.#resolveStreamEnded = resolve; });
     this.#connection = transport.connection;
     this.#ring = transport.ring;
     this.#providerId = providerId;
@@ -380,9 +387,11 @@ export class TtsServiceSession implements TTSSession {
 
   /**
    * Closes the submit window: every later speak() rejects INVALID_ARGUMENT and
-   * the service refuses tts.speak the same way (docs/20 §tts.end). Waiting for
-   * the queue to drain into `tts.ended` is issue #58 scope, so this resolves on
-   * the ack and ends the local event stream, matching the Mock contract.
+   * the service refuses tts.speak the same way. The accepted queue keeps
+   * synthesizing; the service then emits `tts.ended`, which closes the local
+   * event stream, and this Promise resolves (docs/20 §tts.end, issue #58). A
+   * session that is already terminal (cancel / error / dead child) resolves
+   * immediately instead of waiting for a terminator that can never arrive.
    */
   async end(): Promise<void> {
     if (this.#endPromise) return this.#endPromise;
@@ -390,20 +399,46 @@ export class TtsServiceSession implements TTSSession {
     this.#endPromise = (async () => {
       if (!this.#dead && !this.#connection.closed) {
         await this.#connection.request("tts.end", {}, 5000).catch(() => undefined);
+        await this.#streamEnded;
       }
-      this.#queue.close();
+      this.#closeStream();
     })();
     return this.#endPromise;
   }
 
-  async cancel(_reason: string): Promise<void> {
-    if (this.#dead) return;
+  /**
+   * Session-level termination (docs/20 §取消与 -15 区分映射, issue #58): the local
+   * terminal flag is set synchronously **before** any await, so nothing can be
+   * dispatched to the consumer after the Promise resolves; the unconsumed queue is
+   * dropped, `tts.cancel` is sent best effort (the service stops dispatching and
+   * classifies its in-flight `-15` as a cancel), then the child process and the
+   * temp socket dir are reclaimed. Idempotent: a repeat call or an AbortSignal
+   * firing after teardown returns the same settled Promise and never throws.
+   */
+  async cancel(reason: string): Promise<void> {
+    if (this.#cancelPromise) return this.#cancelPromise;
     this.#dead = true;
     this.#queue.abort();
-    await this.#teardown();
+    this.#closeStream();
+    this.#cancelPromise = (async () => {
+      if (!this.#connection.closed) {
+        await this.#connection
+          .request("tts.cancel", { reason }, 1000)
+          .catch(() => undefined);  // 尽力：断连/超时都不得让 cancel 抛
+      }
+      await this.#teardown();
+    })();
+    return this.#cancelPromise;
   }
 
+  /**
+   * Normal session close: closes the event stream and reclaims the child process
+   * and temp files. Idempotent, and after a cancel it is a no-op — no out-of-graph
+   * state-machine operation and no further event is produced (docs/20 §会话层状态机
+   * 映射: 非 GENERATING 下的 cancel()/close() 均为会话关闭操作).
+   */
   close(): Promise<void> {
+    if (this.#cancelPromise) return this.#cancelPromise;
     if (this.#closePromise) return this.#closePromise;
     this.#closing = true;
     this.#closePromise = (async () => {
@@ -413,6 +448,7 @@ export class TtsServiceSession implements TTSSession {
         }
       } finally {
         this.#dead = true;
+        this.#closeStream();
         this.#queue.close();
         await this.#teardown();
       }
@@ -422,6 +458,13 @@ export class TtsServiceSession implements TTSSession {
 
   events(): AsyncIterable<TtsEvent> {
     return this.#queue;
+  }
+
+  /** Single-shot stream close: unblocks `end()` and the `events()` consumer. */
+  #closeStream(): void {
+    if (this.#streamEndedDone) return;
+    this.#streamEndedDone = true;
+    this.#resolveStreamEnded();
   }
 
   async #teardown(): Promise<void> {
@@ -437,6 +480,7 @@ export class TtsServiceSession implements TTSSession {
     if (this.#dead || this.#closing) return;
     // Child crash / EOF: exactly one terminal UNAVAILABLE, stream ends, and
     // never auto-reconnects to resend delivered audio (CODING_STANDARDS §1/2).
+    // #pushTerminalError closes the stream itself, so `end()` settles with it.
     this.#pushTerminalError("UNAVAILABLE", "tts service connection lost", false);
   }
 
@@ -444,6 +488,7 @@ export class TtsServiceSession implements TTSSession {
     if (this.#terminalError) return;
     this.#terminalError = true;
     this.#stats.received_error_events += 1;
+    this.#closeStream();
     this.#queue.push({
       type: "error",
       error: { code: code as never, message, retryable, provider_id: this.#providerId },
@@ -496,6 +541,9 @@ export class TtsServiceSession implements TTSSession {
       return;
     }
     if (message.type === "tts.ended") {
+      // `end()` drain terminator: nothing else ever reaches the stream (docs/20
+      // §tts.end — 排空完成后异步下发 tts.ended 并关闭事件流).
+      this.#closeStream();
       this.#queue.close();
       return;
     }
