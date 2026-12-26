@@ -605,6 +605,39 @@ TEST(replacement_of_a_finished_zero_audio_attempt_requeues_the_snapshot) {
   CHECK_EQ(running.stats().error_count, std::uint64_t{0});
 }
 
+TEST(latest_revision_final_flag_decides_the_terminal) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(1);  // holder stalls the writer
+  FrameRing consumer(ring.region, 1);
+  CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+  CHECK(session.speak(segment("hold", std::string(20, 'h'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().ring_backpressure_count > 0; }));
+
+  // revision 2 demotes the queued snapshot to final=false: only the latest
+  // accepted revision decides whether a terminal is emitted at all (docs/20).
+  CHECK(session.speak(segment("flip", std::string(20, 'a'), true, 1), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("flip", std::string(20, 'b'), false, 2), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("tail", std::string(20, 'c'), true, 1), error) == SpeakResult::Accepted);
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "tail", 1) == 1;
+  }));
+  CHECK_EQ(count_done(events, "flip", 1), std::size_t{0});
+  CHECK_EQ(count_done(events, "flip", 2), std::size_t{0});
+  CHECK(count_audio(events, "flip", 2) >= 1);  // its audio still streams
+  CHECK_EQ(count_audio(events, "flip", 1), std::size_t{0});
+  CHECK_EQ(count_done(events, "tail", 1), std::size_t{1});
+  CHECK_EQ(count_done(events, "hold", 1), std::size_t{1});
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+  CHECK(session.state() == SessionState::COMPLETE);
+}
+
 TEST(attempt_id_must_increase_per_session) {
   FakeTtsEngine engine;
   CHECK(engine.init(TtsEngineConfig{}));
