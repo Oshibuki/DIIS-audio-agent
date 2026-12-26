@@ -407,8 +407,8 @@
 | 量化通过条件 | 缓冲≤2 s（逻辑水位≤200 帧）且 dropped=0；快合成欠载=0，慢合成欠载如实记录不设零判（DEC-P5-004） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V9 #64；快合成自然速度+多段连发 `peak_staged=200`、`dropped=0`、欠载=0，慢合成 0.5x 受控 pace `peak_staged=18`、`dropped=0`、欠载 676 帧如实记录不设零判） |
+| Evidence ID | [EV-TTS-005](../evidence/tts/EV-TTS-005.md) |
 
 ### TEST-TTS-003 Revision
 
@@ -437,8 +437,8 @@
 | 量化通过条件 | 违例=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V9 #64；harness native 接缝 ~5 ms 连续采样 2,518 次，已消费≤已提交、单调不减、不越已 stage 边界，违例=0） |
+| Evidence ID | [EV-TTS-006](../evidence/tts/EV-TTS-006.md) |
 
 ### TEST-TTS-005 Cancel
 
