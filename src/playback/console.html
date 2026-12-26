@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIIS 本地控制台</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 1.5rem; background: #111; color: #eee; }
+  main { max-width: 52rem; margin: 0 auto; display: grid; gap: 1rem; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  h1 small { font-weight: normal; opacity: 0.65; font-size: 0.8rem; }
+  h2 { font-size: 1rem; margin: 0 0 0.6rem; }
+  .card { border: 1px solid #3a3a3a; border-radius: 8px; padding: 1rem; background: #1a1a1a; }
+  dl { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: 0.35rem 0.8rem; margin: 0; }
+  dt { opacity: 0.7; }
+  dd { margin: 0; font-family: ui-monospace, monospace; word-break: break-all; }
+  #degraded { border: 1px solid #b58900; background: #2b2410; color: #ffd76a; border-radius: 8px; padding: 0.7rem 1rem; }
+  .note { opacity: 0.7; font-size: 0.85rem; margin: 0.6rem 0 0; }
+  button { padding: 0.55rem 1rem; font-size: 0.95rem; border-radius: 6px; border: 1px solid #888; background: #333; color: #fff; cursor: pointer; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  #token-panel { border: 1px solid #3a3a3a; border-radius: 8px; padding: 1rem; background: #1a1a1a; display: grid; gap: 0.5rem; }
+  #token-panel[hidden] { display: none; }
+  input { padding: 0.45rem; border-radius: 4px; border: 1px solid #666; background: #111; color: #eee; }
+  #refresh-status, #stop-result { font-size: 0.85rem; opacity: 0.8; margin: 0.4rem 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DIIS 本地控制台 <small>127.0.0.1 · ADR-013 · source=non_voice_confirmation</small></h1>
+  <section id="token-panel" hidden>
+    <strong>需要本地控制 token</strong>
+    <span>从 0600 权限 token 文件读取后输入（或带 <code>?token=</code> 打开本页）。</span>
+    <input id="token-input" type="password" autocomplete="off" placeholder="control token">
+    <button id="token-save" type="button">保存 token</button>
+  </section>
+  <section id="degraded" role="status" hidden></section>
+  <section class="card">
+    <h2>只读状态：AEC 健康度 / near-end / 门控原因</h2>
+    <dl>
+      <dt>AEC 健康度</dt><dd id="aec-health" data-field="aec_health">—</dd>
+      <dt>near-end 状态</dt><dd id="near-end" data-field="near_end">—</dd>
+      <dt>门控原因</dt><dd id="gate-reason" data-field="gate_reason">—</dd>
+      <dt>参考缺口</dt><dd id="reference-gap" data-field="reference_gap">—</dd>
+      <dt>参考代次</dt><dd id="reverse-generation" data-field="reverse_generation">—</dd>
+      <dt>播放状态</dt><dd id="playing" data-field="playing">—</dd>
+      <dt>playback_tx_id</dt><dd id="playback-tx-id" data-field="playback_tx_id">—</dd>
+      <dt>最后判决 interrupt</dt><dd id="last-interrupt" data-field="last_interrupt">—</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>显式停止（与 CLI 等价入口）</h2>
+    <button id="stop-button" type="button" disabled>显式停止播放</button>
+    <p id="stop-result" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>Stop 回执（StopReceipt）</h2>
+    <dl>
+      <dt>playback_tx_id</dt><dd id="receipt-tx" data-field="stop_receipt.playback_tx_id">尚无 stop 回执</dd>
+      <dt>accepted_ns</dt><dd id="receipt-accepted-ns" data-field="stop_receipt.accepted_ns">—</dd>
+      <dt>submitted_frontier</dt><dd id="receipt-frontier" data-field="stop_receipt.submitted_frontier">—</dd>
+    </dl>
+    <p class="note">stop accepted 不等于物理静音；后者作为独立事实记录在下方。</p>
+  </section>
+  <section class="card" id="physical-silence-card">
+    <h2>物理静音（独立记录，引用截流/账本计数）</h2>
+    <dl>
+      <dt>状态</dt><dd id="silence-state">尚未确认（P6 仅由外部回采确认）</dd>
+      <dt>method</dt><dd id="silence-method">—</dd>
+      <dt>observed_ns</dt><dd id="silence-observed-ns">—</dd>
+      <dt>drain_complete_ns</dt><dd id="silence-drain-ns">—</dd>
+      <dt>discarded_unwritten</dt><dd id="silence-discarded">—</dd>
+      <dt>drain_zero_frames</dt><dd id="silence-zero">—</dd>
+      <dt>账本恒等</dt><dd id="silence-identity">—</dd>
+    </dl>
+  </section>
+  <p id="refresh-status" role="status"></p>
+</main>
+<script>
+(() => {
+  const q = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let token = params.get("token") || "";
+  const tokenPanel = q("token-panel");
+  if (!token) tokenPanel.hidden = false;
+  const headers = () => (token ? { Authorization: "Bearer " + token } : {});
+  const setText = (id, text) => { q(id).textContent = text; };
+
+  function render(s) {
+    const aec = s.aec_health || "UNAVAILABLE";
+    setText("aec-health", aec + (aec === "UNAVAILABLE" ? "（不可用）" : ""));
+    setText("near-end", s.near_end || "UNKNOWN");
+    setText("gate-reason", s.gate_reason || "NOT_PLAYING");
+    setText("reference-gap", s.reference_gap ? "是（reference_gap）" : "否");
+    setText("reverse-generation", String(s.reverse_generation));
+    setText("playing", s.playing ? "播放中" : "无播放");
+    setText("playback-tx-id", s.playback_tx_id || "—");
+    setText("last-interrupt", s.last_interrupt ? "true（打断）" : "false（不打断）");
+    const banners = [];
+    if (!s.has_session) banners.push("无播放会话：降级显示（只读状态不可用）");
+    if (aec === "UNAVAILABLE") banners.push("AEC 不可用：仅允许显式停止（explicit_stop_only）");
+    if (!s.playing) banners.push("无播放：当前没有可停止的播放会话");
+    if (s.reference_gap) banners.push("参考缺口：自动打断已抑制（REFERENCE_GAP）");
+    const degraded = q("degraded");
+    degraded.hidden = banners.length === 0;
+    degraded.textContent = banners.join(" · ");
+    q("stop-button").disabled = !s.playing;
+    const receipt = s.stop_receipt;
+    if (receipt) {
+      setText("receipt-tx", receipt.playback_tx_id);
+      setText("receipt-accepted-ns", receipt.accepted_ns);
+      setText("receipt-frontier", String(receipt.submitted_frontier));
+    } else {
+      setText("receipt-tx", "尚无 stop 回执");
+      setText("receipt-accepted-ns", "—");
+      setText("receipt-frontier", "—");
+    }
+    const ps = s.physical_silence;
+    if (ps) {
+      setText("silence-state", "已确认（" + ps.method + "）");
+      setText("silence-method", ps.method);
+      setText("silence-observed-ns", ps.observed_ns);
+      setText("silence-drain-ns", ps.drain_complete_ns);
+      setText("silence-discarded", String(ps.discarded_unwritten));
+      setText("silence-zero", String(ps.drain_zero_frames));
+      setText("silence-identity", ps.ledger_identity_ok ? "成立" : "违例");
+    } else {
+      setText("silence-state", "尚未确认（P6 仅由外部回采确认）");
+      setText("silence-method", "—");
+      setText("silence-observed-ns", "—");
+      setText("silence-drain-ns", "—");
+      setText("silence-discarded", "—");
+      setText("silence-zero", "—");
+      setText("silence-identity", "—");
+    }
+  }
+
+  async function refresh() {
+    if (!token) { setText("refresh-status", "缺少 token：请从 0600 token 文件读取后输入"); return; }
+    try {
+      const res = await fetch("/api/status", { headers: headers(), cache: "no-store" });
+      if (res.status === 401) { setText("refresh-status", "token 无效（401）"); return; }
+      const body = await res.json();
+      if (!res.ok) { setText("refresh-status", "状态不可用：" + (body.message || body.error || res.status)); return; }
+      render(body);
+      setText("refresh-status", "已刷新 " + new Date().toLocaleTimeString());
+    } catch (error) {
+      setText("refresh-status", "连接失败：" + String(error));
+    }
+  }
+
+  q("token-save").addEventListener("click", () => {
+    token = q("token-input").value.trim();
+    tokenPanel.hidden = token.length > 0;
+    void refresh();
+  });
+  q("stop-button").addEventListener("click", async () => {
+    if (!token) { setText("stop-result", "缺少 token"); return; }
+    setText("stop-result", "发送 playback.explicit_stop ...");
+    try {
+      const res = await fetch("/api/stop", { method: "POST", headers: headers(), body: "{}" });
+      const body = await res.json();
+      if (!res.ok) { setText("stop-result", "停止失败：" + (body.message || body.error || res.status)); return; }
+      setText("stop-result", "Stop Accepted 已记录（source=" + body.source + "）；物理静音仍单独确认");
+      await refresh();
+    } catch (error) {
+      setText("stop-result", "停止请求失败：" + String(error));
+    }
+  });
+  void refresh();
+  setInterval(refresh, 1000);
+})();
+</script>
+</body>
+</html>

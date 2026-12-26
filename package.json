@@ -40,6 +40,8 @@
     "eval:tts:blind-score": ".venv/bin/python scripts/acceptance/tts-blind-score.py",
     "eval:tts:report": ".venv/bin/python scripts/acceptance/tts-eval-report.py",
     "eval:tts:verify": ".venv/bin/python scripts/acceptance/tts-eval-verify.py",
+    "console:web": "node --experimental-strip-types src/playback/console-cli.ts",
+    "test:contract:playback": "node --test --experimental-strip-types tests/contract/playback-control.test.ts",
     "eval:zh-barge:verify": ".venv/bin/python scripts/acceptance/zh-barge-verify.py",
     "eval:zh-barge:smoke": ".venv/bin/python scripts/acceptance/zh-barge-record.py --smoke",
     "eval:zh-barge:status": ".venv/bin/python scripts/acceptance/zh-barge-record.py --status",
