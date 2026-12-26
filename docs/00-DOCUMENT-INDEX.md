@@ -167,6 +167,8 @@
 - [EV-TTS-006.md](../evidence/tts/EV-TTS-006.md)
 - [EV-TTS-007.md](../evidence/tts/EV-TTS-007.md)
 - [EV-TTS-008.md](../evidence/tts/EV-TTS-008.md)
+- [EV-TTS-009.md](../evidence/tts/EV-TTS-009.md)
+- [EV-TTS-010.md](../evidence/tts/EV-TTS-010.md)
 - [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
 - [P5-V12-QUALITY-REPORT.md](../evidence/tts/P5-V12-QUALITY-REPORT.md)
 - [README.md](../evidence/tts/README.md)
