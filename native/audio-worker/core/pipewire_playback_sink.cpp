@@ -163,6 +163,19 @@ void on_stream_process(void* data) {
   auto* impl = static_cast<PipeWirePlaybackSink::Impl*>(data);
   pw_stream* stream = impl->stream;
   const bool first_cycle = impl->loop_cycles == 0;
+  const bool cutoff = impl->core.cutoff_requested() || impl->core.cutoff_active();
+  if (cutoff) {
+    // Consumer-thread activation (single ring consumer): stops ring
+    // consumption and discards resident frames once. A popped-but-unwritten
+    // partial frame is abandoned as discarded_unwritten so no ledger row is
+    // created after stop and the identity stays exact.
+    impl->core.activate_cutoff();
+    if (impl->pending_valid) {
+      impl->pending_valid = false;
+      impl->core.record_discarded_unwritten(1);
+    }
+  }
+  bool any_zeroed = false;
 
   pw_buffer* buf = nullptr;
   while ((buf = pw_stream_dequeue_buffer(stream)) != nullptr) {
@@ -179,24 +192,46 @@ void on_stream_process(void* data) {
 
     std::size_t filled = 0;
     if (target > 0) {
-      const bool ok = fill_from_core(impl, dst, target, filled);
-      if (!ok) {
-        // Ring empty mid-buffer: honest zero-fill for the remainder (no
-        // drop-oldest anywhere on the playback path). The first active cycle
-        // asks for the stream's whole buffer queue — far more than the prime
-        // — so its padding is stream-start fill, not a playback dropout.
-        std::memset(dst + filled, 0, target - filled);
-        if (first_cycle)
-          impl->core.record_startup_zero(target - filled);
-        else
-          impl->core.record_underrun(target - filled);
+      if (cutoff) {
+        // Fast-drain: stop pulling frames and supply silence until the device
+        // buffer is drained. Booked in the separate drain_zero bucket, never
+        // as startup_zero/underrun/tail_zero.
+        std::memset(dst, 0, target);
+        impl->core.record_drain_zero(target);
         filled = target;
+        any_zeroed = true;
+      } else {
+        const bool ok = fill_from_core(impl, dst, target, filled);
+        if (!ok) {
+          // Ring empty mid-buffer: honest zero-fill for the remainder (no
+          // drop-oldest anywhere on the playback path). The first active cycle
+          // asks for the stream's whole buffer queue — far more than the prime
+          // — so its padding is stream-start fill, not a playback dropout.
+          std::memset(dst + filled, 0, target - filled);
+          if (first_cycle)
+            impl->core.record_startup_zero(target - filled);
+          else
+            impl->core.record_underrun(target - filled);
+          filled = target;
+        }
       }
     }
     chunk->offset = 0;
     chunk->size = filled;
     chunk->stride = static_cast<std::uint32_t>(kChannels * kBytesPerSample);
     pw_stream_queue_buffer(stream, buf);
+  }
+
+  if (cutoff && any_zeroed && !impl->core.drain_complete()) {
+    // Device buffers now hold only silence: stamp the drain instant and
+    // deactivate the stream (same effect as stop(), without re-locking the
+    // loop from inside its own process callback).
+    impl->core.mark_drain_complete(steady_now_ns());
+    {
+      std::lock_guard<std::mutex> guard(impl->mu);
+      impl->activate_requested = false;
+    }
+    if (stream) pw_stream_set_active(stream, false);
   }
 
   ++impl->loop_cycles;
@@ -362,6 +397,12 @@ bool PipeWirePlaybackSink::target_present() const {
 std::uint64_t PipeWirePlaybackSink::process_cycles() const {
   std::lock_guard<std::mutex> guard(impl_->mu);
   return impl_->process_cycles;
+}
+
+void PipeWirePlaybackSink::trigger_cutoff() { impl_->core.request_cutoff(); }
+
+bool PipeWirePlaybackSink::cutoff_active() const {
+  return impl_->core.cutoff_active();
 }
 
 }  // namespace diis::audio

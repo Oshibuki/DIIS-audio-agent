@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Implementation Log
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -11,20 +11,29 @@
 | 项目版本 | 0.3.0 |
 | 阶段编号 | P6 |
 | 创建日期 | 2026-12-25 |
-| 最后更新时间 | 2026-12-25 |
-| 执行者 | 未指派 |
+| 最后更新时间 | 2026-12-26 |
+| 执行者 | P6 实施工单代理（切片逐条记录） |
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | N/A |
+| 相关 Commit | 见下方「记录」表（切片逐条追加） |
 
 ## 记录
 
-本阶段尚未开始。
+本阶段进行中；切片记录按落盘顺序追加如下。
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A |
+| 2026-12-26 | P6-V5 sink 快速排空截流模式与 `discarded_unwritten` 账本（#74） | `native/audio-worker/core/playback_driver.{h,cpp}`（追加截流模式/账本列，既有类行为不变）、`native/audio-worker/core/playback_drain_gate.{h,cpp}`（新建）、`native/audio-worker/core/pipewire_playback_sink.{h,cpp}`（仅追加截流触发接缝）、`native/audio-worker/tests/playback_cutoff_tests.cpp`（新建）、`native/audio-worker/CMakeLists.txt` | stop 接受后 sink 停止从 staging ring 取帧，驻留帧按 generation 分类弃置（旧代→`discarded_stale_frames`，活跃代→`discarded_unwritten`）且不产生已写出账本行；排空期零填充记独立 `drain_zero_frames`（不与 `startup_zero`/`underrun`/`tail_zero` 混计），排空完成记 `drain_complete_ns` 并停流；恒等式 `submitted = written + discarded_stale + discarded_unwritten` 精确成立；截流开关可配，未触发时保持 P5 默认行为；P3 冻结件零改动 | ctest `diis_playback_cutoff_tests` 7 例 + `diis_playback_driver_tests` 11 例全过（E3）；合成时钟断言 stop→静音 ≤ 一个 1024 样本设备量子（21,333,333 ns，仅 E3 模型，不声称 E4/TEST-BRG-008）；`DIIS_BUILD_PIPEWIRE_BACKEND=ON` 编译通过；`npm run check` 通过 | 本切片提交 |
+
+### P6-V5 偏差与决策
+
+1. **新 TU 命名**：沿用 `docs/22` 新增件清单的 `playback_drain_gate.{h,cpp}`（落 `native/audio-worker/core/`，编入 `diis_audio_core`，PipeWire-free 可测层）；`PlaybackSinkCore` 追加截流状态与账本列，默认路径（未调用 `request_cutoff()`/`trigger()`）与 P5 行为逐位一致。
+2. **`discarded_unwritten` 记账口径**：已写出账本行只在设备写出瞬间产生，被截流弃置的帧不产生行，因此 `discarded_unwritten` 作为账本汇总列（核心计数器）而非行字段；恒等式按 `docs/22` 扩展为 `submitted = written (ledger rows) + discarded_stale_frames + discarded_unwritten`。sink 已 pop 但尚未写出的部分帧（pending）在截流时放弃并计入 `discarded_unwritten`，以保持恒等式精确。
+3. **零填充分类**：截流排空期的零填充只计入独立 `drain_zero_frames`（10 ms 帧单位向上取整），不触碰既有 `record_underrun` 的 EOS/tail_zero 分类；`startup_zero`/`underrun`/`tail_zero` 语义与计数不变。
+4. **截流开关与触发**：`PlaybackDrainGateConfig{enabled=true, device_quantum_samples=1024}`；`trigger()` 仅在 `PlaybackController::explicit_stop()` 已接受（`StopAccepted`）且开关打开时武装截流标志（原子），幂等保留首次 `accepted_ns`。`PipeWirePlaybackSink::trigger_cutoff()` 为唯一触发接缝，未调用即默认行为；在 process 回调（单一 ring 消费者）激活截流并排空，完成时记录 `drain_complete_ns` 并停流。
+5. **E3 口径边界**：合成时钟断言仅验证模型侧「stop→零填充排空 ≤ 一个设备量子」，按 CODING_STANDARDS §8 不冒充 E4 物理静音测量；TEST-BRG-008 仍为目标机外部回采 E4 证据，本切片不改 `docs/11`/矩阵状态。
+6. **P3 冻结件零改动**：`playback_controller.*`、`frame_ring.*`、`pipewire_device_backend.*` 在 `p6/v5` diff 中零变更；未改 `schemas/` 与 `tts_tests.cpp`。
 
 ## P6-V2（#71）：参考信号 tee、`reference_generation` 绑定与 Reference Gap 检测
 
@@ -32,13 +41,16 @@
 |---|---|---|---|---|---|
 | 2026-12-26 | P6-V2 #71 参考 tee / 代次作废 / 缺口检测 | `native/audio-worker/core/playback_driver.{h,cpp}`（仅追加可选写出观察者钩子）、新增 `core/aec_reference_tap.{h,cpp}`、`core/aec_reference_gap.{h,cpp}`、`tests/aec_reference_tests.cpp`、`native/audio-worker/CMakeLists.txt` | 工单 #71 全部 Acceptance | 设备写出瞬间可复制参考 PCM 并携带账本行元数据；缺口检测产出 `reference_gap`；P3 冻结件零改动 | 见 p6/v2 提交 |
 
+### P6-V2 偏差与决策
+
 1. **写出点钩子（不改 P3 冻结件）**：`PlaybackSinkCore` 追加可选 `WriteObserver`（`set_write_observer/clear_write_observer/has_write_observer`），在 `mark_written` 记账之后以只读 PCM 视图 + 账本行 `PlaybackLedgerEntry` 调用；未安装观察者时路径与 P5 完全一致（不回调、不复制）。观察者启用时 `next_output_frame` 额外保存一份完整帧快照，原因：`PipeWirePlaybackSink::fill_from_core` 在分片（quantum 1024 非 1920 整倍数）时会对 `pending` 做 memmove/缩短，`mark_written` 入参只剩偏移后的尾部，不能作为参考 PCM；关闭观察者即恢复零拷贝。`PlaybackController`/`FrameRing`/`PipeWireDeviceBackend` 零改动（`git diff --stat 8db430a -- ...` 为空）。
 2. **Reference tee（`aec_reference_tap.*`）**：`AecReferenceTap` 实现写观察者；开关默认 **OFF**（`AecReferenceTapConfig.enabled=false`，attach 时不安装观察者 → 零拷贝零回调）；开启时在 `mark_written` 瞬间将 PCM 复制进预分配有界队列（默认 64 帧 = 640 ms，满则丢最旧并计 `overflow_frames`），并覆盖账本行元数据：`generation/sequence/start_sample/end_sample`（写游标）与 `written_ns`，与输出账本样本级对齐。`ReferenceFrame` 为自持有 PCM 副本，供 `AECProvider::pushReference`。
-3. **`reference_generation` 与旧代作废**：`reference_generation()` 直接读 P5 `playback_generation` 原子（不新造代次）；`sync_generation()`（`pop()` 与下一次写出亦隐式同步）检测推进后记录 `last_invalidated_generation`、`generation_switches`，清除队列中旧代参考并计 `invalidated_frames`；开关后由旧代 pop 的帧在写出时若代次已变则拒收计 `stale_writeout_frames`。消费方以参考帧 `header.generation` 填 `AecObservation.reverse_generation`，V1 门控据此走 `REVERSE_GENERATION_MISMATCH`（TEST-BRG-006）。
+3. **`reference_generation` 与旧代作废**：`reference_generation()` 直接读 P5 `playback_generation` 原子（不新造代次）；`sync_generation()`（`pop()` 与下一次写出亦隐式同步）检测推进后记录 `last_invalidated_generation`、`generation_switches`，清除队列中旧代参考并计 `invalidated_frames`；切换后旧代 pop 的帧在写出时若代次已变则拒收计 `stale_writeout_frames`。消费方以参考帧 `header.generation` 填 `AecObservation.reverse_generation`，V1 门控据此走 `REVERSE_GENERATION_MISMATCH`（TEST-BRG-006）。
 4. **Reference Gap 检测（`aec_reference_gap.*`）**：`ReferenceGapDetector` 以采集帧（10 ms）为采样时钟，`on_reference_written` 喂写出事件：
    - 阈值参数化于 `ReferenceGapConfig`：默认 `max_missing_frames=20`（20 帧/200 ms，docs/22 §参考信号链路规则 1）、`max_drift_ns=100 ms`（规则 3 对齐窗漂移）、`gap_on_capture_discontinuity=true`（规则 2）、`gap_after_reset=true`（规则 4）。默认值在头文件注释与本节文档化。
    - 写出断档：采集连续 >`max_missing_frames` 帧无写出行 → `reference_gap=true`；写出行恢复 → `on_reference_written` 立即清除 `reference_gap` 并重置缺帧计数（`gap_episodes` 记一次）。
    - 采集 discontinuity / 采集 generation 变化、AEC reset 后首个参考帧前 → gap；`set_playback_idle(true)` 在 EOS/启动零填充窗口暂停断档与漂移计数（不清除已有 gap）。
-   - 偏差：规则 3 的"对齐窗漂移"按相对基线偏移变化解释（`max_drift_ns` 可配 0 关闭）；依据仅 docs/22 一句表述，若后续 AEC 适配器固化更精确口径再调整。
-5. **测试（`diis_aec_reference_tests`，7 例，CI 无设备依赖）**：样本级对齐（逐字节 PCM + 写游标/`written_ns`/generation/sequence 与账本逐行一致）、分片 memmove 后仍交付完整 PCM、tee 关闭零复制且运行期可开关、代次推进/队列旧代作废/stale 写出拒收、合成帧流写出断档→gap 与恢复→false、默认 20 帧与参数化阈值、discontinuity/reset/drift/idle。另重跑 `diis_playback_driver_tests` 11 例无回归。
-6. **验证**：`cmake --build` + 直接运行 `diis_aec_reference_tests`（7/7 PASS）与 `diis_playback_driver_tests`（11/11 PASS）；全套 native ctest 与 `npm run check` 结果见本切片汇报（由主代理复验）。P3 冻结件 diff 为空。
+   - 偏差：规则 3 的对齐窗漂移按相对基线偏移变化解释（`max_drift_ns` 可配 0 关闭）；依据仅 docs/22 一句表述，若后续 AEC 适配器固化更精确口径再调整。
+5. **与 P6-V5 合并**：`PlaybackSinkCore` 同时保留 V5 截流状态/方法与 V2 写出观察者钩子；截流导致的 Starved 分支清除 `have_popped_pcm_` 快照标记，确保分片快照状态不跨帧泄漏；两套测试（`diis_playback_cutoff_tests`/`diis_aec_reference_tests`）并存。
+6. **测试（`diis_aec_reference_tests`，7 例，CI 无设备依赖）**：样本级对齐（逐字节 PCM + 写游标/`written_ns`/generation/sequence 与账本逐行一致）、分片 memmove 后仍交付完整 PCM、tee 关闭零复制且运行期可开关、代次推进/队列旧代作废/stale 写出拒收、合成帧流写出断档→gap 与恢复→false、默认 20 帧与参数化阈值、discontinuity/reset/drift/idle。
+7. **验证**：`diis_aec_reference_tests` 7/7 PASS、`diis_playback_driver_tests` 11/11 PASS、合并后全套 native ctest（13/13 含 `diis_playback_cutoff_tests`）与 `npm run check` 全绿；P3 冻结件 diff 为空。
