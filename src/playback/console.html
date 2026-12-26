@@ -41,6 +41,8 @@
       <dt>AEC 健康度</dt><dd id="aec-health" data-field="aec_health">—</dd>
       <dt>near-end 状态</dt><dd id="near-end" data-field="near_end">—</dd>
       <dt>门控原因</dt><dd id="gate-reason" data-field="gate_reason">—</dd>
+      <dt>barge-in 状态机</dt><dd id="barge-in-state" data-field="barge_in_state">—</dd>
+      <dt>BargeInReason 计数</dt><dd id="reason-counts" data-field="reason_counts">—</dd>
       <dt>参考缺口</dt><dd id="reference-gap" data-field="reference_gap">—</dd>
       <dt>参考代次</dt><dd id="reverse-generation" data-field="reverse_generation">—</dd>
       <dt>播放状态</dt><dd id="playing" data-field="playing">—</dd>
@@ -91,6 +93,12 @@
     setText("aec-health", aec + (aec === "UNAVAILABLE" ? "（不可用）" : ""));
     setText("near-end", s.near_end || "UNKNOWN");
     setText("gate-reason", s.gate_reason || "NOT_PLAYING");
+    setText("barge-in-state", s.barge_in_state || "DISARMED");
+    const counts = s.reason_counts || {};
+    const countEntries = Object.entries(counts);
+    setText("reason-counts", countEntries.length === 0
+      ? "尚无判决"
+      : countEntries.map(([reason, count]) => reason + "=" + String(count)).join(" · "));
     setText("reference-gap", s.reference_gap ? "是（reference_gap）" : "否");
     setText("reverse-generation", String(s.reverse_generation));
     setText("playing", s.playing ? "播放中" : "无播放");

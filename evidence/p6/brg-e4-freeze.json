@@ -1,6 +1,7 @@
 {
   "schema": "diis.brg-e4-freeze.v1",
   "dec": "DEC-P6-005",
+  "material_dec": "DEC-P6-010",
   "revision": 2,
   "recorded_at": "2026-12-27T00:12:48+08:00",
   "recorded_before_formal_data": true,
@@ -12,6 +13,9 @@
     "recorded_before_formal_data": true,
     "aec": "apm",
     "min_near_end_ms": 150,
+    "energy_enter_dbfs": -40.0,
+    "energy_exit_dbfs": -50.0,
+    "gap_max_missing_frames": 20,
     "convergence_timeout_ms": 10000,
     "max_observation_gap_ms": 500,
     "manual_review_fraction": 0.10,
@@ -19,6 +23,38 @@
       "baseline_ms": 1000,
       "present_delta_db": 3.0,
       "window_tail_ms": 350
+    },
+    "tts_playback": {
+      "dec": "DEC-P6-010",
+      "recorded_at": "2026-12-27T00:52:38+08:00",
+      "recorded_before_formal_data": true,
+      "source": "tts",
+      "engine": "ltvox",
+      "provider": "diis-tts-ltvox-service via src/tts TtsServiceProvider (real engine, fake excluded)",
+      "format": { "sample_rate": 48000, "channels": 1, "format": "s16le" },
+      "voice_id": "ltvox-01",
+      "style": 1,
+      "text_manifest": [
+        { "id": "tts-pb-01", "text": "今天天气很好，我们一起去公园散步。" },
+        { "id": "tts-pb-02", "text": "请帮我查一下明天到上海的高铁车次。" },
+        { "id": "tts-pb-03", "text": "这个故事讲述了一个小镇多年来的变化。" },
+        { "id": "tts-pb-04", "text": "播放一首轻松的音乐，然后提醒我十分钟后休息。" },
+        { "id": "tts-pb-05", "text": "现在是下午三点，会议室已经准备好了。" },
+        { "id": "tts-pb-06", "text": "图书馆里很安静，只能听到翻书的声音。" },
+        { "id": "tts-pb-07", "text": "外面下着小雨，记得出门带伞。" },
+        { "id": "tts-pb-08", "text": "菜单上有热汤、米饭和新鲜的蔬菜。" }
+      ],
+      "manifest_sha256": "c8f776a1a2c427488247454f0a96c094ddeda4bee334ea6f8e38a672d7917b76",
+      "sentence_gap_ms": 200,
+      "loop": true,
+      "pcm_dir_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/",
+      "ready_metric": "broadband_rms",
+      "ready_baseline_frames": 10,
+      "ready_delta_db": 3.0,
+      "ready_hold_frames": 3,
+      "silence_metric": "broadband_rms",
+      "silence_delta_db": 2.0,
+      "silence_hold_frames": 5
     },
     "thresholds": {
       "BRG-001": {
@@ -46,7 +82,7 @@
         "rounds": 3,
         "round_seconds": 600,
         "restart_segment_on_auto_stop": true,
-        "playback_material": "diis-barge-in-harness continuous 4 kHz deterministic tone through the physical default Sink (registered material)"
+        "playback_material": "real TTS synthesis (LtVox via src/tts) 48 kHz mono s16le PCM from the frozen text manifest, looped by diis-barge-in-harness --pcm through the physical default Sink (DEC-P6-010)"
       },
       "BRG-002": {
         "interruptions": 50,

@@ -1,8 +1,8 @@
 # Barge-in 测试规范
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.2.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[范围](#范围) · [原则与证据等级](#原则与证据等级) · [TEST-BRG 逐条细化](#test-brg-逐条细化) · [阈值冻结与 OQ-11 映射](#阈值冻结与-oq-11-映射) · [POC 对照测试](#poc-对照测试) · [zh-barge 语料规范](#zh-barge-语料规范) · [NOT COVERED 登记](#not-covered-登记) · [报告口径](#报告口径) · [证据采集与人工复核](#证据采集与人工复核) · [运行隔离与清理纪律](#运行隔离与清理纪律)
+**目录**：[范围](#范围) · [原则与证据等级](#原则与证据等级) · [TEST-BRG 逐条细化](#test-brg-逐条细化) · [实施期口径修订](#实施期口径修订) · [阈值冻结与 OQ-11 映射](#阈值冻结与-oq-11-映射) · [POC 对照测试](#poc-对照测试) · [zh-barge 语料规范](#zh-barge-语料规范) · [NOT COVERED 登记](#not-covered-登记) · [报告口径](#报告口径) · [证据采集与人工复核](#证据采集与人工复核) · [运行隔离与清理纪律](#运行隔离与清理纪律)
 
 
 ## 范围
@@ -37,6 +37,23 @@
 | 010 Missed Interruption Rate | 报告漏检/总数（docs/11:634） | E4 | **3 音量 × 2 距离 × 10 句 = 60 次**插话矩阵（10 句取 zh-barge 真插话句；音量低/中/高档以声级计 dB 值登记，距离 0.5 m / 2 m） | 统计报告项，**无 PASS 阈值**：60 格矩阵表（句 id、音量档、距离、是否检出、检测延迟 ms）+ 漏检/60 与分档漏检率；数据入 OQ-11 观测值与 AEC 路线 POC 对照 |
 
 现状登记：十条 `结果状态 | PLANNED`、`Evidence ID | 待分配`（docs/11:502-638、`tests/acceptance-test-matrix.md:48-57`）；Evidence ID 实测分配时创建并登记 docs/13，规格阶段不预造编号。
+
+## 实施期口径修订
+
+
+本节逐项登记实施期 DEC 对「仪器 / 素材 / 续段 / 重冻结」的修订，使「文档写 A、实施跑 A」。**§TEST-BRG 逐条细化表的判据原文与阈值一律不动**（docs/11 冻结值、Q10 未放宽）；下表只说明实施采用的测量仪器、播放素材、续段与样本排程，正式数据按本节口径采集与复核。
+
+| 主题 | 实施口径 | DEC |
+|---|---|---|
+| 007/008 外部回采仪器（仪器探针，非素材） | 播放探测源 = harness 连续 **4 kHz** 仪器探针（`--tone-hz 4000 --tone-level 0.9`，prime 模式 40/110/195 帧三档水位各 10 次）；外部回采度量 = 每 10 ms 帧 Hann 窗 Goertzel 在 4 kHz 的 dBFS；阈值 `-54.0 dBFS`、保持 5 帧（50 ms，确认帧为保守点并同时记 onset）；`tone_present_dbfs=-52.0`/3 帧；宽带 RMS 同步写入 `loopback.jsonl` 仅作披露、不作 007/008 判定量。探头参数属于**测量仪器**，不是测试素材，不得被解释为「播放 TTS」场景。 | DEC-P6-005 修订 2 |
+| 003 近端声学夹具 | 每会话 20 次激励 = 脚本生成 **3 kHz / 250 ms / 幅度 0.9** 声学脉冲经同一物理默认 Sink 播放，HDA 外部回采 3 kHz 探针 `>= -56.0 dBFS` 且 ≥3 帧确证到达麦端；播放侧为 4 kHz 仪器探针；判据聚焦 `AEC_UNAVAILABLE`、自动打断=0、显式停止有效（Web + CLI 双入口）。 | DEC-P6-006 |
+| 001/002/009/010 播放素材（TTS 实时合成） | 外放播放中的「远端」素材 = **真实 TTS 合成**：P5 `src/tts/` `TtsServiceProvider` 驱动真实 `diis-tts-ltvox-service`（`ltvox` 引擎，禁用 Fake/E3 引擎），协商 **48 kHz / 1 ch / s16le**，按冻结文本清单 `v10.tts_playback.text_manifest`（8 句、`manifest_sha256` 冻结）合成 PCM、句间 200 ms 静音，落持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/`（不入库），由 `diis-barge-in-harness --pcm <raw s16le 48k mono>` 解码复制至立体声帧并在 EOF 处按样本连续循环。**近端插话/干扰素材仍是 zh-barge 真人实录**（禁 TTS，见下节），两者不混。 | DEC-P6-010 |
+| 001/002/009/010 READY 与静音判据（TTS 轮重冻结） | TTS 轮不适用 4 kHz 单频探针，改用外部回采 **10 ms 宽频 RMS**：播放前先采 10 帧非不连续环境基线 `p50`（`rms_baseline_frames=10`，sink 启动前完成）；`READY` = 宽频 RMS `>= 基线 + 3.0 dB` 连续 3 帧（30 ms）；stop 后静音事实 = 宽频 RMS `<= 基线 + 2.0 dB` 连续 5 帧（50 ms），`accepted_ns` 与 `observed_ns` 仍分别记录。分析器独立复核每段/每 trial 的 `source=pcm`、`ready_metric=broadband_rms`、基线/READY 电平与合成 PCM 产物哈希；`007/008` 仍用 4 kHz 仪器探针且保持 `-54.0 dBFS / 50 ms`。 | DEC-P6-010 |
+| 001 续段 | 自动打断结束当前播放段时，驱动在**同一轮内**以新进程重启段续计至 600 s（段内独立账本/观测，轮间不结转）；每轮有效播放 ≥600 s 且打断 ≤1 才 PASS。 | DEC-P6-009 |
+| 002/010 排程 | 002 = 50 次：`barge-true-01..20:take01` + `take02` 各 20 + `take03` 前 10（≥5 s 间隔）；010 = 10 句 × 6 条件（low/medium/high × 0.5 m/2.0 m，take `low-0p5`/`low-2`/`med-0p5`/`med-2`/`high-0p5`/`high-2`）= 60 格，6 条件 dB SPL 经 `--spl-json` 登记，缺项报告不完整。 | DEC-P6-008 / DEC-P6-009 |
+| 002/010 起声与漏检 | 外部回采 10 ms 宽频 RMS 相对起声前 1000 ms 基线 `p50` 上升 `>= 3.0 dB` 的首帧为声学起点；候选 = 观测流首个 `state_after=CANDIDATE`；漏检窗口 = 整句结束标注 + 350 ms 尾窗；声学未观测/`pw-play` 非 0/起声前未 `ARMED+CONVERGED` 的 trial 判测量无效（整体 FAIL）而非漏检；阈值漏检率 ≤10%、p95 ≤300 ms 不放宽。 | DEC-P6-009 |
+| 009 长时与续段 | ≥2 h 连续播放 + 20 条干扰循环（10 `barge-nonvoice` + 10 `barge-bg` take01，间隔 2 s），按 30 min 分段报 {interrupts, reason 分布, playback 段数, 干扰循环圈数} 与总次数/小时与样本量；自动打断则新段内续计至 ≥7200 s。 | DEC-P6-008 / DEC-P6-009 |
+| POC 六维对照（null-sink 回环，非物理边界） | EV-BRG-POC-001 / DEC-P6-002/004 的六维数据来自**受控 transient null-sink 数字回环 + 确定性合成素材**（非物理外放 + 外部回采；路线 A 注入 20 ms 名义声学延迟），结果为**非 TEST ID 评估证据、受控回环等级（非 E4）**；docs/23 §POC 对照测试 要求的物理外放 + 外部回采 + zh-barge 子集六维数据仍为 NOT COVERED，不得把 null-sink 回环数字登记为 E4 或写入 TEST-BRG 判定。 | DEC-P6-004 |
 
 ## 阈值冻结与 OQ-11 映射
 

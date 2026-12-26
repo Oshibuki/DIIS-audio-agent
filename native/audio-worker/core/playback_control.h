@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <mutex>
 #include <optional>
@@ -52,6 +53,10 @@ struct PlaybackControlEvent {
   std::string method;                  // PhysicalSilence
 };
 
+// Frozen nine BargeInReason spellings, in the same order as the TS enum
+// (src/playback/types.ts BARGE_IN_REASON_VALUES).
+const std::array<const char*, 9>& barge_in_reason_names();
+
 struct PlaybackControlSnapshot {
   bool has_session = false;
   bool playing = true;
@@ -64,6 +69,10 @@ struct PlaybackControlSnapshot {
   std::uint32_t reverse_generation = 0;
   std::string gate_reason;  // derived fail-closed default until a decision is recorded
   bool last_interrupt = false;
+  std::string barge_in_state = "DISARMED";
+  // Cumulative histogram over recorded gate decisions, indexed like
+  // barge_in_reason_names().
+  std::array<std::uint64_t, 9> reason_counts{};
   std::optional<PlaybackStopReceipt> stop_receipt;
   std::optional<PlaybackPhysicalSilence> physical_silence;
   std::optional<std::string> last_stop_source;
@@ -101,6 +110,9 @@ class PlaybackControl {
   // Observability hooks; invalid enum values are rejected without mutation.
   bool set_aec_observation(const std::string& health, const std::string& near_end,
                            bool reference_gap, std::uint32_t reverse_generation);
+  // Barge-in state machine state (DISARMED/ARMED/CANDIDATE/STOPPING/SILENT);
+  // invalid values are rejected without mutation.
+  bool set_barge_in_state(const std::string& state);
   void record_gate_decision(bool interrupt, const std::string& reason);
   void set_playing(bool playing);
 
@@ -122,6 +134,8 @@ class PlaybackControl {
   std::uint32_t reverse_generation_ = 0;
   std::string gate_reason_;
   bool last_interrupt_ = false;
+  std::string barge_in_state_ = "DISARMED";
+  std::array<std::uint64_t, 9> reason_counts_{};
 
   std::optional<PlaybackStopReceipt> stop_receipt_;
   std::optional<PlaybackPhysicalSilence> physical_silence_;

@@ -42,6 +42,12 @@ function activeStatus(over: Partial<PlaybackControlStatus> = {}): PlaybackContro
     reverse_generation: 7,
     gate_reason: "OK",
     last_interrupt: false,
+    barge_in_state: "ARMED",
+    reason_counts: {
+      OK: 0, NOT_PLAYING: 0, AEC_UNAVAILABLE: 0, AEC_NOT_CONVERGED: 0,
+      REFERENCE_GAP: 0, NEAR_END_UNKNOWN: 0, NO_NEAR_END: 0,
+      REVERSE_GENERATION_MISMATCH: 0, TOO_SHORT: 0,
+    },
     stop_receipt: null,
     physical_silence: null,
     last_stop_source: null,
@@ -265,6 +271,9 @@ test("TS control client receives three-field StopReceipt and playback.stop_accep
       assert.deepEqual(status.stop_receipt, receipt);
       assert.equal(status.physical_silence, null);
       assert.equal(status.last_stop_source, "non_voice_confirmation");
+      assert.equal(status.barge_in_state, "ARMED");
+      assert.equal(status.reason_counts.OK, 0);
+      assert.equal(Object.keys(status.reason_counts).length, 9);
     } finally {
       client.close();
     }

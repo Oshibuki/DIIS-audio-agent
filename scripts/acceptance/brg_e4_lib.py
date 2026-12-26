@@ -57,6 +57,18 @@ DEFAULT_FREEZE = {
     },
 }
 
+TTS_TEXT_MANIFEST = [
+    {"id": "tts-pb-01", "text": "今天天气很好，我们一起去公园散步。"},
+    {"id": "tts-pb-02", "text": "请帮我查一下明天到上海的高铁车次。"},
+    {"id": "tts-pb-03", "text": "这个故事讲述了一个小镇多年来的变化。"},
+    {"id": "tts-pb-04", "text": "播放一首轻松的音乐，然后提醒我十分钟后休息。"},
+    {"id": "tts-pb-05", "text": "现在是下午三点，会议室已经准备好了。"},
+    {"id": "tts-pb-06", "text": "图书馆里很安静，只能听到翻书的声音。"},
+    {"id": "tts-pb-07", "text": "外面下着小雨，记得出门带伞。"},
+    {"id": "tts-pb-08", "text": "菜单上有热汤、米饭和新鲜的蔬菜。"},
+]
+TTS_MANIFEST_SHA256 = "c8f776a1a2c427488247454f0a96c094ddeda4bee334ea6f8e38a672d7917b76"
+
 DEFAULT_V10 = {
     "schema": "diis.brg-e4-freeze.v10",
     "dec": "DEC-P6-008",
@@ -65,10 +77,36 @@ DEFAULT_V10 = {
     "recorded_before_formal_data": False,
     "aec": "apm",
     "min_near_end_ms": 150,
+    "energy_enter_dbfs": -40.0,
+    "energy_exit_dbfs": -50.0,
+    "gap_max_missing_frames": 20,
     "convergence_timeout_ms": 10000,
     "max_observation_gap_ms": 500,
     "manual_review_fraction": 0.10,
     "stimulus": {"baseline_ms": 1000, "present_delta_db": 3.0, "window_tail_ms": 350},
+    "tts_playback": {
+        "dec": "DEC-P6-010",
+        "recorded_at": None,
+        "recorded_before_formal_data": False,
+        "source": "tts",
+        "engine": "ltvox",
+        "provider": "diis-tts-ltvox-service via src/tts TtsServiceProvider (real engine, fake excluded)",
+        "format": {"sample_rate": 48000, "channels": 1, "format": "s16le"},
+        "voice_id": "ltvox-01",
+        "style": 1,
+        "text_manifest": TTS_TEXT_MANIFEST,
+        "manifest_sha256": TTS_MANIFEST_SHA256,
+        "sentence_gap_ms": 200,
+        "loop": True,
+        "pcm_dir_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/",
+        "ready_metric": "broadband_rms",
+        "ready_baseline_frames": 10,
+        "ready_delta_db": 3.0,
+        "ready_hold_frames": 3,
+        "silence_metric": "broadband_rms",
+        "silence_delta_db": 2.0,
+        "silence_hold_frames": 5,
+    },
     "thresholds": {
         "BRG-001": {"interruptions_per_10min_max": 1, "proposed_interruptions_per_10min_max": 1},
         "BRG-002": {"miss_rate_max": 0.10, "proposed_miss_rate_max": 0.10,
@@ -78,7 +116,7 @@ DEFAULT_V10 = {
     },
     "samples": {
         "BRG-001": {"rounds": 3, "round_seconds": 600, "restart_segment_on_auto_stop": True,
-                    "playback_material": "diis-barge-in-harness continuous 4 kHz deterministic tone"},
+                    "playback_material": "real TTS synthesis (LtVox via src/tts) 48 kHz mono s16le PCM looped by diis-barge-in-harness --pcm (DEC-P6-010)"},
         "BRG-002": {"interruptions": 50, "min_gap_seconds": 5, "schedule": []},
         "BRG-009": {"min_playback_seconds": 7200, "bin_seconds": 1800,
                     "interference_subsets": ["barge-nonvoice", "barge-bg"],
@@ -781,6 +819,93 @@ def _valid_sha256(text):
         all(c in "0123456789abcdef" for c in text)
 
 
+def tts_manifest_sha256(spec):
+    """Independent digest of the frozen TTS playback text manifest (DEC-P6-010)."""
+    texts = spec.get("text_manifest") if isinstance(spec.get("text_manifest"), list) else []
+    fmt = spec.get("format") if isinstance(spec.get("format"), dict) else {}
+    canonical = {
+        "version": "brg-e4-tts-pcm-v1",
+        "engine": spec.get("engine"),
+        "voice_id": spec.get("voice_id"),
+        "style": spec.get("style"),
+        "format": [fmt.get("sample_rate"), fmt.get("channels"), fmt.get("format")],
+        "sentence_gap_ms": spec.get("sentence_gap_ms"),
+        "text_manifest": [[item.get("id"), item.get("text")] for item in texts
+                          if isinstance(item, dict)],
+    }
+    raw = json.dumps(canonical, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _tts_material_checks(checks, v10, driver):
+    """TTS playback material registration + synthesized PCM artifact checks."""
+    tts = v10.get("tts_playback")
+    if not isinstance(tts, dict):
+        _base_checks(checks, "tts-playback-material-frozen", False, "missing v10.tts_playback")
+        return
+    fmt = tts.get("format") if isinstance(tts.get("format"), dict) else {}
+    manifest = tts.get("text_manifest") if isinstance(tts.get("text_manifest"), list) else []
+    manifest_ok = (
+        isinstance(tts.get("recorded_at"), str) and bool(tts.get("recorded_at"))
+        and tts.get("recorded_before_formal_data") is True
+        and tts.get("source") == "tts" and tts.get("engine") == "ltvox"
+        and fmt.get("sample_rate") == 48000 and fmt.get("channels") == 1
+        and fmt.get("format") == "s16le" and len(manifest) > 0
+        and tts.get("ready_metric") == "broadband_rms"
+        and tts.get("silence_metric") == "broadband_rms"
+        and _valid_sha256(tts.get("manifest_sha256"))
+        and tts_manifest_sha256(tts) == tts.get("manifest_sha256")
+    )
+    _base_checks(checks, "tts-playback-material-frozen", manifest_ok,
+                 f"texts={len(manifest)} manifest_sha256={tts.get('manifest_sha256')}")
+    artifact = driver.get("playback_material_artifact")
+    artifact = artifact if isinstance(artifact, dict) else {}
+    artifact_fmt = artifact.get("format") if isinstance(artifact.get("format"), dict) else {}
+    artifact_ok = (
+        artifact.get("kind") == "tts_ltvox_pcm_s16le_48k_mono"
+        and artifact.get("engine") == "ltvox"
+        and _valid_sha256(artifact.get("sha256"))
+        and isinstance(artifact.get("bytes"), int) and artifact["bytes"] > 0
+        and isinstance(artifact.get("duration_ms"), int) and artifact["duration_ms"] > 0
+        and artifact.get("manifest_sha256") == tts.get("manifest_sha256")
+        and artifact.get("voice_id") == tts.get("voice_id")
+        and artifact.get("style") == tts.get("style")
+        and artifact_fmt.get("sample_rate") == 48000
+        and artifact_fmt.get("channels") == 1
+        and artifact_fmt.get("format") == "s16le"
+    )
+    _base_checks(checks, "tts-playback-artifact", artifact_ok,
+                 f"pcm={artifact.get('path_basename')} bytes={artifact.get('bytes')} "
+                 f"duration_ms={artifact.get('duration_ms')}")
+
+
+def _tts_runtime_checks(checks, freeze, stats):
+    """Per-run evidence that playback was the registered TTS PCM and the
+    broadband-RMS READY baseline-relative criterion held (DEC-P6-010)."""
+    tts = _v10(freeze).get("tts_playback")
+    if not isinstance(tts, dict):
+        return
+    base = stats.get("rms_baseline_dbfs")
+    ready_rms = stats.get("ready_rms_dbfs")
+    delta = float(tts.get("ready_delta_db", 3.0))
+    rms_ok = (
+        isinstance(base, (int, float)) and math.isfinite(float(base))
+        and isinstance(ready_rms, (int, float)) and math.isfinite(float(ready_rms))
+        and float(ready_rms) >= float(base) + delta
+    )
+    _base_checks(
+        checks, "playback-source-tts-pcm",
+        stats.get("source") == "pcm"
+        and stats.get("ready_metric") == "broadband_rms"
+        and stats.get("silence_metric") == "broadband_rms",
+        f"source={stats.get('source')} ready={stats.get('ready_metric')} "
+        f"silence={stats.get('silence_metric')}")
+    _base_checks(
+        checks, "ready-rms-criterion",
+        stats.get("ready") is True and rms_ok,
+        f"baseline={base} ready_rms={ready_rms} delta={delta}dB")
+
+
 def ledger_stats_file(path):
     """Streaming ledger audit (long 001/009 runs can exceed 700k rows)."""
     rows = 0
@@ -918,6 +1043,7 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
 
     _base_checks(checks, "stats-aec-apm", stats.get("aec") == v10.get("aec"),
                  f"aec={stats.get('aec')}")
+    _tts_runtime_checks(checks, freeze, stats)
     _base_checks(checks, "harness-exit-zero", seg.get("harness_exit") == 0,
                  f"exit={seg.get('harness_exit')}")
     _base_checks(checks, "harness-exit-silence-confirmed",
@@ -1037,6 +1163,7 @@ def evaluate_001(driver, freeze, raw_dir):
     checks = []
     _base_checks(checks, "freeze-recorded-before-formal-data",
                  bool(v10.get("recorded_at")) and v10.get("recorded_before_formal_data") is True)
+    _tts_material_checks(checks, v10, driver)
     _base_checks(checks, "brg-001-threshold-not-widened",
                  max_interruptions == float(thr.get("proposed_interruptions_per_10min_max", 1))
                  and max_interruptions == 1.0,
@@ -1193,6 +1320,7 @@ def _analyze_speech_trial(raw_dir, trial, freeze):
     _base_checks(checks, "stop-accepted", stats.get("stop_accepted") is True)
     _base_checks(checks, "stats-aec-apm", stats.get("aec") == v10.get("aec"),
                  f"aec={stats.get('aec')}")
+    _tts_runtime_checks(checks, freeze, stats)
     _base_checks(checks, "loopback-wav-present",
                  wav_meta is not None and wav_meta.get("bytes", 0) > 44,
                  f"bytes={(wav_meta or {}).get('bytes')}")
@@ -1330,6 +1458,7 @@ def evaluate_002(driver, freeze, raw_dir):
     checks = []
     _base_checks(checks, "freeze-recorded-before-formal-data",
                  bool(v10.get("recorded_at")) and v10.get("recorded_before_formal_data") is True)
+    _tts_material_checks(checks, v10, driver)
     _base_checks(checks, "brg-002-thresholds-not-widened",
                  miss_rate_max == float(thr.get("proposed_miss_rate_max", 0.10))
                  and p95_max == float(thr.get("proposed_p95_ms_max", 300.0))
@@ -1477,6 +1606,7 @@ def evaluate_009(driver, freeze, raw_dir):
     checks = []
     _base_checks(checks, "freeze-recorded-before-formal-data",
                  bool(v10.get("recorded_at")) and v10.get("recorded_before_formal_data") is True)
+    _tts_material_checks(checks, v10, driver)
     _base_checks(checks, "brg-009-report-only-no-threshold",
                  thresholds.get("report_only") is True and thresholds.get("pass_threshold") is None)
     _base_checks(checks, "sample-size-ge-2h-30min-bins",
@@ -1698,6 +1828,7 @@ def evaluate_010(driver, freeze, raw_dir):
     checks = []
     _base_checks(checks, "freeze-recorded-before-formal-data",
                  bool(v10.get("recorded_at")) and v10.get("recorded_before_formal_data") is True)
+    _tts_material_checks(checks, v10, driver)
     _base_checks(checks, "brg-010-report-only-no-threshold",
                  thresholds.get("report_only") is True and thresholds.get("pass_threshold") is None)
     _base_checks(checks, "sample-size-3x2x10-60",

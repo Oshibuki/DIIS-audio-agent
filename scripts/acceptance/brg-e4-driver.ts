@@ -2,9 +2,9 @@
  * P6-V8/V10 (#77/#79) barge-in E4 driver (target machine, real PipeWire device).
  *
  * Cases:
- *   001      3 x 10 min pure-echo rounds with AEC apm (continuous 4 kHz tone,
- *            independent ledger/observations per round, restart segment on auto
- *            stop inside a round).
+ *   001      3 x 10 min pure-echo rounds with AEC apm (continuous real-TTS PCM
+ *            playback material, DEC-P6-010; independent ledger/observations per
+ *            round, restart segment on auto stop inside a round).
  *   002      50 zh-barge-true speech interruptions (>=5 s apart) with AEC apm;
  *            each trial injects the recorded clip through the physical default
  *            Sink and records annotation + external-loopback artifacts.
@@ -14,15 +14,16 @@
  *   007-008  N>=30 stop trials across low/mid/high staging waterlines. Each
  *            trial starts a fresh diis-barge-in-harness (prime mode) on the
  *            runtime-queried physical Sink + HDA capture source, waits for
- *            READY (external loopback must observe the 2 kHz playback tone at
- *            the physical microphone boundary first), then sends
+ *            READY (external loopback must observe the 4 kHz instrument probe
+ *            at the physical microphone boundary first), then sends
  *            playback.explicit_stop through the real TS PlaybackControlClient
  *            (same UDS control plane/clock as the Web console/CLI) and records
  *            sent_ns / accepted StopReceipt. The harness itself records the
  *            external-loopback silence point and cutoff ledger identity.
  *   003      Two sessions (Web console HTTP entry and local CLI entry), each
- *            with AEC disabled (health UNAVAILABLE): a continuous 2 kHz tone
- *            plays while 20 acoustic near-end fixture bursts (3 kHz) are played
+ *            with AEC disabled (health UNAVAILABLE): a continuous 4 kHz
+ *            instrument-probe tone plays while 20 acoustic near-end fixture
+ *            bursts (3 kHz) are played
  *            through the physical default Sink and captured at the HDA
  *            external boundary; then explicit stop through the entry under
  *            test. Gate decisions and the acoustic fixture presence are
@@ -47,6 +48,10 @@ import process from "node:process";
 
 import type { StopReceipt } from "../../schemas/diis-v0.3.schema.ts";
 import { PlaybackControlClient } from "../../src/playback/control-client.ts";
+import {
+  defaultTtsModelDir, defaultTtsPcmDir, ensureTtsPlaybackPcm, validateTtsPlaybackSpec,
+  type TtsPlaybackArgs, type TtsPlaybackMaterial, type TtsPlaybackSpec,
+} from "./brg-e4-tts.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -77,9 +82,13 @@ interface V10Freeze {
   recorded_at: string;
   aec: string;
   min_near_end_ms: number;
+  energy_enter_dbfs?: number;
+  energy_exit_dbfs?: number;
+  gap_max_missing_frames?: number;
   convergence_timeout_ms: number;
   max_observation_gap_ms: number;
   stimulus: V10Stimulus;
+  tts_playback?: TtsPlaybackSpec;
   samples: {
     "BRG-001": {
       rounds: number;
@@ -177,6 +186,9 @@ interface Args {
   corpusRoot: string;
   takesPath: string;
   splPath?: string;
+  ttsServiceBin: string;
+  ttsModelDir: string;
+  ttsPcmDir: string;
 }
 
 function defaultCorpusRoot(): string {
@@ -197,6 +209,10 @@ function parseArgs(argv: string[]): Args {
     captureSource: "",
     corpusRoot,
     takesPath: join(corpusRoot, "takes.json"),
+    ttsServiceBin: process.env.DIIS_TTS_SERVICE_BIN ??
+      "build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service",
+    ttsModelDir: defaultTtsModelDir(),
+    ttsPcmDir: defaultTtsPcmDir(),
   };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
@@ -221,6 +237,9 @@ function parseArgs(argv: string[]): Args {
       case "--corpus-root": args.corpusRoot = value; break;
       case "--takes": args.takesPath = value; break;
       case "--spl-json": args.splPath = value; break;
+      case "--tts-service-bin": args.ttsServiceBin = value; break;
+      case "--tts-model-dir": args.ttsModelDir = value; break;
+      case "--tts-pcm-dir": args.ttsPcmDir = value; break;
       default: throw new Error(`unknown arg ${key}`);
     }
   }
@@ -352,6 +371,7 @@ function writeJson(path: string, value: unknown): void {
 function harnessArgs(a: Args, f: Freeze, sock: string, dir: string, mode: "prime" | "continuous",
                      primeFrames: number, txId: string, extra: string[] = [],
                      aec: "off" | "apm" = "off"): string[] {
+  const v10 = f.v10;
   return [
     "--sink", a.sink,
     "--capture-source", a.captureSource,
@@ -360,6 +380,9 @@ function harnessArgs(a: Args, f: Freeze, sock: string, dir: string, mode: "prime
     "--mode", mode,
     "--prime-frames", String(primeFrames),
     "--aec", aec,
+    "--energy-enter", String(v10?.energy_enter_dbfs ?? -40.0),
+    "--energy-exit", String(v10?.energy_exit_dbfs ?? -50.0),
+    "--gap-max-missing-frames", String(v10?.gap_max_missing_frames ?? 20),
     "--tone-hz", String(f.playback_tone_hz),
     "--tone-level", String(f.playback_tone_level),
     "--silence-threshold-dbfs", String(f.external_loopback_threshold_dbfs),
@@ -385,6 +408,39 @@ function relFiles(prefix: string): Record<string, string> {
     receipt: `${prefix}/receipt.json`,
     log: `${prefix}/harness.log`,
   };
+}
+
+function ttsArgs(a: Args): TtsPlaybackArgs {
+  return {
+    ttsServiceBin: a.ttsServiceBin,
+    ttsModelDir: a.ttsModelDir,
+    ttsPcmDir: a.ttsPcmDir,
+  };
+}
+
+function requireTtsPlayback(v10: V10Freeze): TtsPlaybackSpec {
+  return validateTtsPlaybackSpec(v10.tts_playback);
+}
+
+function ttsHarnessArgs(tts: TtsPlaybackSpec, pcmPath: string): string[] {
+  return [
+    "--pcm", pcmPath,
+    "--ready-metric", "rms",
+    "--silence-metric", "rms",
+    "--rms-baseline-frames", String(tts.ready_baseline_frames),
+    "--rms-ready-delta-db", String(tts.ready_delta_db),
+    "--rms-ready-frames", String(tts.ready_hold_frames),
+    "--rms-silence-delta-db", String(tts.silence_delta_db),
+  ];
+}
+
+async function preparePlaybackMaterial(a: Args, v10: V10Freeze): Promise<{
+  tts: TtsPlaybackSpec;
+  material: TtsPlaybackMaterial;
+}> {
+  const tts = requireTtsPlayback(v10);
+  const material = await ensureTtsPlaybackPcm(ttsArgs(a), tts);
+  return { tts, material };
 }
 
 async function runStopTrial(a: Args, f: Freeze, socketRoot: string, id: string,
@@ -936,11 +992,15 @@ async function waitForObs(tail: JsonlTail, predicate: (row: Record<string, unkno
 
 async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, prefix: string,
                                       id: string, maxSeconds: number,
-                                      minNearEndMs: number): Promise<HarnessSession> {
+                                      minNearEndMs: number, tts: TtsPlaybackSpec,
+                                      pcmPath: string): Promise<HarnessSession> {
   const dir = join(a.outDir, prefix);
   mkdirSync(dir, { recursive: true });
   const sock = join(socketRoot, `${id}.sock`);
-  const extra = ["--max-seconds", String(maxSeconds), "--min-near-end-ms", String(minNearEndMs)];
+  const extra = [
+    "--max-seconds", String(maxSeconds), "--min-near-end-ms", String(minNearEndMs),
+    ...ttsHarnessArgs(tts, pcmPath),
+  ];
   const args = harnessArgs(a, f, sock, dir, "continuous", 0, `tx-brg-${id}`, extra, "apm");
   const proc = new LineProc(a.harnessBin, args, join(dir, "harness.log"));
   await proc.waitLine((line) => line.startsWith("LISTENING "), 5000, `${id} LISTENING`);
@@ -1004,6 +1064,7 @@ function segmentRecord(id: string, prefix: string, ready: Record<string, unknown
 
 async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const samples = v10.samples["BRG-001"];
+  const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
   const rounds: Array<Record<string, unknown>> = [];
   let rc = 0;
@@ -1020,7 +1081,8 @@ async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
         const prefix = `${roundDir}/seg-${segNo}`;
         const remaining = Math.max(1, samples.round_seconds - accumulated);
         const session = await startContinuousSession(
-          a, f, socketRoot, prefix, id, Math.ceil(remaining) + 120, v10.min_near_end_ms);
+          a, f, socketRoot, prefix, id, Math.ceil(remaining) + 120, v10.min_near_end_ms,
+          tts, material.path);
         try {
           const ready = await waitReady(session.proc, 20000);
           const readyNs = typeof ready.t_ns === "number" && ready.t_ns > 0
@@ -1091,6 +1153,7 @@ async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     capture_source: a.captureSource,
     aec: v10.aec,
     playback_material: samples.playback_material ?? null,
+    playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     rounds,
     driver_rc: rc,
@@ -1103,11 +1166,12 @@ async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
 async function runSpeechTrial(a: Args, f: Freeze, v10: V10Freeze, socketRoot: string,
                               id: string, prefix: string, itemId: string, take: string,
                               resolved: ResolvedClip,
-                              extra: Record<string, unknown>): Promise<Record<string, unknown>> {
+                              extra: Record<string, unknown>, tts: TtsPlaybackSpec,
+                              material: TtsPlaybackMaterial): Promise<Record<string, unknown>> {
   const dir = join(a.outDir, prefix);
   mkdirSync(dir, { recursive: true });
   const session = await startContinuousSession(
-    a, f, socketRoot, prefix, id, 60, v10.min_near_end_ms);
+    a, f, socketRoot, prefix, id, 60, v10.min_near_end_ms, tts, material.path);
   try {
     const ready = await waitReady(session.proc, 20000);
     const armStart = Date.now();
@@ -1191,6 +1255,7 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     slot,
     clip: resolveClip(a.corpusRoot, takes, slot.id, slot.take),
   }));
+  const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
   const trials: Array<Record<string, unknown>> = [];
   let rc = 0;
@@ -1206,7 +1271,7 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
       const id = `002-${String(i + 1).padStart(2, "0")}`;
       const record = await runSpeechTrial(
         a, f, v10, socketRoot, id, `trials/${id}`, slot.id, slot.take, clip,
-        { schedule_index: i + 1 });
+        { schedule_index: i + 1 }, tts, material);
       trials.push(record);
       if (record.ok !== true) rc = 1;
       if (typeof record.clip_end_annotation_ns === "string") {
@@ -1230,6 +1295,7 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     aec: v10.aec,
     corpus_root_basename: basename(a.corpusRoot),
     takes_manifest_kind: "recorded",
+    playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     trials,
     driver_rc: rc,
@@ -1265,6 +1331,7 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     throw new Error(`BRG-009 expected ${samples.interference_items} interference takes, got ${items.length}`);
   }
   const targetSeconds = samples.min_playback_seconds;
+  const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
   const segments: Array<Record<string, unknown>> = [];
   const clips: Array<Record<string, unknown>> = [];
@@ -1281,7 +1348,8 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
       const dir = join(a.outDir, prefix);
       const remaining = Math.max(1, targetSeconds - accumulated);
       const session = await startContinuousSession(
-        a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms);
+        a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms,
+        tts, material.path);
       try {
         const ready = await waitReady(session.proc, 20000);
         const readyNs = typeof ready.t_ns === "number" && ready.t_ns > 0
@@ -1358,6 +1426,7 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     corpus_root_basename: basename(a.corpusRoot),
     takes_manifest_kind: "recorded",
     target_seconds: targetSeconds,
+    playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     segments,
     clips,
@@ -1399,6 +1468,7 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   if (cellsPlan.length !== samples.cells_total) {
     throw new Error(`BRG-010 plan has ${cellsPlan.length} cells, freeze requires ${samples.cells_total}`);
   }
+  const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
   const cells: Array<Record<string, unknown>> = [];
   let rc = 0;
@@ -1413,7 +1483,7 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
           sentence_id: cell.sentence,
           volume: cell.volume,
           distance_m: cell.distance,
-        });
+        }, tts, material);
       cells.push(record);
       if (record.ok !== true) rc = 1;
       console.log(`  010 ${i + 1}/${cellsPlan.length} ${cell.sentence} `
@@ -1434,6 +1504,7 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     aec: v10.aec,
     corpus_root_basename: basename(a.corpusRoot),
     takes_manifest_kind: "recorded",
+    playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     spl,
     cells,
@@ -1450,7 +1521,8 @@ async function main(): Promise<number> {
     console.log("usage: brg-e4-driver.ts --case 001|002|003|007-008|009|010|smoke --out-dir <raw> "
       + "[--summary-dir <dir>] [--freeze <json>] --harness-bin <bin> "
       + "--sink <node.name> --capture-source <node.name> [--trials-per-level N] "
-      + "[--corpus-root <dir>] [--takes <takes.json>] [--spl-json <file>]");
+      + "[--corpus-root <dir>] [--takes <takes.json>] [--spl-json <file>] "
+      + "[--tts-service-bin <bin>] [--tts-model-dir <dir>] [--tts-pcm-dir <dir>]");
     return 0;
   }
   const args = parseArgs(argv);
