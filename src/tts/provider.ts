@@ -21,6 +21,7 @@ import { BoundedQueue } from "../core/queue.ts";
 import type { TtsTrace } from "./connection.ts";
 import { TtsControlConnection } from "./connection.ts";
 import { TtsRingConsumer } from "./frame-ring.ts";
+import { resolveTtsLaunchConfig, type TtsLaunchResult, type TtsPathOptions } from "./config.ts";
 import { TtsControlError, type RingOkMessage, type TtsControlMessage } from "./protocol.ts";
 import { spawnTtsService, type TtsServiceProcess } from "./spawn.ts";
 
@@ -40,12 +41,12 @@ const VOICE_TAG = /\[(?:01|02|03)\]/;
 /** The only voices `ch8_voice_select` accepts (docs/20 §参数校验边界, DEC-P5-001). */
 const VOICE_IDS: readonly string[] = ["ltvox-01", "ltvox-02", "ltvox-03"];
 
-export interface TtsServiceProviderOptions {
+export interface TtsServiceProviderOptions extends TtsPathOptions {
   providerId?: string;
-  bin?: string;
   /** "fake" (default CI engine) or "ltvox" (later P5 slices). */
   engine?: string;
-  /** Extra service CLI args (fault-injection flags arrive with their slices). */
+  /** Extra service CLI args (fault-injection flags arrive with their slices).
+   * Resolved model/blob paths from `resolveTtsLaunchConfig` are prepended here. */
   args?: string[];
   /** Provider-level style 0..3 (docs/20 §声线与语速); forwarded via tts.open. */
   style?: number;
@@ -74,11 +75,12 @@ async function openTtsTransport(
   options: TtsServiceProviderOptions,
   open: OpenOptions & { voice: TtsVoice; format: AudioFormat },
   style: number,
+  launch: TtsLaunchResult,
 ): Promise<SessionTransport> {
   const service = await spawnTtsService({
-    bin: options.bin,
+    bin: launch.bin,
     engine: options.engine,
-    args: options.args,
+    args: [...launch.args, ...(options.args ?? [])],
     timeoutMs: options.spawnTimeoutMs,
   });
   let connection: TtsControlConnection | undefined;
@@ -93,7 +95,10 @@ async function openTtsTransport(
       epoch: open.epoch,
       voice_id: open.voice.voice_id,
       style,
-      language: open.voice.language || open.language || "zh-CN",
+      // `open()` has already whitelisted voice.language to zh-CN|en, so the wire
+      // message carries the bound voice language verbatim (review P1-4: language is
+      // required, never defaulted here).
+      language: open.voice.language,
       sample_rate: open.format.sample_rate,
       channels: open.format.channels,
       format: open.format.format,
@@ -173,7 +178,9 @@ export class TtsServiceProvider implements TTSProvider {
   async open(
     options: OpenOptions & { voice: TtsVoice; format: AudioFormat },
   ): Promise<TTSSession> {
-    if (options.signal.aborted) throw new Error("CANCELLED: open aborted");
+    // Aborting before the child is even spawned is a deterministic cancellation, so
+    // it carries the frozen code like every other open() rejection (review P1-6).
+    if (options.signal.aborted) throw new TtsControlError("CANCELLED", "open aborted");
     if (!options.voice || typeof options.voice.voice_id !== "string" || options.voice.voice_id.length === 0) {
       throw new TtsControlError("INVALID_ARGUMENT", "voice.voice_id is required");
     }
@@ -216,7 +223,14 @@ export class TtsServiceProvider implements TTSProvider {
           "(negotiated set: 16000/24000/48000 mono s16le)",
       );
     }
-    const transport = await openTtsTransport(this.#options, options, this.#style);
+    // Resolve the service binary and model/blob paths through the shared portable
+    // resolver first, so a bad or `/tmp` path rejects `open()` before a doomed child
+    // is ever spawned (docs/20 §可移植配置, review P2-10; issue #57 拒启).
+    const launch = resolveTtsLaunchConfig(this.#options);
+    if (!launch.ok) {
+      throw new TtsControlError("UNAVAILABLE", `invalid diis-tts-ltvox-service configuration: ${launch.error}`);
+    }
+    const transport = await openTtsTransport(this.#options, options, this.#style, launch);
     try {
       const session = new TtsServiceSession(transport, options, this.id);
       options.signal.addEventListener("abort", () => void session.cancel("aborted"), { once: true });

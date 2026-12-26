@@ -3,6 +3,7 @@
 #include <string>
 
 #include "service.h"
+#include "session.h"  // voice_supported: same whitelist the runtime tts.open gate uses
 
 namespace {
 
@@ -76,6 +77,17 @@ int main(int argc, char** argv) {
       usage(argv[0]);
       return 2;
     }
+  }
+  // `--voice` is validated at startup, not silently folded to voice 1 by
+  // `voice_number`: the same whitelist `TtsSession::open` enforces on the wire, so a
+  // bad default can never be carried into the engine (docs/20 §参数校验边界, 3.1).
+  if (!diis::tts::voice_supported(options.voice_id)) {
+    std::fprintf(stderr,
+                 "diis-tts-ltvox-service: unsupported --voice '%s' "
+                 "(allowed: ltvox-01, ltvox-02, ltvox-03)\n",
+                 options.voice_id.c_str());
+    usage(argv[0]);
+    return 2;
   }
   return diis::tts::run_service(options);
 }

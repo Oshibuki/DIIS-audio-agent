@@ -13,7 +13,7 @@ test("TEST-CON-007 ASR cancel 后零后续事件且 cancel 幂等", async () => 
 
 test("TEST-CON-007 TTS cancel 后零后续块", async () => {
   const s = await new MockTtsProvider().open(TTS_OPEN);
-  await s.speak({ segment_id: "g", revision: 0, text: "你好", final: true });
+  await s.speak({ segment_id: "g", revision: 1, text: "你好", final: true });
   await s.cancel("x"); await s.cancel("x");
   assert.equal((await drain(s.events())).length, 0);
 });

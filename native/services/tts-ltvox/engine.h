@@ -99,6 +99,12 @@ class ITtsEngine {
   virtual EngineStats stats() const = 0;
   virtual std::string last_error() const { return std::string{}; }
   virtual std::string name() const = 0;  // "fake" | "ltvox"
+  // Called once from TtsSession::close() immediately before it joins the synthesis
+  // worker, so a test-only park inside `synthesize` (the negative
+  // `--fault-sink-hold-ms` hold) cannot wedge the join if a CHECK throws before the
+  // test releases it. Real engines need no action; the default keeps the seam
+  // engine-agnostic (CODING_STANDARDS §4: teardown must not leak the worker).
+  virtual void on_session_terminating() noexcept {}
 };
 
 // Maps a ltvox voice id to the upstream ch8_voice_select id (1..3). Unknown

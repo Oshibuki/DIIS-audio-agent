@@ -92,6 +92,12 @@ struct SessionStats {
   // Upstream `-15` classified as a real Sink/engine fault (session cancel flag not
   // set, attempt fence still live) — docs/20 §诊断指标 `sink_fault_count`.
   std::uint64_t sink_fault_count = 0;
+  // Control-plane frames the service could not interpret as a known request:
+  // malformed JSON, a frame with no `type`, or an unknown request type (docs/20
+  // §诊断指标 `ignored_message_count`, server half). Field-level semantic rejects of
+  // an otherwise-well-formed request are NOT counted here — those are handled
+  // requests, not ignored messages.
+  std::uint64_t ignored_message_count = 0;
   std::string active_segment_id;
   std::uint64_t active_revision = 0;
   std::uint64_t active_attempt_id = 0;
@@ -151,6 +157,14 @@ class TtsSession {
   std::vector<SessionEvent> drain_events();
   int event_fd() const { return event_fd_; }
   SessionState state() const;
+  // True once `tts.ended` has been dispatched (docs/20 §tts.end). `tts.end_ack`
+  // uses it to report `ended` instead of `draining` when `end()` drained a session
+  // that was already empty and emitted the terminator synchronously.
+  bool ended_emitted() const;
+  // Counts a control-plane frame the service could not turn into a known request
+  // (malformed JSON, a frame with no `type`, or an unknown request type) —
+  // docs/20 §诊断指标 `ignored_message_count`, server half.
+  void record_ignored_message() { ignored_message_count_.fetch_add(1, std::memory_order_relaxed); }
   SessionStats stats() const;
   const OpenParams& params() const { return params_; }
   void close();
@@ -206,6 +220,25 @@ class TtsSession {
   bool attempt_live() const {
     return running_attempt_id_ == active_attempt_id_.load(std::memory_order_acquire);
   }
+  // The two stream-owning terminals (CANCELLED/FAILED). A recorded terminal is never
+  // rewritten by end/cancel/close and always suppresses a later `tts.ended`
+  // (docs/05 终态唯一). Callers hold `mutex_`, so this reads `state_` lock-free.
+  bool is_terminal_locked() const {
+    return state_ == SessionState::CANCELLED || state_ == SessionState::FAILED;
+  }
+  // Discard queued segments and clear every `queued` flag. cancel/close/emit_error/
+  // fire_timeout all drop the queue on a terminal; keeping it in one place means a
+  // new terminal path cannot forget the `queued` reset (docs/20 §tts.cancel).
+  void drop_queue_locked();
+
+  enum class DiagKind { EngineReturn, FirstChunkTimeout, InterChunkTimeout };
+  // Single source for the sanitized engine diagnostic shared by the stderr line and
+  // the terminal event's `error_message`, so stderr and the wire message can never
+  // drift apart (docs/20 §错误、超时与恢复 — 原始负码只写脱敏诊断与 message, issue #59).
+  // `rc_or_limit` is the upstream code for EngineReturn or the window ms otherwise;
+  // `last_error` only applies to the engine-return path. Segment text never appears.
+  std::string format_engine_diagnostic(DiagKind kind, int rc_or_limit,
+                                       const char* last_error) const;
 
   ITtsEngine* engine_;
   int event_fd_ = -1;
@@ -270,6 +303,7 @@ class TtsSession {
   std::atomic<std::uint64_t> end_count_{0};
   std::atomic<std::uint64_t> cancel_count_{0};
   std::atomic<std::uint64_t> sink_fault_count_{0};
+  std::atomic<std::uint64_t> ignored_message_count_{0};
 };
 
 // Maps an upstream negative code to the frozen error vocabulary

@@ -8,6 +8,7 @@ import test from "node:test";
 import { MockTtsProvider } from "../../src/testing/mocks/mock-tts.ts";
 import {
   ttsCapabilitiesContract,
+  ttsOpenNegotiationReject,
   ttsCancellation,
   ttsCancelDuringSynthesisZeroFollowUps,
   ttsCloseIdempotent,
@@ -30,6 +31,10 @@ test("TEST-CON-001 Mock：capabilities/health 契约字段一致", async () => {
 
 test("TEST-CON-001 Mock：final=true 单段 audio→恰一次 segment_done", async () => {
   await ttsSingleFinalSegment(new MockTtsProvider());
+});
+
+test("TEST-CON-001 Mock：language/format 协商非声明值 open 即拒 UNSUPPORTED（review P1-4）", async () => {
+  await ttsOpenNegotiationReject(new MockTtsProvider());
 });
 
 test("TEST-CON-007 Mock：final=false 从不发 segment_done", async () => {
