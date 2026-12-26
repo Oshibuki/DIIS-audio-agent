@@ -23,6 +23,7 @@ import { spawnTtsService, type TtsServiceProcess } from "../../src/tts/spawn.ts"
 import {
   rejectCode,
   ttsCapabilitiesContract,
+  ttsOpenNegotiationReject,
   ttsAbortSignalMatchesCancel,
   ttsCancellation,
   ttsCancelDuringSynthesisZeroFollowUps,
@@ -84,6 +85,10 @@ function assertReclaimed(session: TtsServiceSession): void {
 
 test("TEST-CON-001 真实：capabilities/health 契约字段一致", async () => {
   await ttsCapabilitiesContract(new TtsServiceProvider());
+});
+
+test("TEST-CON-001 真实：language/format 协商非声明值 open 即拒 UNSUPPORTED（review P1-4）", async () => {
+  await ttsOpenNegotiationReject(new TtsServiceProvider());
 });
 
 test("TEST-CON-001 真实：final=true 单段 audio→恰一次 segment_done", async () => {
