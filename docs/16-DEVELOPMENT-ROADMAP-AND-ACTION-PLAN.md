@@ -205,18 +205,18 @@ flowchart LR
 - **交付物与验收**：`TEST-ASR-001..009` PASS；CER 如实记录（含挑战集较差结果也不得粉饰）；OQ-12 的 ASR 对比数据入报告。
 - **需用户批准/签字**：模型权重/依赖下载批准；P4 Documentation Gate 人工签字。
 
-### P5 TTS Provider（可与 P4 并行）
+### P5 TTS Provider（规格基线已编制，进行中）
 
-
-- **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）。
+- **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）；自身规格（`docs/20`、`docs/21`、ADR-020）与 spec issue 经项目负责人确认批准。当前状态：2026-12-26 完成 `/grill-with-docs` 质询并切出 `p5/tts-provider` 分支，规格基线已编制、待规格审阅确认（裁决与偏差见 [lifecycle/P5/04](../lifecycle/P5/04-DEVIATIONS-AND-DECISIONS.md)）。
+- **设计与规范入口**：[ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)、[docs/20](20-TTS-PROVIDER-DESIGN.md)（TTS Provider 设计）、[docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)（中文 TTS 音质评估规范）。
 - **关键行动**：
-  1. P5.1 在 `native/services/tts-ltvox/` 编写薄外部适配层，将 LtVox 作为**独立本地 TTS 模型服务进程**运行（链接 `ltvox_tts`/`ch8_say_utf8` 或调用其构建出的库，走 stdin/stdout 或本地套接字通信；不驱动 Chotu 的 `resident_loop`、不改其仓库文件、不整段复制无 LICENSE 文件的 kit 源码）。
-  2. P5.2–P5.3 实现流式 16 kHz 单声道 PCM 输出、重采样到 DIIS 播放格式、音色配置（本机 3 个音色）与**回调返回非零/进程信号取消**的 TS 桥接映射（取消请求映射为停止合成并排空边界清晰）。
-  3. 按 Q18 口径验证 `TEST-TTS-007`：用两个独立 LtVox 服务实例（或实例 A/B 音色切换）以及「实例 + Mock TTS」故障注入验证切换无重叠（重叠样本=0）。
-  4. 同集评估第二真实 TTS 候选（用于选型报告，许可证风险单列；若需下载权重如 Qwen3-TTS 相关权重须单独报批），完成听测与首包延迟实测（E4）。
+  1. P5.1 在 `native/services/tts-ltvox/` 实现独立进程 `diis-tts-ltvox-service`（每 session 独占 OS 子进程，UDS 控制面 + memfd ring 数据面，复用 ADR-019 IPC 模式；上游经 `LTVOX_UPSTREAM_DIR` 只读引用 pin `811d669`、DIIS 自写 CMake 与自有桥接 TU，不驱动 Chotu 的 `resident_loop`、不改其仓库文件、不复制无 LICENSE 的 kit 源码）。`DIIS_BUILD_LTVOX_TTS` 默认 OFF（CI 跑 `FakeTtsEngine`）。
+  2. P5.2–P5.3 实现服务侧 16 kHz→24k/48k 单声道重采样（Provider `output_formats` 协商）、3 固定声线 `voice_id` + `style` 配置（`rate` 仅 `1.0`，偏差 DEC-P5-001）、未提交窗口 revision 替换（全量快照，DEC-P5-003）与 session 级 `cancel()`（桥接取消标志区分 `-15` 正常取消与 `UNAVAILABLE`）。
+  3. P5 补齐最小 PipeWire 输出消费者 `pipewire_playback_sink` 与播放驱动（2.0 s 逻辑水位背压 `dropped`=0、`playback_generation` 过滤切换/取消），按修订判据验证 `TEST-TTS-002` 等；按 Q18 口径用**两个独立 OS 进程 LtVox 实例**在段边界切换验证 `TEST-TTS-007`（重叠样本=0）。
+  4. 同集离线评估已批准下载的第二真实候选 `vits-melo-tts-zh_en`（MIT，仅离线对比不进实时链路与 007），完成听测与首包延迟实测（E4），盲听 MOS 目标线 ≥3.5（`docs/21`），收口 OQ-12 TTS 侧。
 
-- **交付物与验收**：`TEST-TTS-001..007` PASS；音色配置、格式转换与 TTS Test Report 齐全；许可证非商业限制写入报告。
-- **需用户批准/签字**：第二候选权重下载批准（如需）；P5 Documentation Gate 人工签字（与 P4 可分别独立签字，二者都签过才开 P6）。
+- **交付物与验收**：`TEST-TTS-001..007` PASS（`001/002/005` 按修订后判据，Proposed 首包阈值正式跑分前冻结）；声线配置、格式转换、TTS Test Report 与音质/首包报告齐全；许可证非商业限制写入报告；OQ-12 TTS 侧结论落定。
+- **需用户批准/签字**：第二候选 `vits-melo-tts-zh_en` 权重下载**已获批准**（2026-12-26 质询确认）；规格基线审阅确认；P5 独立门禁人工签字（Documentation Gate 13 项，与 P4 已独立签过，P6 入口仍须 P5 也签字通过）。
 
 ### P6 AEC 与 Barge-in
 
@@ -385,7 +385,7 @@ flowchart LR
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | P4 已通过（2026-12-26 人工签字；spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
-| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（未开始；用户裁决 P4 完成后另行开工，不再并行） |
+| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（P4 已完成合入后开工，现规格基线已编制、分支 `p5/tts-provider`；遵守用户裁决未与 P4 并行实施，门禁签字通过后关闭） |
 | P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |
 | P08 | #9 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/9](https://github.com/Oshibuki/DIIS-audio-agent/issues/9) | OPEN（未开始） |

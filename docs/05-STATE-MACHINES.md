@@ -1,6 +1,6 @@
 # 状态机
 
-> 文档版本 0.5.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.2 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[AudioSource](#audiosource) · [ASR Session](#asr-session) · [AEC](#aec) · [Barge-in](#barge-in) · [TTS Generation](#tts-generation) · [Playback](#playback) · [Delivery Ledger](#delivery-ledger) · [Conversation Turn](#conversation-turn) · [Realtime Session](#realtime-session) · [Provider Switching](#provider-switching) · [Agent Task](#agent-task) · [Barge-in 强制规则](#barge-in-强制规则)
 
@@ -134,6 +134,7 @@ stateDiagram-v2
 | Timeout | 首包 3 s；块间 2 s |
 | Retry | 仅未提交任何音频的段可重试 |
 | Cancel | session 级 `cancel()` 返回后进入终止态并**零后续 `TtsEvent`**（幂等）；段内取消后已吐出的 PCM 块不回滚声称未播，由 Playback/Ledger 按已提交/已播放前沿结算 |
+| Segment Done 与 Revision（P5 规格补充，语义细化不改迁移图） | `segment_done` 仅在收到 `final=true` 的最新有效 revision 音频全部产出后发一次（携该 revision）；`final=false` 的 revision 发 `audio` 但不发 `segment_done`。revision 替换（`GENERATING→GENERATING`）仅限该段尚未发出任何 `audio` 前，已发出 `audio` 后的更高 revision 由 `speak` reject 且不触发状态迁移；`speak` 参数错误由 Promise reject 表达，不发 `error` 事件（详见 [docs/20](20-TTS-PROVIDER-DESIGN.md) 与 ADR-020） |
 | Failure Recovery | 切备用 TTS 从下一段开始。P1 审查补充（LtVox）：`ch8_say_utf8` 的 `-15`（Sink 非零返回）必须结合内部取消标志区分映射——DIIS 主动取消映射为进入 `CANCELLED` 且不额外发错误事件；非取消态的 `-15`（真实 Sink 故障）与 `-14`（模型无效）等映射为 `error` 事件进入 `FAILED`，重试仅限未向播放层提交任何音频的段 |
 | Test Cases | TEST-TTS-001, TEST-TTS-003, TEST-TTS-005 |
 

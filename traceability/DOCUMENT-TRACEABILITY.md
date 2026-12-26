@@ -30,6 +30,7 @@
 | [adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -51,6 +52,8 @@
 | [docs/17-COMPATIBILITY-POLICY.md](../docs/17-COMPATIBILITY-POLICY.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/18-ASR-PROVIDER-DESIGN.md](../docs/18-ASR-PROVIDER-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/19-CHINESE-ASR-TEST-SPEC.md](../docs/19-CHINESE-ASR-TEST-SPEC.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/20-TTS-PROVIDER-DESIGN.md](../docs/20-TTS-PROVIDER-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/21-CHINESE-TTS-QUALITY-SPEC.md](../docs/21-CHINESE-TTS-QUALITY-SPEC.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [evidence/README.md](../evidence/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |

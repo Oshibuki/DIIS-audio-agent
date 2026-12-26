@@ -6,7 +6,7 @@
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5 待开工（需先出规格并独立门禁签字）；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5（TTS Provider）进行中；P6–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -27,7 +27,7 @@ flowchart LR
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
 | P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 待开工（需先出规格并独立门禁签字） |
+| P5 | TTS Provider | P3 | 进行中（ADR 决策已定，规格文档待审阅批准） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |

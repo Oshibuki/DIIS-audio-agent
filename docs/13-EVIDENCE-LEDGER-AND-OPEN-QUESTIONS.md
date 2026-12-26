@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.5 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.6 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -71,7 +71,7 @@
 | OQ-10 | audio-worker 实现语言 | P3 前 ADR | P3 |
 | OQ-11 | 各延迟与误触发阈值 | P6/P12 实测后冻结 | P6 |
 | OQ-13 | 空闲关闭后按需重连的首响时延是否可接受 | P9 实测并与静音保活费用对比 | P9 |
-| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比（ASR 部分已由 `EV-ASR-020` 给出可裁决结论并经 P4-V11 #53 复核确认，TTS 部分留 P5；整体保持 Open） | P5 |
+| OQ-12 | 中文 ASR/TTS 选型 | P4/P5 同集对比（ASR 部分已由 `EV-ASR-020` 给出可裁决结论并经 P4-V11 #53 复核确认；TTS 侧口径已定稿于 `docs/21`、待 P5 离线同集实测收口，整体保持 Open） | P5 |
 
 ## Open Questions 进展（2026-12-25 设计评审）
 
@@ -87,4 +87,6 @@
 - **OQ-12（P4-V10 同集对比更新，`EV-ASR-020`）**：同四子集清单/参考/归一化/计分下，第二候选 Paraformer-zh int8（非流式，权重 Apache-2.0，DEC-P4-016）CER 全面低于主候选：`zh-base` 0.10056 vs 0.21017、`zh-num` 0.04655 vs 0.13035、`zh-mix` 0.21298 vs 0.33671、`zh-proper` 0.04567 vs 0.33937（delta −0.0838 ～ −0.2937，350/350 解码成功）。但 Paraformer 为非流式，无 partial/endpoint/finalize 语义，流式指标一律 `N/A (non-streaming)` 且**不可与流式主候选横比**（按 `docs/17` 不得包装成伪流式）。**可裁决结论**：流式主链路维持主候选 sherpa-onnx streaming Zipformer `bilingual-zh-en-int8`（唯一满足 `streaming`+`partial_results` 能力契约并经 E4 `TEST-ASR-001/002/003/009` PASS）；Paraformer-zh int8 记为「离线/整段转写可选候选」（如实声明 `streaming: "no"`），是否做「流式主链路 + 离线精转」双后端留 P5/P6 交互体验设计再评估；需要流式高精度则须另行报批下载 streaming Paraformer（本机未装未下载）。OQ-12 含 TTS 选型，ASR 侧数据已落定、OQ-12 整体仍 Open 至 P5 补 TTS 侧。诊断观察（不替代冻结口径数字）：`zh-num` 的 `digits="hanzi"` 对小数/百分号/前导零不等价（5 条受影响），`zh-mix` 逐字母英文输出按词计分放大 insertions（6 条受影响），见 DEC-P4-017。
 - **OQ-12（P4-V11 复核确认，2026-12-25）**：ASR 侧结论维持不变——流式主链路维持主候选 sherpa-onnx streaming Zipformer `bilingual-zh-en-int8`（唯一满足 `streaming`+`partial_results` 能力契约且 `TEST-ASR-001/002/003/009` E4 PASS）；Paraformer-zh int8 记为「离线/整段转写可选候选」并如实声明 `streaming: "no"`；是否需要「流式主链路 + 离线精转」双后端留 P5/P6 交互体验设计再评估。DEC-P4-017 两处计分口径交互诊断（`zh-num` 的 `digits="hanzi"` 不等价 5 条、`zh-mix` 逐字母英文输出 6 条）经 V11 复核维持为诊断观察：不更改 V9/V10 已按冻结口径发布的数字（`zh-num` 0.13035/0.04655、`zh-mix` 0.33671/0.21298），是否修订归一化规则须由项目负责人另行决定并记 DEC；OQ-12 整体仍 Open 至 P5 补 TTS 侧。
 - **OQ-14（已关闭）**：`explicit_stop_only` 与高风险 Agent 审批的非语音确认入口确定为「仅绑定 `127.0.0.1` 且用 0600 token 鉴权的本地 Web 控制台 + 等价本地 CLI」，共用 `playback.explicit_stop` 与 `agent.approval_decision` 内部命令（[ADR-013](../adr/ADR-013-LOCAL-CONTROL-AND-APPROVAL-UI.md)）；P3 先用 CLI 内核，Web 控制台在 P6 前补齐、P11 扩展审批视图。
+- **OQ-12 TTS 侧规格基线（2026-12-26，`/grill-with-docs` 确认，仍 Open 待实测）**：主候选确定为上游 LtVox `811d669` 固定权重（3 固定声线 `ltvox-01/02/03` + `style` 0–3，不做克隆/微调，`rate` 仅 `1.0` 记 DEC-P5-001 偏差）；第二真实候选选定并获下载批准 `vits-melo-tts-zh_en`（MIT，无需 `espeak-ng-data`），用本机 sherpa 1.13.8 `OfflineTts` 做离线同集对比（不进实时链路与 007），收口口径冻结于 [docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)（首包/RTF 分表、参考 CER 只作相对对比并披露裁判底噪、响度归一盲听可懂度 MOS 目标线 ≥3.5、自建文本集防 RK-11 循环自证）。Genshin 语料不在 P5 训练（RK-19）。P5 实测与盲听完成并出报告前，OQ-12 保持 Open。
+
 - **LLM 路线决策（Q11/Q15/Q17，记入 ADR-014）**：弃用 Lemonade 常驻本地 LLM，默认 LLM 走本地回环上的 Magpie 网关（`location: "cloud"`、`needs_network: true`）；`model` 不设代码默认值，须由用户手动配置，缺失拒启。OQ-12 的 TTS 双实现验收口径按 Q18 明确：`TEST-TTS-007` 用两个独立 TTS 实例（或实例 + Mock 故障注入）验证无重叠切换，第二真实引擎选型对比留在 P5 同集评估。

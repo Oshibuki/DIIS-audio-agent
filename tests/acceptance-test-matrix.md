@@ -1,6 +1,6 @@
 # 验收测试矩阵
 
-> 文档版本 0.4.2 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.3 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -38,13 +38,13 @@
 | TEST-ASR-007 | P4 | Release | 否 | PASS | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 | TEST-ASR-008 | P4 | Reset | 否 | PASS | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 | TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PASS | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
-| TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | — |
-| TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | — |
-| TEST-TTS-003 | P5 | Revision | 否 | PLANNED | — |
+| TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | —（判据收紧 DEC-P5-005：补首包 p95≤1.0 s Proposed，跑分前冻结） |
+| TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | —（判据修订 DEC-P5-004：逻辑水位≤200 帧、dropped=0、快慢合成区分） |
+| TEST-TTS-003 | P5 | Revision | 否 | PLANNED | —（口径细化：仅未发 audio 前允许替换） |
 | TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
-| TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | — |
-| TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | — |
-| TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | — |
+| TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | —（判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
+| TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | —（口径明确：Provider 侧 24k/48k 协商重采样） |
+| TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | —（Q18 口径：两个独立 OS 进程 LtVox 实例） |
 | TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
 | TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | — |
 | TEST-BRG-003 | P6 | AEC Unavailable | 是 | PLANNED | — |

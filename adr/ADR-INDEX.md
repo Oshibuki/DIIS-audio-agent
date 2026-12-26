@@ -29,5 +29,6 @@
 | [ADR-017 修订 TEST-AUD-004 热插拔验收口径](ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | Accepted（P1 审查采纳，自 P1 门禁签字生效） |
 | [ADR-018 PipeWire 后端绑定与热插拔设计](ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | Accepted（P3 设计评审确认） |
 | [ADR-019 ASR 独立服务进程、数据面契约与重采样归属](ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) | Accepted（P4 入口设计评审确认） |
+| [ADR-020 TTS 服务进程、段修订窗口与播放消费边界](ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) | Accepted（P5 设计裁决质询确认，2026-12-26） |
 
 补充约定：新 ADR 沿用本仓库 `adr/ADR-NNN-<UPPER-KEBAB>.md` 与十节正文模板（`finalize.py` 补版本头与目录），不另建 `docs/adr/0001-slug.md` 目录。领域术语见根目录 [GLOSSARY.md](../GLOSSARY.md)。
