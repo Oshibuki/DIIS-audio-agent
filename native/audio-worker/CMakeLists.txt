@@ -17,6 +17,7 @@ add_library(diis_audio_core STATIC
   core/aec_near_end.cpp
   core/barge_in_state_machine.cpp
   core/barge_in_engine.cpp
+  core/loopback_silence_monitor.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
@@ -115,6 +116,14 @@ target_include_directories(diis_barge_in_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(diis_barge_in_tests PRIVATE diis_audio_core)
 add_test(NAME diis_barge_in_tests COMMAND diis_barge_in_tests)
 
+# Issue #77 (P6-V8): external-loopback tone-band metric and physical-silence
+# hold detector (E3 model of the TEST-BRG-008 measurement instrument; the live
+# E4 measurement itself runs on the target device through the harness).
+add_executable(diis_loopback_monitor_tests tests/loopback_monitor_tests.cpp)
+target_include_directories(diis_loopback_monitor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_loopback_monitor_tests PRIVATE diis_audio_core)
+add_test(NAME diis_loopback_monitor_tests COMMAND diis_loopback_monitor_tests)
+
 # Issue #72 (P6-V3): WebRTC APM prefix validation + configure-time refusal tests.
 # Registered unconditionally (artifact-free: throwaway fixtures only) so the
 # default OFF build regress-guards every refusal branch with zero WebRTC deps.
@@ -212,6 +221,17 @@ if(DIIS_BUILD_PIPEWIRE_BACKEND)
   target_include_directories(diis_tts_playback_harness PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/../services/tts-ltvox)
   target_link_libraries(diis_tts_playback_harness PRIVATE diis_pipewire_backend)
+
+  # Issue #77 (P6-V8): barge-in end-to-end E4 harness (real sink/capture +
+  # cutoff + StopReceipt control plane + external-loopback silence sampling).
+  # AEC route A is compile-time optional: linked only when DIIS_BUILD_AEC=ON;
+  # without it --aec apm refuses and --aec off reports honest UNAVAILABLE.
+  add_executable(diis_barge_in_harness cli/barge_in_harness.cpp)
+  target_link_libraries(diis_barge_in_harness PRIVATE diis_pipewire_backend diis_ipc)
+  if(TARGET diis_aec_apm)
+    target_link_libraries(diis_barge_in_harness PRIVATE diis_aec_apm)
+    target_compile_definitions(diis_barge_in_harness PRIVATE DIIS_BARGE_IN_HAVE_APM=1)
+  endif()
 
   message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend + capture CLI + playback sink/harness enabled")
 endif()

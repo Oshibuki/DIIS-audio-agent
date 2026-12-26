@@ -529,8 +529,8 @@
 | 量化通过条件 | 自动打断=0；显式停止有效 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：默认 Sink 用户音量被外部下调至 0.01，外部回采 4 kHz 探测 −60.65 dBFS 与底噪 −61.4 dBFS 不可分；主 agent 裁决不临时调高音量；待 V10 #79 负责人时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-003.md`） |
+| Evidence ID | — |
 
 ### TEST-BRG-004 Reference Gap
 
@@ -589,8 +589,8 @@
 | 量化通过条件 | p95≤50 ms（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：同 TEST-BRG-003 环境音量阻塞；阈值 50 ms 已按 docs/23 Q10 冻结于 DEC-P6-005/`evidence/p6/brg-e4-freeze.json` 未放宽；待 V10 #79 时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-007.md`） |
+| Evidence ID | — |
 
 ### TEST-BRG-008 Physical Silence
 
@@ -604,8 +604,8 @@
 | 量化通过条件 | p95≤250 ms（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：同 TEST-BRG-003 环境音量阻塞；阈值 250 ms 已按 docs/23 Q10 冻结于 DEC-P6-005/`evidence/p6/brg-e4-freeze.json` 未放宽；待 V10 #79 时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-008.md`） |
+| Evidence ID | — |
 
 ### TEST-BRG-009 False Interruption Rate
 

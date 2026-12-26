@@ -1,0 +1,26 @@
+{
+  "test": "TEST-BRG-003/007/008 E4",
+  "status": "BLOCKED",
+  "scoring": "aborted attempts below are NOT scored and NO E4 numbers are derived from them",
+  "attempts": [
+    {
+      "attempt": "formal-20261227-000638",
+      "started_at": "2026-12-27T00:06:38+08:00",
+      "observed_sink_volume": "0.07 -> 0.03 (external change during run; DIIS read-only)",
+      "outcome": "aborted: 003 web session ran before volume drift; 003 cli session lost 3 kHz stimulus detection after volume dropped; 007/008 trials failed tone_not_observed",
+      "validity": "invalid (environment drift); also the first bounded-buffer fill variant was glitchy and fixed before the revised freeze"
+    },
+    {
+      "attempt": "formal-20261227-001304",
+      "started_at": "2026-12-27T00:13:04+08:00",
+      "observed_sink_volume": "0.03 -> 0.01 (external change during run; DIIS read-only)",
+      "outcome": "aborted: 003 web session passed before drift; 003 cli session exit tone_not_observed; 007/008 aborted after 2 trials (tone_not_observed)",
+      "validity": "invalid (environment drift)"
+    }
+  ],
+  "blocker_measurement": {
+    "at_sink_volume_0.01": "4 kHz playback probe at HDA capture boundary: pre-stop median -60.65 dBFS (max -51.78), post-stop quiet median -61.4 dBFS (max -51.78) -> indistinguishable; falsifiable external-loopback measurement not possible",
+    "at_sink_volume_0.03_calibration": "probe4k-20261227-001234: tone -48.09..-47.22 dBFS, quiet max -60.72 dBFS, silence onset 103.24..121.36 ms, silence confirmed 146.02..163.99 ms (calibration only, not scored)"
+  },
+  "next_window": "V10 (#79) owner-scheduled device window; reproduce with scripts/acceptance/brg-e4.sh --case all --freeze evidence/p6/brg-e4-freeze.json after confirming sink volume is in a measurable band via probe smoke (recalibrate + new DEC if changed) and Profile V snapshot/restore"
+}
