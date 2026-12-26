@@ -139,23 +139,19 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
 
   if (type == "tts.speak") {
     SegmentRequest segment;
-    std::uint64_t attempt_id = 0;
     if (!get_string(request, "segment_id", segment.segment_id) ||
         !get_u64(request, "revision", segment.revision) ||
         !get_string(request, "text", segment.text) ||
         !get_bool(request, "final", segment.is_final) ||
-        !get_u64(request, "attempt_id", attempt_id, false, 0)) {
+        !get_u64(request, "attempt_id", segment.attempt_id, false, 0)) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.speak fields");
       return true;
     }
-    (void)attempt_id;  // revision-window bookkeeping belongs to a later slice
     std::string error;
-    const SpeakResult result = conn.session.speak(segment, error);
-    if (result == SpeakResult::Unsupported) {
-      reject(conn.fd, request, "UNSUPPORTED", error);
-      return true;
-    }
-    if (result != SpeakResult::Accepted) {
+    // Every reject here is a parameter/contract violation (docs/20 §tts.speak).
+    // attempt_id is optional: a client that generates one gets it validated for
+    // strict increase, otherwise the service allocates the next id.
+    if (conn.session.speak(segment, error) != SpeakResult::Accepted) {
       reject(conn.fd, request, "INVALID_ARGUMENT", error);
       return true;
     }
@@ -181,6 +177,19 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["error_count"] = JsonValue::make_number(static_cast<double>(stats.error_count));
     body["ring_backpressure_count"] =
         JsonValue::make_number(static_cast<double>(stats.ring_backpressure_count));
+    body["revision_replaced_count"] =
+        JsonValue::make_number(static_cast<double>(stats.revision_replaced_count));
+    body["synthesis_abort_attempt_count"] =
+        JsonValue::make_number(static_cast<double>(stats.synthesis_abort_attempt_count));
+    body["stale_or_discarded_chunk_count"] =
+        JsonValue::make_number(static_cast<double>(stats.stale_or_discarded_chunk_count));
+    body["end_count"] = JsonValue::make_number(static_cast<double>(stats.end_count));
+    body["queued_segment_count"] =
+        JsonValue::make_number(static_cast<double>(stats.queued_segment_count));
+    body["active_segment_id"] = JsonValue::make_string(stats.active_segment_id);
+    body["active_revision"] = JsonValue::make_number(static_cast<double>(stats.active_revision));
+    body["active_attempt_id"] = JsonValue::make_number(static_cast<double>(stats.active_attempt_id));
+    body["engine_name"] = JsonValue::make_string(stats.engine_name);
     body["voice_id"] = JsonValue::make_string(conn.session.params().voice_id);
     body["style"] = JsonValue::make_number(static_cast<double>(conn.session.params().style));
     body["sample_rate"] = JsonValue::make_number(static_cast<double>(conn.session.params().sample_rate));
@@ -197,10 +206,25 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     return true;
   }
 
-  // tts.end / tts.cancel semantics (drain, upstream abort, -15 mapping) are a
-  // later slice; refuse explicitly instead of pretending to support them.
-  if (type == "tts.end" || type == "tts.cancel") {
-    reject(conn.fd, request, "UNSUPPORTED", type + " semantics land in a later P5 slice");
+  if (type == "tts.end") {
+    // Submit-window close only: draining the accepted queue into `tts.ended` and
+    // the session-level abort belong to issue #58.
+    std::string error;
+    const EndResult result = conn.session.end(error);
+    if (result != EndResult::Ok) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", error);
+      return true;
+    }
+    JsonObject body;
+    body["status"] = JsonValue::make_string("draining");
+    respond(conn.fd, "tts.end_ack", request, std::move(body));
+    return true;
+  }
+
+  // tts.cancel (session-level abort, -15 mapping, CANCELLED terminal) is issue
+  // #58 scope; refuse explicitly instead of pretending to support it.
+  if (type == "tts.cancel") {
+    reject(conn.fd, request, "UNSUPPORTED", "tts.cancel semantics land in a later P5 slice");
     return true;
   }
 

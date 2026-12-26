@@ -232,7 +232,7 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 `tts.stats` 响应字段（原样进入 E4 证据 JSON）：
 
 - `state`：`IDLE`/`GENERATING`/`COMPLETE`/`CANCELLED`/`FAILED`（`CLOSED` 关闭后不再响应）。
-- 计数器：`speak_accepted_count`、`segment_done_count`、`error_count`、`revision_replaced_count`（成功替换次数）、`stale_or_discarded_chunk_count`（因 `attempt_id` 失效而未写入 ring 或客户端丢弃的块数）、`cancel_count`、`synthesis_abort_attempt_count`（内部中止旧调用次数）、`first_chunk_timeout_count`、`inter_chunk_timeout_count`、`ring_backpressure_count`、`sink_fault_count`、`ignored_message_count`。
+- 计数器：`speak_accepted_count`、`segment_done_count`、`error_count`、`revision_replaced_count`（成功替换次数）、`stale_or_discarded_chunk_count`（因 `attempt_id` 失效而未写入 ring 或客户端丢弃的块数）、`cancel_count`、`synthesis_abort_attempt_count`（内部中止旧调用次数）、`first_chunk_timeout_count`、`inter_chunk_timeout_count`、`ring_backpressure_count`、`sink_fault_count`、`ignored_message_count`、`end_count`（受理 `tts.end` 的次数，幂等重入不重复计数）、`queued_segment_count`（尚未派发的段队列深度）。
 - 最近/当前会话参数：`voice_id`、`style`、`sample_rate`、`channels`、`format`、`engine_name`、`active_segment_id`、`active_revision`、`active_attempt_id`。
 
 客户端侧统计（供 `tts.stats` 对照与测试断言）：`received_audio_chunks`、`received_audio_bytes`、`emitted_segment_done`、`received_error_events`、`dropped_stale_epoch_events`。
