@@ -20,11 +20,19 @@ import { TtsControlError, type RingOkMessage } from "../../src/tts/protocol.ts";
 import { TtsServiceProvider, TtsServiceSession } from "../../src/tts/provider.ts";
 import { spawnTtsService, type TtsServiceProcess } from "../../src/tts/spawn.ts";
 import {
+  rejectCode,
   ttsCapabilitiesContract,
   ttsCancellation,
   ttsCloseIdempotent,
+  ttsCloseIdempotentEveryState,
+  ttsEndClosesSubmitWindow,
   ttsFinalFalseNeverDone,
+  ttsRevisionMonotonicReject,
+  ttsRevisionRejectedAfterAudio,
+  ttsRevisionReplaceBeforeAudio,
+  ttsSegmentQueueFifo,
   ttsSingleFinalSegment,
+  ttsSpeakParameterValidation,
 } from "./tts-conformance.ts";
 
 type TraceEntry = { direction: "in" | "out"; message: unknown };
@@ -87,6 +95,34 @@ test("TEST-CON-007 真实：cancel 幂等且零后续事件", async () => {
 
 test("close 幂等且无事件（行为断言补充，非 TEST）", async () => {
   await ttsCloseIdempotent(new TtsServiceProvider());
+});
+
+test("TEST-TTS-003 真实：多段排队按到达序串行、各段终态唯一", async () => {
+  await ttsSegmentQueueFifo(new TtsServiceProvider());
+});
+
+test("TEST-TTS-003 真实：段未提交前替换 revision，旧修订提交数=0", async () => {
+  await ttsRevisionReplaceBeforeAudio(new TtsServiceProvider());
+});
+
+test("TEST-TTS-003 真实：已发 audio 后 revision+1 拒绝且 session 不崩", async () => {
+  await ttsRevisionRejectedAfterAudio(new TtsServiceProvider());
+});
+
+test("TEST-TTS-003 真实：同号/倒退 revision 拒绝", async () => {
+  await ttsRevisionMonotonicReject(new TtsServiceProvider());
+});
+
+test("TEST-TTS-003 真实：end() 关闭提交窗口且幂等", async () => {
+  await ttsEndClosesSubmitWindow(new TtsServiceProvider());
+});
+
+test("DEC-P5-001 真实：speak 参数校验只 reject Promise（行为断言补充，非 TEST）", async () => {
+  await ttsSpeakParameterValidation(new TtsServiceProvider());
+});
+
+test("close 在 IDLE/COMPLETE/CANCELLED 态幂等（行为断言补充，非 TEST）", async () => {
+  await ttsCloseIdempotentEveryState(new TtsServiceProvider());
 });
 
 /* ---------------- real-service specific evidence ---------------- */
@@ -283,8 +319,8 @@ test("裸控制面：状态门控、ring 一致性与逐事件字节核对（行
         connection.request("tts.speak", { segment_id: "g", revision: 1, text: "[02]x", final: true }),
         /reserved/,
       );
-      await assert.rejects(connection.request("tts.end", {}), /later P5 slice/);
       await assert.rejects(connection.request("tts.bogus", {}), /unknown request type/);
+      await assert.rejects(connection.request("tts.cancel", {}), /later P5 slice/);
 
       consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
       connection.onEvent((message) => events.push(message as Record<string, unknown>));
@@ -415,7 +451,9 @@ test("参数错误只 reject Promise，不污染事件流（行为断言补充�
         voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
         format: { sample_rate: 48000, channels: 2, format: "f32le" },
       }),
-      (error) => error instanceof TtsControlError && error.code === "UNSUPPORTED",
+      (error) =>
+        error instanceof TtsControlError && error.code === "UNSUPPORTED" && error.retryable === false,
+      "rate != 1.0 rejects UNSUPPORTED with retryable=false (DEC-P5-001)",
     );
     await session.speak({ segment_id: "g", revision: 1, text: DEMO_TEXT, final: true });
     const events: TtsEvent[] = [];
@@ -426,12 +464,225 @@ test("参数错误只 reject Promise，不污染事件流（行为断言补充�
     assert.equal(events.filter((event) => event.type === "error").length, 0, "no error pollution");
     await session.end();
     await consumed;
-    // V1 单段：完成后第二段 speak 明确 UNSUPPORTED（队列属后续切片）。
+    // V2 段队列：end() 关闭提交窗口后新段 reject INVALID_ARGUMENT。
     await assert.rejects(
       session.speak({ segment_id: "g2", revision: 1, text: "再来一段", final: true }),
-      (error) => error instanceof TtsControlError && error.code === "UNSUPPORTED",
+      (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+    );
+    await assert.rejects(
+      session.speak({ segment_id: "g", revision: 2, text: "回踩旧段", final: true }),
+      (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
     );
   } finally {
     await session.close();
   }
+});
+
+test("TEST-TTS-003 真实裸控制面：满环停写下的 revision 窗口与 stats 计数", async () => {
+  await withService(async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    let consumer: TtsRingConsumer | null = null;
+    const log: Record<string, unknown>[] = [];
+    let cursor = 0;
+    // Pop exactly one ring chunk per tts.audio_ready so the writer can advance
+    // (the client is the only read_pos advancer, docs/20 §ring 附着路径).
+    const drainPending = (): void => {
+      while (cursor < log.length) {
+        const event = log[cursor++];
+        if (event.type !== "tts.audio_ready") continue;
+        const chunk = consumer!.readNext();
+        assert.ok(chunk, "advertised chunk is readable from the ring");
+        assert.equal(chunk.payloadBytes, event.byte_length, "byte_length matches ring payload");
+        assert.equal(chunk.sequence, event.chunk_index, "ring sequence matches chunk_index");
+      }
+    };
+    const pollStats = async (accept: (stats: Record<string, unknown>) => boolean, label: string) => {
+      const deadline = Date.now() + 5000;
+      for (;;) {
+        drainPending();
+        const stats = await connection.request("tts.stats", {});
+        if (accept(stats)) return stats;
+        if (Date.now() > deadline) throw new Error(`timeout waiting for stats: ${label}`);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    };
+    try {
+      await connection.request("tts.open", { session_id: "queue", epoch: 1, voice_id: "ltvox-01" });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false,
+        capacity: 4, // writer stalls once full: the queued window is observable
+        ring_bytes: 0,
+        generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => log.push(message as Record<string, unknown>));
+
+      await connection.request("tts.speak", {
+        segment_id: "holder",
+        revision: 1,
+        text: "x".repeat(400),
+        final: true,
+      });
+      const stalled = await pollStats(
+        (stats) => Number(stats.ring_backpressure_count) > 0,
+        "writer stalled on a full ring",
+      );
+      assert.equal(stalled.state, "GENERATING");
+      assert.equal(stalled.active_segment_id, "holder");
+      const holderAttempt = Number(stalled.active_attempt_id);
+      assert.ok(holderAttempt >= 1, "attempt_id assigned on dispatch");
+
+      await connection.request("tts.speak", {
+        segment_id: "draft",
+        revision: 1,
+        text: "被替换的旧草稿。",
+        final: true,
+      });
+      await connection.request("tts.speak", {
+        segment_id: "draft",
+        revision: 2,
+        text: "最终的新草稿。",
+        final: true,
+      });
+      const mid = await connection.request("tts.stats", {});
+      assert.equal(mid.revision_replaced_count, 1, "one replacement counted");
+      assert.equal(mid.synthesis_abort_attempt_count, 0, "queued replace aborts nothing");
+      assert.equal(mid.queued_segment_count, 1, "draft waits behind the holder");
+      assert.equal(mid.active_segment_id, "holder", "the holder still owns the worker");
+
+      await waitUntil(() => {
+        drainPending();
+        return log.some(
+          (event) => event.type === "tts.segment_done" && event.segment_id === "draft",
+        );
+      }, 30_000, "draft segment_done");
+      const draftAudio = log.filter(
+        (event) => event.type === "tts.audio_ready" && event.segment_id === "draft",
+      );
+      assert.ok(draftAudio.length >= 1, "replacement revision produces audio");
+      assert.equal(
+        draftAudio.filter((event) => event.revision === 1).length,
+        0,
+        "old revision committed zero audio (TEST-TTS-003 judgement)",
+      );
+      assert.equal(
+        log.filter((event) => event.type === "tts.segment_done" && event.revision === 1 &&
+          event.segment_id === "draft").length,
+        0,
+        "old revision never finalizes",
+      );
+      assert.equal(log.filter((event) => event.type === "tts.error").length, 0, "no error event");
+      const after = await connection.request("tts.stats", {});
+      assert.ok(Number(after.active_attempt_id) > holderAttempt, "attempt_id stays monotonic");
+      assert.equal(after.stale_or_discarded_chunk_count, 0, "queued replace discards no blocks");
+      assert.equal(after.synthesis_abort_attempt_count, 0, "a queued replace never preempts");
+      assert.equal(after.segment_done_count, 2, "holder and draft each finalize once");
+      assert.equal(
+        log.filter((event) => event.type === "tts.segment_done" && event.segment_id === "holder" &&
+          event.revision === 1).length,
+        1,
+        "the holder keeps its own terminal after being queued behind",
+      );
+      assert.equal(consumer!.dropped, 0, "no-loss plane never dropped");
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+test("end() 提交窗真实链路：tts.end_ack 幂等且后续 speak 拒绝（行为断言补充，非 TEST）", async () => {
+  await withService(async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const events: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "ended", epoch: 3 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false,
+        capacity: 4,
+        ring_bytes: 0,
+        generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => events.push(message as Record<string, unknown>));
+      await connection.request("tts.speak", {
+        segment_id: "before",
+        revision: 1,
+        text: "窗口内的一段。",
+        final: true,
+      });
+      const ack = await connection.request("tts.end", {});
+      assert.equal(ack.type, "tts.end_ack");
+      assert.equal(ack.status, "draining");
+      const again = await connection.request("tts.end", {});
+      assert.equal(again.type, "tts.end_ack", "end() is idempotent on the wire");
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.end_count, 1, "end counted once");
+      await assert.rejects(
+        connection.request("tts.speak", { segment_id: "late", revision: 1, text: "窗口外", final: true }),
+        (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+      );
+      // The snapshot accepted before end() still streams and finalizes.
+      await waitUntil(() => events.some((event) => event.type === "tts.segment_done"), 10_000, "before done");
+      let bytes = 0;
+      for (const event of events) {
+        if (event.type === "tts.audio_ready") bytes += consumer!.readNext()?.payloadBytes ?? 0;
+      }
+      assert.ok(bytes > 0, "accepted segment kept its audio after end()");
+      assert.equal(
+        events.filter((event) => event.type === "tts.segment_done" && event.segment_id === "late").length,
+        0,
+        "rejected segment never finalizes",
+      );
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+test("参数校验边界真实链路：三声线白名单与语言/格式在 open 拒绝（行为断言补充，非 TEST）", async () => {
+  const provider = new TtsServiceProvider();
+  for (const [voiceId, code] of [
+    ["ltvox-09", "UNSUPPORTED"],
+    ["", "INVALID_ARGUMENT"],
+    ["LTVOX-01", "UNSUPPORTED"],
+  ] as const) {
+    await assert.rejects(
+      provider.open({
+        session_id: `voice-${voiceId || "empty"}`,
+        epoch: 1,
+        signal: new AbortController().signal,
+        voice: { voice_id: voiceId, language: "zh-CN", rate: 1 },
+        format: { sample_rate: 16000, channels: 1, format: "s16le" },
+      }),
+      (error) => rejectCode(error) === code,
+      `voice_id '${voiceId}' rejected ${code}`,
+    );
+  }
+  await assert.rejects(
+    provider.open({
+      session_id: "lang",
+      epoch: 1,
+      signal: new AbortController().signal,
+      voice: { voice_id: "ltvox-01", language: "fr-FR", rate: 1 },
+      format: { sample_rate: 16000, channels: 1, format: "s16le" },
+    }),
+    (error) => rejectCode(error) === "UNSUPPORTED",
+  );
+  await withService(async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    try {
+      await assert.rejects(
+        connection.request("tts.open", { session_id: "raw-voice", epoch: 1, voice_id: "ltvox-04" }),
+        (error) => error instanceof TtsControlError && error.code === "UNSUPPORTED",
+        "service also refuses an unknown voice_id",
+      );
+      await connection.request("tts.open", { session_id: "raw-voice", epoch: 1, voice_id: "ltvox-03" });
+      assert.equal((await connection.request("tts.stats", {})).voice_id, "ltvox-03");
+    } finally {
+      connection.close();
+    }
+  });
 });

@@ -1,8 +1,10 @@
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -21,6 +23,9 @@ using diis::audio::FrameHeader;
 using diis::audio::FrameRing;
 using diis::audio::SharedRing;
 using diis::tts::FakeTtsEngine;
+using diis::tts::EndResult;
+using diis::tts::EngineStats;
+using diis::tts::kEngineCallbackSamples;
 using diis::tts::OpenParams;
 using diis::tts::SegmentRequest;
 using diis::tts::SessionEvent;
@@ -287,19 +292,411 @@ TEST(final_false_segment_streams_audio_without_segment_done) {
   CHECK(session.state() == SessionState::GENERATING);
 }
 
-TEST(second_speak_is_unsupported_until_queue_slice) {
+// Engine that parks inside synthesize until released, so a test can observe the
+// in-flight window deterministically (issue #57 revision-abort evidence).
+class GateEngine final : public ITtsEngine {
+ public:
+  bool init(const TtsEngineConfig&) override { return true; }
+  int synthesize(const std::string&, int, int, TtsPcmSink sink, void* user,
+                 diis::tts::TtsSynthStats*) override {
+    {
+      std::unique_lock<std::mutex> lock(mutex_);
+      calls_ += 1;
+      cv_.notify_all();
+      cv_.wait(lock, [this] { return released_; });
+    }
+    std::int16_t block[kEngineCallbackSamples] = {};
+    // 5 x 200 samples = 1000: one committed 960-sample chunk plus an 80 tail.
+    for (int i = 0; i < 5; ++i) {
+      if (sink(user, block, kEngineCallbackSamples) != 0) return -15;
+    }
+    return 0;
+  }
+  EngineStats stats() const override { return {}; }
+  std::string last_error() const override { return "gated"; }
+  std::string name() const override { return "gate"; }
+
+  bool wait_calls(int expected) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    return cv_.wait_for(lock, std::chrono::seconds(5),
+                        [this, expected] { return calls_ >= expected; });
+  }
+  void release() {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      released_ = true;
+    }
+    cv_.notify_all();
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable cv_;
+  bool released_ = false;
+  int calls_ = 0;
+};
+
+// Drains service events and ring payloads until the predicate holds; popping the
+// ring keeps the no-loss writer from stalling mid-scenario.
+bool pump(TtsSession& session, FrameRing& ring, std::vector<SessionEvent>& events,
+          const std::function<bool(const std::vector<SessionEvent>&)>& done, int timeout_ms = 8000) {
+  Consumed consumed;
+  return wait_until(
+      [&] {
+        for (auto& event : session.drain_events()) events.push_back(std::move(event));
+        drain_ring(ring, consumed);
+        return done(events);
+      },
+      timeout_ms);
+}
+
+std::size_t count_audio(const std::vector<SessionEvent>& events, const std::string& segment_id,
+                        std::uint64_t revision) {
+  return static_cast<std::size_t>(std::count_if(events.begin(), events.end(),
+                                                [&](const SessionEvent& event) {
+                                                  return event.kind ==
+                                                             SessionEvent::Kind::AudioReady &&
+                                                         event.segment_id == segment_id &&
+                                                         event.revision == revision;
+                                                }));
+}
+
+std::size_t count_done(const std::vector<SessionEvent>& events, const std::string& segment_id,
+                       std::uint64_t revision) {
+  return static_cast<std::size_t>(std::count_if(events.begin(), events.end(),
+                                                [&](const SessionEvent& event) {
+                                                  return event.kind ==
+                                                             SessionEvent::Kind::SegmentDone &&
+                                                         event.segment_id == segment_id &&
+                                                         event.revision == revision;
+                                                }));
+}
+
+TEST(queued_segments_synthesize_in_arrival_order_without_interleaving) {
   FakeTtsEngine engine;
   CHECK(engine.init(TtsEngineConfig{}));
   TtsSession session(&engine);
   std::string error;
   CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
-  SharedRing ring = diis::audio::create_shared_ring(64);
-  CHECK(session.attach_ring(std::move(ring), 64, 1, error));
-  CHECK(session.speak(segment("g1", std::string(20, 'a'), true), error) == SpeakResult::Accepted);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+
+  CHECK(session.speak(segment("q1", std::string(20, 'a'), true), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("q2", std::string(20, 'b'), true), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("q3", std::string(20, 'c'), true), error) == SpeakResult::Accepted);
+  // Queue depth is not asserted here: the worker may already have dispatched, so
+  // only the accept count is deterministic before the wake.
+  CHECK_EQ(session.stats().speak_accepted_count, std::uint64_t{3});
   session.start_pending_job();
-  CHECK(wait_until([&] { return session.stats().segment_done_count >= 1; }));
-  CHECK(session.speak(segment("g2", std::string(20, 'b'), true), error) == SpeakResult::Unsupported);
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events,
+             [&](const std::vector<SessionEvent>& seen) {
+               return count_done(seen, "q3", 1) == 1;
+             }));
+  // Single worker: each snapshot's blocks stay contiguous and arrivals keep
+  // their order (docs/20 §单 worker 串行, TEST-TTS-003 终态唯一).
+  std::size_t index = 0;
+  for (const char* id : {"q1", "q2", "q3"}) {
+    std::size_t audio = 0;
+    std::uint64_t expected_chunk = 0;
+    while (index < events.size() && events[index].segment_id == id &&
+           events[index].kind == SessionEvent::Kind::AudioReady) {
+      CHECK_EQ(events[index].chunk_index, expected_chunk++);
+      CHECK_EQ(events[index].revision, std::uint64_t{1});
+      audio += 1;
+      index += 1;
+    }
+    CHECK(audio >= 1);
+    CHECK(index < events.size());
+    CHECK(events[index].kind == SessionEvent::Kind::SegmentDone);
+    CHECK_EQ(events[index].segment_id, std::string(id));
+    index += 1;
+  }
+  CHECK_EQ(index, events.size());
+  const auto stats = session.stats();
+  CHECK_EQ(stats.speak_accepted_count, std::uint64_t{3});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{3});
+  CHECK_EQ(stats.error_count, std::uint64_t{0});
+  CHECK(session.state() == SessionState::COMPLETE);
+  CHECK_EQ(consumer.dropped(), std::uint64_t{0});
+}
+
+TEST(queued_revision_replacement_zeroes_old_snapshot_commits) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(1);  // writer stalls after one chunk
+  FrameRing consumer(ring.region, 1);
+  CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+
+  CHECK(session.speak(segment("hold", std::string(20, 'h'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().ring_backpressure_count > 0; }));
+  // "draft" is queued behind the stalled holder, so it cannot have committed.
+  CHECK(session.speak(segment("draft", std::string(20, 'o'), true, 1), error) ==
+        SpeakResult::Accepted);
+  CHECK(session.speak(segment("draft", std::string(20, 'n'), true, 2), error) ==
+        SpeakResult::Accepted);
+  const auto mid = session.stats();
+  CHECK_EQ(mid.revision_replaced_count, std::uint64_t{1});
+  CHECK_EQ(mid.synthesis_abort_attempt_count, std::uint64_t{0});
+  CHECK_EQ(mid.active_attempt_id, std::uint64_t{1});  // holder fence stays armed
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "draft", 2) == 1;
+  }));
+  CHECK_EQ(count_audio(events, "draft", 1), std::size_t{0});  // TEST-TTS-003 judgement
+  CHECK(count_audio(events, "draft", 2) >= 1);
+  CHECK_EQ(count_done(events, "draft", 1), std::size_t{0});
+  CHECK_EQ(count_done(events, "draft", 2), std::size_t{1});
+  // Queued replacement never preempts: the holder still owns its own terminal.
+  CHECK_EQ(count_done(events, "hold", 1), std::size_t{1});
+  CHECK(count_audio(events, "hold", 1) >= 2);
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+}
+
+TEST(in_flight_revision_replacement_aborts_old_attempt_with_zero_commits) {
+  GateEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+
+  CHECK(session.speak(segment("live", std::string(20, 'o'), true, 1), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.wait_calls(1));  // attempt 1 is inside the engine, nothing committed
+  const std::uint64_t first_attempt = session.stats().active_attempt_id;
+  CHECK(first_attempt >= 1);
+
+  CHECK(session.speak(segment("live", std::string(20, 'n'), true, 2), error) ==
+        SpeakResult::Accepted);
+  const auto mid = session.stats();
+  CHECK_EQ(mid.revision_replaced_count, std::uint64_t{1});
+  CHECK_EQ(mid.synthesis_abort_attempt_count, std::uint64_t{1});
+  CHECK(session.state() == SessionState::GENERATING);  // GENERATING -> GENERATING
+  engine.release();
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "live", 2) == 1;
+  }));
+  CHECK_EQ(count_audio(events, "live", 1), std::size_t{0});
+  CHECK_EQ(count_done(events, "live", 1), std::size_t{0});
+  CHECK_EQ(count_done(events, "live", 2), std::size_t{1});
+  const auto stats = session.stats();
+  CHECK(stats.active_attempt_id > first_attempt);  // attempt_id stays monotonic
+  CHECK(stats.stale_or_discarded_chunk_count >= 1);
+  CHECK_EQ(stats.error_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{1});
+}
+
+TEST(revision_window_rejects_same_backwards_and_after_audio) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(1);
+  FrameRing consumer(ring.region, 1);
+  CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+
+  CHECK(session.speak(segment("hold", std::string(20, 'h'), true, 1), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().audio_chunk_count >= 1; }));
+  CHECK(session.speak(segment("draft", std::string(20, 'a'), true, 5), error) ==
+        SpeakResult::Accepted);
+  // Same number and regression are parameter errors (docs/20 §revision 校验).
+  CHECK(session.speak(segment("draft", std::string(20, 'b'), true, 5), error) ==
+        SpeakResult::Invalid);
+  CHECK(session.speak(segment("draft", std::string(20, 'c'), true, 4), error) ==
+        SpeakResult::Invalid);
+  // The holder committed audio at revision 1, so its window is closed for good.
+  CHECK(session.speak(segment("hold", std::string(20, 'z'), true, 2), error) ==
+        SpeakResult::Invalid);
   CHECK(!error.empty());
+  CHECK(session.state() == SessionState::GENERATING);
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "draft", 5) == 1 && count_done(seen, "hold", 1) == 1;
+  }));
+  // Rejected snapshots produced nothing; the accepted revisions still finished.
+  CHECK_EQ(count_audio(events, "hold", 2), std::size_t{0});
+  CHECK_EQ(count_done(events, "hold", 2), std::size_t{0});
+  CHECK_EQ(count_done(events, "hold", 1), std::size_t{1});
+  // A finished segment never takes another snapshot either.
+  CHECK(session.speak(segment("hold", std::string(20, 'q'), true, 3), error) ==
+        SpeakResult::Invalid);
+  // A brand-new segment still works: the session never broke.
+  CHECK(session.speak(segment("after", std::string(20, 'n'), true, 1), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();  // mirrors the tts.speak_accepted -> wake order
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "after", 1) == 1;
+  }));
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+}
+
+// Engine that returns success without ever calling the sink: a snapshot can then
+// finish with zero committed audio, which keeps its revision window open.
+class SilentEngine final : public ITtsEngine {
+ public:
+  bool init(const TtsEngineConfig&) override { return true; }
+  int synthesize(const std::string&, int, int, TtsPcmSink, void*,
+                 diis::tts::TtsSynthStats*) override {
+    return 0;
+  }
+  EngineStats stats() const override { return {}; }
+  std::string name() const override { return "silent"; }
+};
+
+TEST(replacement_of_a_finished_zero_audio_attempt_requeues_the_snapshot) {
+  SilentEngine silent;
+  FakeTtsEngine fake;
+  CHECK(silent.init(TtsEngineConfig{}));
+  CHECK(fake.init(TtsEngineConfig{}));
+  TtsSession session(&silent);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+
+  CHECK(session.speak(segment("quiet", std::string(20, 'q'), false, 1), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().queued_segment_count == 0; }));
+  // No audio committed and no terminal: the window is still open (docs/05).
+  CHECK(session.speak(segment("quiet", std::string(20, 'r'), true, 2), error) ==
+        SpeakResult::Accepted);
+  CHECK_EQ(session.stats().revision_replaced_count, std::uint64_t{1});
+  CHECK_EQ(session.stats().queued_segment_count, std::uint64_t{1});
+
+  // Swap in an engine that actually synthesizes, so the replacement must run.
+  TtsSession running(&fake);
+  std::string run_error;
+  CHECK(running.open(open_params(), run_error) == diis::tts::OpenResult::Ok);
+  SharedRing second = diis::audio::create_shared_ring(16);
+  FrameRing second_consumer(second.region, 16);
+  CHECK(running.attach_ring(std::move(second), 16, 1, run_error));
+  CHECK(running.speak(segment("a", std::string(20, 'a'), false, 1), run_error) ==
+        SpeakResult::Accepted);
+  running.start_pending_job();
+  CHECK(wait_until([&] { return running.stats().segment_done_count == 0 &&
+                            running.stats().audio_chunk_count >= 1; }));
+  std::vector<SessionEvent> events;
+  CHECK(pump(running, second_consumer, events, [&](const std::vector<SessionEvent>&) {
+    return running.stats().queued_segment_count == 0;
+  }));
+  // final=false committed audio: the window is closed for good.
+  CHECK(running.speak(segment("a", std::string(20, 'b'), true, 2), run_error) ==
+        SpeakResult::Invalid);
+  CHECK_EQ(running.stats().error_count, std::uint64_t{0});
+}
+
+TEST(attempt_id_must_increase_per_session) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(1);  // holder stalls the writer
+  FrameRing consumer(ring.region, 1);
+  CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+
+  SegmentRequest holder = segment("hold", std::string(20, 'h'), true, 1);
+  holder.attempt_id = 7;
+  CHECK(session.speak(holder, error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().audio_chunk_count >= 1; }));
+  CHECK_EQ(session.stats().active_attempt_id, std::uint64_t{7});
+
+  SegmentRequest same = segment("draft", std::string(20, 'a'), true, 1);
+  same.attempt_id = 7;  // reuse is a parameter error, not a silent requeue
+  CHECK(session.speak(same, error) == SpeakResult::Invalid);
+  SegmentRequest back = segment("draft", std::string(20, 'b'), true, 1);
+  back.attempt_id = 3;
+  CHECK(session.speak(back, error) == SpeakResult::Invalid);
+  SegmentRequest up = segment("draft", std::string(20, 'c'), true, 1);
+  up.attempt_id = 9;
+  CHECK(session.speak(up, error) == SpeakResult::Accepted);
+  CHECK_EQ(session.stats().queued_segment_count, std::uint64_t{1});
+
+  // Absent attempt_id keeps allocating past the highest seen id.
+  CHECK(session.speak(segment("draft2", std::string(20, 'd'), true, 1), error) ==
+        SpeakResult::Accepted);
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "draft2", 1) == 1;
+  }));
+  CHECK(session.stats().active_attempt_id > 9);
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+}
+
+TEST(end_closes_submit_window_and_is_idempotent) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+
+  CHECK(session.speak(segment("before", std::string(20, 'b'), true), error) ==
+        SpeakResult::Accepted);
+  CHECK(session.end(error) == EndResult::Ok);
+  CHECK(session.end(error) == EndResult::Ok);  // idempotent
+  CHECK_EQ(session.stats().end_count, std::uint64_t{1});
+  CHECK(session.speak(segment("late", std::string(20, 'x'), true), error) == SpeakResult::Invalid);
+  CHECK(error.find("submit window") != std::string::npos);
+  CHECK(session.speak(segment("late2", std::string(20, 'y'), true), error) == SpeakResult::Invalid);
+
+  // The already-accepted snapshot still streams and finalizes after end().
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "before", 1) == 1;
+  }));
+  CHECK_EQ(count_audio(events, "late", 1), std::size_t{0});
+  CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+
+  session.close();  // close() in a non-GENERATING state stays idempotent
+  session.close();
+  CHECK(session.state() == SessionState::CLOSED);
+  CHECK(session.speak(segment("closed", std::string(20, 'z'), true), error) == SpeakResult::Invalid);
+}
+
+TEST(open_enforces_the_three_voice_whitelist) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  for (const char* voice : {"ltvox-01", "ltvox-02", "ltvox-03"}) {
+    TtsSession session(&engine);
+    std::string error;
+    OpenParams params = open_params();
+    params.voice_id = voice;
+    CHECK(session.open(params, error) == diis::tts::OpenResult::Ok);
+  }
+  for (const char* voice : {"ltvox-04", "v", "", "LTVOX-01"}) {
+    TtsSession session(&engine);
+    std::string error;
+    OpenParams params = open_params();
+    params.voice_id = voice;
+    CHECK(session.open(params, error) == diis::tts::OpenResult::Unsupported);
+    CHECK(!error.empty());
+  }
+  CHECK(diis::tts::voice_supported("ltvox-02"));
+  CHECK(!diis::tts::voice_supported("ltvox-09"));
 }
 
 TEST(speak_validation_guards) {

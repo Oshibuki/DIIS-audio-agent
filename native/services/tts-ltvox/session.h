@@ -8,6 +8,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 #include "engine.h"
@@ -16,14 +17,20 @@
 
 namespace diis::tts {
 
-// docs/05 TTS Generation states plus session CLOSED. P5-V1 drives
-// IDLE→GENERATING→COMPLETE/FAILED; CANCELLED and the queue edges land with the
-// cancel/queue slices (issue #56 §本切片不含).
+// docs/05 TTS Generation states plus session CLOSED. P5-V2 drives
+// IDLE→GENERATING→COMPLETE/FAILED with the queued-segment edges
+// (GENERATING→GENERATING on revision replacement or the next queued segment);
+// the session-level CANCELLED edge lands with issue #58.
 enum class SessionState { IDLE, GENERATING, COMPLETE, CANCELLED, FAILED, CLOSED };
 
 enum class OpenResult { Ok, Invalid, Unsupported };
 
-enum class SpeakResult { Accepted, Invalid, Unsupported };
+// Every reject this slice produces is a parameter or contract violation, so the
+// wire code is always INVALID_ARGUMENT (docs/20 §tts.speak); the V1
+// single-segment `UNSUPPORTED` placeholder retired together with the queue.
+enum class SpeakResult { Accepted, Invalid };
+
+enum class EndResult { Ok, Invalid };
 
 struct OpenParams {
   std::string session_id;
@@ -41,6 +48,11 @@ struct SegmentRequest {
   std::uint64_t revision = 0;
   std::string text;
   bool is_final = false;
+  // Optional client-generated attempt handle (docs/20 §tts.speak). 0 means the
+  // service allocates the next id itself. Either way ids strictly increase per
+  // session and the newest one is the only attempt allowed to commit (docs/20
+  // §单 worker 串行与在途句柄); `tts.stats.active_attempt_id` reports it.
+  std::uint64_t attempt_id = 0;
 };
 
 struct SessionEvent {
@@ -64,14 +76,40 @@ struct SessionStats {
   std::uint64_t segment_done_count = 0;
   std::uint64_t error_count = 0;
   std::uint64_t ring_backpressure_count = 0;
+  std::uint64_t revision_replaced_count = 0;
+  std::uint64_t synthesis_abort_attempt_count = 0;
+  std::uint64_t stale_or_discarded_chunk_count = 0;
+  std::uint64_t end_count = 0;
+  std::string active_segment_id;
+  std::uint64_t active_revision = 0;
+  std::uint64_t active_attempt_id = 0;
+  std::uint64_t queued_segment_count = 0;
+  std::string engine_name;
 };
 
-// TTS session core for the P5-V1 single-segment tracer bullet. The control
-// (main) thread owns open/attach_ring/speak/drain_events; one synthesis worker
-// owns the engine call and the ring publish (docs/20 §会话层状态机映射: 单
-// worker 串行). Data plane is strict SPSC: only this service writes slots and
-// write_pos, only the TS client advances read_pos; a full ring pauses the
-// worker (ring_backpressure_count) and never overwrites unread slots.
+// Per-segment bookkeeping the revision window needs (docs/20 §段队列与 revision,
+// ADR-020 决策 3, DEC-P5-003). Guarded by `mutex_`.
+struct SegmentRecord {
+  std::uint64_t revision = 0;
+  std::uint64_t attempt_id = 0;
+  std::string text;      // latest accepted full snapshot
+  bool is_final = false;
+  bool audio_emitted = false;  // any chunk already committed for this segment
+  bool done = false;           // segment_done already emitted (final=true)
+  bool in_flight = false;      // the worker is inside ch8_say_utf8 for it
+  bool queued = false;         // sits in queue_ and has not started yet
+};
+
+// TTS session core (P5-V2). The control (main) thread owns open/attach_ring/
+// speak/end/drain_events; one synthesis worker pulls the segment queue in FIFO
+// arrival order and is the only ring writer (docs/20 §单 worker 串行). A newer
+// revision of a segment may replace it only while it has committed no `audio`;
+// replacing an in-flight attempt drops the attempt fence so the old call's
+// remaining sink callbacks are discarded (zero commits) and the queue continues
+// with the new snapshot — a `GENERATING → GENERATING` internal abort, never a
+// session cancellation. Data plane stays strict SPSC: only this service writes
+// slots and write_pos, only the TS client advances read_pos, and a full ring
+// pauses the worker instead of overwriting unread slots.
 class TtsSession {
  public:
   explicit TtsSession(ITtsEngine* engine);
@@ -82,11 +120,14 @@ class TtsSession {
   OpenResult open(const OpenParams& params, std::string& error);
   bool attach_ring(diis::audio::SharedRing&& ring, std::size_t capacity, std::uint64_t generation,
                    std::string& error);
-  // Validates and stores the job; the worker starts only after
-  // start_pending_job(), so the caller can send tts.speak_accepted first and
-  // every event frame follows the response deterministically.
+  // Validates the snapshot and enqueues (or replaces) it. The worker wakes only
+  // after start_pending_job(), so the caller can send tts.speak_accepted first and
+  // every event frame deterministically follows the response.
   SpeakResult speak(const SegmentRequest& request, std::string& error);
   void start_pending_job();
+  // Closes the submit window: a later speak() is rejected INVALID_ARGUMENT.
+  // Draining the accepted queue into `tts.ended` is issue #58 scope.
+  EndResult end(std::string& error);
   std::vector<SessionEvent> drain_events();
   int event_fd() const { return event_fd_; }
   SessionState state() const;
@@ -102,15 +143,32 @@ class TtsSession {
 
   static int sink_trampoline(void* user, const std::int16_t* pcm, std::size_t samples);
   bool on_pcm(const std::int16_t* pcm, std::size_t samples);
+  void run_queue();
   void run_segment(SegmentRequest request);
   bool wait_ring_space();
   bool publish_chunk(std::size_t samples);
   void flush_tail();
+  // Chunks everything the engine produced, then the resampler's stream-edge
+  // tail (issue #61 owns the tail math; #57 owns when a stream ends).
+  void finish_stream();
+  void emit_error(const SegmentRequest& request, int rc);
   void emit(SessionEvent event);
+  void wake_event_fd();
+
+  // Session-level termination: close() sets stop_ now, and `tts.cancel` will set
+  // session_cancelled_ when issue #58 turns the session CANCELLED (docs/20
+  // §取消与 -15 区分). The two stay separate so a cancel can abort synthesis and
+  // stop dispatching without joining the worker through the teardown path.
+  bool terminating() const { return stop_.load() || session_cancelled_.load(); }
+  // Attempt fence for the worker's current call (docs/20 §单 worker 串行).
+  bool attempt_live() const {
+    return running_attempt_id_ == active_attempt_id_.load(std::memory_order_acquire);
+  }
 
   ITtsEngine* engine_;
   int event_fd_ = -1;
   std::atomic<bool> stop_{false};
+  std::atomic<bool> session_cancelled_{false};
 
   OpenParams params_{};
   bool opened_ = false;
@@ -118,10 +176,11 @@ class TtsSession {
   mutable std::mutex mutex_;
   std::condition_variable job_cv_;
   std::deque<SessionEvent> events_;
-  bool has_job_ = false;
-  SegmentRequest job_;
+  std::deque<std::string> queue_;
+  std::unordered_map<std::string, SegmentRecord> segments_;
+  std::uint64_t last_attempt_id_ = 0;
+  bool submit_window_closed_ = false;
   SessionState state_ = SessionState::IDLE;
-  bool segment_started_ = false;
   std::thread worker_;
 
   // Worker-thread-owned publish state (single writer thread).
@@ -133,10 +192,12 @@ class TtsSession {
   // Engine-exit resampler: bit-exact pass-through at 16k, deterministic
   // windowed-sinc polyphase at 24k/48k (issue #61; see resampler.h).
   OutputResampler resampler_;
+  std::uint64_t running_attempt_id_ = 0;
   std::string active_segment_id_;
   std::uint64_t active_revision_ = 0;
   std::uint64_t chunk_index_ = 0;
   std::uint64_t sample_cursor_ = 0;
+  std::atomic<std::uint64_t> active_attempt_id_{0};
 
   std::atomic<std::uint64_t> speak_accepted_count_{0};
   std::atomic<std::uint64_t> audio_chunk_count_{0};
@@ -144,6 +205,10 @@ class TtsSession {
   std::atomic<std::uint64_t> segment_done_count_{0};
   std::atomic<std::uint64_t> error_count_{0};
   std::atomic<std::uint64_t> ring_backpressure_count_{0};
+  std::atomic<std::uint64_t> revision_replaced_count_{0};
+  std::atomic<std::uint64_t> synthesis_abort_attempt_count_{0};
+  std::atomic<std::uint64_t> stale_or_discarded_chunk_count_{0};
+  std::atomic<std::uint64_t> end_count_{0};
 };
 
 // Maps an upstream negative code to the frozen error vocabulary
@@ -154,5 +219,9 @@ struct EngineError {
 };
 
 EngineError map_engine_error(int rc);
+
+// Upstream ships exactly three voices; ids outside this whitelist are refused at
+// `tts.open` (docs/20 §参数校验边界, DEC-P5-001).
+bool voice_supported(const std::string& voice_id);
 
 }  // namespace diis::tts

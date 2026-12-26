@@ -37,6 +37,9 @@ const OUTPUT_FORMATS: readonly AudioFormat[] = [PCM16K, PCM24K, PCM48K];
 /** Upstream voice-tag regex — these labels may never ride inside segment text. */
 const VOICE_TAG = /\[(?:01|02|03)\]/;
 
+/** The only voices `ch8_voice_select` accepts (docs/20 §参数校验边界, DEC-P5-001). */
+const VOICE_IDS: readonly string[] = ["ltvox-01", "ltvox-02", "ltvox-03"];
+
 export interface TtsServiceProviderOptions {
   providerId?: string;
   bin?: string;
@@ -174,6 +177,14 @@ export class TtsServiceProvider implements TTSProvider {
     if (!options.voice || typeof options.voice.voice_id !== "string" || options.voice.voice_id.length === 0) {
       throw new TtsControlError("INVALID_ARGUMENT", "voice.voice_id is required");
     }
+    // Three fixed voices, nothing else — refused before the child is spawned so an
+    // unusable voice can never reach the engine or the event stream.
+    if (!VOICE_IDS.includes(options.voice.voice_id)) {
+      throw new TtsControlError(
+        "UNSUPPORTED",
+        `voice.voice_id '${options.voice.voice_id}' unsupported (${VOICE_IDS.join(", ")})`,
+      );
+    }
     // LtVox exposes no speed control: rate != 1.0 is refused, never faked
     // (docs/20 §能力声明口径, DEC-P5-001).
     if (options.voice.rate !== 1) {
@@ -217,6 +228,13 @@ export class TtsServiceProvider implements TTSProvider {
   }
 }
 
+/** Local mirror of one segment's revision window (docs/20 §段队列与 revision). */
+interface SegmentMirror {
+  revision: number;
+  audioEmitted: boolean;
+  done: boolean;
+}
+
 /** `TTSSession` bound 1:1 to its service child process (docs/20 §事件映射与身份). */
 export class TtsServiceSession implements TTSSession {
   readonly session_id: string;
@@ -227,6 +245,10 @@ export class TtsServiceSession implements TTSSession {
   #ring: TtsRingConsumer;
   #providerId: string;
   #queue = new BoundedQueue<TtsEvent>(256);
+  #segments = new Map<string, SegmentMirror>();
+  #attemptSeq = 0;
+  #submitWindowClosed = false;
+  #endPromise: Promise<void> | null = null;
   #dead = false;
   #closing = false;
   #closePromise: Promise<void> | null = null;
@@ -276,14 +298,23 @@ export class TtsServiceSession implements TTSSession {
     if (this.#dead) {
       throw new TtsControlError("INVALID_ARGUMENT", "session is closed or cancelled");
     }
+    if (this.#terminalError) {
+      throw new TtsControlError("INVALID_ARGUMENT", "session already failed");
+    }
+    if (this.#submitWindowClosed) {
+      throw new TtsControlError(
+        "INVALID_ARGUMENT",
+        "end() already called; the submit window is closed",
+      );
+    }
     if (typeof segment.segment_id !== "string" || segment.segment_id.length === 0) {
       throw new TtsControlError("INVALID_ARGUMENT", "segment_id is required");
     }
     if (!Number.isInteger(segment.revision) || segment.revision < 1) {
       throw new TtsControlError("INVALID_ARGUMENT", "revision must be an integer >= 1");
     }
-    if (typeof segment.text !== "string") {
-      throw new TtsControlError("INVALID_ARGUMENT", "text must be a string");
+    if (typeof segment.text !== "string" || segment.text.length === 0) {
+      throw new TtsControlError("INVALID_ARGUMENT", "text must be a non-empty snapshot");
     }
     if (typeof segment.final !== "boolean") {
       throw new TtsControlError("INVALID_ARGUMENT", "final must be a boolean");
@@ -294,28 +325,75 @@ export class TtsServiceSession implements TTSSession {
         "voice tags [01]/[02]/[03] are reserved and cannot appear in segment text",
       );
     }
+    // Local mirror of the revision window (docs/20 §speak() Promise 与 reject
+    // 映射). The service stays authoritative: it freezes a segment at its first
+    // committed chunk, which this side may not have received yet.
+    const known = this.#segments.get(segment.segment_id);
+    if (known) {
+      if (known.done) {
+        throw new TtsControlError(
+          "INVALID_ARGUMENT",
+          `segment '${segment.segment_id}' already finalized with final=true`,
+        );
+      }
+      if (segment.revision <= known.revision) {
+        throw new TtsControlError(
+          "INVALID_ARGUMENT",
+          `revision ${segment.revision} must exceed the last accepted revision ${known.revision} ` +
+            `for segment '${segment.segment_id}'`,
+        );
+      }
+      if (known.audioEmitted) {
+        throw new TtsControlError(
+          "INVALID_ARGUMENT",
+          `revision window closed: segment '${segment.segment_id}' already emitted audio`,
+        );
+      }
+    }
     // Parameter-shaped rejections only reject this Promise; the event stream
     // stays untouched (docs/20 §speak() Promise 与 reject 映射).
-    await this.#connection.request(
-      "tts.speak",
-      {
-        segment_id: segment.segment_id,
-        revision: segment.revision,
-        text: segment.text,
-        final: segment.final,
-      },
-      5000,
-    );
+    // Record the accepted snapshot before the round trip so a burst of speaks in
+    // one tick still sees strictly increasing revisions locally.
+    const fallback: SegmentMirror = { revision: 0, audioEmitted: false, done: false };
+    const mirror: SegmentMirror = known ?? fallback;
+    const previous: SegmentMirror = { ...mirror };
+    mirror.revision = segment.revision;
+    this.#segments.set(segment.segment_id, mirror);
+    try {
+      await this.#connection.request(
+        "tts.speak",
+        {
+          segment_id: segment.segment_id,
+          revision: segment.revision,
+          text: segment.text,
+          final: segment.final,
+          attempt_id: ++this.#attemptSeq,  // client-generated, strictly increasing
+        },
+        5000,
+      );
+    } catch (error) {
+      if (known) Object.assign(known, previous);
+      else this.#segments.delete(segment.segment_id);
+      throw error;
+    }
   }
 
   /**
-   * P5-V1: end-drain semantics (tts.end → queued segments → tts.ended) land
-   * with the queue slice; here end() matches the Mock contract and closes the
-   * event stream once nothing is pending.
+   * Closes the submit window: every later speak() rejects INVALID_ARGUMENT and
+   * the service refuses tts.speak the same way (docs/20 §tts.end). Waiting for
+   * the queue to drain into `tts.ended` is issue #58 scope, so this resolves on
+   * the ack and ends the local event stream, matching the Mock contract.
    */
   async end(): Promise<void> {
-    if (this.#dead) return;
-    this.#queue.close();
+    if (this.#endPromise) return this.#endPromise;
+    this.#submitWindowClosed = true;
+    this.#endPromise = (async () => {
+      if (!this.#dead && !this.#connection.closed) {
+        await this.#connection.request("tts.end", {}, 5000).catch(() => undefined);
+      }
+      this.#queue.close();
+    })();
+    return this.#endPromise;
   }
 
   async cancel(_reason: string): Promise<void> {
@@ -390,6 +468,19 @@ export class TtsServiceSession implements TTSSession {
         return;
       }
       this.#stats.emitted_segment_done += 1;
+      // Identity first (CODING_STANDARDS §3): a committed terminal freezes the
+      // segment, so a later revision can only be a caller mistake.
+      const mirror = this.#segments.get(message.segment_id);
+      if (mirror) {
+        mirror.done = true;
+        mirror.revision = Math.max(mirror.revision, message.revision);
+      } else {
+        this.#segments.set(message.segment_id, {
+          revision: message.revision,
+          audioEmitted: true,
+          done: true,
+        });
+      }
       this.#queue.push({
         type: "segment_done",
         segment_id: message.segment_id,
@@ -438,6 +529,10 @@ export class TtsServiceSession implements TTSSession {
     }
     this.#stats.received_audio_chunks += 1;
     this.#stats.received_audio_bytes += chunk.payloadBytes;
+    // First committed chunk closes this segment's revision window.
+    const mirror = this.#segments.get(segmentId);
+    if (mirror) mirror.audioEmitted = true;
+    else this.#segments.set(segmentId, { revision, audioEmitted: true, done: false });
     this.#queue.push({
       type: "audio",
       segment_id: segmentId,

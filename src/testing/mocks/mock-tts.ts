@@ -1,7 +1,36 @@
-import type { TTSProvider, TTSSession, TtsEvent, OpenOptions, TtsVoice, AudioFormat } from "../../../schemas/diis-v0.3.schema.ts";
+import type { AudioFormat, OpenOptions, TTSProvider, TTSSession, TtsEvent, TtsSegment, TtsVoice } from "../../../schemas/diis-v0.3.schema.ts";
 import { BoundedQueue, PCM24K, caps } from "./support.ts";
 import { FaultRuntime, NO_FAULTS, type FaultInjectionConfig } from "./faults.ts";
 
+/** Upstream voice tags stay out of segment text (docs/20 §声线标签拦截, DEC-P5-001). */
+const VOICE_TAG = /\[(?:01|02|03)\]/;
+
+/** 960 s16le samples per chunk, the same granularity the service publishes. */
+const CHUNK_SAMPLES = 960;
+
+/**
+ * Yields one event-loop turn. Every speak issued in the same tick therefore
+ * lands in the queue before the worker starts the next snapshot, which is what
+ * makes the pre-commit revision window observable in tests.
+ */
+function nextTurn(): Promise<void> {
+  return new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+}
+
+interface SegmentRecord {
+  revision: number;
+  audioEmitted: boolean;
+  done: boolean;
+}
+
+/**
+ * P2 TTS mock, aligned with the frozen segment contract (ADR-020 决策 3/4,
+ * DEC-P5-003): `speak()` resolves on acceptance, one serial worker drains the
+ * queue in arrival order, and a newer revision may replace a snapshot only while
+ * that segment has emitted no `audio`. `end()` closes the submit window, finishes
+ * the accepted queue, then ends the event stream. Fault injection, the interface
+ * and the type signatures are untouched.
+ */
 export class MockTtsProvider implements TTSProvider {
   readonly kind = "tts";
   readonly id: string;
@@ -19,30 +48,118 @@ export class MockTtsProvider implements TTSProvider {
   async open(o: OpenOptions & { voice: TtsVoice; format: AudioFormat }): Promise<TTSSession> {
     const err = this.faults.before("open");
     if (err) throw new Error(`${err.code}: ${err.message}`);
+    if (typeof o.voice?.voice_id !== "string" || o.voice.voice_id.length === 0) {
+      throw new Error("INVALID_ARGUMENT: voice.voice_id is required");
+    }
+    // No speed control exists upstream, so rate != 1.0 is refused, never faked.
+    if (o.voice.rate !== 1) throw new Error(`UNSUPPORTED: voice.rate ${o.voice.rate} unsupported (1.0 only)`);
     const q = new BoundedQueue<TtsEvent>(this.faults.queueCapacity);
+    const queue: TtsSegment[] = [];
+    const seen = new Map<string, SegmentRecord>();
     let dead = false;
+    let submitClosed = false;
+    let working: Promise<void> = Promise.resolve();
+
+    // One snapshot per worker turn: audio chunks stream out with the same
+    // 960-sample granularity the service publishes, and the bounded queue drains
+    // between them (a synchronous burst would silently drop blocks).
+    const emitSnapshot = async (s: TtsSegment): Promise<void> => {
+      const record: SegmentRecord =
+        seen.get(s.segment_id) ?? { revision: s.revision, audioEmitted: false, done: false };
+      seen.set(s.segment_id, record);
+      if (this.faults.shouldDrop()) return; // 丢块注入
+      const total = Math.max(1, s.text.length) * (o.format.sample_rate / 100) * 2;
+      const chunkBytes = CHUNK_SAMPLES * 2;
+      let chunk = 0;
+      for (let offset = 0; offset < total; offset += chunkBytes, chunk += 1) {
+        await nextTurn();
+        if (dead) return;
+        // 静音占位：每字符 10 ms。
+        const data = new Uint8Array(Math.min(chunkBytes, total - offset));
+        const ev: TtsEvent = {
+          type: "audio", segment_id: s.segment_id, revision: s.revision,
+          chunk_index: chunk, format: o.format, data, epoch: o.epoch,
+        };
+        for (let i = 0; i < this.faults.duplicateEvents; i++) q.push(ev);
+        record.audioEmitted = true; // commit point: the revision window closes here
+      }
+      // docs/20 §final：仅 final=true 的段收尾发 segment_done（P5-V1 契约对齐）。
+      if (s.final) {
+        q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: o.epoch });
+        record.done = true;
+      }
+      const late = this.faults.lateEvents();
+      for (let i = 0; i < late.count; i++) {
+        q.push({
+          type: "segment_done", segment_id: s.segment_id, revision: s.revision,
+          epoch: late.epoch ?? Math.max(0, o.epoch - 1),
+        });
+      }
+    };
+
+    // Single serial worker: segments synthesize in arrival order and never
+    // interleave, exactly like the service-side queue (issue #57).
+    const pump = async (): Promise<void> => {
+      while (!dead && queue.length > 0) {
+        await nextTurn();
+        if (dead) return;
+        const next = queue.shift();
+        if (next) await emitSnapshot(next);
+      }
+      if (submitClosed && !dead) q.close();
+    };
+
+    const validate = (s: TtsSegment): void => {
+      if (dead) throw new Error("INVALID_ARGUMENT: session is closed or cancelled");
+      if (submitClosed) throw new Error("INVALID_ARGUMENT: end() already called; the submit window is closed");
+      if (typeof s.segment_id !== "string" || s.segment_id.length === 0) throw new Error("INVALID_ARGUMENT: segment_id is required");
+      if (!Number.isInteger(s.revision) || s.revision < 0) throw new Error("INVALID_ARGUMENT: revision must be a non-negative integer");
+      if (typeof s.text !== "string" || s.text.length === 0) throw new Error("INVALID_ARGUMENT: text must be a non-empty snapshot");
+      if (typeof s.final !== "boolean") throw new Error("INVALID_ARGUMENT: final must be a boolean");
+      if (VOICE_TAG.test(s.text)) throw new Error("INVALID_ARGUMENT: voice tags [01]/[02]/[03] are reserved and cannot appear in segment text");
+      const record = seen.get(s.segment_id);
+      if (record) {
+        if (record.done) throw new Error(`INVALID_ARGUMENT: segment '${s.segment_id}' already finalized with final=true`);
+        if (s.revision <= record.revision) {
+          throw new Error(`INVALID_ARGUMENT: revision ${s.revision} must exceed the last accepted revision ${record.revision} for segment '${s.segment_id}'`);
+        }
+        if (record.audioEmitted) throw new Error(`INVALID_ARGUMENT: revision window closed: segment '${s.segment_id}' already emitted audio`);
+      }
+    };
+    const replaceQueued = (s: TtsSegment): void => {
+      const at = queue.findIndex((entry) => entry.segment_id === s.segment_id);
+      if (at >= 0) queue[at] = { ...s };
+      else queue.push({ ...s });
+    };
+
     return {
       session_id: o.session_id, epoch: o.epoch,
       speak: async (s) => {
         const e = this.faults.before("speak");
         if (e) { q.push({ type: "error", epoch: o.epoch, error: e }); return; }
-        if (dead) return;
-        // 静音占位：每字符 10 ms。
-        const data = new Uint8Array(Math.max(1, s.text.length) * (o.format.sample_rate / 100) * 2);
-        if (this.faults.shouldDrop()) return; // 丢块注入
-        const ev: TtsEvent = { type: "audio", segment_id: s.segment_id, revision: s.revision, chunk_index: 0, format: o.format, data, epoch: o.epoch };
-        for (let i = 0; i < this.faults.duplicateEvents; i++) q.push(ev);
-        // docs/20 §final：仅 final=true 的段收尾发 segment_done（P5-V1 契约对齐）。
-        if (s.final) q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: o.epoch });
-        const late = this.faults.lateEvents();
-        for (let i = 0; i < late.count; i++) {
-          q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: late.epoch ?? Math.max(0, o.epoch - 1) });
+        validate(s);
+        const record = seen.get(s.segment_id);
+        if (record) {
+          record.revision = s.revision;
+          replaceQueued(s);
+        } else {
+          seen.set(s.segment_id, { revision: s.revision, audioEmitted: false, done: false });
+          queue.push({ ...s });
         }
+        working = working.then(pump);
       },
-      end: async () => q.close(),
+      // end(): close the submit window, let the accepted queue finish, then end
+      // the stream (docs/20 §end() 用法约定).
+      end: async () => {
+        if (submitClosed) { await working; return; }
+        submitClosed = true;
+        working = working.then(pump);
+        await working;
+        if (!dead) q.close();
+      },
       events: () => q[Symbol.asyncIterator](),
-      cancel: async () => { dead = true; q.abort(); },
-      close: async () => { dead = true; q.close(); },
+      cancel: async () => { dead = true; queue.length = 0; q.abort(); },
+      close: async () => { dead = true; queue.length = 0; q.close(); },
     };
   }
 }
