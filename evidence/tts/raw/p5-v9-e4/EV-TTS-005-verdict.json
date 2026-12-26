@@ -1,0 +1,103 @@
+{
+  "checks": {
+    "driver_rc==0": true,
+    "fast-burst: all_segment_done": true,
+    "fast-burst: clean_exit": true,
+    "fast-burst: client_ring_dropped==0": true,
+    "fast-burst: frontier_violations==0": true,
+    "fast-burst: peak_staged<=200": true,
+    "fast-burst: ring_dropped==0": true,
+    "fast-burst: underrun==0": true,
+    "fast-burst: zero_error_events": true,
+    "fast-single: all_segment_done": true,
+    "fast-single: clean_exit": true,
+    "fast-single: client_ring_dropped==0": true,
+    "fast-single: frontier_violations==0": true,
+    "fast-single: peak_staged<=200": true,
+    "fast-single: ring_dropped==0": true,
+    "fast-single: underrun==0": true,
+    "fast-single: zero_error_events": true,
+    "slow-paced: all_segment_done": true,
+    "slow-paced: clean_exit": true,
+    "slow-paced: client_ring_dropped==0": true,
+    "slow-paced: frontier_violations==0": true,
+    "slow-paced: peak_staged<=200": true,
+    "slow-paced: ring_dropped==0": true,
+    "slow-paced: supply_below_realtime": true,
+    "slow-paced: zero_error_events": true
+  },
+  "computed_at": "2026-12-26T14:46:35+08:00",
+  "criteria": "peak_staged_frames<=200 (2.0 s logical waterline) and ring_dropped==0 in every phase; underrun_frames==0 gated on fast phases only; slow phase underrun recorded per DEC-P5-004",
+  "env_level": "E4",
+  "failed_checks": [],
+  "metric": "staging waterline peak (frames) / ring dropped / underrun, real LtVox + harness live playback",
+  "notes": "快合成（自然速度 + 多段连发）欠载=0 为硬线；慢合成（受控 0.5x pace 注入）欠载如实记录、不设零判（DEC-P5-004 修订口径）。E3/Fake 数字未混入。",
+  "phases": [
+    {
+      "backpressure_events": 182,
+      "chunks": 94,
+      "frontier_violations": 0,
+      "harness_exit": "exited:0",
+      "kind": "fast",
+      "output_frames": 564,
+      "output_samples": 270600,
+      "peak_staged_frames": 200,
+      "phase": "fast-single",
+      "ring_dropped": 0,
+      "startup_zero_frames": 0,
+      "submit_retries": 168,
+      "submitted_samples": 270600,
+      "supply": {
+        "supplied_audio_s": 0,
+        "supply_span_s": 0
+      },
+      "tail_zero_frames": 2,
+      "underrun_frames": 0
+    },
+    {
+      "backpressure_events": 365,
+      "chunks": 159,
+      "frontier_violations": 0,
+      "harness_exit": "exited:0",
+      "kind": "fast",
+      "output_frames": 945,
+      "output_samples": 453600,
+      "peak_staged_frames": 200,
+      "phase": "fast-burst",
+      "ring_dropped": 0,
+      "startup_zero_frames": 0,
+      "submit_retries": 336,
+      "submitted_samples": 453600,
+      "supply": {
+        "supplied_audio_s": 0,
+        "supply_span_s": 0
+      },
+      "tail_zero_frames": 5,
+      "underrun_frames": 0
+    },
+    {
+      "backpressure_events": 0,
+      "chunks": 111,
+      "frontier_violations": 0,
+      "harness_exit": "exited:0",
+      "kind": "slow (paced, underrun recorded, no zero gate)",
+      "output_frames": 662,
+      "output_samples": 317400,
+      "peak_staged_frames": 18,
+      "phase": "slow-paced",
+      "ring_dropped": 0,
+      "startup_zero_frames": 27,
+      "submit_retries": 0,
+      "submitted_samples": 317400,
+      "supply": {
+        "supplied_audio_s": 6.64,
+        "supply_span_s": 13.281
+      },
+      "tail_zero_frames": 15,
+      "underrun_frames": 676
+    }
+  ],
+  "run_started_at": "2026-12-26T06:46:07.098Z",
+  "test_id": "TEST-TTS-002",
+  "verdict": "PASS"
+}
