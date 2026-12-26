@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# P5-V8 (issue #63) shared E4 preflight/self-check library, sourced by
-# tts-e4-001.sh / tts-e4-006.sh. Encodes the docs/21 §运行隔离 checklist and
+# P5-V8/V9 (issues #63/#64) shared E4 preflight/self-check library, sourced by
+# tts-e4-001.sh / tts-e4-002.sh / tts-e4-004.sh / tts-e4-006.sh.
+# Encodes the docs/21 §运行隔离 checklist and
 # ADR-017 Profile V route discipline (snapshot + trap restore, runtime-queried
 # node.name only, never touch Sink 60 persisted config / Source 61 / foreign
 # null-sink 73, no sudo). No /home literals: upstream paths resolve via $HOME

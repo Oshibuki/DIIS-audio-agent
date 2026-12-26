@@ -230,6 +230,175 @@ def stats_001(args) -> int:
     return 0 if verdict == "PASS" else 1
 
 
+# ---------------- TEST-TTS-002 (issue #64) ----------------
+
+def stats_002(args) -> int:
+    d = load_json(Path(args.driver_json))
+    phases = d.get("phases", [])
+    checks: dict[str, bool] = {}
+    table = []
+    for p in phases:
+        name = p["phase"]
+        hs = p.get("harness_stats", {})
+        fast = name.startswith("fast")
+        checks[f"{name}: ring_dropped==0"] = hs.get("ring_dropped") == 0
+        checks[f"{name}: peak_staged<=200"] = hs.get("peak_staged_frames", 10**9) <= 200
+        checks[f"{name}: frontier_violations==0"] = hs.get("frontier_violations") == 0
+        checks[f"{name}: clean_exit"] = str(p.get("harness_exit", "")).startswith("exited:0")
+        checks[f"{name}: zero_error_events"] = (
+            p.get("error_events") == 0 and p.get("speak_failures", 0) == 0
+        )
+        checks[f"{name}: all_segment_done"] = p.get("segments_missing_done", 10**9) == 0
+        checks[f"{name}: client_ring_dropped==0"] = p.get("ring_dropped") == 0
+        if fast:
+            # DEC-P5-004: underrun==0 hardline applies to fast synthesis only.
+            checks[f"{name}: underrun==0"] = hs.get("underrun_frames") == 0
+        else:
+            sup = p.get("supply", {})
+            # Injection validity: a nonzero supply really ran below 1x realtime.
+            supplied = sup.get("supplied_audio_s", 0)
+            checks[f"{name}: supply_below_realtime"] = (
+                supplied > 0 and sup.get("supply_span_s", 0) >= 1.7 * supplied
+            )
+        table.append(
+            {
+                "phase": name,
+                "kind": "fast" if fast else "slow (paced, underrun recorded, no zero gate)",
+                "chunks": hs.get("chunks"),
+                "output_frames": hs.get("output_frames"),
+                "peak_staged_frames": hs.get("peak_staged_frames"),
+                "ring_dropped": hs.get("ring_dropped"),
+                "underrun_frames": hs.get("underrun_frames"),
+                "startup_zero_frames": hs.get("startup_zero_frames"),
+                "tail_zero_frames": hs.get("tail_zero_frames"),
+                "backpressure_events": hs.get("backpressure_events"),
+                "submit_retries": hs.get("submit_retries"),
+                "submitted_samples": hs.get("submitted_samples"),
+                "output_samples": hs.get("output_samples"),
+                "frontier_violations": hs.get("frontier_violations"),
+                "supply": p.get("supply"),
+                "harness_exit": p.get("harness_exit"),
+            }
+        )
+    checks["driver_rc==0"] = int(args.driver_rc or 0) == 0
+    verdict = "PASS" if all(checks.values()) else "FAIL"
+    out = {
+        "test_id": "TEST-TTS-002",
+        "env_level": "E4",
+        "metric": "staging waterline peak (frames) / ring dropped / underrun, real LtVox + harness live playback",
+        "criteria": "peak_staged_frames<=200 (2.0 s logical waterline) and ring_dropped==0 in every phase; "
+                    "underrun_frames==0 gated on fast phases only; slow phase underrun recorded per DEC-P5-004",
+        "phases": table,
+        "checks": checks,
+        "failed_checks": [k for k, v in checks.items() if not v],
+        "verdict": verdict,
+        "run_started_at": d.get("run_started_at"),
+        "computed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "notes": "快合成（自然速度 + 多段连发）欠载=0 为硬线；慢合成（受控 0.5x pace 注入）欠载如实记录、"
+                 "不设零判（DEC-P5-004 修订口径）。E3/Fake 数字未混入。",
+    }
+    Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    fast_rows = [r for r in table if r["kind"] == "fast"]
+    slow_rows = [r for r in table if r["kind"] != "fast"]
+    print(
+        "TEST-TTS-002: "
+        + " ".join(f"fast[{r['phase']}]=peak{r['peak_staged_frames']}/drop{r['ring_dropped']}/und{r['underrun_frames']}" for r in fast_rows)
+        + " | "
+        + " ".join(f"slow[{r['phase']}]=peak{r['peak_staged_frames']}/drop{r['ring_dropped']}/und{r['underrun_frames']} (recorded)" for r in slow_rows)
+        + f" -> {verdict}"
+    )
+    return 0 if verdict == "PASS" else 1
+
+
+# ---------------- TEST-TTS-004 (issue #64) ----------------
+
+def stats_004(args) -> int:
+    dj = Path(args.driver_json)
+    d = load_json(dj)
+    hs = d.get("harness_stats", {})
+    rows = []
+    log_path = dj.parent / d.get("frontier_log", "")
+    if d.get("frontier_log") and log_path.is_file():
+        rows = [json.loads(l) for l in log_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    led = []
+    if d.get("ledger_file") and (dj.parent / d["ledger_file"]).is_file():
+        led = [json.loads(l) for l in (dj.parent / d["ledger_file"]).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    violations = 0
+    violation_reasons = []
+    prev = None
+    for i, r in enumerate(rows):
+        sub, con = r["submitted_samples"], r["consumed_samples"]
+        if con > sub:
+            violations += 1
+            violation_reasons.append(f"row {i}: consumed {con} > submitted {sub}")
+        if prev is not None and (sub < prev[0] or con < prev[1]):
+            violations += 1
+            violation_reasons.append(f"row {i}: frontier regression {prev} -> {(sub, con)}")
+        prev = (sub, con)
+
+    ledger_gaps = 0
+    last_end = None
+    for e in led:
+        if last_end is not None and e["start"] != last_end:
+            ledger_gaps += 1
+        last_end = e["end"]
+    ledger_total = sum(e["end"] - e["start"] for e in led)
+    staged_boundary = hs.get("submitted_samples", -1)
+    checks = {
+        "harness_native_violations==0": hs.get("frontier_violations") == 0,
+        "log_recheck_violations==0": violations == 0,
+        "continuous_sampling": len(rows) >= 200 and len(rows) == hs.get("frontier_samples"),
+        "consumed_never_exceeds_submitted": bool(rows) and max(r["consumed_samples"] for r in rows) <= max(r["submitted_samples"] for r in rows),
+        "ledger_within_staged_boundary": bool(led) and (last_end or 0) <= staged_boundary,
+        "ledger_contiguous": ledger_gaps == 0,
+        "ledger_total==consumed_samples": ledger_total == hs.get("output_samples"),
+        "ring_dropped==0": hs.get("ring_dropped") == 0,
+        "staged_boundary==submitted_samples": staged_boundary == hs.get("submitted_samples"),
+        "zero_error_events": d.get("error_events") == 0,
+        "clean_exit": str(d.get("harness_exit", "")).startswith("exited:0"),
+        "client_ring_dropped==0": d.get("ring_dropped") == 0,
+        "driver_rc==0": int(args.driver_rc or 0) == 0,
+    }
+    verdict = "PASS" if all(checks.values()) else "FAIL"
+    span = (rows[-1]["t_ms"] - rows[0]["t_ms"]) / 1000 if len(rows) >= 2 else 0
+    out = {
+        "test_id": "TEST-TTS-004",
+        "env_level": "E4",
+        "metric": "submitted/consumed frontier continuous sampling (native harness FrontierMonitor seam, ~5 ms cadence)",
+        "criteria": "consumed<=submitted, both monotonically non-decreasing, emitted ledger never crosses the staged "
+                    "(submitted) boundary; violations==0 (docs/21 §Submitted Frontier)",
+        "samples": len(rows),
+        "sample_span_s": round(span, 3),
+        "sample_cadence_ms": round(span * 1000 / (len(rows) - 1), 3) if len(rows) >= 2 else None,
+        "harness_frontier_samples": hs.get("frontier_samples"),
+        "harness_frontier_violations": hs.get("frontier_violations"),
+        "recheck_violations": violations,
+        "violation_reasons": violation_reasons[:20],
+        "final_frontiers": {
+            "submitted_samples": hs.get("submitted_samples"),
+            "consumed_samples": hs.get("output_samples"),
+        },
+        "ledger_rows": len(led),
+        "ledger_last_end_sample": last_end,
+        "ledger_contiguous": ledger_gaps == 0,
+        "ledger_discarded_stale_frames": hs.get("discarded_stale_frames"),
+        "checks": checks,
+        "failed_checks": [k for k, v in checks.items() if not v],
+        "verdict": verdict,
+        "run_started_at": d.get("run_started_at"),
+        "computed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "notes": "前沿采样来自 native 播放驱动统计接缝（FrontierMonitor.sample 每 ~5 ms，--frontier-log JSONL 全量落盘），"
+                 "非人工估算；verdict 另对逐帧输出账本与已 stage 边界做机器复核。E3/Fake 数字未混入。",
+    }
+    Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(
+        f"TEST-TTS-004: samples={len(rows)} cadence={out['sample_cadence_ms']}ms "
+        f"native_viol={hs.get('frontier_violations')} recheck_viol={violations} -> {verdict}"
+    )
+    return 0 if verdict == "PASS" else 1
+
+
 # ---------------- TEST-TTS-006 ----------------
 
 def asr_chain_hint() -> Path | None:
@@ -459,14 +628,20 @@ def stats_006(args) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--test", required=True, choices=["001", "006"])
+    ap.add_argument("--test", required=True, choices=["001", "002", "004", "006"])
     ap.add_argument("--driver-json", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--freeze-json", default=None)
     ap.add_argument("--text-id", default=None)
     ap.add_argument("--driver-rc", default="0")
     args = ap.parse_args()
-    return stats_001(args) if args.test == "001" else stats_006(args)
+    if args.test == "001":
+        return stats_001(args)
+    if args.test == "002":
+        return stats_002(args)
+    if args.test == "004":
+        return stats_004(args)
+    return stats_006(args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+{
+  "checks": {
+    "clean_exit": true,
+    "client_ring_dropped==0": true,
+    "consumed_never_exceeds_submitted": true,
+    "continuous_sampling": true,
+    "driver_rc==0": true,
+    "harness_native_violations==0": true,
+    "ledger_contiguous": true,
+    "ledger_total==consumed_samples": true,
+    "ledger_within_staged_boundary": true,
+    "log_recheck_violations==0": true,
+    "ring_dropped==0": true,
+    "staged_boundary==submitted_samples": true,
+    "zero_error_events": true
+  },
+  "computed_at": "2026-12-26T14:46:51+08:00",
+  "criteria": "consumed<=submitted, both monotonically non-decreasing, emitted ledger never crosses the staged (submitted) boundary; violations==0 (docs/21 §Submitted Frontier)",
+  "env_level": "E4",
+  "failed_checks": [],
+  "final_frontiers": {
+    "consumed_samples": 720600,
+    "submitted_samples": 720600
+  },
+  "harness_frontier_samples": 2518,
+  "harness_frontier_violations": 0,
+  "ledger_contiguous": true,
+  "ledger_discarded_stale_frames": 0,
+  "ledger_last_end_sample": 720600,
+  "ledger_rows": 1502,
+  "metric": "submitted/consumed frontier continuous sampling (native harness FrontierMonitor seam, ~5 ms cadence)",
+  "notes": "前沿采样来自 native 播放驱动统计接缝（FrontierMonitor.sample 每 ~5 ms，--frontier-log JSONL 全量落盘），非人工估算；verdict 另对逐帧输出账本与已 stage 边界做机器复核。E3/Fake 数字未混入。",
+  "recheck_violations": 0,
+  "run_started_at": "2026-12-26T06:46:36.457Z",
+  "sample_cadence_ms": 5.097,
+  "sample_span_s": 12.829,
+  "samples": 2518,
+  "test_id": "TEST-TTS-004",
+  "verdict": "PASS",
+  "violation_reasons": []
+}

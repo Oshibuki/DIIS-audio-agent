@@ -163,6 +163,8 @@
 - [EV-TTS-002.md](../evidence/tts/EV-TTS-002.md)
 - [EV-TTS-003.md](../evidence/tts/EV-TTS-003.md)
 - [EV-TTS-004.md](../evidence/tts/EV-TTS-004.md)
+- [EV-TTS-005.md](../evidence/tts/EV-TTS-005.md)
+- [EV-TTS-006.md](../evidence/tts/EV-TTS-006.md)
 - [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
 - [README.md](../evidence/tts/README.md)
 - [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
