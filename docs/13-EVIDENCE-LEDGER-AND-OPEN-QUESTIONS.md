@@ -70,6 +70,10 @@
 | EV-BRG-003 | P6 | TEST-BRG-003 AEC Unavailable（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 默认物理 Sink 用户音量被外部下调至 0.01（只读观测；DIIS 未改写音量），外部 HDA 回采 4 kHz 探测中位 −60.65 dBFS 与静音底噪 −61.4 dBFS 不可分；两次尝试作废不记分；harness/驱动/分析/E3 已备，待 V10 #79 负责人时间窗按冻结口径重跑 | [EV-BRG-003](../evidence/p6/EV-BRG-003.md) |
 | EV-BRG-007 | P6 | TEST-BRG-007 Stop Accepted（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 同环境音量阻塞；阈值 50 ms 已按 docs/23 Q10 冻结（DEC-P6-005 修订 2，未放宽）；≥30 次三档水位同批驱动/账本恒等/回执核对与校准 smoke 已备（校准不计分）；两次尝试作废不记分；待 V10 时间窗重跑 | [EV-BRG-007](../evidence/p6/EV-BRG-007.md) |
 | EV-BRG-008 | P6 | TEST-BRG-008 Physical Silence（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 同环境音量阻塞；阈值 250 ms 已冻结未放宽；外部回采 4 kHz Hann 窗 Goertzel 静音检测器（5 帧=50 ms 保持）+ fast-drain 缓冲上限（DEC-P6-007，校准 probe 静音 confirmed 146–164 ms 不计分）与独立重算已备；两次尝试作废不记分；待 V10 时间窗重跑 | [EV-BRG-008](../evidence/p6/EV-BRG-008.md) |
+| EV-BRG-001 | P6 | TEST-BRG-001 Pure Echo（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 驱动/统计判定/E3 合成单测与阈值样本冻结（3×10 min 三轮，误打断 ≤1 次/10 min，DEC-P6-008/009，先于正式数据）已备；无实测数字，待负责人时间窗 Phase B 实测 | [EV-BRG-001](../evidence/p6/EV-BRG-001.md) |
+| EV-BRG-002 | P6 | TEST-BRG-002 Near-end Speech（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 驱动/统计判定/E3 合成单测与阈值样本冻结（50 次、漏检 ≤10% 且 p95 ≤300 ms，DEC-P6-008/009）已备；50 条 zh-barge-true take 清单与录音指引已落；待实录与 Phase B 实测 | [EV-BRG-002](../evidence/p6/EV-BRG-002.md) |
+| EV-BRG-009 | P6 | TEST-BRG-009 False Interruption Rate（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 统计报告项（无 PASS 阈值）；报告格式与样本量冻结（≥2 h + 20 条干扰循环、30 min 分段，DEC-P6-008/009）；驱动/统计报告/E3 合成单测已备；待实录与 Phase B 实测 | [EV-BRG-009](../evidence/p6/EV-BRG-009.md) |
+| EV-BRG-010 | P6 | TEST-BRG-010 Missed Interruption Rate（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 统计报告项（无 PASS 阈值）；报告格式与样本量冻结（3 音量×2 距离×10 句=60 格，DEC-P6-008/009）；驱动/矩阵报告/E3 合成单测与 6 条件录音/SPL 登记指引已备；待实录与 Phase B 实测 | [EV-BRG-010](../evidence/p6/EV-BRG-010.md) |
 
 ## Open Questions
 

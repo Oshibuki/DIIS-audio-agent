@@ -148,6 +148,10 @@
 
 - [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
 - [EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md)
+- [EV-BRG-001.md](../evidence/p6/EV-BRG-001.md)
+- [EV-BRG-002.md](../evidence/p6/EV-BRG-002.md)
+- [EV-BRG-009.md](../evidence/p6/EV-BRG-009.md)
+- [EV-BRG-010.md](../evidence/p6/EV-BRG-010.md)
 
 ### evidence/performance
 

@@ -4,9 +4,143 @@
   "revision": 2,
   "recorded_at": "2026-12-27T00:12:48+08:00",
   "recorded_before_formal_data": true,
-  "supersedes": {
-    "recorded_at": "2026-12-27T00:06:28+08:00",
-    "reason": "aborted formal attempt formal-20261227-000638: sink user volume changed mid-run (0.07 -> 0.03, read-only observed) and the first bounded-buffer implementation produced playback gaps; no valid formal data was accepted before this revision"
+  "v10": {
+    "schema": "diis.brg-e4-freeze.v10",
+    "dec": "DEC-P6-008",
+    "method_dec": "DEC-P6-009",
+    "recorded_at": "2026-12-27T00:26:02+08:00",
+    "recorded_before_formal_data": true,
+    "aec": "apm",
+    "min_near_end_ms": 150,
+    "convergence_timeout_ms": 10000,
+    "max_observation_gap_ms": 500,
+    "manual_review_fraction": 0.10,
+    "stimulus": {
+      "baseline_ms": 1000,
+      "present_delta_db": 3.0,
+      "window_tail_ms": 350
+    },
+    "thresholds": {
+      "BRG-001": {
+        "interruptions_per_10min_max": 1,
+        "proposed_interruptions_per_10min_max": 1
+      },
+      "BRG-002": {
+        "miss_rate_max": 0.10,
+        "proposed_miss_rate_max": 0.10,
+        "p95_ms_max": 300.0,
+        "proposed_p95_ms_max": 300.0
+      },
+      "BRG-009": {
+        "report_only": true,
+        "pass_threshold": null
+      },
+      "BRG-010": {
+        "report_only": true,
+        "pass_threshold": null,
+        "cells_total": 60
+      }
+    },
+    "samples": {
+      "BRG-001": {
+        "rounds": 3,
+        "round_seconds": 600,
+        "restart_segment_on_auto_stop": true,
+        "playback_material": "diis-barge-in-harness continuous 4 kHz deterministic tone through the physical default Sink (registered material)"
+      },
+      "BRG-002": {
+        "interruptions": 50,
+        "min_gap_seconds": 5,
+        "schedule": [
+          {"id": "barge-true-01", "take": "take01"},
+          {"id": "barge-true-02", "take": "take01"},
+          {"id": "barge-true-03", "take": "take01"},
+          {"id": "barge-true-04", "take": "take01"},
+          {"id": "barge-true-05", "take": "take01"},
+          {"id": "barge-true-06", "take": "take01"},
+          {"id": "barge-true-07", "take": "take01"},
+          {"id": "barge-true-08", "take": "take01"},
+          {"id": "barge-true-09", "take": "take01"},
+          {"id": "barge-true-10", "take": "take01"},
+          {"id": "barge-true-11", "take": "take01"},
+          {"id": "barge-true-12", "take": "take01"},
+          {"id": "barge-true-13", "take": "take01"},
+          {"id": "barge-true-14", "take": "take01"},
+          {"id": "barge-true-15", "take": "take01"},
+          {"id": "barge-true-16", "take": "take01"},
+          {"id": "barge-true-17", "take": "take01"},
+          {"id": "barge-true-18", "take": "take01"},
+          {"id": "barge-true-19", "take": "take01"},
+          {"id": "barge-true-20", "take": "take01"},
+          {"id": "barge-true-01", "take": "take02"},
+          {"id": "barge-true-02", "take": "take02"},
+          {"id": "barge-true-03", "take": "take02"},
+          {"id": "barge-true-04", "take": "take02"},
+          {"id": "barge-true-05", "take": "take02"},
+          {"id": "barge-true-06", "take": "take02"},
+          {"id": "barge-true-07", "take": "take02"},
+          {"id": "barge-true-08", "take": "take02"},
+          {"id": "barge-true-09", "take": "take02"},
+          {"id": "barge-true-10", "take": "take02"},
+          {"id": "barge-true-11", "take": "take02"},
+          {"id": "barge-true-12", "take": "take02"},
+          {"id": "barge-true-13", "take": "take02"},
+          {"id": "barge-true-14", "take": "take02"},
+          {"id": "barge-true-15", "take": "take02"},
+          {"id": "barge-true-16", "take": "take02"},
+          {"id": "barge-true-17", "take": "take02"},
+          {"id": "barge-true-18", "take": "take02"},
+          {"id": "barge-true-19", "take": "take02"},
+          {"id": "barge-true-20", "take": "take02"},
+          {"id": "barge-true-01", "take": "take03"},
+          {"id": "barge-true-02", "take": "take03"},
+          {"id": "barge-true-03", "take": "take03"},
+          {"id": "barge-true-04", "take": "take03"},
+          {"id": "barge-true-05", "take": "take03"},
+          {"id": "barge-true-06", "take": "take03"},
+          {"id": "barge-true-07", "take": "take03"},
+          {"id": "barge-true-08", "take": "take03"},
+          {"id": "barge-true-09", "take": "take03"},
+          {"id": "barge-true-10", "take": "take03"}
+        ]
+      },
+      "BRG-009": {
+        "min_playback_seconds": 7200,
+        "bin_seconds": 1800,
+        "interference_subsets": ["barge-nonvoice", "barge-bg"],
+        "interference_items": 20,
+        "interference_take": "take01",
+        "interference_gap_ms": 2000,
+        "min_loop_rounds": 1
+      },
+      "BRG-010": {
+        "cells_total": 60,
+        "repetitions_per_cell": 1,
+        "sentences": [
+          "barge-true-01",
+          "barge-true-03",
+          "barge-true-05",
+          "barge-true-08",
+          "barge-true-10",
+          "barge-true-12",
+          "barge-true-13",
+          "barge-true-15",
+          "barge-true-17",
+          "barge-true-20"
+        ],
+        "volume_levels": ["low", "medium", "high"],
+        "distances_m": [0.5, 2.0],
+        "conditions": [
+          {"volume": "low", "distance_m": 0.5, "take": "low-0p5"},
+          {"volume": "low", "distance_m": 2.0, "take": "low-2"},
+          {"volume": "medium", "distance_m": 0.5, "take": "med-0p5"},
+          {"volume": "medium", "distance_m": 2.0, "take": "med-2"},
+          {"volume": "high", "distance_m": 0.5, "take": "high-0p5"},
+          {"volume": "high", "distance_m": 2.0, "take": "high-2"}
+        ],
+        "spl_required": true
+      }
+    }
   },
   "playback_tone_hz": 4000.0,
   "playback_tone_level": 0.9,

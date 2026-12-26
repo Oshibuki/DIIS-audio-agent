@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Implementation Log
 
-> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.3 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录) · [P6-V8](#p6-v8-77barge-in-端到端-harness-cli外部回采与目标机-e4-阻塞)
 
@@ -155,3 +155,17 @@
 5. **门控接线与自动打断执行**：每帧调用 `decideBargeIn(obs, {playing, reference_generation, min_duration_ms})`（默认 150 ms，docs/04）。`OK` 时先保证 `ARMED→CANDIDATE→STOPPING` 不跳边，再置 `playing=false` 并仅调用一次 `StopAction` 回调；引擎不持有 `PlaybackController`/`PlaybackControl`，由组合层把回调接到 `PlaybackControl::accept_stop` + `PlaybackDrainGate::trigger`，物理静音由 `onPhysicalSilence` 独立驱动 `STOPPING→SILENT`（不把 stop accepted 当物理静音，延续 V5/V6 语义）。`TooShort` 进/留 CANDIDATE；`NO_NEAR_END`/`NEAR_END_UNKNOWN`/`REFERENCE_GAP`/`REVERSE_GENERATION_MISMATCH`/`AEC_NOT_CONVERGED` 走 `onEvidenceLost` 回 ARMED；`AEC_UNAVAILABLE`/`NOT_PLAYING` 不自动打断。重复/显式 stop 幂等：`onExplicitStopAccepted` 仅首次非 SILENT 转换计数与迁移。
 6. **E3 口径与测试（`diis_barge_in_tests`，13 例，CI 无设备依赖）**：能量阈值/RMS 字面值、双源融合表、状态机全部合法边 + 非法 `DISARMED→STOPPING` 拒绝 + 转换事件断言、CANDIDATE 1 s/STOPPING 2 s 超时、五字段生产与各融合路径、Fake AEC 收敛 + 持续 NEAR_END 140 ms 不打断 / 150 ms 自动打断（经真实 P5/P2/V5/V6 组合：staging/controller/submitter/sink core/tap/control/drain gate → STOPPING → 排空物理静音 → SILENT，StopReceipt 前沿与账本恒等式成立）、`UNAVAILABLE` 全程不自动打断且显式 stop 有效、参考缺口期（断流 ≥200 ms，`stay ARMED`）在 NEAR_END 达时长时仍 `REFERENCE_GAP` 抑制且恢复后自动打断、ARMED→DISARMED（AEC 退化）、`reverse_generation` 匹配 + `resetAec` 使旧证据 mismatch + 新代重武装、CANDIDATE/STOPPING 中显式 stop、SILENT 后新播放重新武装。全部为 E3 行为断言，不产出任何 E4 延迟/误触发数字，不改 `docs/11`/矩阵状态（TEST-BRG-004/005/006 仍待收尾切片按证据回填，沿 V1/V5/V6 先例）。
 7. **零改动与验证**：`PlaybackController`/`FrameRing`/`PipeWireDeviceBackend`（P3 冻结件）、`schemas/diis-v0.3.schema.ts`、`tts_tests.cpp` 零变更；`native/audio-worker/CMakeLists.txt` 仅追加 `diis_audio_core` 源与新测试目标。验证：`diis_barge_in_tests` 13/13 PASS；`npm run test:native:model-services` 18/18 ctest PASS（含 `diis_barge_in_tests`，零 WebRTC/PipeWire 依赖）；`npm run check` 全绿（lint/lint:python/typecheck/test:unit/test:python/validate:docs，`TOTAL_FAIL 0`）。
+
+## P6-V10（#79）：zh-barge 实录与 001/002/009/010 设备 E4（Phase A：非设备交付）
+
+| 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
+|---|---|---|---|---|---|
+| 2026-12-27 | **P6-V10（#79）Phase A**：001/002/009/010 E4 驱动与统计判定、阈值/样本量冻结（DEC-P6-008/009）、E3 合成数据单测、证据骨架与负责人实录/Phase B runbook | `scripts/acceptance/brg-e4-driver.ts`（扩展 001/002/009/010 + 语料 take 校验/外部回采标注/长时循环）、`scripts/acceptance/brg_e4_lib.py`（`evaluate_001/002/009/010` + 流式账本/观测审计 + 语音 trial 声学起点/检测判定）、`scripts/acceptance/brg-e4.py`/`brg-e4.sh`（新 case、corpus/takes/spl 参数、汇总命名）、`evidence/p6/brg-e4-freeze.json`（`v10` 冻结块，recorded_at=2026-12-27T00:26:02+08:00）、`tests/python/test_brg_e4_v10_stats.py`（21 例合成数据 E3）、`evidence/p6/EV-BRG-001/002/009/010.md`（骨架无数字）、`evidence/p6/corpus/README.md`（负责人实录指引与 Phase B 命令）、`lifecycle/P6/{02,03,04}`、`docs/11`/`tests/acceptance-test-matrix.md`/`docs/13`/`docs/00`/`evidence/p6/README.md`、`package.json`（`eval:brg:*` 入口） | 工单 #79 Phase A 全部交付（设备测量与实录归 Phase B 负责人时间窗） | 001/002/009/010 驱动/判定/冻结可执行；E3 覆盖 PASS/FAIL/不完整分支；矩阵/docs11 保持 PLANNED 不提前 PASS；无设备测量、无音频入库、不碰冻结件/schema | 见 p6/v10 提交 |
+
+### P6-V10 Phase A 偏差与决策
+
+1. **DEC-P6-008（阈值与样本量数据前冻结）**：`evidence/p6/brg-e4-freeze.json` 新增 `v10` 块，`recorded_at=2026-12-27T00:26:02+08:00`（早于任何 001/002/009/010 正式数据；Phase A 无设备测量）。001 ≤1 次/10 min（3×10 min 三轮独立账本/观测）；002 漏检 ≤10% 且 p95 ≤300 ms（50 次，zh-barge-true 20 take01 + 同批补足 take02 20 + take03 10，≥5 s 间隔）；009/010 统计报告项只冻结报告格式 + 样本量（≥2 h + 20 条干扰循环、30 min 分段；3 音量×2 距离×10 句=60 格），无 PASS 阈值。
+2. **DEC-P6-009（测量口径细化）**：001 播放素材登记为 harness 连续 4 kHz 确定性音（物理 Sink/参考 tee/AEC apm 真实链路；单源 TTS 接入归 P8）；自动打断时同轮内以新进程重启段续计至 600 s（段内独立账本/观测、轮间不结转），有效播放 ≥600 s 且打断 ≤1 才 PASS；002/010 以外部回采 10 ms 宽带 RMS 相对起声前 1 s 基线 p50 ≥+3.0 dB 判声学起点/刺激到达（未观测或起声前未 ARMED+CONVERGED 记测量无效，整体 FAIL，不冒充漏检）；002 检出 = 首个 `state_after=CANDIDATE`，整句结束+350 ms 尾窗未进 CANDIDATE 记漏检；010 6 条件 take 由 `zh-barge-record.py` 同批实录并登记 6 条件声级计 dB SPL（`--spl-json`，缺失判报告不完整）；009 干扰 20 条 take01 间隔 2 s 循环、自动打断续段至 ≥7200 s。
+3. **Phase A 边界**：不录音频、不跑任何出声测量、不调音量、不写持久音频配置、不造数；`zh-barge-record.py` 由项目负责人按 `evidence/p6/corpus/README.md` 操作指引本人执行（130 takes ≈30–40 分钟 + 音量档 ~5–7% 可测 + 声级计登记）；设备时间窗 Phase B 由 orchestrator 另行派工。
+4. **文件所有权与冻结面**：不碰 `schemas/diis-v0.3.schema.ts`、P3/P5 冻结件、zh-barge checklist/takes schema；不改 `docs/11` 判据文字与矩阵状态 token（001/002/009/010 保持 PLANNED，003/007/008 保持 BLOCKED），仅回填证据骨架 ID 与说明；证据骨架不含任何数字；无音频入库。
+5. **验证**：`npm run check` 全绿（lint/lint:python/typecheck/test:unit/test:python/validate:docs；新增 `tests/python/test_brg_e4_v10_stats.py` 21 例合成数据 E3 通过，`scripts/validate.py` TOTAL_FAIL 0）；设备侧 001/002/009/010 未运行（Phase A 边界）。

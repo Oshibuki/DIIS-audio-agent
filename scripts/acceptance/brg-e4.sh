@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# P6-V8 (#77) target-machine barge-in E4 runner:
+# P6-V8/V10 (#77/#79) target-machine barge-in E4 runner:
+#   TEST-BRG-001  3 x 10 min pure echo (AEC apm, continuous 4 kHz playback)
+#   TEST-BRG-002  50 zh-barge-true speech interruptions (AEC apm, >=5 s apart)
 #   TEST-BRG-003  AEC disabled, 20 acoustic interruptions x 2 entries + explicit stop
 #   TEST-BRG-007  stop accepted latency (>=30 stops, 3 staging waterlines)
 #   TEST-BRG-008  external-loopback physical silence latency (same 30 stops)
+#   TEST-BRG-009  >=2 h playback + zh-barge interference loop (statistical report)
+#   TEST-BRG-010  3 volumes x 2 distances x 10 sentences = 60 cell matrix (report)
 #
 # Profile V / docs/23 run-isolation discipline:
 #   * runtime-queried default Sink/Source node.name only (never numeric ids);
@@ -24,6 +28,9 @@ FREEZE=""
 BUILD="${DIIS_BRG_BUILD:-build/native-brg}"
 HARNESS=""
 TRIALS_PER_LEVEL=""
+CORPUS_ROOT=""
+TAKES=""
+SPL_JSON=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --case) CASE="$2"; shift 2;;
@@ -33,15 +40,18 @@ while [ $# -gt 0 ]; do
     --harness-bin) HARNESS="$2"; shift 2;;
     --build-dir) BUILD="$2"; shift 2;;
     --trials-per-level) TRIALS_PER_LEVEL="$2"; shift 2;;
+    --corpus-root) CORPUS_ROOT="$2"; shift 2;;
+    --takes) TAKES="$2"; shift 2;;
+    --spl-json) SPL_JSON="$2"; shift 2;;
     -h|--help)
-      echo "usage: scripts/acceptance/brg-e4.sh --case 003|007-008|smoke|all --out-dir DIR [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N]"
+      echo "usage: scripts/acceptance/brg-e4.sh --case 001|002|003|007-008|009|010|smoke|all --out-dir DIR [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N] [--corpus-root DIR] [--takes takes.json] [--spl-json FILE]"
       exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
 case "$CASE" in
-  003|007-008|smoke|all) ;;
-  *) echo "--case 003|007-008|smoke|all required" >&2; exit 2;;
+  001|002|003|007-008|009|010|smoke|all) ;;
+  *) echo "--case 001|002|003|007-008|009|010|smoke|all required" >&2; exit 2;;
 esac
 [ -n "$HARNESS" ] || HARNESS="$BUILD/audio-worker/diis_barge_in_harness"
 [ -x "$HARNESS" ] || {
@@ -122,17 +132,23 @@ run_case() {
   )
   [ -n "$FREEZE" ] && driver_args+=(--freeze "$FREEZE")
   [ -n "$TRIALS_PER_LEVEL" ] && driver_args+=(--trials-per-level "$TRIALS_PER_LEVEL")
+  [ -n "$CORPUS_ROOT" ] && driver_args+=(--corpus-root "$CORPUS_ROOT")
+  [ -n "$TAKES" ] && driver_args+=(--takes "$TAKES")
+  [ -n "$SPL_JSON" ] && driver_args+=(--spl-json "$SPL_JSON")
   echo "== driver case=$c"
   local drc=0
   node --experimental-strip-types scripts/acceptance/brg-e4-driver.ts "${driver_args[@]}" || drc=$?
   local driver_json summary_out
-  if [ "$c" = "003" ]; then
-    driver_json="$OUT/EV-BRG-003-driver.json"; summary_out="$SUMMARY/EV-BRG-003-summary.json"
-  elif [ "$c" = "smoke" ]; then
-    driver_json="$OUT/EV-BRG-SMOKE-driver.json"; summary_out="$SUMMARY/EV-BRG-SMOKE-summary.json"
-  else
-    driver_json="$OUT/EV-BRG-007-008-driver.json"; summary_out="$SUMMARY/EV-BRG-007-008-summary.json"
-  fi
+  case "$c" in
+    001) driver_json="$OUT/EV-BRG-001-driver.json"; summary_out="$SUMMARY/EV-BRG-001-summary.json";;
+    002) driver_json="$OUT/EV-BRG-002-driver.json"; summary_out="$SUMMARY/EV-BRG-002-summary.json";;
+    003) driver_json="$OUT/EV-BRG-003-driver.json"; summary_out="$SUMMARY/EV-BRG-003-summary.json";;
+    007-008) driver_json="$OUT/EV-BRG-007-008-driver.json"; summary_out="$SUMMARY/EV-BRG-007-008-summary.json";;
+    009) driver_json="$OUT/EV-BRG-009-driver.json"; summary_out="$SUMMARY/EV-BRG-009-summary.json";;
+    010) driver_json="$OUT/EV-BRG-010-driver.json"; summary_out="$SUMMARY/EV-BRG-010-summary.json";;
+    smoke) driver_json="$OUT/EV-BRG-SMOKE-driver.json"; summary_out="$SUMMARY/EV-BRG-SMOKE-summary.json";;
+    *) echo "unknown case $c" >&2; exit 2;;
+  esac
   if [ ! -f "$driver_json" ]; then
     echo "driver produced no $driver_json" >&2
     DRIVER_RC=1
@@ -148,8 +164,11 @@ run_case() {
 }
 
 if [ "$CASE" = "all" ]; then
-  run_case 003
-  if [ "$DRIVER_RC" -ne 3 ]; then run_case 007-008; fi
+  for one_case in 003 007-008 001 002 010 009; do
+    run_case "$one_case"
+    if [ "$DRIVER_RC" = "3" ]; then break; fi
+    if [ "$DRIVER_RC" -ne 0 ]; then break; fi
+  done
 else
   run_case "$CASE"
 fi
