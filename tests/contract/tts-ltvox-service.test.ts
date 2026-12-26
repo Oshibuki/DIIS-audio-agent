@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -182,7 +183,7 @@ async function synthesizeVoice(voiceId: (typeof VOICES)[number]): Promise<VoiceR
     );
 
     mkdirSync(EVIDENCE_DIR, { recursive: true });
-    const pcmPath = join(EVIDENCE_DIR, `${voiceId}-zh.raw`);
+    const pcmPath = join(EVIDENCE_DIR, `${voiceId}-zh.pcm`);
     writeFileSync(pcmPath, pcm);
     return {
       voice_id: voiceId,
@@ -229,7 +230,11 @@ test(
     requirePrereqs();
     const socketDir = mkdtempSync(join(tmpdir(), "diis-ltvox-reject-"));
     chmodSync(socketDir, 0o700);
-    const badModels = mkdtempSync(join(tmpdir(), "diis-ltvox-badmodels-"));
+    // Fixture model dirs live on persistent storage (build/) so the /tmp
+    // guard cannot mask the magic/missing-file reasons; /tmp is exercised
+    // deliberately as its own case.
+    mkdirSync("build", { recursive: true });
+    const badModels = mkdtempSync(join("build", "ltvox-reject-models-"));
     try {
       await assert.rejects(
         spawnTtsService({
@@ -264,6 +269,30 @@ test(
         }),
         /exited before LISTENING \(2\)[\s\S]*init failed[\s\S]*magic mismatch/,
       );
+
+      // The /tmp guard fires even when every blob exists and is valid there.
+      const tmpModels = join(tmpdir(), `diis-ltvox-tmpmodels-${process.pid}`);
+      mkdirSync(join(tmpModels, "u16"), { recursive: true });
+      copyFileSync(join(MODEL_DIR, "u16", "acoustic.shared"), join(tmpModels, "u16", "acoustic.shared"));
+      copyFileSync(join(MODEL_DIR, "u16", "vocoder16.bin"), join(tmpModels, "u16", "vocoder16.bin"));
+      for (const s of ["01.spk", "02.spk", "03.spk"]) {
+        copyFileSync(join(MODEL_DIR, "u16", s), join(tmpModels, "u16", s));
+      }
+      copyFileSync(join(MODEL_DIR, "speech16.lex"), join(tmpModels, "speech16.lex"));
+      try {
+        await assert.rejects(
+          spawnTtsService({
+            bin: SERVICE_BIN,
+            engine: "ltvox",
+            socketPath: join(socketDir, "tmpguard.sock"),
+            args: ["--model-dir", tmpModels],
+            timeoutMs: 15_000,
+          }),
+          /exited before LISTENING \(2\)[\s\S]*init failed[\s\S]*must not be under \/tmp/,
+        );
+      } finally {
+        rmSync(tmpModels, { recursive: true, force: true });
+      }
     } finally {
       rmSync(socketDir, { recursive: true, force: true });
       rmSync(badModels, { recursive: true, force: true });
