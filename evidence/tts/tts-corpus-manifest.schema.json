@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/tts/tts-corpus-manifest.schema.json",
+  "title": "DIIS TTS evaluation corpus manifest (docs/21, P5-V11 #66)",
+  "description": "Frozen self-authored Chinese TTS evaluation text set: four subsets (base/num/mix/proper), texts and metadata only, never audio. Independent of the five frozen P1 schemas; mirrors the style of schemas/asr/corpus-manifest.schema.json but lives in evidence/tts/ per AGENTS.md evidence-schema placement.",
+  "$comment": "Reproducibility contract: the manifest must be byte-reproducible from scripts/acceptance/tts-eval-build-corpus.py (fixed SEED + cleaning rules); corpus_sha256 is the digest all candidate reports cite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "generated_on",
+    "source",
+    "selection",
+    "counts",
+    "corpus_sha256",
+    "items"
+  ],
+  "properties": {
+    "$schema_ref": { "type": "string" },
+    "version": { "const": 1 },
+    "generated_on": { "type": "string", "format": "date" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "license"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "license": { "type": "string", "minLength": 1 },
+        "authoring": { "type": "string" }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "method", "notes"],
+      "properties": {
+        "seed": { "type": "integer" },
+        "method": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "per_subset"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 100 },
+        "per_subset": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "corpus_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "items": {
+      "type": "array",
+      "minItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "subset", "text", "chars_cjk", "en_words"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^tts-(base|num|mix|proper)-[0-9]{3}$" },
+          "subset": { "enum": ["base", "num", "mix", "proper"] },
+          "text": { "type": "string", "minLength": 4 },
+          "chars_cjk": { "type": "integer", "minimum": 1 },
+          "en_words": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

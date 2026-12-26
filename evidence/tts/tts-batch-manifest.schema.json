@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/tts/tts-batch-manifest.schema.json",
+  "title": "DIIS TTS offline evaluation batch manifest (docs/21, P5-V11 #66)",
+  "description": "One manifest per synthesis batch (LtVox voice batch or MeloTTS offline batch). Audio stays on persistent disk outside the repo; only this manifest (masked paths) is committed. rtf_mode is fixed to offline: these are file-mode batches, never real-time first-packet measurements (docs/21 §合成参数矩阵).",
+  "$comment": "Path masking: wav_ref and weights[].path_ref use placeholders (<EVAL_ROOT>, <UPSTREAM_DIR>, <MELO_MODEL_DIR>) so no user-home literal ever enters git (validate.py no-hardcoded-user-home-paths).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidate",
+    "corpus_sha256",
+    "generated_on",
+    "rtf_mode",
+    "tool",
+    "weights",
+    "params",
+    "items",
+    "summary"
+  ],
+  "properties": {
+    "candidate": { "enum": ["ltvox", "melotts"] },
+    "corpus_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "generated_on": { "type": "string", "format": "date" },
+    "rtf_mode": { "const": "offline" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "pin": { "type": "string" },
+        "version": { "type": "string" },
+        "binary_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "weights": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path_ref", "sha256", "bytes"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "path_ref": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "magic": { "type": "string" }
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "voice_id": { "enum": ["ltvox-01", "ltvox-02", "ltvox-03"] },
+        "voice_no": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "style": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "sid": { "type": "integer", "minimum": 0 },
+        "num_threads": { "type": "integer", "minimum": 1 },
+        "speed": { "type": "number" },
+        "sample_rate": { "type": "integer", "minimum": 8000 },
+        "channels": { "const": 1 },
+        "format": { "const": "s16le" },
+        "lexicon_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "license": { "type": "string" },
+        "source_url": { "type": "string" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subset",
+          "status",
+          "wav_ref",
+          "sha256",
+          "bytes",
+          "samples",
+          "sample_rate",
+          "duration_ms",
+          "synth_ms"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^tts-[a-z]+-[0-9]{3}$" },
+          "subset": { "enum": ["base", "num", "mix", "proper"] },
+          "status": { "enum": ["ok", "failed", "skipped"] },
+          "wav_ref": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "samples": { "type": "integer", "minimum": 0 },
+          "sample_rate": { "type": "integer", "minimum": 8000 },
+          "channels": { "const": 1 },
+          "format": { "const": "s16le" },
+          "duration_ms": { "type": "integer", "minimum": 0 },
+          "synth_ms": { "type": "number", "minimum": 0 },
+          "rc": { "type": "integer" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "ok", "failed", "audio_seconds", "synth_seconds", "mean_rtf"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 1 },
+        "ok": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "audio_seconds": { "type": "number", "minimum": 0 },
+        "synth_seconds": { "type": "number", "minimum": 0 },
+        "mean_rtf": { "type": ["number", "null"] }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

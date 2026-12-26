@@ -26,6 +26,14 @@
     "demo:tts": "bash scripts/demo/tts-e2e.sh",
     "test:sherpa:target": "cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_SHERPA_ASR=ON && cmake --build build/native-sherpa && DIIS_SHERPA_ASR_TEST=1 node --test --experimental-strip-types tests/contract/asr-sherpa-service.test.ts",
     "test:ltvox:target": "cmake -S native -B build/native-ltvox -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_LTVOX_TTS=ON -DDIIS_BUILD_LTVOX_SELFCHECK=ON && cmake --build build/native-ltvox && DIIS_LTVOX_TTS_TEST=1 node --test --experimental-strip-types tests/contract/tts-ltvox-service.test.ts",
-    "lint:python": ".venv/bin/ruff check scripts tests/python"
+    "lint:python": ".venv/bin/ruff check scripts tests/python",
+    "eval:tts:corpus": ".venv/bin/python scripts/acceptance/tts-eval-build-corpus.py --check",
+    "eval:tts:ltvox": ".venv/bin/python scripts/acceptance/tts-eval-ltvox-batch.py",
+    "eval:tts:melotts:fetch": "bash scripts/acceptance/tts-eval-melotts-fetch.sh",
+    "eval:tts:melotts": ".venv/bin/python scripts/acceptance/tts-eval-melotts-batch.py",
+    "eval:tts:cer": ".venv/bin/python scripts/acceptance/tts-eval-cer.py",
+    "eval:tts:blindpack": ".venv/bin/python scripts/acceptance/tts-eval-loudnorm-blindpack.py",
+    "eval:tts:report": ".venv/bin/python scripts/acceptance/tts-eval-report.py",
+    "eval:tts:verify": ".venv/bin/python scripts/acceptance/tts-eval-verify.py"
   }
 }

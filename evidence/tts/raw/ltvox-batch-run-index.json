@@ -1,0 +1,41 @@
+{
+  "corpus_sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
+  "generated_on": "2026-12-26",
+  "style": 1,
+  "voices": {
+    "ltvox-01": {
+      "manifest": "evidence/tts/raw/ltvox-01-batch.json",
+      "summary": {
+        "audio_seconds": 437.844,
+        "failed": 0,
+        "mean_rtf": 0.01062,
+        "ok": 120,
+        "synth_seconds": 4.651,
+        "total": 120
+      }
+    },
+    "ltvox-02": {
+      "manifest": "evidence/tts/raw/ltvox-02-batch.json",
+      "summary": {
+        "audio_seconds": 434.488,
+        "failed": 0,
+        "mean_rtf": 0.01064,
+        "ok": 120,
+        "synth_seconds": 4.622,
+        "total": 120
+      }
+    },
+    "ltvox-03": {
+      "manifest": "evidence/tts/raw/ltvox-03-batch.json",
+      "summary": {
+        "audio_seconds": 513.605,
+        "failed": 0,
+        "mean_rtf": 0.0103,
+        "ok": 120,
+        "synth_seconds": 5.288,
+        "total": 120
+      }
+    }
+  },
+  "wall_seconds": 15.0
+}
