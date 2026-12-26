@@ -1,6 +1,6 @@
 # AEC 与 Protected Barge-in 设计
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.1.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [AECProvider 双路线适配](#aecprovider-双路线适配) · [参考信号链路](#参考信号链路) · [门控与状态机](#门控与状态机) · [Sink 快速排空截流模式](#sink-快速排空截流模式) · [最小 StopReceipt 与 Web 控制台](#最小-stopreceipt-与-web-控制台) · [采集侧与 AecObservation 生产](#采集侧与-aecobservation-生产) · [资源、构建与配置](#资源构建与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -8,7 +8,7 @@
 ## 范围
 
 
-本文定义 P6 的 AEC 引擎双路线适配、播放参考信号链路、Protected Barge-in 门控、sink 快速排空截流模式、最小 `StopReceipt` 回执与 Web 控制台范围，是 P6 实现与验收的设计依据。引擎路线裁决见 [ADR-021](../adr/ADR-021-AEC-ENGINE-ROUTE.md)（Proposed，POC 数据后终裁）；保护规则见 [ADR-004](../adr/ADR-004-AEC-PROTECTED-BARGE-IN.md)（规则 Accepted）；测试口径见 [docs/23](23-BARGE-IN-TEST-SPECIFICATION.md)。对外类型契约仍以 [diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 为唯一权威——`AecHealth`（:57）、`NearEnd`（:58）、`AecObservation`（:59-66）、`AECProvider`（:67-72）、`BargeInReason`（:181-183）、`TurnDecisionProvider`（:184-187）、`StopReceipt`（:195-200）全部冻结，本文不新增或修改任何公开类型与冻结 Schema。
+本文定义 P6 的 AEC 引擎双路线适配、播放参考信号链路、Protected Barge-in 门控、sink 快速排空截流模式、最小 `StopReceipt` 回执与 Web 控制台范围，是 P6 实现与验收的设计依据。引擎路线裁决见 [ADR-021](../adr/ADR-021-AEC-ENGINE-ROUTE.md)（Accepted 2026-12-26，DEC-P6-003；路线 B 保留 POC-only）；保护规则见 [ADR-004](../adr/ADR-004-AEC-PROTECTED-BARGE-IN.md)（规则 Accepted）；测试口径见 [docs/23](23-BARGE-IN-TEST-SPECIFICATION.md)。对外类型契约仍以 [diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 为唯一权威——`AecHealth`（:57）、`NearEnd`（:58）、`AecObservation`（:59-66）、`AECProvider`（:67-72）、`BargeInReason`（:181-183）、`TurnDecisionProvider`（:184-187）、`StopReceipt`（:195-200）全部冻结，本文不新增或修改任何公开类型与冻结 Schema。
 
 P6 范围按 [ADR-009](../adr/ADR-009-ROADMAP-GAPS.md) 最小口径（决策原文：「P6 实现最小 stop/前沿回执，P7 扩展为完整事务与账本」）与入口裁决 Q6：**单源（TTS）播放 + 门控状态机 + `StopReceipt` 最小回执 + Web 控制台（ADR-013）**。单源假设：P6 播放源唯一为 TTS（单一播放会话、单一 `playback_generation` 事实源），不存在并发多源竞争参考链路。
 
@@ -67,7 +67,7 @@ P6 范围按 [ADR-009](../adr/ADR-009-ROADMAP-GAPS.md) 最小口径（决策原�
 3. 时钟漂移：参考 `written_ns` 与采集 `monotonic_timestamp_ns` 的对齐窗漂移 >100 ms；
 4. AEC `reset` 后首个参考帧到达前。
 
-状态机映射：gap → docs/05 AEC 机 `CONVERGED→DEGRADED: reference_gap|drift`；gap 消除后经 `DEGRADED→ADAPTING: reset(reverse_generation+1)` 恢复（reset ≤3 次/分钟）。保守口径：gap 窗内 `near_end` 仍如实报 `ECHO_ONLY`/`SILENCE`/`NEAR_END`，但门控在 `REFERENCE_GAP` 一律拒绝（fail-closed 顺序先于 near_end 判定）。
+状态机映射（2026-12-27 修订，AEC 机状态与 `observation.health` 分源）：gap → docs/05 AEC 机 `CONVERGED→DEGRADED: reference_gap|drift`；但 **gap 窗内 `AecObservation.health` 取 provider 实报**（provider 仍为 `CONVERGED` 时保持 `CONVERGED`，不因 gap 改写为 `DEGRADED`）——判决表第 3 行 `AEC_NOT_CONVERGED` 先于第 4 行 `REFERENCE_GAP`，若把 health 置 `DEGRADED` 会使 `TEST-BRG-004` 期望的 `REFERENCE_GAP` 变成 `AEC_NOT_CONVERGED`，故以判决表 fail-closed 顺序为准：gap 期由 `observation.reference_gap=true` 命中 `REFERENCE_GAP`。**AEC 机状态 ≠ `observation.health`**：AEC 机在 gap 期间按 docs/05 处于 `DEGRADED`，`BargeInEngine` 在 gap 消除（true→false）时执行恢复路径 `resetAec("reference_gap_recovery")`（`provider.reset()` + `reference_generation+1` + AEC 机 `ADAPTING`，reset ≤3 次/分钟）；超速（第 4 次/分钟）不重置 provider/代次，并以 `reference_gap=true` 保持门控抑制，待窗口允许后再补 reset。恢复 reset 后规则 4 使 `reference_gap=true` 直至新代参考帧到达，证据须待 provider 重新收敛且代次与 `ctx.reference_generation` 匹配才可再武装/自动打断。保守口径：gap 窗内 `near_end` 仍如实报 `ECHO_ONLY`/`SILENCE`/`NEAR_END`，但门控在 `REFERENCE_GAP` 一律拒绝（fail-closed 顺序先于 near_end 判定）。
 
 ## 门控与状态机
 

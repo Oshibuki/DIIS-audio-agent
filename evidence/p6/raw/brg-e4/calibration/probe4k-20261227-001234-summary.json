@@ -135,6 +135,11 @@
     "min_tone_present_dbfs": -48.09,
     "max_quiet_dbfs": -60.72,
     "worst_case_margin_db": 12.63,
-    "frozen_threshold_dbfs": -62.0
+    "frozen_threshold_dbfs": -54.0,
+    "threshold_margin_below_tone_min_db": 5.91,
+    "threshold_margin_above_quiet_max_db": 6.72,
+    "superseded_frozen_threshold_dbfs": -62.0,
+    "superseded_by": "evidence/p6/brg-e4-freeze.json",
+    "note": "Recomputed from the per-trial aggregates in this summary against DEC-P6-005 revision 2 (evidence/p6/brg-e4-freeze.json: external_loopback_threshold_dbfs=-54.0, chosen_threshold_dbfs=-54.0): threshold_margin_below_tone_min_db = -48.09 - (-54.0) = 5.91 dB; threshold_margin_above_quiet_max_db = -54.0 - (-60.72) = 6.72 dB. worst_case_margin_db=12.63 is the tone-min-to-quiet-max separation (-48.09 - (-60.72)), not a margin against the threshold. The pre-revision frozen_threshold_dbfs=-62.0 is superseded; calibration-only smoke, not scored."
   }
 }
