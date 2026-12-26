@@ -29,6 +29,7 @@ option(DIIS_BUILD_PIPEWIRE_BACKEND "Build PipeWire device backend (target device
 option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (P4/P5)" OFF)
 option(DIIS_BUILD_SHERPA_ASR "Build sherpa-onnx streaming engine (target device only)" OFF)
 option(DIIS_BUILD_SHERPA_SELFCHECK "Build standalone sherpa-onnx self-check binary (target device only, P4-V6)" OFF)
+option(DIIS_BUILD_LTVOX_TTS "Build LtVox real TTS engine from the pinned upstream checkout (target device only)" OFF)
 
 if(DIIS_BUILD_AUDIO_WORKER OR DIIS_BUILD_MODEL_SERVICES)
   add_subdirectory(common/ipc)
@@ -39,6 +40,9 @@ endif()
 
 if(DIIS_BUILD_MODEL_SERVICES)
   add_subdirectory(services/asr)
+  # P5 skeleton with FakeTtsEngine; the real engine needs DIIS_BUILD_LTVOX_TTS=ON
+  # plus a validated LTVOX_UPSTREAM_DIR pin (services/tts-ltvox/CMakeLists.txt).
+  add_subdirectory(services/tts-ltvox)
 endif()
 
 # Independent target-device ABI/inference self-check (P4-V6 #44); does not
