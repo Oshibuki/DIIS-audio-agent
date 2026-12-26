@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+#include <thread>
 
 namespace diis::tts {
 
@@ -18,6 +20,10 @@ bool FakeTtsEngine::init(const TtsEngineConfig& config) {
   sink_error_after_chunks_ = config.fault_sink_error_after_chunks;
   sink_hold_at_callback_ = config.fault_sink_hold_at_callback;
   sink_fault_hold_ms_ = config.fault_sink_hold_ms;
+  first_chunk_delay_ms_ = config.fault_first_chunk_delay_ms;
+  inter_chunk_delay_ms_ = config.fault_inter_chunk_delay_ms;
+  crash_after_chunks_ = config.crash_after_chunks;
+  model_invalid_ = config.fault_model_invalid;
   return true;
 }
 
@@ -61,9 +67,21 @@ int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int defau
     last_error_ = "empty text";
     return -5;  // upstream: unsupported or empty text
   }
+  // Runtime `-14` (`--fault-model-invalid`): the upstream invalid-model code
+  // surfaced mid-session, distinct from the startup refusal path (issue #59).
+  if (model_invalid_) {
+    last_error_ = "model blob rejected at runtime (injected -14)";
+    return -14;
+  }
   const std::size_t total = utf8_text.size() * kSamplesPerByte;
   TtsSynthStats local;
   std::int16_t block[kEngineCallbackSamples];
+  // `--fault-first-chunk-delay-ms N`: stall before the first callback so the
+  // 3 s first-chunk watchdog window is what decides (issue #59).
+  if (first_chunk_delay_ms_ > 0) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(first_chunk_delay_ms_));
+    first_chunk_delay_ms_ = 0;  // one-shot: only the first synthesize call of this process stalls
+  }
   for (std::size_t done = 0; done < total;) {
     // Injected non-cancel Sink fault (docs/20 §FakeTtsEngine 故障注入参数): the
     // session's own gate is never consulted, so the resulting `-15` can only be a
@@ -105,6 +123,21 @@ int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int defau
     local.samples += n;
     if (sink(user, block, n) != 0) return -15;  // upstream sink-abort code
     done += n;
+    // `--crash-after-chunks N`: die right after delivering that many blocks. Like
+    // the sink-error convention, 0 means "after the first published chunk".
+    const int crash_at = crash_after_chunks_ == 0
+        ? kFirstChunkFaultCallbacks
+        : crash_after_chunks_;
+    if (crash_at >= 0 && local.sink_calls >= static_cast<std::size_t>(crash_at)) {
+      std::fflush(nullptr);
+      std::abort();  // abnormal process exit: the client crash path (issue #59)
+    }
+    // `--fault-inter-chunk-delay-ms N`: the gap the 2 s inter-chunk watchdog
+    // measures; applied after every callback, so the wait between the last
+    // block and the call returning stays inside the same window (no second branch).
+    if (inter_chunk_delay_ms_ > 0) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(inter_chunk_delay_ms_));
+    }
   }
   if (stats_out != nullptr) *stats_out = local;
   stats_.synths += 1;

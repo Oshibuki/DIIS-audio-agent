@@ -50,6 +50,26 @@ struct TtsEngineConfig {
   int fault_sink_error_after_chunks = -1;
   int fault_sink_hold_at_callback = -1;
   int fault_sink_hold_ms = 0;
+  // Timeout/crash resilience injection (issue #59, docs/20 §FakeTtsEngine 故障注入
+  // 参数; names frozen in docs/20 §引擎接缝):
+  // - `fault_first_chunk_delay_ms > 0`: sleep before the **first** Sink callback
+  //   (`--fault-first-chunk-delay-ms N`); N > 3000 exercises the frozen first-chunk
+  //   watchdog window.
+  // - `fault_inter_chunk_delay_ms > 0`: sleep N ms after **every** Sink callback
+  //   return — between chunks and also once after the last one before
+  //   `synthesize` returns, so `--fault-inter-chunk-delay-ms N` with N > 2000
+  //   exercises the inter-chunk window and its tail coverage in one mechanism.
+  //   N < 2000 over several callbacks is the "callbacks keep arriving → the
+  //   watchdog must NOT fire" timing case.
+  // - `crash_after_chunks >= 0`: `std::abort()` right after that many successful
+  //   Sink callbacks (`--crash-after-chunks N`; 0 again means "right after the
+  //   first published chunk" = 5 callbacks, matching kFirstChunkFaultCallbacks).
+  // - `fault_model_invalid`: `synthesize` surfaces the runtime `-14` (invalid
+  //   model) without emitting PCM (`--fault-model-invalid`).
+  int fault_first_chunk_delay_ms = 0;
+  int fault_inter_chunk_delay_ms = 0;
+  int crash_after_chunks = -1;
+  bool fault_model_invalid = false;
 };
 
 struct TtsSynthStats {

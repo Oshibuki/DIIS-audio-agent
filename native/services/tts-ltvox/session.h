@@ -79,6 +79,10 @@ struct SessionStats {
   std::uint64_t bytes_published = 0;
   std::uint64_t segment_done_count = 0;
   std::uint64_t error_count = 0;
+  // Watchdog firings per window (issue #59, docs/20 §诊断指标): 首包 3 s / 块间 2 s
+  // (docs/05 frozen values).
+  std::uint64_t first_chunk_timeout_count = 0;
+  std::uint64_t inter_chunk_timeout_count = 0;
   std::uint64_t ring_backpressure_count = 0;
   std::uint64_t revision_replaced_count = 0;
   std::uint64_t synthesis_abort_attempt_count = 0;
@@ -157,10 +161,30 @@ class TtsSession {
   // kMaxPayloadBytes (docs/20 §分块粒度与序号).
   static constexpr std::size_t kChunkSamples = 960;
 
+  // docs/05 frozen TTS Generation windows (docs/20 §错误、超时与恢复).
+  static constexpr std::uint64_t kFirstChunkTimeoutMs = 3000;
+  static constexpr std::uint64_t kInterChunkTimeoutMs = 2000;
+
   static int sink_trampoline(void* user, const std::int16_t* pcm, std::size_t samples);
   bool on_pcm(const std::int16_t* pcm, std::size_t samples);
   void run_queue();
   void run_segment(SegmentRequest request);
+  // One resettable deadline covers both frozen windows (docs/05 首包 3 s / 块间 2 s;
+  // docs/20 §错误、超时与恢复 "统一定义无分支", issue #59): armed when the worker
+  // enters `synthesize` (3 s first-chunk window), pushed out to now+2 s on every
+  // Sink callback arrival, and cancelled the moment `synthesize` returns — so the
+  // wait between the last block and the call returning is covered by the very same
+  // watchdog, with no second timer and no "or" branch anywhere.
+  void start_watchdog();
+  void run_watchdog();
+  // Arm/reset/cancel all run under `mutex_`. The only "fire" side effect is the
+  // attempt-fence drop (`active_attempt_id_ = 0`) — the identical engine-side
+  // abort the V3 cancel path uses — plus the single TIMEOUT terminal event, so no
+  // later block commits and no `segment_done`/second error can follow.
+  void arm_watchdog_locked();
+  void reset_watchdog_locked();
+  void cancel_watchdog_locked();
+  void fire_timeout_locked();
   bool wait_ring_space();
   bool publish_chunk(std::size_t samples);
   // `tts.ended` once the submit window is closed and nothing is queued or running
@@ -193,6 +217,17 @@ class TtsSession {
 
   mutable std::mutex mutex_;
   std::condition_variable job_cv_;
+  // Watchdog thread state, all guarded by `mutex_`; `watchdog_cv_` carries the
+  // deadline arm/reset/cancel wakeups and the expiry check itself.
+  std::thread watchdog_thread_;
+  std::condition_variable watchdog_cv_;
+  bool watchdog_armed_ = false;
+  bool watchdog_first_window_ = true;
+  std::uint64_t watchdog_deadline_ns_ = 0;
+  // Set right before the engine call and cleared as the first instruction after it
+  // returns: "synthesize 正常返回立即取消看门狗" (docs/20 §错误、超时与恢复) without
+  // waiting on the session mutex. Only consulted to stand the watchdog down.
+  std::atomic<bool> synth_in_flight_{false};
   std::deque<SessionEvent> events_;
   std::deque<std::string> queue_;
   std::unordered_map<std::string, SegmentRecord> segments_;
@@ -226,6 +261,8 @@ class TtsSession {
   std::atomic<std::uint64_t> bytes_published_{0};
   std::atomic<std::uint64_t> segment_done_count_{0};
   std::atomic<std::uint64_t> error_count_{0};
+  std::atomic<std::uint64_t> first_chunk_timeout_count_{0};
+  std::atomic<std::uint64_t> inter_chunk_timeout_count_{0};
   std::atomic<std::uint64_t> ring_backpressure_count_{0};
   std::atomic<std::uint64_t> revision_replaced_count_{0};
   std::atomic<std::uint64_t> synthesis_abort_attempt_count_{0};

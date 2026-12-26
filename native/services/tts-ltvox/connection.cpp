@@ -175,6 +175,10 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["bytes_published"] = JsonValue::make_number(static_cast<double>(stats.bytes_published));
     body["segment_done_count"] = JsonValue::make_number(static_cast<double>(stats.segment_done_count));
     body["error_count"] = JsonValue::make_number(static_cast<double>(stats.error_count));
+    body["first_chunk_timeout_count"] =
+        JsonValue::make_number(static_cast<double>(stats.first_chunk_timeout_count));
+    body["inter_chunk_timeout_count"] =
+        JsonValue::make_number(static_cast<double>(stats.inter_chunk_timeout_count));
     body["ring_backpressure_count"] =
         JsonValue::make_number(static_cast<double>(stats.ring_backpressure_count));
     body["revision_replaced_count"] =

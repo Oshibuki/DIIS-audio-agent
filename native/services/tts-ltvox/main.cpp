@@ -13,8 +13,11 @@ void usage(const char* argv0) {
                "          [--model-dir DIR | --acoustic F --vocoder F --lexicon F\n"
                "            (--spk-dir DIR | --spk-01 F --spk-02 F --spk-03 F)]  (engine ltvox)\n"
                "          [--fault-sink-error-after-chunks N] [--fault-sink-hold-at-callback N]\n"
-               "          [--fault-sink-hold-ms M]  (engine fake fault injection,\n"
-               "            docs/20 §故障注入参数; E3 CI evidence only)\n"
+               "          [--fault-sink-hold-ms M]\n"
+               "          [--fault-first-chunk-delay-ms N] [--fault-inter-chunk-delay-ms N]\n"
+               "          [--fault-model-invalid] [--crash-after-chunks N]\n"
+               "            (engine fake fault injection, docs/20 §故障注入参数;\n"
+               "            E3 CI evidence only)\n"
                "The ltvox engine refuses to start on any missing/invalid blob or a /tmp path\n"
                "(docs/20 §资源与配置); no default weight paths are compiled in.\n",
                argv0);
@@ -57,6 +60,14 @@ int main(int argc, char** argv) {
       options.engine.fault_sink_hold_at_callback = std::atoi(argv[++i]);
     } else if (arg == "--fault-sink-hold-ms" && has_next) {
       options.engine.fault_sink_hold_ms = std::atoi(argv[++i]);
+    } else if (arg == "--fault-first-chunk-delay-ms" && has_next) {
+      options.engine.fault_first_chunk_delay_ms = std::atoi(argv[++i]);
+    } else if (arg == "--fault-inter-chunk-delay-ms" && has_next) {
+      options.engine.fault_inter_chunk_delay_ms = std::atoi(argv[++i]);
+    } else if (arg == "--fault-model-invalid") {
+      options.engine.fault_model_invalid = true;
+    } else if (arg == "--crash-after-chunks" && has_next) {
+      options.engine.crash_after_chunks = std::atoi(argv[++i]);
     } else if (arg == "--help" || arg == "-h") {
       usage(argv[0]);
       return 0;

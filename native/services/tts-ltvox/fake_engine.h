@@ -41,6 +41,18 @@ class FakeTtsEngine final : public ITtsEngine {
   // 0 = no park; <0 = park until `releaseSinkFault()` (in-process tests only).
   void armSinkFaultHold(int hold_ms) { sink_fault_hold_ms_ = hold_ms; }
 
+  // Timeout/crash injection (issue #59): armed from `TtsEngineConfig` in `init()`.
+  // `--fault-first-chunk-delay-ms N` sleeps N ms before the first Sink callback;
+  // `--fault-inter-chunk-delay-ms N` sleeps N ms after every Sink callback return
+  // (including after the last one, which is how the tail wait stays covered by the
+  // same inter-chunk watchdog window); `--crash-after-chunks N` aborts the process
+  // right after N successful callbacks (0 = right after the first published chunk);
+  // `--fault-model-invalid` surfaces the runtime `-14` without emitting PCM.
+  void armFirstChunkDelay(int ms) { first_chunk_delay_ms_ = ms; }
+  void armInterChunkDelay(int ms) { inter_chunk_delay_ms_ = ms; }
+  void armCrashAfterChunks(int chunks) { crash_after_chunks_ = chunks; }
+  void armModelInvalid(bool on = true) { model_invalid_ = on; }
+
   // True once the engine is parked at the armed fault point.
   bool waitSinkFaultParked(int timeout_ms);
   void releaseSinkFault();
@@ -58,6 +70,10 @@ class FakeTtsEngine final : public ITtsEngine {
   int sink_error_after_chunks_ = -1;
   int sink_hold_at_callback_ = -1;
   int sink_fault_hold_ms_ = 0;
+  int first_chunk_delay_ms_ = 0;
+  int inter_chunk_delay_ms_ = 0;
+  int crash_after_chunks_ = -1;
+  bool model_invalid_ = false;
   std::mutex fault_mutex_;
   std::condition_variable fault_cv_;
   bool fault_parked_ = false;
