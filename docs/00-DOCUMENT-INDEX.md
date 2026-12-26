@@ -144,6 +144,10 @@
 - [05-RISK-ASSESSMENT-REPORT.md](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)
 - [06-PROJECT-BASELINE.md](../evidence/p0/06-PROJECT-BASELINE.md)
 
+### evidence/p6
+
+- [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
+
 ### evidence/performance
 
 - [README.md](../evidence/performance/README.md)
@@ -415,6 +419,9 @@
 - [scripts/acceptance/tts-eval-verify.py](../scripts/acceptance/tts-eval-verify.py)
 - [scripts/acceptance/tts_playback_feed.py](../scripts/acceptance/tts_playback_feed.py)
 - [scripts/acceptance/tts_playback_verify.py](../scripts/acceptance/tts_playback_verify.py)
+- [scripts/acceptance/zh-barge-record.py](../scripts/acceptance/zh-barge-record.py)
+- [scripts/acceptance/zh-barge-verify.py](../scripts/acceptance/zh-barge-verify.py)
+- [scripts/acceptance/zh_barge_lib.py](../scripts/acceptance/zh_barge_lib.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)
 - [scripts/validate.py](../scripts/validate.py)

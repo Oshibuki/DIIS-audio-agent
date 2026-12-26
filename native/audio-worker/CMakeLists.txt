@@ -93,6 +93,68 @@ target_include_directories(diis_playback_receipt_tests PRIVATE ${CMAKE_CURRENT_S
 target_link_libraries(diis_playback_receipt_tests PRIVATE diis_audio_core)
 add_test(NAME diis_playback_receipt_tests COMMAND diis_playback_receipt_tests)
 
+# Issue #72 (P6-V3): WebRTC APM prefix validation + configure-time refusal tests.
+# Registered unconditionally (artifact-free: throwaway fixtures only) so the
+# default OFF build regress-guards every refusal branch with zero WebRTC deps.
+include(${CMAKE_CURRENT_LIST_DIR}/aec_apm.cmake)
+find_program(DIIS_PKG_CONFIG_EXECUTABLE pkg-config)
+if(DIIS_PKG_CONFIG_EXECUTABLE)
+  add_test(NAME diis_aec_apm_reject_tests
+    COMMAND ${CMAKE_COMMAND}
+      -DAEC_MODULE=${CMAKE_CURRENT_LIST_DIR}/aec_apm.cmake
+      -DPROBE=${CMAKE_CURRENT_LIST_DIR}/tests/aec_apm_probe
+      -DPKG_CONFIG_EXECUTABLE=${DIIS_PKG_CONFIG_EXECUTABLE}
+      -DWORK=${CMAKE_CURRENT_BINARY_DIR}/aec-apm-reject-work
+      -P ${CMAKE_CURRENT_LIST_DIR}/tests/aec_apm_reject_test.cmake)
+endif()
+
+# Issue #72 (P6-V3): route A — in-process WebRTC APM adapter (AEC3 + built-in
+# VAD) implementing the frozen AECProvider. Default OFF keeps CI and other
+# machines WebRTC-free; ON requires the pinned source-built persistent prefix
+# (scripts/acceptance/webrtc-audio-processing-build.sh) and refuses configuration on a
+# missing/bad prefix, version/SHA mismatch, missing license or bad pkg-config.
+if(DIIS_BUILD_AEC)
+  set(_diis_aec_prefix "${DIIS_WEBRTC_AUDIO_PROCESSING_PREFIX}")
+  if(_diis_aec_prefix STREQUAL "")
+    set(_diis_aec_prefix "$ENV{DIIS_WEBRTC_AUDIO_PROCESSING_PREFIX}")
+  endif()
+  if(_diis_aec_prefix STREQUAL "")
+    if(DEFINED ENV{XDG_DATA_HOME} AND NOT "$ENV{XDG_DATA_HOME}" STREQUAL "")
+      set(_diis_aec_prefix "$ENV{XDG_DATA_HOME}/diis/deps/webrtc-audio-processing/install")
+    else()
+      set(_diis_aec_prefix "$ENV{HOME}/.local/share/diis/deps/webrtc-audio-processing/install")
+    endif()
+  endif()
+  diis_validate_webrtc_aec_prefix(PREFIX "${_diis_aec_prefix}"
+                                  PKG_CONFIG "${DIIS_PKG_CONFIG_EXECUTABLE}")
+  if(DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
+    set(ENV{PKG_CONFIG_PATH} "${DIIS_WEBRTC_APM_PC_DIR}:$ENV{PKG_CONFIG_PATH}")
+  else()
+    set(ENV{PKG_CONFIG_PATH} "${DIIS_WEBRTC_APM_PC_DIR}")
+  endif()
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(DIIS_WEBRTC_APM REQUIRED IMPORTED_TARGET libwebrtc-audio-processing-1)
+
+  add_library(diis_aec_apm STATIC core/aec_engine_apm.cpp)
+  target_include_directories(diis_aec_apm PUBLIC core)
+  target_compile_features(diis_aec_apm PUBLIC cxx_std_20)
+  target_link_libraries(diis_aec_apm PUBLIC diis_audio_core PkgConfig::DIIS_WEBRTC_APM)
+
+  add_executable(diis_aec_apm_tests tests/aec_apm_tests.cpp)
+  target_include_directories(diis_aec_apm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+  target_link_libraries(diis_aec_apm_tests PRIVATE diis_aec_apm)
+  # Pin the runtime search path to the persistent prefix so the test never
+  # falls back to the system libwebrtc-audio-processing-1.so.3.
+  set_target_properties(diis_aec_apm_tests PROPERTIES
+    BUILD_RPATH "${DIIS_WEBRTC_APM_LIBDIR}"
+    INSTALL_RPATH "${DIIS_WEBRTC_APM_LIBDIR}")
+  add_test(NAME diis_aec_apm_tests COMMAND diis_aec_apm_tests)
+
+  message(STATUS
+    "DIIS_BUILD_AEC=ON: WebRTC APM ${DIIS_WEBRTC_APM_VERSION} from ${DIIS_WEBRTC_APM_PREFIX} "
+    "(pkg-config libwebrtc-audio-processing-1; BSD-3-Clause; persistent prefix)")
+endif()
+
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
