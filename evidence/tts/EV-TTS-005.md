@@ -18,7 +18,7 @@
 
 ## 环境
 
-目标机（本机，见 [EV-ENV-001](../environment/EV-ENV-001.md) 与 [EV-TTS-003](EV-TTS-003.md) 口径）：Deepin 25 / 内核 6.18.63 / x86_64；node v24.18.0；PipeWire 1.6.4 / WirePlumber 0.5.14；物理默认 Sink `alsa_output.pci-0000_03_00.6.analog-stereo`（运行时 `pactl get-default-sink` 查询，无写死 ID；用户音量约 5%，既有设置只读观测未改写）。构建 `build/native-ltvox`（`-DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_LTVOX_TTS=ON -DDIIS_BUILD_PIPEWIRE_BACKEND=ON`，上游 pin 于 preflight 复核一致）。跑前串行纪律：`pgrep` 并发音频/评估进程 0；1 s 负载快照 loadavg 1.70/2.06/2.29、可用内存约 5.7 GiB（[raw/preflight-002.txt](raw/p5-v9-e4/preflight-002.txt)）。测试文本取冻结评测集 `base` 子集（`corpus_sha256 f490f03b…d47d1a7c`）：fast-single `tts-base-012`；fast-burst `tts-base-001..004`；slow-paced `tts-base-005..006`；声线 `ltvox-01`、`style 1`、epoch 2、协商 16k/mono/s16le。
+目标机（本机，见 [EV-ENV-001](../environment/EV-ENV-001.md) 与 [EV-TTS-003](EV-TTS-003.md) 口径）：Deepin 25 / 内核 6.18.63 / x86_64；node v24.18.0；PipeWire 1.6.4 / WirePlumber 0.5.14；物理默认 Sink `alsa_output.pci-0000_03_00.6.analog-stereo`（运行时 `pactl get-default-sink` 查询，无写死 ID；用户音量约 5%，既有设置只读观测未改写）。构建 `build/native-ltvox`（`-DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_LTVOX_TTS=ON -DDIIS_BUILD_PIPEWIRE_BACKEND=ON`，上游 pin 于 preflight 复核一致）。跑前串行纪律：`pgrep` 并发音频/评估进程 0；1 s 负载快照 loadavg 1.70/2.06/2.29、可用内存约 5.6 GiB（[raw/preflight-002.txt](raw/p5-v9-e4/preflight-002.txt)）。测试文本取冻结评测集 `base` 子集（`corpus_sha256 f490f03b…d47d1a7c`）：fast-single `tts-base-012`；fast-burst `tts-base-001..004`；slow-paced `tts-base-005..006`；声线 `ltvox-01`、`style 1`、epoch 2、协商 16k/mono/s16le。
 
 ## 操作步骤
 
