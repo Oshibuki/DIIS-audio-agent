@@ -180,6 +180,35 @@ class PlaybackSinkCore {
   // Move out buffered ledger rows for export (harness JSONL).
   std::vector<PlaybackLedgerEntry> drain_ledger();
 
+  // --- P6 fast-drain cutoff mode (issue #74, docs/22 §Sink 快速排空截流模式) ---
+  // Arms the cutoff flag (thread-safe; called by the composition layer once
+  // PlaybackController::explicit_stop() has been accepted). From that instant
+  // next_output_frame refuses to pop from the staging ring (returns Starved
+  // without touching the ring); the single ring consumer then calls
+  // activate_cutoff() to discard the resident frames exactly once.
+  void request_cutoff() noexcept;
+  bool cutoff_requested() const;
+  // Consumer-side activation: pops every frame still resident in staging and
+  // classifies it once — stale generation -> discarded_stale_frames, active
+  // generation -> discarded_unwritten. No ledger row is produced for any of
+  // them. Idempotent (later calls are no-ops).
+  void activate_cutoff();
+  bool cutoff_active() const;
+  // Book a zero-fill the sink wrote while draining in cutoff mode. Counted in
+  // its own drain_zero_frames bucket (10 ms frame units, rounded up) and
+  // never mixed with startup_zero/tail_zero/underrun.
+  void record_drain_zero(std::size_t zeroed_bytes);
+  // Book frames abandoned without reaching the ledger (e.g. a popped but not
+  // yet written pending frame when cutoff begins) so the identity
+  // submitted = written + discarded_stale + discarded_unwritten stays exact.
+  void record_discarded_unwritten(std::size_t frames = 1);
+  // Stamps the device-drain completion instant (idempotent, first call wins).
+  void mark_drain_complete(std::uint64_t complete_ns);
+  std::uint64_t discarded_unwritten() const;
+  std::uint64_t drain_zero_frames() const;
+  std::uint64_t drain_complete_ns() const;
+  bool drain_complete() const;
+
  private:
   FrameRing& staging_;
   const std::atomic<std::uint64_t>& playback_generation_;
@@ -195,6 +224,12 @@ class PlaybackSinkCore {
   std::uint64_t startup_zero_frames_ = 0;
   std::uint64_t tail_zero_frames_ = 0;
   std::uint64_t discarded_stale_frames_ = 0;
+  std::atomic<bool> cutoff_requested_{false};
+  std::atomic<bool> cutoff_active_{false};
+  std::uint64_t discarded_unwritten_ = 0;
+  std::uint64_t drain_zero_frames_ = 0;
+  bool drain_complete_ = false;
+  std::uint64_t drain_complete_ns_ = 0;
 };
 
 // Periodic (submitted, consumed) frontier sampler for TEST-TTS-004-style
