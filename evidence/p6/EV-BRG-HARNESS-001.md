@@ -33,12 +33,12 @@
 | 命令 | 结果 |
 |---|---|
 | `ctest --test-dir build/native -R loopback --output-on-failure`（默认 OFF 构建，零 WebRTC/PipeWire 依赖） | `diis_loopback_monitor_tests` 7/7 PASS（2 kHz 满幅度读数、幅度比例与 off-band 拒读、50 Hz 环境泄漏抑制、无效输入底噪、hold/首确认不可覆盖、tone/discontinuity 重置、严格阈值） |
-| `npm run test:native:model-services` | 19/19 ctest PASS（含 `diis_loopback_monitor_tests`；默认 OFF 构建零 WebRTC 依赖） |
-| `ctest --test-dir build/native-brg --timeout 300`（`DIIS_BUILD_PIPEWIRE_BACKEND=ON DIIS_BUILD_AEC=ON`） | 17/17 PASS（含 `diis_aec_apm_tests`、`diis_barge_in_harness` 链接构建） |
+| `npm run test:native:model-services` | 20/20 ctest PASS（合入 V4 后；含 `diis_loopback_monitor_tests` 与 `diis_aec_pw_probe_tests`；默认 OFF 构建零 WebRTC 依赖） |
+| `ctest --test-dir build/native-brg --timeout 300`（`DIIS_BUILD_PIPEWIRE_BACKEND=ON DIIS_BUILD_AEC=ON`） | 18/18 PASS（合入 V4 后；含 `diis_aec_apm_tests`、`diis_barge_in_harness` 链接构建） |
 | `python3 -m unittest tests.python.test_brg_e4_stats -v` / `.venv/bin/ruff check scripts tests/python` | 7/7 PASS；ruff clean（007/008 阈值与样本量、回执/前沿、账本恒等与游标、独立静音重算、003 双入口/声学夹具/零自动打断与显式停止、smoke 不宣称 PASS 均覆盖 FAIL 分支） |
 | `node --test --experimental-strip-types tests/unit/stop-cli.test.ts` | 2/2 PASS（真实 UDS 握手 + `playback.explicit_stop` + 三字段 StopReceipt + 单调时钟戳；缺 socket 非零退出） |
 | `scripts/acceptance/brg-e4.sh --case smoke`（设备空闲门路径） | 设备被占用时返回 `rc=3` 且不发声、不改路由、无残留（`device_busy=true`）；空闲时进入 smoke/正式轮 |
-| `npm run check` | 见收尾记录（lint/lint:python/typecheck/test:unit/test:python/validate:docs） |
+| `npm run check` | PASS（lint/lint:python/typecheck/test:unit 21/21/test:python/validate:docs `TOTAL_FAIL 0`；合入 V4 后复跑） |
 
 ## 运行隔离与清理纪律
 
