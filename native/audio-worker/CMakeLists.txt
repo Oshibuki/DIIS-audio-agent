@@ -14,6 +14,9 @@ add_library(diis_audio_core STATIC
   core/aec_engine_pw_probe.cpp
   core/playback_drain_gate.cpp
   core/playback_control.cpp
+  core/aec_near_end.cpp
+  core/barge_in_state_machine.cpp
+  core/barge_in_engine.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
@@ -102,6 +105,15 @@ add_executable(diis_playback_receipt_tests tests/playback_receipt_tests.cpp)
 target_include_directories(diis_playback_receipt_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_playback_receipt_tests PRIVATE diis_audio_core)
 add_test(NAME diis_playback_receipt_tests COMMAND diis_playback_receipt_tests)
+
+# Issue #76 (P6-V7): capture-side near-end detection (energy + dual-source
+# fusion), docs/05 Barge-in state machine (DISARMED/ARMED/CANDIDATE/STOPPING/
+# SILENT), full five-field AecObservation production and end-to-end Fake AEC
+# barge-in (E3/CI; PipeWire-free and WebRTC-free).
+add_executable(diis_barge_in_tests tests/barge_in_engine_tests.cpp)
+target_include_directories(diis_barge_in_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_barge_in_tests PRIVATE diis_audio_core)
+add_test(NAME diis_barge_in_tests COMMAND diis_barge_in_tests)
 
 # Issue #72 (P6-V3): WebRTC APM prefix validation + configure-time refusal tests.
 # Registered unconditionally (artifact-free: throwaway fixtures only) so the
