@@ -1,6 +1,6 @@
 # P5 TTS Provider — Deviations And Decisions
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：In Review（DEC-P5-001..010 齐目，待 P5 独立门禁签字复核） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P5.1; P5.2; P5.3; P5.4 |
 | 关联 ADR | [ADR-020](../../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)，索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-TTS-001, TEST-TTS-002, TEST-TTS-003, TEST-TTS-004, TEST-TTS-005, TEST-TTS-006, TEST-TTS-007 |
-| 相关 Commit | N/A |
+| 相关 Commit | 决策落地合并链 `3955877`..`fdca642`（见 [02-IMPLEMENTATION-LOG.md](02-IMPLEMENTATION-LOG.md) 切片索引）；DEC-P5-008/009 落评审修复 B `ec26ddb`，DEC-P5-010 落 #67 定稿 `fdca642` |
 
 ## 偏差与决策
 

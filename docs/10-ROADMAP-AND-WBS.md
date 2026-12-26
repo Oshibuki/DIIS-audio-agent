@@ -27,7 +27,7 @@ flowchart LR
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
 | P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 进行中（规格已批准，spec issue #55） |
+| P5 | TTS Provider | P3 | 进行中（13 切片完成、全量回归通过，待独立门禁签字） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |

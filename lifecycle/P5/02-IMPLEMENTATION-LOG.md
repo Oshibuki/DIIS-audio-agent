@@ -1,6 +1,6 @@
 # P5 TTS Provider — Implementation Log
 
-> 文档版本 0.3.0 ｜ 状态：Planned ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：In Review（13 切片执行完毕，待 P5 独立门禁签字） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -16,11 +16,31 @@
 | 关联任务 | P5.1; P5.2; P5.3; P5.4 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-TTS-001, TEST-TTS-002, TEST-TTS-003, TEST-TTS-004, TEST-TTS-005, TEST-TTS-006, TEST-TTS-007 |
-| 相关 Commit | `a5502a6`（P5-V8 #63 脚本与原始证据）、P5-V9 #64 测试提交及其后继回填提交 |
+| 相关 Commit | 见下方「切片索引」（P5-V1..V13 合并链 `3955877`..`fdca642` + 评审修复 A `f33ff45`/B `ec26ddb`；#68 收尾提交见本分支） |
 
 ## 记录
 
-P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径，不含真引擎/播放）；V2（#57）段队列与 revision 语义本地提交（`p5/v2`），已合入当时 `p5/tts-provider` tip（含 V5/V6/V11）后复验全绿；V3（#58）session 取消/结束/关闭与 `-15` 三态区分本地提交（`p5/v3`），合入 tip 后复验全绿；V4（#59）超时看门狗、负码映射与崩溃韧性本地提交（`p5/v4`），合入 tip 后复验全绿。
+P5 十三切片全部执行完毕并本地合入集成分支 `p5/tts-provider`（不 push；远端动作由负责人裁决）。V1–V4/V6 为 E3 可移植内核，V5/V7–V10 为真引擎与目标机 E4，V11/V12 为离线评估与人工盲听收口；`main...HEAD` 经两轴评审（Standards/Spec）后由评审修复 A（代码/契约/文档轴）与 B（E4 证据真实性轴）收口，#68 在合并后 tip 做全量回归与门禁材料。
+
+### 切片索引（13 工单 + 两轴评审修复）
+
+| 切片 | 工单 | 内容 | 合入（merge commit） | 状态 |
+|---|---|---|---|---|
+| P5-V1 | #56 | TTS 服务骨架、Fake 引擎、单段流式 PCM 闭环 | `3955877` | ✅ 已合入 |
+| P5-V2 | #57 | 段队列、revision/final 语义、参数校验（TEST-TTS-003 E3） | `60003e6` | ✅ 已合入 |
+| P5-V3 | #58 | 取消/结束/关闭与 `-15` 三态（TEST-TTS-005 E3） | `9c1d8e6` | ✅ 已合入 |
+| P5-V4 | #59 | 超时看门狗、负码映射、崩溃韧性 | `39861ad` | ✅ 已合入 |
+| P5-V5 | #60 | LtVox 上游桥接、真引擎三声线、拒启校验（EV-TTS-001） | `bf832be` | ✅ 已合入 |
+| P5-V6 | #61 | 服务出口重采样与 16k/24k/48k 协商 | `d3a577c` | ✅ 已合入 |
+| P5-V7 | #62 | PipeWire 输出消费者与背压/generation 底座（EV-TTS-002） | `b7d7330` | ✅ 已合入 |
+| P5-V8 | #63 | E4 正式跑分 TEST-TTS-001/006（EV-TTS-003/004；阈值冻结 DEC-P5-007） | `ac7d6ae` | ✅ 已合入 |
+| P5-V9 | #64 | E4 正式跑分 TEST-TTS-002/004（EV-TTS-005/006；含证据数字对齐修正 `f1773aa`） | `f60b2c1` | ✅ 已合入 |
+| P5-V10 | #65 | E4 正式跑分 TEST-TTS-007 双实例切换（EV-TTS-007） | `97b0a18` | ✅ 已合入 |
+| P5-V11 | #66 | 音质离线评估工具链、冻结语料、盲包备料（EV-TTS-008 前身材料） | `0b724f3` | ✅ 已合入 |
+| P5-V12 | #67 | 盲听评分工具（`a273123`）+ 评分回收/音质报告定稿/OQ-12 TTS 侧选型（EV-TTS-008、DEC-P5-010） | `a273123`、`fdca642` | ✅ 已合入 |
+| P5-V13 | #68 | 全量回归、EV 引用回填（EV-TTS-009/010）、`00-04` 收口、`05` 送签稿与 `06` 交接 | 本分支提交（基于 `fdca642`） | 🟡 材料完成，**Pending 送签** |
+| 评审修复 A | — | Standards/Spec 两轴代码/契约/文档项收口（详见下文「评审修复 A」节） | `f33ff45` | ✅ 已合入 |
+| 评审修复 B | — | E4 证据轴：007 写出时钟度量/001 必含列/矩阵补跑/工具链可移植（详见下文 B 节） | `ec26ddb` | ✅ 已合入 |
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
@@ -189,3 +209,10 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 5. **EV-TTS-008 用「人工」独立等级口径**：docs/21 证据等级只有 E3/E4，人工盲听是第三口径——台账行标注「人工（负责人本人盲听；与 E3 分道，也不冒充 TEST-TTS 判据数字）」，报告头部三口径分道声明；答题表汇总区保留负责人签署位（听评人/日期），并注明 160 行纸面留白是原始盲序模板、评分事实源为工具持久化 JSON。
 6. **V11 报告中「盲听 MOS 与 OQ-12 留 #67」两节按回收结果改写指路**，其 NOT RUN 历史语义保留在句内（「本节当时为 NOT RUN」），避免定稿后出现双头结论。
 7. **自然度观察项未录入如实披露**：负责人仅录可懂度主分（工具字段 `naturalness` 全 null、`note` 全空），表 5 按数据事实显示「—」，不代填、不作为任何结论依据。
+
+## P5-V13 门禁收尾（#68：全量回归、EV 引用回填与送签材料）
+
+1. **全量回归（合并后 tip `fdca642`，2026-12-26 本机复跑，全绿）**：`npm run check` TOTAL_FAIL 0（unit 15/15、python 全过 2 skip；注意 `check` 需在 native 构建后运行，否则 `tests/unit/control-client.test.ts`/`playback-cli.test.ts` 6 例以 `missing … (build native first)` 报错——为既有构建顺序依赖，非代码缺陷，首轮按「先 check 后 build」误序复现，按 README 口径 `test:native` 先行后全绿）；`test:native` 9/9、`test:native:pipewire` 9/9、`test:native:model-services` 12/12（`diis_tts_tests` 46 例 0 失败）；`test:contract` 126 tests：120 pass/0 fail/6 skipped；`demo:tts` OK（E3 十块流式闭环）；目标机 opt-in：`test:ltvox:target` 3/3、`test:tts:playback:target` verdict PASS（冒烟输出留会话临时目录，未覆盖已入库 EV-TTS-002 证据）。无失败暴露，P5 代码零改动。
+2. **EV 引用回填**：新建 E3 证据记录 [EV-TTS-009](../../evidence/tts/EV-TTS-009.md)（TEST-TTS-005）与 [EV-TTS-010](../../evidence/tts/EV-TTS-010.md)（TEST-TTS-003），登记 `docs/13` 台账行并替换 `docs/11`、`tests/acceptance-test-matrix.md`、`lifecycle/P5/03` 各处「随 #68 回填」占位；两条均标注 E3 级不冒充 E4。E4 链 001/002/004/006/007 → EV-TTS-003..007 已齐。
+3. **文档收口**：`00` 泳道/任务勾选/元数据更新；`03` 状态 Planned→In Review、新增 E3/E4 分道表与证据构建基线一致性注记（FixB 遗留：E4 数字产自 97b0a18..39861ad 区间 fix-b 构建，评审修复不改时序语义）；`04` DEC-P5-001..010 齐目核对；`05` 以 **Pending 送签** 产出（不填 APPROVED）；`06` 按 P6 入口条件填写交接。`docs/13` RK-04/13/19 缓释更新落 `lifecycle/P0/RISK-REGISTER.md`（P4-V11 #53 先例同位置），OQ-12 保持 Open、进展段已指向定稿报告；状态镜像四文件维持「P5 进行中」口径（P5 未签字，不改写为完成态）。
+4. **红线遵守**：未关闭任何 GitHub issue（#55/#6/#67/#68 均保持现状待负责人）、未 push、盲听 23 条根因保持「起草待复听」、答题表保留签署位。
