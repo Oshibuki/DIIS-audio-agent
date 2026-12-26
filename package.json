@@ -34,6 +34,7 @@
     "eval:tts:melotts:fetch": "bash scripts/acceptance/tts-eval-melotts-fetch.sh",
     "eval:tts:melotts": ".venv/bin/python scripts/acceptance/tts-eval-melotts-batch.py",
     "eval:tts:cer": ".venv/bin/python scripts/acceptance/tts-eval-cer.py",
+    "eval:tts:cer:style": ".venv/bin/python scripts/acceptance/tts-eval-cer.py --style 0,2,3",
     "eval:tts:blindpack": ".venv/bin/python scripts/acceptance/tts-eval-loudnorm-blindpack.py",
     "eval:tts:blind-score": ".venv/bin/python scripts/acceptance/tts-blind-score.py",
     "eval:tts:report": ".venv/bin/python scripts/acceptance/tts-eval-report.py",

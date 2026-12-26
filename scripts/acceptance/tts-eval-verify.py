@@ -113,6 +113,21 @@ def main() -> int:
     else:
         check("tts-cer-summary-present", False, "missing")
 
+    # 4b. Style-scan CER summary (#67 补跑): same corpus/normalizer, 9 lanes × 120
+    style_sum = RAW / "cer-style-summary.json"
+    if style_sum.is_file():
+        ss = load(style_sum)
+        check("tts-cer-style-corpus-sha",
+              ss["common"]["corpus_sha256"] == corpus["corpus_sha256"])
+        check("tts-cer-style-normalizer-recorded",
+              len(ss["common"]["scoring"]["normalizer_sha256"]) == 64)
+        lanes = sorted(ss["candidates"])
+        expect = sorted(f"{v}-style{s}" for v in ("ltvox-01", "ltvox-02", "ltvox-03")
+                        for s in ("0", "2", "3"))
+        check("tts-cer-style-lanes-complete", lanes == expect, f"lanes={len(lanes)}")
+        check("tts-cer-style-items-120",
+              all(ss["candidates"][l]["items"] == 120 for l in lanes))
+
     print("TOTAL_FAIL", len(fails))
     return 1 if fails else 0
 

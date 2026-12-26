@@ -12,4 +12,6 @@ P5-V11（#66，离线评估口径、非 TEST ID）入库产物：冻结评测文
 
 P5-V12（#67 工具切片）新增交互式盲听评分工具 `scripts/acceptance/tts-blind-score.py`（入口 `npm run eval:tts:blind-score`）：逐条顺序播放盲包 160 条（pw-play 优先、回退 aplay），只显编号/盲听码/子集与文本，评分阶段代码不打开 `<EVAL_ROOT>/blind/mapping.json`、不显示候选（单测 `test_mapping_never_opened_while_scoring_all_but_last` 门控）；进度实时落盘 `<EVAL_ROOT>/blind/scores/scores.json`（每样本终稿一个整数分，中断续评）；评满后自动解盲（按清单校验盲序与 mapping sha256 再揭示），生成汇总 [blind-mos-summary.md](blind-mos-summary.md)（当前为占位骨架）与 `raw/blind-scores-final.json` 分数终稿。MOS 分数一律由负责人本人录入，AI 不代评。
 
+P5-V12 定稿（#67 本工单）：负责人盲听 160 条回收解盲后，音质报告定稿 [P5-V12-QUALITY-REPORT.md](P5-V12-QUALITY-REPORT.md)（docs/21 §报告口径必含表全集：验收总表、首包/性能、格式/切换、CER 参考含 style 0/2/3 补跑、MOS 汇总、第二候选同集对比、OQ-12 TTS 侧结论与缺口；E3/E4/人工三口径分道声明），证据记录 [EV-TTS-008.md](EV-TTS-008.md)（人工盲听口径，已登记 `docs/13` 台账）。[blind-mos-summary.md](blind-mos-summary.md) 的 ≤2 分清单「根因」列已按文本模式＋同句 CER 对照**起草回填**（全部标注「起草待复听」，分数未改动）；style 泳道 CER 数字落 `raw/cer-ltvox-<nn>-style<N>.json`×9 与 `raw/cer-style-summary.json`。选型裁决登记 `lifecycle/P5/04` DEC-P5-010（主推荐 ltvox-03；MeloTTS 定位 P10 备用切换候选）。
+
 > 纪律：二进制证据（WAV/PCM/模型）不入库；`raw/` 下 `*.pcm`/`*.wav` 由根 `.gitignore` 排除，仅提交文本（md/json/txt）。

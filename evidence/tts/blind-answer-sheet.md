@@ -184,6 +184,7 @@
 
 ## 汇总区
 
-- 听评人：＿＿＿＿　日期：＿＿＿＿
-- 各声线/候选 MOS、最低分、≤2 分样本清单与根因：由 #67 汇总回填本仓（本报告骨架仅留位）。
-- 评分完成后按清单 `mapping_sha256` 核对映射表再揭示（映射在持久盘 `<EVAL_ROOT>/blind/mapping.json`）。
+- 听评人（负责人本人，签署位）：＿＿＿＿　签署日期：＿＿＿＿
+- 评分已于 2026-12-26 通过 `scripts/acceptance/tts-blind-score.py` 逐条录入并评满 160/160：分数终稿 [raw/blind-scores-final.json](raw/blind-scores-final.json)（sha256 校验记录见汇总）；解盲后数值化汇总（总体/候选×子集 MOS、最低分、≤2 清单与根因起草）回填于 **[blind-mos-summary.md](blind-mos-summary.md)**；选型结论与 docs/21 必含表全集定稿于 **[P5-V12-QUALITY-REPORT.md](P5-V12-QUALITY-REPORT.md)**（`EV-TTS-008`）。
+- 解盲按清单 `mapping_sha256` 校验映射表后进行（映射在持久盘 `<EVAL_ROOT>/blind/mapping.json`，不入库）；≤2 分「起草待复听」根因待负责人逐条复听确认，**本表原始评分数字不因根因回填而改动**。
+- 本表 160 行逐条留白为原始盲序纸面模板（评分事实源是工具持久化 JSON，非本表）；保留空白行以证明答题表未做事后誊写改动。
