@@ -113,6 +113,33 @@
 6. **near_end 四值与 E3/E4 边界**：融合严格按 docs/22：VAD 与能量一致才 `NEAR_END`，一致静默时按参考近期活跃分 `ECHO_ONLY`/`SILENCE`，不一致报 `UNKNOWN`（保守）；`near_end_duration_ms` 连续 `NEAR_END` 每 10 ms 帧累加，其余归零。合成回声冒烟仅 E3 行为断言（纯回声 cleaned 输出较输入下降 ≥10 dB 门限、实测约 30 dB；近端 300/700 Hz 通过且 `NEAR_END` 连续 ≥150 ms），不产 E4 物理数字、不宣称 `TEST-BRG-001..010` PASS，`docs/11`/矩阵状态未改。
 7. **验证**：`scripts/acceptance/webrtc-audio-processing-build.sh --check` OK；ON configure + `ctest --test-dir build/native-aec` 15/15 PASS（含 `diis_aec_apm_reject_tests` 与 `diis_aec_apm_tests` 6 例 0 失败）；ON 坏路径（`/tmp`、不存在）configure exit 1；默认 OFF `npm run test:native:model-services` 17/17 PASS（零 WebRTC 依赖）；`npm run check` 全绿（见收尾验证）。P3 冻结件（`playback_controller.*`/`frame_ring.*`/`pipewire_device_backend.*`）与 `schemas/diis-v0.3.schema.ts` 零变更。
 
+## P6-V4（#73）：AEC 路线 B POC 适配器与双路线同素材六维对照
+
+| 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
+|---|---|---|---|---|---|
+| 2026-12-26 | P6-V4 #73 AEC 路线 B `module-echo-cancel` POC 适配器、运行期加载/卸载快照脚本、双路线同素材 POC 与 OQ-07 终裁 | `native/audio-worker/core/aec_engine_pw_probe.{h,cpp}`、`native/audio-worker/tests/aec_pw_probe_tests.cpp`、`native/audio-worker/cli/aec_poc_probe.cpp`、`native/audio-worker/CMakeLists.txt`、`scripts/acceptance/aec-poc-pw.sh`、`scripts/acceptance/aec_poc_signal.py`、`scripts/acceptance/aec_poc_snapshot.py`、`scripts/acceptance/aec_poc_proc.py`、`scripts/acceptance/aec_poc_prepare.py`、`scripts/acceptance/aec_poc_analyze.py`、`evidence/p6/EV-BRG-POC-001.md` + `EV-BRG-POC-001-data.json` + `EV-BRG-POC-001-erle.csv` + `EV-BRG-POC-001-10min-smoke.json`、`adr/ADR-021-AEC-ENGINE-ROUTE.md`、`docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md`、`lifecycle/P6/04-DEVIATIONS-AND-DECISIONS.md` | 工单 #73 全部 Acceptance；OQ-07 双路线 POC 数据裁决 | 路线 B 适配器 E3 10 例；POC 运行期加载/卸载 8 项快照 diff 全 PASS；20 s 双路线同素材六维数据 + 10 min 纯回声 smoke；`DEC-P6-002/003/004`；ADR-021 Accepted（选路线 A，路线 B 落选保留 POC-only）；OQ-07 进展更新保持 Open 至门禁签字。P3/P5 冻结件与冻结 schema 零变更 | 见 p6/v4 提交 |
+
+### P6-V4 偏差与决策
+
+1. **路线 B 适配器分层与构建门**：`aec_engine_pw_probe.{h,cpp}` 编入 `diis_audio_core`（仅 libc 子进程调用 `pactl`，不链接 PipeWire 客户端库），因此默认 `DIIS_BUILD_AEC=OFF` 的 CI 也编译并运行 `diis_aec_pw_probe_tests`（10 例，Fake `PwEchoCancelControl`，无设备/无 PipeWire 依赖）；真实模块生命周期与流路由由目标机脚本 `aec-poc-pw.sh` + `pactl` + `pw-link` 驱动。P3/P5 冻结件与 `schemas/diis-v0.3.schema.ts` 零改动；`PwProbeAecProvider` 实现冻结 `AECProvider`（`id()`=`pw-echo-cancel-probe`、`pushReference`/`process`/`reset`），额外 `load()`/`unload()` 生命周期不在冻结接口内。
+2. **`health` 估计口径与 `(estimated)` 强制标注**：模块在 PipeWire 图内消回声且不暴露收敛/残差/VAD 状态；适配器 `health` 由 cleaned 流残差能量在参考活跃帧上的保守估计给出（`UNAVAILABLE` 为直接加载失败事实；`ADAPTING/CONVERGED/DEGRADED` 为估计），`health_is_estimated()` 对估计态返回 true（UNAVAILABLE 返回 false），`health_label()` 对估计态强制拼 `(estimated)`，`health_basis()` 明示无引擎状态；`near_end` 能量单源并在估计窗内报 `UNKNOWN`，`near_end_source()` 明示无 VAD。强近端/残差不可区分处按参考活跃帧计 residual（保守，不把回声误当近端）。
+3. **运行期加载实现偏差（`DEC-P6-004`）**：使用 `pactl load-module module-echo-cancel ...`（映射同一个 `libpipewire-module-echo-cancel.so`，返回数字 module id 供 `pactl unload-module`），而非一次性 `pw-cli load-module`（其模块属客户端本地上下文，pw-cli 退出即销毁）。脚本拒绝 `/tmp`/仓库路径输出音频，全部音频只落持久盘；前后快照断言默认 Sink/Source 还原、模块/图节点零残留（`nodes_restored` 校验既有节点保留且无新增 `Audio/Sink|Audio/Source` 或残差前缀节点；长时轮中出现的无关用户应用 `Stream/Output/Audio` 节点不计为测试残留）、867 个音频配置文件内容/大小/mtime 零变更。
+4. **POC 测量口径与标定（`DEC-P6-002`）**：双路线同素材（确定性合成 20 s 语音样参考 + −52 dBFS 环境噪声 + 近端对齐 pilot；非 zh-barge 实录）、同 transient null-sink 回环采集链路、同外部脚本 100 ms 滑窗 ERLE；路线 A 回放参考保留 20 ms 名义声学延迟（纯 null-sink 回环约 2 ms 低于 AEC3 稳定延迟范围，属受控 POC 口径而非物理声学路径）；路线 B raw/cleaned 用 pilot 1 样本级对齐、pilot 2 验证漂移（20 s 轮 0 样本，10 min 轮见记录）。参数在 10 min 短轮前冻结：能量 −40/−50 dBFS、参考活跃 −45 dBFS/3 帧、`min_near_end_ms=150`；路线 A min_converged_frames=50/min_erle_db=3.0/timeout=1000；路线 B 估计窗 500 帧（依据 20 s 轮外部 ERLE 稳定点 5550 ms 标定）、timeout=1000、残差收敛 −45 dBFS、退化 −35 dBFS/100 帧窗口、min_reference_active=20 帧。
+5. **POC 实测与 OQ-07 终裁（`DEC-P6-003`）**：20 s 同素材六维数据（详见 `EV-BRG-POC-001`）：外部 ERLE 中位 A 36.33 dB（p10 28.01）vs B 80.10 dB（p10 71.68）；纯远端单讲门控误打断 0/2030 两路线；适配器收敛 A 2300 ms（外部 ERLE 稳定 1250 ms）vs B 估计 4990 ms（外部 ERLE 稳定 5550 ms）；CPU A 适配器 1.040% 单核等效（98.9 µs/帧）vs B 模块在 pipewire-pulse 6.90%（系统合计 delta +5.84%）；PSS A +2731 KB vs B 系统侧 +33624 KB；可观测性 A 引擎内部状态 + VAD/能量双源 vs B 仅估计 `(estimated)` + 能量单源。有效 60 s 连续三轮 smoke 误打断 0/7530、pilot 漂移 0、外部 ERLE 中位 A 36.42 dB/B 79.70 dB（10 min 尝试受共享桌面采集断点影响不采用，正式 001 仍 NOT RUN）。据此选路线 A（进程内 WebRTC APM）为验收链路 AEC 引擎，路线 B 落选保留 POC-only 对照适配器；ADR-021 更新 Accepted；docs/13 OQ-07 只更新进展段并保持 Open，待门禁签字后由 #80 关闭。
+6. **连续参考时间线修正**：长时轮初跑发现 `for … cat ref.pcm` 逐次重启管道会在文件边界产生欠载间隙，导致录制的 raw 时间线相对无缝 tiled 参考偏移；脚本改为循环前拼成单个 `ref_play.pcm` 再由单次 `cat` 播放（20 s/60 s 轮复核 `drift_samples_vs_pilot1=0`），修正后重跑 10 min 短轮；初跑数据不采用，仅作脚本缺陷记录。
+
+### P6-V4 验证
+
+- `npm run lint && npm run lint:python && npm run typecheck`：PASS（含新增 Python POC 脚本 ruff 检查）。
+- `npm run test:native:model-services`：**18/18 PASS**（合入前）；合入 p6/aec-bargein（#76）后 **19/19 PASS**（默认 `DIIS_BUILD_AEC=OFF`、零 WebRTC 依赖；含新增 `diis_aec_pw_probe_tests` 10 例与 `diis_barge_in_tests`）。
+- `npm run test:native:aec`：**16/16 PASS**（合入前）；合入后 **17/17 PASS**（`DIIS_BUILD_AEC=ON`；含 `diis_aec_apm_tests` 6 例、`diis_aec_pw_probe_tests` 10 例、`diis_barge_in_tests`、`diis_aec_apm_reject_tests` 11 例；构建目标 `diis_aec_poc_probe`）。
+- `scripts/acceptance/aec-poc-pw.sh --smoke`：8/8 快照 diff 断言 PASS（默认路由还原、模块/节点一致、零残留、867 配置文件零写入）。
+- `scripts/acceptance/aec-poc-pw.sh --out-dir … --ref-seconds 20 --loops 1`：8/8 快照断言 PASS；20 s 双路线同素材六维数据落 `evidence/p6/EV-BRG-POC-001-data.json` + `EV-BRG-POC-001-erle.csv`（非 TEST ID）。
+- `scripts/acceptance/aec-poc-pw.sh --out-dir … --ref-seconds 20 --loops 3`：8/8 快照断言 PASS；60 s 连续三轮 smoke（`pilot2.drift=0`，门控误打断 0/7530）。
+- 10 min 尝试（`--loops 30`）：首轮暴露 loop 边界欠载（脚本已改为单 `ref_play.pcm`），次轮共享桌面下约 465–469 s 录制侧断点（lag −256/−768 样本、pilot2 drift 1536 样本），数据不采用、留持久盘未入库；已在 `EV-BRG-POC-001` 与 `DEC-P6-004` 如实登记，正式 001 仍 NOT RUN。
+- `npm run check`：exit 0；lint / lint:python / typecheck / test:unit / test:python / `scripts/validate.py`（`TOTAL_FAIL 0`，含 evidence ledger/links/header 校验）全绿。
+- 冻结面：`git diff --stat -- schemas/ native/audio-worker/core/playback_controller.* native/audio-worker/core/pipewire_device_backend.* native/common/frame_ring/frame_ring.*` 为空；仓库无音频文件入库。
+
 ## P6-V7（#76）：采集侧 near-end 检测、Barge-in 状态机与 AecObservation 生产
 
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |

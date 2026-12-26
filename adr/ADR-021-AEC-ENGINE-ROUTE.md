@@ -1,6 +1,6 @@
 # ADR-021 AEC 引擎路线：进程内 WebRTC APM 与 PipeWire module-echo-cancel
 
-> 文档版本 0.1.0 ｜ 状态：Proposed ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.2.0 ｜ 状态：Accepted ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[状态](#状态) · [背景](#背景) · [问题](#问题) · [决策](#决策) · [替代方案](#替代方案) · [优点](#优点) · [缺点](#缺点) · [接口影响](#接口影响) · [迁移策略](#迁移策略) · [验收要求](#验收要求)
 
@@ -8,7 +8,7 @@
 ## 状态
 
 
-Proposed（2026-12-26 随 P6 规格基线发布；按 [docs/23](../docs/23-BARGE-IN-TEST-SPECIFICATION.md)「POC 对照测试」产出双路线数据并经项目负责人终裁、`DEC-P6-00x` 登记后更新为 Accepted，OQ-07 随之关闭；终裁前 OQ-07 保持 Open）
+Accepted（2026-12-26 POC 数据完成后终裁，登记 `DEC-P6-003`；选中**候选 A 进程内 WebRTC APM** 为验收链路引擎路线，**候选 B PipeWire `module-echo-cancel` 保留为 POC-only 对照适配器**、不进验收链路。数据见 [EV-BRG-POC-001](../evidence/p6/EV-BRG-POC-001.md)（非 TEST ID，E4 目标机受控 null-sink 回环测量 + E3 单测）；参数标定见 `DEC-P6-002`。OQ-07 从本 ADR 视角已有裁决结论，docs/13 的 OQ 表保持 **Open** 至 P6 独立门禁人工签字后由 #80 关闭）
 
 ## 背景
 
@@ -29,13 +29,15 @@ P6 采用哪条 AEC 引擎路线，才能在冻结的 `AECProvider`/`AecObservat
 ## 决策
 
 
-Proposed（决策点 = POC 数据，终裁前不预设胜者）：
+Accepted（数据先说，时间戳先于结论；数据 [EV-BRG-POC-001](../evidence/p6/EV-BRG-POC-001.md)，`DEC-P6-003`）：
 
-1. **双候选并行进入 POC 对照**（设计与适配口径见 [docs/22](../docs/22-AEC-PROTECTED-BARGE-IN-DESIGN.md)「AECProvider 双路线适配」）：
-   - **候选 A：进程内 WebRTC APM 适配器**——`DIIS_BUILD_AEC` 默认 OFF + pkg-config `libwebrtc-audio-processing-1`；依赖经**源码构建**（入口裁决 Q1 预批：免 sudo、pin 上游版本、产物放持久盘、不污染目标机）；
-   - **候选 B：PipeWire `module-echo-cancel` 对照 POC 适配器**——零新依赖，运行期加载、用完即卸、快照还原；不触持久系统配置（改动需批准）。
-2. **决策点 = POC 数据**：按 docs/23「POC 对照测试」冻结口径产出五维数据（ERLE/回声残留、收敛时间、CPU、可观测性、集成成本，判据表见 docs/22）；数据齐后由项目负责人单选一条路线、登记 `DEC-P6-00x`，本 ADR 更新为 **Accepted**，OQ-07 关闭。
-3. **无论选中哪条**：冻结签名（`AECProvider`/`AecObservation`/`TurnDecisionProvider`/`StopReceipt`）不改；P3/P5 冻结件（`PlaybackController`/`FrameRing`/`BackpressureSubmitter`/`PlaybackSinkCore`/`pipewire_playback_sink` 公开面）零改动；未选中路线的适配器不进验收链路。
+1. **选中候选 A：进程内 WebRTC APM 为验收链路 AEC 引擎路线**（`native/audio-worker/core/aec_engine_apm.*`，`DIIS_BUILD_AEC` 默认 OFF + pinned source-built `libwebrtc-audio-processing` v1.3 prefix）。理由（POC 实测，按 OQ-07 核心问题排序）：
+   - **可观测性（决定因素）**：候选 A 的 `health` 直接读 APM 内部状态（`echo_return_loss_enhancement`、`divergent_filter_fraction`、`residual_echo_likelihood_recent_max`），`near_end` 为 APM 内建 VAD 与能量双源融合；候选 B 的模块不暴露收敛/残差/VAD 状态，`health` 只能由 cleaned 残差能量估计并强制标注 `(estimated)`，`near_end` 仅为能量单源（与 OQ-07 原文「前者难以观测收敛状态」一致）。POC 中候选 B 的估计收敛（约 5.0 s 窗口）与外部 ERLE 稳定收敛（约 5.55 s）存在估计口径差，且无法从引擎侧交叉验证。
+   - **保护链路确定性**：候选 A 进程内闭环、参考 tee 样本级对齐、可做 10 ms 帧级 `reverse_generation`/reset 作废与 CI 确定性测试（`diis_aec_apm_tests` 及后续 E3 用例）；候选 B 依赖 PipeWire 图内运行期模块、WirePlumber 会重路由自建流（需 `pw-link` 重连）、DSP 位于 pipewire-pulse 进程外部，且系统配置边界需要额外审批/快照纪律。
+   - **资源与集成**：两路线 PSS/RSS 均在 docs/09 70 MB 预算内；候选 B 在受控 null-sink 回环下外部 ERLE 更高（中位约 80 dB vs 候选 A 约 36 dB），但该优势不抵消可观测性与保护确定性差距，且候选 A 已满足 ERLE 判据方向与 10 s 收敛线（外部 ERLE 达中位−3 dB 并持续 1 s 约 1.25 s，APM 内部健康判据约 2.3 s）。
+2. **落选路线地位：候选 B 保留为 POC-only 对照适配器**（`native/audio-worker/core/aec_engine_pw_probe.*` + `diis_aec_pw_probe_tests` + `scripts/acceptance/aec-poc-pw.sh` 及 POC 测量脚本）。它不进验收链路、不作为默认生产 AEC 引擎；其 `health` 估计口径（`health_is_estimated()`/`health_label()` 带 `(estimated)`、`health_basis()`）与 `near_end` 能量单源限制永久如实披露。保留用于：后续 OQ-07 复核、对照基准与 `AECProvider` 可替换性证明。
+3. **冻结面零改动承诺不变**：`AECProvider`/`AecObservation`/`TurnDecisionProvider`/`StopReceipt` 签名不改；P3/P5 冻结件零改动；两路线适配器都只经冻结 `AECProvider` 接缝接入，门控保持引擎无关。
+4. **测量口径与限制**：本次 POC 为**非 TEST ID** 评估证据（`evidence/p6/EV-BRG-POC-001.md`）。双路线使用同一确定性合成远端素材、同一 transient null-sink 回环采集链路与同一外部 ERLE 计算脚本；物理外放→麦克风声学路径、zh-barge 实录真插话子集（待 Q2 时间窗）、60 s 连续三轮 smoke 与 10 min 采集尝试（后者受共享桌面采集断点影响不采用）均为 smoke/受控口径，不计入 `TEST-BRG-001..010` 判定，仅作 OQ-07 路线裁决数据。
 
 ## 替代方案
 
@@ -44,6 +46,7 @@ Proposed（决策点 = POC 数据，终裁前不预设胜者）：
 - **不做 POC 直接选 PipeWire 模块**：收敛状态不可观测是 OQ-07 原文点名的缺陷，`health` 只能估计，001/003 判据风险未经量化，否决。
 - **首选 `sudo apt install libwebrtc-audio-processing-dev`**：未经批准的提权安装违反 P6 约束（ADR-004「禁止擅自 sudo 安装」）；仅作源码构建失败的后备且届时单独再批（Q1），否决为首选。
 - **引入第三方引擎（如 speexdsp echo-cancel）**：超出 ADR-004 双方案范围、新增依赖与许可证面，P6 不考虑。
+- **选择候选 B 作为验收路线**（POC 后评估）：候选 B 零新依赖且在受控 null-sink 回环下外部 ERLE 更高，但 `health` 只能估计、收敛状态与外部 ERLE 稳定点存在约 0.5 s 估计差、无 VAD（near_end 单源）、DSP 在 pipewire-pulse 进程且依赖图路由/审批边界，无法满足 OQ-07 对可观测收敛状态的核心要求，否决为验收路线；保留为 POC-only 对照。
 
 ## 优点
 
@@ -68,13 +71,13 @@ Proposed（决策点 = POC 数据，终裁前不预设胜者）：
 
 
 - **候选 A 源码构建授权（Q1 预批）**：免 sudo；上游 checkout/tarball pin 版本并登记 SHA-256 与许可证；产物安装到持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/deps/webrtc-audio-processing/`（禁 `/tmp`、不写系统目录）；CMake 经变量指向该 prefix。构建失败后备 `sudo apt install libwebrtc-audio-processing-dev` **届时单独再批**。
-- **候选 B 系统配置边界**：`module-echo-cancel` 仅 POC 时间窗内运行期加载（`pw-cli load-module`），用完即卸载；前后快照核对默认 Sink/Source 还原、残留模块/节点=0；任何持久系统配置改动（随启动加载、写 PipeWire/PulseAudio 配置文件）须先获负责人书面批准（P6 风险列「系统配置改动需批准」；`generate.py:62`）。
-- 终裁后：本 ADR 状态改 Accepted 并注明选中路线与 DEC 编号；docs/22 双路线章节保留、标注终裁结果；OQ-07 与 docs/13 进展行同步属实施期动作。
+- **候选 B 系统配置边界**：`module-echo-cancel` 仅 POC 时间窗内运行期加载，用完即卸载；前后快照核对默认 Sink/Source 还原、残留模块/节点/配置零写入；任何持久系统配置改动须先获负责人书面批准（P6 风险列「系统配置改动需批准」；`generate.py:62`）。POC 实施偏差：运行期加载使用 `pactl load-module module-echo-cancel`（映射到同一个 PipeWire `libpipewire-module-echo-cancel.so`，可返回模块 id 供可靠卸载）；一次性 `pw-cli load-module` 的模块属于客户端本地上下文、进程退出即销毁，故不用于时间窗持久模块。
+- **终裁落地**：本 ADR 已由 Proposed 更新为 Accepted（2026-12-26）；候选 A 进入验收链路；候选 B 适配器保留为 POC-only 参照（适配器与单测在 `diis_audio_core` 内可编译，但不进验收运行链路/不被验收 harness 选用）；docs/13 OQ-07 表保持 Open、进展行记录本裁决，等待 P6 独立门禁签字后由 #80 关闭（`DEC-P6-003`；加载实现与测量口径偏差见 `DEC-P6-004`）。
 
 ## 验收要求
 
 
 - `TEST-BRG-001..010` 按 [docs/23](../docs/23-BARGE-IN-TEST-SPECIFICATION.md) 冻结口径执行（判据原文以 docs/11 为准，阈值冻结表见 docs/23）；
-- POC 报告含 docs/22「POC 判据表」五维数据（标注非 TEST ID 评估证据，存 `evidence/p6/`）；
+- POC 报告含 docs/22「POC 判据表」六维数据（双路线实测与外部回采，标注非 TEST ID 评估证据，存 `evidence/p6/`）：[EV-BRG-POC-001](../evidence/p6/EV-BRG-POC-001.md)；
 - 五项指标（Detection / Stop Accepted / Physical Silence Latency、False / Missed Interruption Rate）有实测值（OQ-11；P6 出口判据 `scripts/_data.py:11`）；
 - OQ-08 耳机路径维持 **NOT COVERED (no hardware)**（RK-18，登记见 docs/23），不做虚拟节点替代。

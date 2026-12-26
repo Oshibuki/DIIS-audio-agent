@@ -11,6 +11,7 @@ add_library(diis_audio_core STATIC
   core/aec_observation.cpp
   core/aec_decision.cpp
   core/fake_aec_provider.cpp
+  core/aec_engine_pw_probe.cpp
   core/playback_drain_gate.cpp
   core/playback_control.cpp
   core/aec_near_end.cpp
@@ -74,6 +75,15 @@ add_executable(diis_aec_reference_tests tests/aec_reference_tests.cpp)
 target_include_directories(diis_aec_reference_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_aec_reference_tests PRIVATE diis_audio_core)
 add_test(NAME diis_aec_reference_tests COMMAND diis_aec_reference_tests)
+
+# Issue #73 (P6-V4): route B PipeWire module-echo-cancel POC adapter
+# (frozen AECProvider contract, estimated health annotation, single-source
+# energy near-end, runtime lifecycle seam). PipeWire-free and device-free:
+# the production control shells out to pactl; E3 tests inject a fake control.
+add_executable(diis_aec_pw_probe_tests tests/aec_pw_probe_tests.cpp)
+target_include_directories(diis_aec_pw_probe_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_aec_pw_probe_tests PRIVATE diis_audio_core)
+add_test(NAME diis_aec_pw_probe_tests COMMAND diis_aec_pw_probe_tests)
 
 # Issue #70 (P6-V1): engine-agnostic barge-in gate + Fake AEC adapter
 # (TEST-BRG-004/005/006, E3/CI; PipeWire-free and WebRTC-free).
@@ -164,6 +174,14 @@ if(DIIS_BUILD_AEC)
   add_executable(diis_aec_apm_tests tests/aec_apm_tests.cpp)
   target_include_directories(diis_aec_apm_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
   target_link_libraries(diis_aec_apm_tests PRIVATE diis_aec_apm)
+  # Issue #73 (P6-V4): POC measurement probe (route A APM + route B estimate
+  # replay). Non-Test-ID evaluation tooling; outputs raw statistics JSON and
+  # optional cleaned PCM for external ERLE analysis.
+  add_executable(diis_aec_poc_probe cli/aec_poc_probe.cpp)
+  target_link_libraries(diis_aec_poc_probe PRIVATE diis_aec_apm)
+  set_target_properties(diis_aec_poc_probe PROPERTIES
+    BUILD_RPATH "${DIIS_WEBRTC_APM_LIBDIR}"
+    INSTALL_RPATH "${DIIS_WEBRTC_APM_LIBDIR}")
   # Pin the runtime search path to the persistent prefix so the test never
   # falls back to the system libwebrtc-audio-processing-1.so.3.
   set_target_properties(diis_aec_apm_tests PROPERTIES
