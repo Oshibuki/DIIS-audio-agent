@@ -147,8 +147,16 @@ PlaybackSinkCore::Outcome PlaybackSinkCore::next_output_frame(ConsumedFrame& out
     header.payload_bytes = static_cast<std::uint32_t>(len);
     out.len = len;
     out.header = header;
+    if (write_observer_.load(std::memory_order_acquire) != nullptr &&
+        len <= popped_pcm_.size()) {
+      std::memcpy(popped_pcm_.data(), out.bytes.data(), len);
+      have_popped_pcm_ = true;
+    } else {
+      have_popped_pcm_ = false;
+    }
     return Outcome::Emitted;
   }
+  have_popped_pcm_ = false;
   return Outcome::Starved;
 }
 
@@ -159,24 +167,55 @@ void PlaybackSinkCore::mark_written(const ConsumedFrame& frame,
   // shrinks during the split, so the full frame length is taken from the
   // pop-time header stamp.
   const std::size_t len = frame.header.payload_bytes;
-  std::lock_guard<std::mutex> lock(mu_);
-  ++output_frames_;
-  const std::uint64_t samples = len / (kChannels * kBytesPerSample);
-  output_samples_ += samples;
-  if (ledger_.size() >= kPlaybackWaterlineFrames * 2) {
-    ledger_.erase(ledger_.begin());
-    ++ledger_overflow_;
+  PlaybackLedgerEntry entry;
+  {
+    std::lock_guard<std::mutex> lock(mu_);
+    ++output_frames_;
+    const std::uint64_t samples = len / (kChannels * kBytesPerSample);
+    output_samples_ += samples;
+    if (ledger_.size() >= kPlaybackWaterlineFrames * 2) {
+      ledger_.erase(ledger_.begin());
+      ++ledger_overflow_;
+    }
+    entry = PlaybackLedgerEntry{
+        .generation = frame.header.generation,
+        .sequence = frame.header.sequence,
+        .start_sample = written_cursor_samples_,
+        .end_sample = written_cursor_samples_ + samples,
+        .written_ns = written_ns,
+        .timestamp_ns = frame.header.monotonic_timestamp_ns,
+        .bytes = len,
+    };
+    ledger_.push_back(entry);
+    written_cursor_samples_ += samples;
   }
-  ledger_.push_back(PlaybackLedgerEntry{
-      .generation = frame.header.generation,
-      .sequence = frame.header.sequence,
-      .start_sample = written_cursor_samples_,
-      .end_sample = written_cursor_samples_ + samples,
-      .written_ns = written_ns,
-      .timestamp_ns = frame.header.monotonic_timestamp_ns,
-      .bytes = len,
-  });
-  written_cursor_samples_ += samples;
+  // Outside the lock: the optional tees (AEC reference) copy PCM on their own
+  // lock at the write-out instant. Unset observer => no callback, no copy.
+  const auto observer = write_observer_.load(std::memory_order_acquire);
+  if (observer != nullptr) {
+    const std::uint8_t* pcm =
+        (have_popped_pcm_ && len <= popped_pcm_.size()) ? popped_pcm_.data()
+                                                        : frame.bytes.data();
+    observer(write_observer_context_.load(std::memory_order_relaxed),
+             frame.header, pcm, len, entry);
+  }
+  have_popped_pcm_ = false;
+}
+
+void PlaybackSinkCore::set_write_observer(void* context, WriteObserver observer) {
+  // Context is published before the callback pointer so a concurrent
+  // mark_written that observes the pointer also observes the context.
+  write_observer_context_.store(context, std::memory_order_relaxed);
+  write_observer_.store(observer, std::memory_order_release);
+}
+
+void PlaybackSinkCore::clear_write_observer() {
+  write_observer_.store(nullptr, std::memory_order_release);
+  write_observer_context_.store(nullptr, std::memory_order_relaxed);
+}
+
+bool PlaybackSinkCore::has_write_observer() const {
+  return write_observer_.load(std::memory_order_acquire) != nullptr;
 }
 
 void PlaybackSinkCore::set_end_of_stream() {
