@@ -1,6 +1,6 @@
 # TTS Provider 设计
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [进程与拓扑](#进程与拓扑) · [控制面协议](#控制面协议) · [数据面与格式转换](#数据面与格式转换) · [引擎接缝](#引擎接缝) · [会话层状态机映射](#会话层状态机映射) · [事件映射与身份](#事件映射与身份) · [能力声明口径](#能力声明口径) · [错误、超时与恢复](#错误超时与恢复) · [诊断指标](#诊断指标) · [资源与配置](#资源与配置) · [与后续阶段的衔接](#与后续阶段的衔接)
 
@@ -125,7 +125,8 @@ class ITtsEngine {
   - 故障注入参数（按触发点命名，每个配行为测试，遵循 `CODING_STANDARDS` 第 5 条）：
     - `--fault-first-chunk-delay-ms N`：首块前额外延迟 N ms（验证首包超时与 `001` 计时）。
     - `--fault-inter-chunk-delay-ms N`：块间额外延迟 N ms（验证块间超时）。
-    - `--fault-sink-error-after-chunks N`：第 N 块后让内部模拟非取消态 Sink 失败返回非零，测试 `-15` 非取消映射 `UNAVAILABLE`（仅 CI 注入路径直接模拟引擎返回 `-15` 而 session 取消标志未置位）。
+    - `--fault-sink-error-after-chunks N`：第 N 次 Sink 回调后让引擎自行返回 `-15`（不去问会话 Sink，会话取消标志与 `attempt_id` 栅栏均未动），测试 `-15` 非取消映射 `UNAVAILABLE`（仅 CI 注入路径直接模拟引擎返回 `-15` 而 session 取消标志未置位）。`N=0` 是「首个已提交输出块之后」的简写（= 5 次 200 样本回调）。行为测试：ctest `non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue`、契约「TEST-TTS-005 真实：-15 三态各有确定终态」与「TEST-TTS-005 真实客户端：非取消 -15 上报 error，取消竞态零 error」。
+    - `--fault-sink-hold-at-callback N` + `--fault-sink-hold-ms M`：让引擎在第 N 次 Sink 回调处先停驻 M ms 再继续（未与上一条联用时不返回任何错误码，即**纯竞态窗口**）。与 `--fault-sink-error-after-chunks` 同点联用时，停驻发生在返回 `-15` 之前，于是 `cancel()` 落在该 `-15` 之前还是之后由 M 决定而非由时序运气决定；单独使用（N=0，M>0）则可把「attempt 已在 `ch8_say_utf8` 内但尚未提交任何块」这一在途窗口钉住，用于验证 revision 中止复用同一个 `-15` 却不进 `CANCELLED`。行为测试：ctest `cancel_during_synthesis_classifies_minus15_as_cancellation`、`sink_fault_before_cancel_keeps_failed_terminal_unique`、`sink_hold_window_pins_inflight_revision_abort`，契约「TEST-TTS-005 真实：-15 三态各有确定终态」「TEST-TTS-005 真实：在途 revision 中止复用同一个 -15 却不进 CANCELLED」「TEST-TTS-005 真实客户端：非取消 -15 上报 error，取消竞态零 error」。
     - `--fault-model-invalid`：模拟引擎返回 `-14`（验证 `UNAVAILABLE`/拒启）。
     - `--crash-after-chunks N`：吐出第 N 块后 `abort()`/退出，模拟进程崩溃（验证客户端断连终态处理与孤儿回收）。
 
@@ -144,6 +145,8 @@ stateDiagram-v2
   COMPLETE --> GENERATING: speak (下一段)
 ```
 
+> `cancel()` 的三态判定与 `tts.ended` 排空时机见[错误、超时与恢复](#错误超时与恢复)「取消与 `-15` 三态判定单点」。
+>
 > 图内迁移边与 [docs/05](05-STATE-MACHINES.md) TTS Generation 完全一致。非 `GENERATING` 状态下的 `cancel()`/`close()` 属于会话关闭操作（关闭事件流并回收服务子进程，此后不再产生任何 `TtsEvent` 且 `speak` reject），不在 `docs/05` Generation 状态机中新增迁移边；仅 `GENERATING` 状态下的 `cancel` 按冻结图迁移到 `CANCELLED`。
 
 | 状态 | `speak` | `end` | `cancel` | `close` | 超时与错误 |
@@ -151,8 +154,8 @@ stateDiagram-v2
 | `IDLE` | 接受并入队，进 `GENERATING`（若此前 `end` 已调则 reject） | 置输入结束标志；队列空则事件流直接结束（发 `tts.ended`），此后拒绝一切新 `speak` | 会话关闭：关闭事件流并回收子进程，此后零 `TtsEvent`、`speak` reject（无 Generation 状态迁移） | 关闭并回收进程 | 无 |
 | `GENERATING` | 不同 `segment_id`：FIFO 入队不抢占；同 `segment_id` 更高 `revision`：仅在该 segment 未发出任何 `audio` 时替换（在途则段内中止旧调用，`GENERATING → GENERATING`） | 拒新 `speak`，继续合成剩余队列，全部完成后结束事件流 | 中止在途、清队列、进 `CANCELLED`，客户端零后续事件 | 立即终止并回收 | 当前合成 attempt 首包 >3 s 或块间 >2 s → `TIMEOUT` `error` → `FAILED` |
 | `COMPLETE` | 新 `segment_id` 允许（`COMPLETE → GENERATING`）；已 `final=true` 完成的旧 `segment_id` 再 `speak` reject `INVALID_ARGUMENT` | 同 `IDLE` 排空语义 | 会话关闭（同 `IDLE` 的 `cancel` 语义，终止后续一切事件） | 关闭并回收进程 | 无 |
-| `CANCELLED` | 一律 reject `INVALID_ARGUMENT`（`docs/05` 禁 `CANCELLED→GENERATING`） | 幂等忽略 | 幂等 | 关闭回收 | 不再产生任何 `TtsEvent` |
-| `FAILED` | 一律 reject（`INVALID_ARGUMENT`/`UNAVAILABLE`） | 幂等忽略（不排空失败会话） | 幂等（不重复发 error） | 关闭回收 | 无 |
+| `CANCELLED` | 一律 reject `INVALID_ARGUMENT`（`docs/05` 禁 `CANCELLED→GENERATING`） | 幂等忽略（不排空、不发 `tts.ended`） | 幂等（`cancel_count` 不重复计数） | 关闭回收（`tts.stats` 仍报 `CANCELLED`，终态不被 `CLOSED` 覆写） | 不再产生任何 `TtsEvent` |
+| `FAILED` | 一律 reject（`INVALID_ARGUMENT`/`UNAVAILABLE`） | 幂等忽略（不排空失败会话） | 幂等（不重复发 error，不改写终态） | 关闭回收（`tts.stats` 仍报 `FAILED`） | 无 |
 
 - **单 worker 串行与在途句柄**：服务端一个合成 worker 线程按 FIFO 从 segment 队列取任务；每次启动一个 `ch8_say_utf8` 调用时分配单调递增的内部 `attempt_id`。`tts.audio_ready` 携带的块只有在服务写出前核对「`attempt_id == 当前最新有效 attempt_id` 且 `!session_cancelled`」才允许写入 ring 与发通知。revision 替换与 `end` 排空互斥在同一互斥锁/事件循环内完成。
 - **`speak()` Promise 与 reject 映射**：TS 侧 `speak` 在本地校验通过（参数合法、状态非 CANCELLED/FAILED/CLOSED、未对已 `final=true` 段或已发 `audio` 段发起新 revision）且收到 `tts.speak_accepted` 后 resolve；校验失败或收到 `tts.rejected` 时 reject 带 `code` 的 Error（`DiisError` 对应字段），**不发 `TtsEvent.error`**。
@@ -221,6 +224,11 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 | `-8` 无效声线标签 | 不应发生（上游标签已在 TS 拦截） | `INVALID_ARGUMENT` | `false` | 见下 |
 | `-3` 词库错误、`-6` 输出缓冲不足、`-11..-13` 推理错误 | 词库/引擎内部异常 | `UNAVAILABLE` | `false`（`-3` 不可重试）/ `true`（视子码记录于 message） | `FAILED` |
 
+- **取消与 `-15` 三态判定单点（#58 实现口径）**：桥接只在**一个时刻**裁决——`synthesize`/`ch8_say_utf8` 返回后、`run_segment` 持有 session 互斥锁的那一刻，按下列优先级判：
+  1. `session_cancelled_`（或 `stop_`）置位 ⇒ 正常取消：不发 `error`、不再产出任何 `TtsEvent`，session 终态 `CANCELLED`；`cancel_count` 计一次（幂等重入不重复计数），`sink_fault_count` 不增。
+  2. `session` 未取消但当前 `attempt_id` 栅栏已失效 ⇒ 段内 revision 中止：静默丢弃旧 attempt 的残余块与终态，队列继续跑新 revision，状态保持 `GENERATING`（`GENERATING → GENERATING`），**绝不**进入 `CANCELLED`，也绝不发 `error`。
+  3. 两者皆未命中而返回码非零 ⇒ 真实 Sink/引擎故障：按上表映射（`-15` ⇒ `error{UNAVAILABLE, retryable:true}`），`sink_fault_count` 增一并进入 `FAILED`。
+  裁决在锁内单点完成，且 `session_cancelled_`/`stop_` 一旦置位就不再回落，故三个分支的竞态结果唯一确定：先到的分支拥有唯一终态，后到的操作降级为幂等会话关闭（`close()` 亦不会把已记录的 `CANCELLED`/`FAILED` 覆写为 `CLOSED`，`tts.stats` 仍报告终止原因）。
   - 文本类负码（`-1`/`-2`/`-4`/`-5`/`-8`）策略：若发生在引擎吐出首块 PCM **之前**，作为该 segment 的局部失败处理还是整 session `FAILED`？为严格遵循 `docs/05`「`GENERATING --error--> FAILED`」与「终态唯一、恢复简单可判定」，P5 统一规定：**任何运行期合成负码（除正常取消外）都产生唯一 `error` 事件并使 session 进入 `FAILED`**（局部坏句不静默吞掉，也不在不明确的引擎残留状态下继续后续队列）。调用方若需容错跳过坏句，应在编排层先清洗文本并按需重开 session（Fallback 切备用 TTS 从下一段开始由 P10 `Switching Manager` 负责，`docs/05` Failure Recovery 一致）。原始负码数值只写脱敏诊断日志与 `message` 描述，不新增 `ErrorCode`。
 
 - **进程崩溃与连接断开**：子进程异常退出或 UDS EOF 时，TS 客户端若 session 尚未进入 `CANCELLED`/`CLOSED` 且未发过终态 `error`，立即派发一次 `error {code:"UNAVAILABLE", retryable:false}` 并结束事件流；已发出的部分 `audio` 不回滚。客户端在 `finally` 中回收子进程。**不做自动重连重发已播文本**（`CODING_STANDARDS` 第 1/2 条与 ADR-005 Delivery 精神）。恢复方式由上层在 session 关闭后重新 `open`（全新子进程）并仅从未交付的文本段开始。
