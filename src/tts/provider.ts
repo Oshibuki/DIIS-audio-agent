@@ -24,8 +24,15 @@ import { TtsRingConsumer } from "./frame-ring.ts";
 import { TtsControlError, type RingOkMessage, type TtsControlMessage } from "./protocol.ts";
 import { spawnTtsService, type TtsServiceProcess } from "./spawn.ts";
 
-/** P5-V1 serves the engine-native format; 24k/48k land with the resampler slice. */
+/**
+ * Negotiated output set (ADR-020 决策 6, docs/20 §格式协商与重采样): 16k is
+ * engine-native, 24k/48k are produced by the service-exit resampler (issue #61).
+ * The TS client does zero signal processing — it forwards these bytes as-is.
+ */
 const PCM16K: AudioFormat = { sample_rate: 16000, channels: 1, format: "s16le" };
+const PCM24K: AudioFormat = { sample_rate: 24000, channels: 1, format: "s16le" };
+const PCM48K: AudioFormat = { sample_rate: 48000, channels: 1, format: "s16le" };
+const OUTPUT_FORMATS: readonly AudioFormat[] = [PCM16K, PCM24K, PCM48K];
 
 /** Upstream voice-tag regex — these labels may never ride inside segment text. */
 const VOICE_TAG = /\[(?:01|02|03)\]/;
@@ -141,7 +148,7 @@ export class TtsServiceProvider implements TTSProvider {
       text_audio_alignment: "no",
       languages: ["zh-CN", "en"],
       input_formats: [],
-      output_formats: [PCM16K],
+      output_formats: [...OUTPUT_FORMATS],
       max_session_seconds: null,
       context_limit_tokens: null,
       resource_profile: { expected_rss_mb: null, needs_gpu: false, needs_network: false },
@@ -181,16 +188,21 @@ export class TtsServiceProvider implements TTSProvider {
         `voice.language '${options.voice.language}' unsupported (zh-CN, en)`,
       );
     }
+    // Reject outside {16k,24k,48k} x 1 x s16le before anything is spawned, so a
+    // refused negotiation can never emit a post-open error event (issue #61).
     const format = options.format;
     if (
-      format.sample_rate !== PCM16K.sample_rate ||
-      format.channels !== 1 ||
-      format.format !== "s16le"
+      !OUTPUT_FORMATS.some(
+        (allowed) =>
+          allowed.sample_rate === format.sample_rate &&
+          allowed.channels === format.channels &&
+          allowed.format === format.format,
+      )
     ) {
       throw new TtsControlError(
         "UNSUPPORTED",
         `format ${format.sample_rate}/${format.channels}/${format.format} unsupported ` +
-          "(this build serves 16000/1/s16le until the resampler slice)",
+          "(negotiated set: 16000/24000/48000 mono s16le)",
       );
     }
     const transport = await openTtsTransport(this.#options, options, this.#style);

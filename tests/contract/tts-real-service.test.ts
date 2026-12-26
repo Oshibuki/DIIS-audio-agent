@@ -107,7 +107,11 @@ const EXPECTED_CAPABILITIES: ProviderCapabilities = {
   text_audio_alignment: "no",
   languages: ["zh-CN", "en"],
   input_formats: [],
-  output_formats: [{ sample_rate: 16000, channels: 1, format: "s16le" }],
+  output_formats: [
+    { sample_rate: 16000, channels: 1, format: "s16le" },
+    { sample_rate: 24000, channels: 1, format: "s16le" },
+    { sample_rate: 48000, channels: 1, format: "s16le" },
+  ],
   max_session_seconds: null,
   context_limit_tokens: null,
   resource_profile: { expected_rss_mb: null, needs_gpu: false, needs_network: false },

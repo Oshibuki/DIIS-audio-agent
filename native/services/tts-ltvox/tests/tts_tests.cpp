@@ -324,6 +324,18 @@ TEST(speak_validation_guards) {
   CHECK(session.speak(segment("g", "[提示]你好", true), error) == SpeakResult::Accepted);
 }
 
+TEST(open_accepts_the_negotiated_format_set) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  for (const int rate : {16000, 24000, 48000}) {
+    TtsSession session(&engine);
+    std::string error;
+    OpenParams params = open_params();
+    params.sample_rate = rate;
+    CHECK(session.open(params, error) == diis::tts::OpenResult::Ok);
+  }
+}
+
 TEST(open_rejects_unsupported_format_and_language) {
   FakeTtsEngine engine;
   CHECK(engine.init(TtsEngineConfig{}));
@@ -331,7 +343,14 @@ TEST(open_rejects_unsupported_format_and_language) {
     TtsSession session(&engine);
     std::string error;
     OpenParams params = open_params();
-    params.sample_rate = 24000;
+    params.sample_rate = 32000;  // outside {16k,24k,48k} (issue #61)
+    CHECK(session.open(params, error) == diis::tts::OpenResult::Unsupported);
+  }
+  {
+    TtsSession session(&engine);
+    std::string error;
+    OpenParams params = open_params();
+    params.sample_rate = 44100;
     CHECK(session.open(params, error) == diis::tts::OpenResult::Unsupported);
   }
   {

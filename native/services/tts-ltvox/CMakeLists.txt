@@ -8,6 +8,7 @@
 add_library(diis_tts_core STATIC
   connection.cpp
   fake_engine.cpp
+  resampler.cpp
   ring_layout.cpp
   service.cpp
   service_wire.cpp
@@ -22,7 +23,7 @@ target_compile_features(diis_tts_core PUBLIC cxx_std_20)
 add_executable(diis-tts-ltvox-service main.cpp)
 target_link_libraries(diis-tts-ltvox-service PRIVATE diis_tts_core)
 
-add_executable(diis_tts_tests tests/tts_tests.cpp)
+add_executable(diis_tts_tests tests/tts_tests.cpp tests/resampler_tests.cpp)
 target_include_directories(diis_tts_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../tests)
 target_link_libraries(diis_tts_tests PRIVATE diis_tts_core)
 add_test(NAME diis_tts_tests COMMAND diis_tts_tests)

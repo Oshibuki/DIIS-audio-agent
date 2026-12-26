@@ -73,14 +73,16 @@ OpenResult TtsSession::open(const OpenParams& params, std::string& error) {
     error = "language '" + params.language + "' unsupported (zh-CN, en)";
     return OpenResult::Unsupported;
   }
-  // P5-V1 serves the engine-native format only; the deterministic 24k/48k
-  // upsampler is an engine-exit concern owned by a later slice (docs/20
-  // §格式协商与重采样), so declaring it here would lie about the binary.
-  if (params.sample_rate != kEngineNativeSampleRate || params.channels != 1 ||
+  // Negotiated set (ADR-020 决策 6): 16k/24k/48k mono s16le; the engine-exit
+  // resampler owns the rate conversion (docs/20 §格式协商与重采样). Anything
+  // else (f32le, 2ch, 32000 Hz, ...) rejects here, before any event exists,
+  // so no post-open error can follow (issue #61).
+  std::string resample_error;
+  if (!resampler_.configure(params.sample_rate, &resample_error) || params.channels != 1 ||
       params.format != "s16le") {
     error = "unsupported format " + std::to_string(params.sample_rate) + "/" +
         std::to_string(params.channels) + "/" + params.format +
-        " (this build serves 16000/1/s16le until the resampler slice)";
+        " (negotiated set: 16000/24000/48000 mono s16le)";
     return OpenResult::Unsupported;
   }
   params_ = params;
@@ -208,7 +210,10 @@ int TtsSession::sink_trampoline(void* user, const std::int16_t* pcm, std::size_t
 
 bool TtsSession::on_pcm(const std::int16_t* pcm, std::size_t samples) {
   if (stop_) return false;
-  pending_.insert(pending_.end(), pcm, pcm + samples);
+  // Engine-native 16k mono always crosses the output resampler before chunking
+  // (16k negotiation is a bit-exact pass-through, issue #61).
+  const std::vector<std::int16_t> out = resampler_.process(pcm, samples);
+  pending_.insert(pending_.end(), out.begin(), out.end());
   while (pending_.size() >= kChunkSamples) {
     if (!publish_chunk(kChunkSamples)) return false;
   }
@@ -286,6 +291,7 @@ void TtsSession::run_segment(SegmentRequest request) {
   chunk_index_ = 0;
   sample_cursor_ = 0;
   pending_.clear();
+  resampler_.reset();  // per-stream phase state, docs/20 §格式协商与重采样
   {
     std::lock_guard<std::mutex> lock(mutex_);
     state_ = SessionState::GENERATING;  // IDLE→GENERATING / COMPLETE→GENERATING
@@ -295,7 +301,15 @@ void TtsSession::run_segment(SegmentRequest request) {
   const int rc = engine_->synthesize(request.text, params_.style, voice_number(params_.voice_id),
                                      &TtsSession::sink_trampoline, this, &synth);
   const bool aborted = stop_.load();
-  if (!aborted) flush_tail();
+  if (!aborted) {
+    // End of engine stream: flush the resampler's trailing outputs (window
+    // zero-extension at the stream edge, resampler.h), then chunk exactly as
+    // mid-stream — full 960-sample blocks plus one actual-length tail block.
+    const std::vector<std::int16_t> tail = resampler_.finish();
+    pending_.insert(pending_.end(), tail.begin(), tail.end());
+    while (pending_.size() >= kChunkSamples && !stop_.load()) publish_chunk(kChunkSamples);
+    flush_tail();
+  }
   if (aborted) return;  // cancel/close path: zero further events, no error (docs/05)
 
   if (rc == 0) {
