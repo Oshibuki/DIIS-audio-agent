@@ -1,7 +1,16 @@
 /**
- * P6-V8 (#77) barge-in E4 driver (target machine, real PipeWire device).
+ * P6-V8/V10 (#77/#79) barge-in E4 driver (target machine, real PipeWire device).
  *
  * Cases:
+ *   001      3 x 10 min pure-echo rounds with AEC apm (continuous 4 kHz tone,
+ *            independent ledger/observations per round, restart segment on auto
+ *            stop inside a round).
+ *   002      50 zh-barge-true speech interruptions (>=5 s apart) with AEC apm;
+ *            each trial injects the recorded clip through the physical default
+ *            Sink and records annotation + external-loopback artifacts.
+ *   009      >=2 h continuous playback + zh-barge non-voice/background loop
+ *            (statistical report item, no PASS threshold).
+ *   010      3 volumes x 2 distances x 10 sentences = 60 cell interruption matrix.
  *   007-008  N>=30 stop trials across low/mid/high staging waterlines. Each
  *            trial starts a fresh diis-barge-in-harness (prime mode) on the
  *            runtime-queried physical Sink + HDA capture source, waits for
@@ -28,10 +37,10 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
-  type WriteStream,
+  closeSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync,
+  readSync, rmSync, statSync, writeFileSync, type WriteStream,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import process from "node:process";
@@ -46,10 +55,68 @@ interface Level {
   prime_frames: number;
 }
 
+interface V10Stimulus {
+  baseline_ms: number;
+  present_delta_db: number;
+  window_tail_ms: number;
+}
+
+interface V10ScheduleSlot {
+  id: string;
+  take: string;
+}
+
+interface V10Condition {
+  volume: string;
+  distance_m: number;
+  take: string;
+}
+
+interface V10Freeze {
+  dec: string;
+  recorded_at: string;
+  aec: string;
+  min_near_end_ms: number;
+  convergence_timeout_ms: number;
+  max_observation_gap_ms: number;
+  stimulus: V10Stimulus;
+  samples: {
+    "BRG-001": {
+      rounds: number;
+      round_seconds: number;
+      restart_segment_on_auto_stop?: boolean;
+      playback_material?: string;
+    };
+    "BRG-002": {
+      interruptions: number;
+      min_gap_seconds: number;
+      schedule: V10ScheduleSlot[];
+    };
+    "BRG-009": {
+      min_playback_seconds: number;
+      bin_seconds: number;
+      interference_subsets: string[];
+      interference_items: number;
+      interference_take: string;
+      interference_gap_ms: number;
+      min_loop_rounds: number;
+    };
+    "BRG-010": {
+      cells_total: number;
+      sentences: string[];
+      volume_levels: string[];
+      distances_m: number[];
+      conditions: V10Condition[];
+      spl_required?: boolean;
+    };
+  };
+}
+
 interface Freeze {
   schema?: string;
   dec?: string;
   recorded_at?: string | null;
+  v10?: V10Freeze;
   playback_tone_hz: number;
   playback_tone_level: number;
   external_loopback_threshold_dbfs: number;
@@ -99,7 +166,7 @@ const DEFAULT_FREEZE: Freeze = {
 };
 
 interface Args {
-  caseName: "003" | "007-008" | "smoke";
+  caseName: "001" | "002" | "003" | "007-008" | "009" | "010" | "smoke";
   outDir: string;
   summaryDir: string;
   freezePath?: string;
@@ -107,9 +174,20 @@ interface Args {
   sink: string;
   captureSource: string;
   trialsPerLevel?: number;
+  corpusRoot: string;
+  takesPath: string;
+  splPath?: string;
+}
+
+function defaultCorpusRoot(): string {
+  const base = process.env.XDG_DATA_HOME && process.env.XDG_DATA_HOME.length > 0
+    ? process.env.XDG_DATA_HOME
+    : join(homedir(), ".local", "share");
+  return join(base, "diis", "corpus", "zh-barge");
 }
 
 function parseArgs(argv: string[]): Args {
+  const corpusRoot = defaultCorpusRoot();
   const args: Args = {
     caseName: "007-008",
     outDir: "",
@@ -117,6 +195,8 @@ function parseArgs(argv: string[]): Args {
     harnessBin: "build/native-brg/audio-worker/diis_barge_in_harness",
     sink: "",
     captureSource: "",
+    corpusRoot,
+    takesPath: join(corpusRoot, "takes.json"),
   };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
@@ -125,10 +205,10 @@ function parseArgs(argv: string[]): Args {
     i += 1;
     switch (key) {
       case "--case": {
-        if (value !== "003" && value !== "007-008" && value !== "smoke") {
+        if (!["001", "002", "003", "007-008", "009", "010", "smoke"].includes(value)) {
           throw new Error(`unknown --case ${value}`);
         }
-        args.caseName = value;
+        args.caseName = value as Args["caseName"];
         break;
       }
       case "--out-dir": args.outDir = value; break;
@@ -138,6 +218,9 @@ function parseArgs(argv: string[]): Args {
       case "--sink": args.sink = value; break;
       case "--capture-source": args.captureSource = value; break;
       case "--trials-per-level": args.trialsPerLevel = Number.parseInt(value, 10); break;
+      case "--corpus-root": args.corpusRoot = value; break;
+      case "--takes": args.takesPath = value; break;
+      case "--spl-json": args.splPath = value; break;
       default: throw new Error(`unknown arg ${key}`);
     }
   }
@@ -267,7 +350,8 @@ function writeJson(path: string, value: unknown): void {
 }
 
 function harnessArgs(a: Args, f: Freeze, sock: string, dir: string, mode: "prime" | "continuous",
-                     primeFrames: number, txId: string, extra: string[] = []): string[] {
+                     primeFrames: number, txId: string, extra: string[] = [],
+                     aec: "off" | "apm" = "off"): string[] {
   return [
     "--sink", a.sink,
     "--capture-source", a.captureSource,
@@ -275,7 +359,7 @@ function harnessArgs(a: Args, f: Freeze, sock: string, dir: string, mode: "prime
     "--tx-id", txId,
     "--mode", mode,
     "--prime-frames", String(primeFrames),
-    "--aec", "off",
+    "--aec", aec,
     "--tone-hz", String(f.playback_tone_hz),
     "--tone-level", String(f.playback_tone_level),
     "--silence-threshold-dbfs", String(f.external_loopback_threshold_dbfs),
@@ -472,7 +556,7 @@ function writeStimulusWav(path: string, hz: number, amp: number, durationMs: num
   };
 }
 
-async function runPwPlay(wavPath: string, logPath: string, timeoutMs: number): Promise<void> {
+async function playWav(wavPath: string, logPath: string, timeoutMs: number): Promise<ExitInfo> {
   const child = spawn("pw-play", [wavPath], { stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
   child.stderr?.on("data", (c: Buffer) => { stderr += c.toString("utf8"); });
@@ -492,7 +576,12 @@ async function runPwPlay(wavPath: string, logPath: string, timeoutMs: number): P
   const exit = await promise;
   writeFileSync(logPath, `pw-play ${basename(wavPath)} exit=${String(exit.code)} ${stderr.trim()}\n`,
     { flag: "a" });
-  if (exit.code !== 0) throw new Error(`pw-play failed: exit=${String(exit.code)} ${stderr.trim()}`);
+  return exit;
+}
+
+async function runPwPlay(wavPath: string, logPath: string, timeoutMs: number): Promise<void> {
+  const exit = await playWav(wavPath, logPath, timeoutMs);
+  if (exit.code !== 0) throw new Error(`pw-play failed: exit=${String(exit.code)}`);
 }
 
 function parseListeningUrl(line: string): string {
@@ -684,20 +773,696 @@ async function run003(a: Args, f: Freeze): Promise<number> {
   return rc;
 }
 
+interface TakeEntry {
+  id: string;
+  subset: string;
+  category?: string;
+  take: string;
+  file: string;
+  duration_ms: number;
+  sha256: string;
+  bytes: number;
+  sample_rate: number;
+  channels: number;
+  synthetic: boolean;
+}
+
+interface TakesManifest {
+  manifest_kind?: string;
+  takes?: TakeEntry[];
+}
+
+interface ResolvedClip {
+  path: string;
+  clip: Record<string, unknown>;
+  subset: string;
+}
+
+interface HarnessSession {
+  proc: LineProc;
+  sock: string;
+  dir: string;
+  prefix: string;
+  files: Record<string, string>;
+  statsPath: string;
+  tail: JsonlTail;
+}
+
+function requireV10(f: Freeze): V10Freeze {
+  if (!f.v10 || typeof f.v10 !== "object") {
+    throw new Error("freeze file has no v10 block (evidence/p6/brg-e4-freeze.json, DEC-P6-008)");
+  }
+  return f.v10;
+}
+
+function loadTakesManifest(path: string): Map<string, TakeEntry> {
+  if (!existsSync(path)) throw new Error(`takes manifest missing: ${path}`);
+  const manifest = JSON.parse(readFileSync(path, "utf8")) as TakesManifest;
+  if (manifest.manifest_kind !== "recorded") {
+    throw new Error(`takes manifest kind must be recorded (got ${String(manifest.manifest_kind)})`);
+  }
+  const entries = new Map<string, TakeEntry>();
+  for (const take of manifest.takes ?? []) {
+    if (typeof take?.id !== "string" || typeof take?.take !== "string") continue;
+    entries.set(`${take.id}:${take.take}`, take);
+  }
+  return entries;
+}
+
+function resolveClip(corpusRoot: string, takes: Map<string, TakeEntry>,
+                    id: string, take: string): ResolvedClip {
+  const entry = takes.get(`${id}:${take}`);
+  if (!entry) throw new Error(`take missing from manifest: ${id}:${take}`);
+  if (entry.synthetic !== false) throw new Error(`take marked synthetic: ${id}:${take}`);
+  if (typeof entry.file !== "string" || entry.file.includes("/") || entry.file.includes("\\")) {
+    throw new Error(`bad take file name: ${id}:${take}`);
+  }
+  if (!Number.isInteger(entry.duration_ms) || entry.duration_ms < 1) {
+    throw new Error(`bad take duration: ${id}:${take}`);
+  }
+  const path = join(corpusRoot, entry.file);
+  if (!existsSync(path)) throw new Error(`take audio missing: ${entry.file}`);
+  const digest = createHash("sha256").update(readFileSync(path)).digest("hex");
+  if (digest !== entry.sha256) {
+    throw new Error(`take sha256 mismatch: ${entry.file}`);
+  }
+  return {
+    path,
+    subset: entry.subset,
+    clip: {
+      file: entry.file,
+      sha256: digest,
+      duration_ms: entry.duration_ms,
+      sample_rate: entry.sample_rate,
+      channels: entry.channels,
+      bytes: entry.bytes,
+      synthetic: false,
+      category: entry.category ?? null,
+    },
+  };
+}
+
+class JsonlTail {
+  private offset = 0;
+  private buffer = "";
+  private readonly path: string;
+
+  constructor(path: string) {
+    this.path = path;
+  }
+
+  poll(): Array<Record<string, unknown>> {
+    if (!existsSync(this.path)) return [];
+    const size = statSync(this.path).size;
+    if (size <= this.offset) return [];
+    const length = size - this.offset;
+    const chunk = Buffer.alloc(length);
+    const fd = openSync(this.path, "r");
+    try {
+      readSync(fd, chunk, 0, length, this.offset);
+    } finally {
+      closeSync(fd);
+    }
+    this.offset = size;
+    this.buffer += chunk.toString("utf8");
+    const rows: Array<Record<string, unknown>> = [];
+    for (;;) {
+      const nl = this.buffer.indexOf("\n");
+      if (nl < 0) break;
+      const line = this.buffer.slice(0, nl).trim();
+      this.buffer = this.buffer.slice(nl + 1);
+      if (!line) continue;
+      try {
+        const parsed: unknown = JSON.parse(line);
+        if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+          rows.push(parsed as Record<string, unknown>);
+        }
+      } catch {
+        /* ignore partial line */
+      }
+    }
+    return rows;
+  }
+}
+
+async function waitReady(proc: LineProc, timeoutMs: number): Promise<Record<string, unknown>> {
+  const line = await proc.waitLine((raw) => {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return typeof parsed === "object" && parsed !== null
+        && "event" in parsed && parsed.event === "ready";
+    } catch {
+      return false;
+    }
+  }, timeoutMs, "READY");
+  const parsedLine: unknown = JSON.parse(line);
+  if (typeof parsedLine !== "object" || parsedLine === null || Array.isArray(parsedLine)) {
+    throw new Error("READY line is not a JSON object");
+  }
+  return parsedLine as Record<string, unknown>;
+}
+
+async function waitForObs(tail: JsonlTail, predicate: (row: Record<string, unknown>) => boolean,
+                          timeoutMs: number): Promise<Record<string, unknown> | null> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    for (const row of tail.poll()) {
+      if (predicate(row)) return row;
+    }
+    if (Date.now() > deadline) return null;
+    await sleep(10);
+  }
+}
+
+async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, prefix: string,
+                                      id: string, maxSeconds: number,
+                                      minNearEndMs: number): Promise<HarnessSession> {
+  const dir = join(a.outDir, prefix);
+  mkdirSync(dir, { recursive: true });
+  const sock = join(socketRoot, `${id}.sock`);
+  const extra = ["--max-seconds", String(maxSeconds), "--min-near-end-ms", String(minNearEndMs)];
+  const args = harnessArgs(a, f, sock, dir, "continuous", 0, `tx-brg-${id}`, extra, "apm");
+  const proc = new LineProc(a.harnessBin, args, join(dir, "harness.log"));
+  await proc.waitLine((line) => line.startsWith("LISTENING "), 5000, `${id} LISTENING`);
+  return {
+    proc,
+    sock,
+    dir,
+    prefix,
+    files: relFiles(prefix),
+    statsPath: join(dir, "stats.json"),
+    tail: new JsonlTail(join(dir, "observations.jsonl")),
+  };
+}
+
+function readStats(session: HarnessSession): Record<string, unknown> | null {
+  if (!existsSync(session.statsPath)) return null;
+  try {
+    return JSON.parse(readFileSync(session.statsPath, "utf8")) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+async function requestExplicitStop(session: HarnessSession): Promise<Record<string, unknown>> {
+  if (session.proc.exit !== undefined) return {};
+  const client = await PlaybackControlClient.connect(session.sock, { timeoutMs: 2000 });
+  try {
+    const sent_ns = process.hrtime.bigint();
+    const receipt = await client.explicitStop("non_voice_confirmation");
+    const received_ns = process.hrtime.bigint();
+    writeJson(join(session.dir, "receipt.json"), {
+      sent_ns: sent_ns.toString(),
+      received_ns: received_ns.toString(),
+      receipt,
+    });
+    return { sent_ns: sent_ns.toString(), received_ns: received_ns.toString(), receipt };
+  } finally {
+    closeClient(client);
+  }
+}
+
+function segmentRecord(id: string, prefix: string, ready: Record<string, unknown> | null,
+                       stopInfo: Record<string, unknown>, exit: ExitInfo,
+                       stats: Record<string, unknown> | null): Record<string, unknown> {
+  const stopSource = stats && typeof stats.stop_source === "string" ? stats.stop_source : "";
+  return {
+    id,
+    files: relFiles(prefix),
+    ready_event: ready,
+    playback_started_ns: stats ? String(stats.playback_started_ns ?? "") : null,
+    accepted_ns: stats ? String(stats.accepted_ns ?? "") : null,
+    stop_source: stopSource,
+    auto_interrupt: stopSource === "automatic_barge_in",
+    harness_exit: exit.code,
+    harness_signal: exit.signal,
+    ...stopInfo,
+    ok: exit.code === 0 && stats !== null,
+    error: null,
+  };
+}
+
+async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
+  const samples = v10.samples["BRG-001"];
+  const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
+  const rounds: Array<Record<string, unknown>> = [];
+  let rc = 0;
+  try {
+    for (let r = 1; r <= samples.rounds; r += 1) {
+      const roundDir = `rounds/round-${r}`;
+      const segments: Array<Record<string, unknown>> = [];
+      let accumulated = 0;
+      let interruptions = 0;
+      let segNo = 0;
+      while (accumulated < samples.round_seconds && segNo < 10) {
+        segNo += 1;
+        const id = `r${r}-s${segNo}`;
+        const prefix = `${roundDir}/seg-${segNo}`;
+        const remaining = Math.max(1, samples.round_seconds - accumulated);
+        const session = await startContinuousSession(
+          a, f, socketRoot, prefix, id, Math.ceil(remaining) + 120, v10.min_near_end_ms);
+        try {
+          const ready = await waitReady(session.proc, 20000);
+          const readyNs = typeof ready.t_ns === "number" && ready.t_ns > 0
+            ? BigInt(ready.t_ns) : process.hrtime.bigint();
+          const armedRow = await waitForObs(
+            session.tail,
+            (row) => row.state_after === "ARMED" && row.health === "CONVERGED",
+            v10.convergence_timeout_ms + 5000,
+          );
+          if (armedRow === null) {
+            const stopInfo = await requestExplicitStop(session);
+            const exit = await session.proc.waitExit(15000);
+            const stats = readStats(session);
+            rc = 1;
+            segments.push(segmentRecord(id, prefix, ready, stopInfo, exit, stats));
+            console.log(`  001 round=${r} seg=${id} not ARMED within convergence window`);
+            break;
+          }
+          const deadlineNs = readyNs + BigInt(Math.round(remaining * 1e9));
+          while (session.proc.exit === undefined && process.hrtime.bigint() < deadlineNs) {
+            await sleep(50);
+          }
+          let stopInfo: Record<string, unknown> = {};
+          if (session.proc.exit === undefined) {
+            stopInfo = await requestExplicitStop(session);
+          }
+          const exit = await session.proc.waitExit(15000);
+          const stats = readStats(session);
+          const record = segmentRecord(id, prefix, ready, stopInfo, exit, stats);
+          const active = stats && typeof stats.playback_started_ns === "number"
+            && typeof stats.accepted_ns === "number"
+            ? (stats.accepted_ns - stats.playback_started_ns) / 1e9 : 0;
+          if (record.auto_interrupt === true) interruptions += 1;
+          accumulated += active;
+          if (record.ok !== true || active <= 0) rc = 1;
+          segments.push(record);
+          console.log(`  001 round=${r} seg=${id} active=${active.toFixed(1)}s `
+            + `auto=${String(record.auto_interrupt)} accumulated=${accumulated.toFixed(1)}s`);
+          if (record.ok !== true || active <= 0 || interruptions > 1) break;
+        } catch (error) {
+          rc = 1;
+          segments.push({
+            id, files: relFiles(prefix), ready_event: null,
+            error: errMsg(error), ok: false, harness_exit: null,
+          });
+          await session.proc.killIfAlive().catch(() => undefined);
+          break;
+        } finally {
+          await session.proc.killIfAlive().catch(() => undefined);
+        }
+        await sleep(200);
+      }
+      rounds.push({
+        round: r, target_seconds: samples.round_seconds, segments,
+        driver_interruptions: interruptions,
+      });
+    }
+  } finally {
+    rmSync(socketRoot, { recursive: true, force: true });
+  }
+  const driver = {
+    test: "TEST-BRG-001",
+    env_level: "E4",
+    case: "001",
+    freeze_dec: v10.dec,
+    freeze_recorded_at: v10.recorded_at,
+    sink_node: a.sink,
+    capture_source: a.captureSource,
+    aec: v10.aec,
+    playback_material: samples.playback_material ?? null,
+    raw_dir_basename: basename(a.outDir),
+    rounds,
+    driver_rc: rc,
+  };
+  writeJson(join(a.outDir, "EV-BRG-001-driver.json"), driver);
+  writeJson(join(a.summaryDir, "EV-BRG-001-driver.json"), driver);
+  return rc;
+}
+
+async function runSpeechTrial(a: Args, f: Freeze, v10: V10Freeze, socketRoot: string,
+                              id: string, prefix: string, itemId: string, take: string,
+                              resolved: ResolvedClip,
+                              extra: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const dir = join(a.outDir, prefix);
+  mkdirSync(dir, { recursive: true });
+  const session = await startContinuousSession(
+    a, f, socketRoot, prefix, id, 60, v10.min_near_end_ms);
+  try {
+    const ready = await waitReady(session.proc, 20000);
+    const armStart = Date.now();
+    const armedRow = await waitForObs(
+      session.tail,
+      (row) => row.state_after === "ARMED" && row.health === "CONVERGED",
+      v10.convergence_timeout_ms + 5000,
+    );
+    const convergenceWaitMs = armedRow ? Date.now() - armStart : null;
+    const onsetAnnotation = process.hrtime.bigint();
+    const pwExit = await playWav(resolved.path, join(dir, "stimulus.log"), 15000);
+    const clipEndAnnotation = process.hrtime.bigint();
+    let candidate: Record<string, unknown> | null = null;
+    let autoStopRow: Record<string, unknown> | null = null;
+    const scanDeadline = Date.now() + v10.stimulus.window_tail_ms + 800;
+    while (Date.now() < scanDeadline) {
+      for (const row of session.tail.poll()) {
+        const t = Number(row.t_ns);
+        if (candidate === null && row.state_after === "CANDIDATE"
+            && t >= Number(onsetAnnotation)) {
+          candidate = row;
+        }
+        if (autoStopRow === null && row.auto_stop_triggered === true
+            && t >= Number(onsetAnnotation)) {
+          autoStopRow = row;
+        }
+      }
+      if (session.proc.exit !== undefined) break;
+      if (autoStopRow !== null && candidate !== null) break;
+      if (candidate !== null && Date.now() >= scanDeadline - v10.stimulus.window_tail_ms) break;
+      await sleep(10);
+    }
+    let stopInfo: Record<string, unknown> = {};
+    if (session.proc.exit === undefined) {
+      stopInfo = await requestExplicitStop(session);
+    }
+    const exit = await session.proc.waitExit(15000);
+    const stats = readStats(session);
+    const autoSeen = autoStopRow !== null
+      || (stats !== null && stats.stop_source === "automatic_barge_in");
+    return {
+      id,
+      item_id: itemId,
+      take,
+      subset: resolved.subset,
+      clip: resolved.clip,
+      files: relFiles(prefix),
+      ready_event: ready,
+      onset_annotation_ns: onsetAnnotation.toString(),
+      clip_end_annotation_ns: clipEndAnnotation.toString(),
+      pw_play_exit: { code: pwExit.code, signal: pwExit.signal },
+      convergence_wait_ms: convergenceWaitMs,
+      driver_candidate_seen: candidate !== null,
+      driver_auto_stop_seen: autoSeen,
+      harness_exit: exit.code,
+      harness_signal: exit.signal,
+      ...stopInfo,
+      ok: exit.code === 0 && pwExit.code === 0 && stats !== null,
+      error: null,
+      ...extra,
+    };
+  } catch (error) {
+    await session.proc.killIfAlive().catch(() => undefined);
+    return {
+      id, item_id: itemId, take, subset: resolved.subset, clip: resolved.clip,
+      files: relFiles(prefix), ...extra, error: errMsg(error), ok: false,
+    };
+  } finally {
+    await session.proc.killIfAlive().catch(() => undefined);
+  }
+}
+
+async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
+  const samples = v10.samples["BRG-002"];
+  const takes = loadTakesManifest(a.takesPath);
+  const schedule = samples.schedule;
+  if (schedule.length !== samples.interruptions) {
+    throw new Error(`BRG-002 schedule length ${schedule.length} != interruptions ${samples.interruptions}`);
+  }
+  const resolved = schedule.map((slot) => ({
+    slot,
+    clip: resolveClip(a.corpusRoot, takes, slot.id, slot.take),
+  }));
+  const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
+  const trials: Array<Record<string, unknown>> = [];
+  let rc = 0;
+  try {
+    let lastClipEndNs: bigint | null = null;
+    const gapNs = BigInt(Math.round(samples.min_gap_seconds * 1e9));
+    for (let i = 0; i < resolved.length; i += 1) {
+      const { slot, clip } = resolved[i];
+      if (lastClipEndNs !== null) {
+        const waitNs = lastClipEndNs + gapNs - process.hrtime.bigint();
+        if (waitNs > 0n) await sleep(Number(waitNs / 1_000_000n) + 5);
+      }
+      const id = `002-${String(i + 1).padStart(2, "0")}`;
+      const record = await runSpeechTrial(
+        a, f, v10, socketRoot, id, `trials/${id}`, slot.id, slot.take, clip,
+        { schedule_index: i + 1 });
+      trials.push(record);
+      if (record.ok !== true) rc = 1;
+      if (typeof record.clip_end_annotation_ns === "string") {
+        lastClipEndNs = BigInt(record.clip_end_annotation_ns);
+      }
+      console.log(`  002 ${i + 1}/${resolved.length} ${slot.id}:${slot.take} `
+        + `detected=${String(record.driver_candidate_seen)} ok=${String(record.ok)}`);
+      await sleep(200);
+    }
+  } finally {
+    rmSync(socketRoot, { recursive: true, force: true });
+  }
+  const driver = {
+    test: "TEST-BRG-002",
+    env_level: "E4",
+    case: "002",
+    freeze_dec: v10.dec,
+    freeze_recorded_at: v10.recorded_at,
+    sink_node: a.sink,
+    capture_source: a.captureSource,
+    aec: v10.aec,
+    corpus_root_basename: basename(a.corpusRoot),
+    takes_manifest_kind: "recorded",
+    raw_dir_basename: basename(a.outDir),
+    trials,
+    driver_rc: rc,
+  };
+  writeJson(join(a.outDir, "EV-BRG-002-driver.json"), driver);
+  writeJson(join(a.summaryDir, "EV-BRG-002-driver.json"), driver);
+  return rc;
+}
+
+async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
+  const samples = v10.samples["BRG-009"];
+  const takes = loadTakesManifest(a.takesPath);
+  const allowed = new Set(samples.interference_subsets);
+  const items: Array<{ id: string; take: string; subset: string; resolved: ResolvedClip }> = [];
+  for (const subset of samples.interference_subsets) {
+    if (!allowed.has(subset)) continue;
+    const entries = [...takes.values()]
+      .filter((take) => take.subset === subset && take.take === samples.interference_take)
+      .sort((x, y) => x.id.localeCompare(y.id));
+    if (entries.length !== 10) {
+      throw new Error(`BRG-009 expected 10 ${subset} takes (${samples.interference_take}), got ${entries.length}`);
+    }
+    for (const entry of entries) {
+      items.push({
+        id: entry.id,
+        take: entry.take,
+        subset,
+        resolved: resolveClip(a.corpusRoot, takes, entry.id, entry.take),
+      });
+    }
+  }
+  if (items.length !== samples.interference_items) {
+    throw new Error(`BRG-009 expected ${samples.interference_items} interference takes, got ${items.length}`);
+  }
+  const targetSeconds = samples.min_playback_seconds;
+  const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
+  const segments: Array<Record<string, unknown>> = [];
+  const clips: Array<Record<string, unknown>> = [];
+  let rc = 0;
+  let accumulated = 0;
+  let segNo = 0;
+  let loopRound = 0;
+  let clipIndexInRound = 0;
+  try {
+    while (accumulated < targetSeconds && segNo < 200) {
+      segNo += 1;
+      const id = `s${String(segNo).padStart(2, "0")}`;
+      const prefix = `segments/${id}`;
+      const dir = join(a.outDir, prefix);
+      const remaining = Math.max(1, targetSeconds - accumulated);
+      const session = await startContinuousSession(
+        a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms);
+      try {
+        const ready = await waitReady(session.proc, 20000);
+        const readyNs = typeof ready.t_ns === "number" && ready.t_ns > 0
+          ? BigInt(ready.t_ns) : process.hrtime.bigint();
+        await waitForObs(session.tail,
+          (row) => row.state_after === "ARMED" && row.health === "CONVERGED",
+          v10.convergence_timeout_ms + 5000);
+        while (session.proc.exit === undefined
+               && process.hrtime.bigint() - readyNs < BigInt(Math.round(remaining * 1e9))) {
+          if (clipIndexInRound % items.length === 0) loopRound += 1;
+          const idxInRound = (clipIndexInRound % items.length) + 1;
+          const item = items[idxInRound - 1];
+          const playStart = process.hrtime.bigint();
+          const pwExit = await playWav(item.resolved.path, join(dir, "stimulus.log"), 15000);
+          const playEnd = process.hrtime.bigint();
+          clips.push({
+            loop_round: loopRound,
+            index_in_round: idxInRound,
+            item_id: item.id,
+            take: item.take,
+            subset: item.subset,
+            segment_id: id,
+            clip: item.resolved.clip,
+            play_annotation_ns: playStart.toString(),
+            clip_end_annotation_ns: playEnd.toString(),
+            pw_play_exit: { code: pwExit.code, signal: pwExit.signal },
+          });
+          clipIndexInRound += 1;
+          if (pwExit.code !== 0) { rc = 1; break; }
+          if (session.proc.exit !== undefined) break;
+          await sleep(samples.interference_gap_ms);
+        }
+        let stopInfo: Record<string, unknown> = {};
+        if (session.proc.exit === undefined) {
+          stopInfo = await requestExplicitStop(session);
+        }
+        const exit = await session.proc.waitExit(15000);
+        const stats = readStats(session);
+        const record = segmentRecord(id, prefix, ready, stopInfo, exit, stats);
+        const active = stats && typeof stats.playback_started_ns === "number"
+          && typeof stats.accepted_ns === "number"
+          ? (stats.accepted_ns - stats.playback_started_ns) / 1e9 : 0;
+        accumulated += active;
+        segments.push(record);
+        if (record.ok !== true || active <= 0) { rc = 1; if (active <= 0) break; }
+        console.log(`  009 seg=${id} active=${active.toFixed(1)}s `
+          + `accumulated=${accumulated.toFixed(1)}s auto=${String(record.auto_interrupt)}`);
+      } catch (error) {
+        rc = 1;
+        segments.push({
+          id, files: relFiles(prefix), ready_event: null,
+          error: errMsg(error), ok: false, harness_exit: null,
+        });
+        await session.proc.killIfAlive().catch(() => undefined);
+        break;
+      } finally {
+        await session.proc.killIfAlive().catch(() => undefined);
+      }
+      await sleep(200);
+    }
+  } finally {
+    rmSync(socketRoot, { recursive: true, force: true });
+  }
+  const fullRounds = Math.floor(clips.length / items.length);
+  const driver = {
+    test: "TEST-BRG-009",
+    env_level: "E4",
+    case: "009",
+    freeze_dec: v10.dec,
+    freeze_recorded_at: v10.recorded_at,
+    sink_node: a.sink,
+    capture_source: a.captureSource,
+    aec: v10.aec,
+    corpus_root_basename: basename(a.corpusRoot),
+    takes_manifest_kind: "recorded",
+    target_seconds: targetSeconds,
+    raw_dir_basename: basename(a.outDir),
+    segments,
+    clips,
+    interference_loops_completed: fullRounds,
+    driver_rc: rc,
+  };
+  writeJson(join(a.outDir, "EV-BRG-009-driver.json"), driver);
+  writeJson(join(a.summaryDir, "EV-BRG-009-driver.json"), driver);
+  return rc;
+}
+
+function loadSpl(path?: string): Record<string, unknown> | null {
+  if (!path) return null;
+  if (!existsSync(path)) throw new Error(`spl manifest missing: ${path}`);
+  const data = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    throw new Error("spl manifest must be a JSON object with a conditions array");
+  }
+  return data as Record<string, unknown>;
+}
+
+async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
+  const samples = v10.samples["BRG-010"];
+  const takes = loadTakesManifest(a.takesPath);
+  const spl = loadSpl(a.splPath);
+  const cellsPlan: Array<{ sentence: string; volume: string; distance: number; take: string;
+                           clip: ResolvedClip }> = [];
+  for (const sentence of samples.sentences) {
+    for (const cond of samples.conditions) {
+      cellsPlan.push({
+        sentence,
+        volume: cond.volume,
+        distance: cond.distance_m,
+        take: cond.take,
+        clip: resolveClip(a.corpusRoot, takes, sentence, cond.take),
+      });
+    }
+  }
+  if (cellsPlan.length !== samples.cells_total) {
+    throw new Error(`BRG-010 plan has ${cellsPlan.length} cells, freeze requires ${samples.cells_total}`);
+  }
+  const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
+  const cells: Array<Record<string, unknown>> = [];
+  let rc = 0;
+  try {
+    for (let i = 0; i < cellsPlan.length; i += 1) {
+      const cell = cellsPlan[i];
+      const id = `010-${String(i + 1).padStart(2, "0")}`;
+      const record = await runSpeechTrial(
+        a, f, v10, socketRoot, id, `cells/${id}`, cell.sentence, cell.take, cell.clip,
+        {
+          cell_index: i + 1,
+          sentence_id: cell.sentence,
+          volume: cell.volume,
+          distance_m: cell.distance,
+        });
+      cells.push(record);
+      if (record.ok !== true) rc = 1;
+      console.log(`  010 ${i + 1}/${cellsPlan.length} ${cell.sentence} `
+        + `${cell.volume}@${String(cell.distance)}m detected=${String(record.driver_candidate_seen)}`);
+      await sleep(200);
+    }
+  } finally {
+    rmSync(socketRoot, { recursive: true, force: true });
+  }
+  const driver = {
+    test: "TEST-BRG-010",
+    env_level: "E4",
+    case: "010",
+    freeze_dec: v10.dec,
+    freeze_recorded_at: v10.recorded_at,
+    sink_node: a.sink,
+    capture_source: a.captureSource,
+    aec: v10.aec,
+    corpus_root_basename: basename(a.corpusRoot),
+    takes_manifest_kind: "recorded",
+    raw_dir_basename: basename(a.outDir),
+    spl,
+    cells,
+    driver_rc: rc,
+  };
+  writeJson(join(a.outDir, "EV-BRG-010-driver.json"), driver);
+  writeJson(join(a.summaryDir, "EV-BRG-010-driver.json"), driver);
+  return rc;
+}
+
 async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv.includes("--help") || argv.includes("-h")) {
-    console.log("usage: brg-e4-driver.ts --case 003|007-008|smoke --out-dir <raw> "
+    console.log("usage: brg-e4-driver.ts --case 001|002|003|007-008|009|010|smoke --out-dir <raw> "
       + "[--summary-dir <dir>] [--freeze <json>] --harness-bin <bin> "
-      + "--sink <node.name> --capture-source <node.name> [--trials-per-level N]");
+      + "--sink <node.name> --capture-source <node.name> [--trials-per-level N] "
+      + "[--corpus-root <dir>] [--takes <takes.json>] [--spl-json <file>]");
     return 0;
   }
   const args = parseArgs(argv);
   mkdirSync(args.outDir, { recursive: true });
   mkdirSync(args.summaryDir, { recursive: true });
   const freeze = loadFreeze(args.freezePath);
-  console.log(`P6-V8 E4 driver case=${args.caseName} out=${basename(args.outDir)} `
+  console.log(`P6-V10/V8 E4 driver case=${args.caseName} out=${basename(args.outDir)} `
     + `sink=${args.sink} capture=${args.captureSource}`);
+  if (args.caseName === "001") return await run001(args, freeze, requireV10(freeze));
+  if (args.caseName === "002") return await run002(args, freeze, requireV10(freeze));
+  if (args.caseName === "009") return await run009(args, freeze, requireV10(freeze));
+  if (args.caseName === "010") return await run010(args, freeze, requireV10(freeze));
   if (args.caseName === "003") return await run003(args, freeze);
   return await run007008(args, freeze);
 }

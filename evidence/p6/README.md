@@ -16,6 +16,10 @@
 | [EV-BRG-003](EV-BRG-003.md) | **BLOCKED**（E4 待测） | TEST-BRG-003 | 默认 Sink 用户音量被外部下调至 0.01，外部回采探测不可分；两次尝试作废不记分；待 V10 #79 时间窗重跑 |
 | [EV-BRG-007](EV-BRG-007.md) | **BLOCKED**（E4 待测） | TEST-BRG-007 | 同环境阻塞；阈值 50 ms 冻结未放宽；≥30 次同批驱动/检查已备；待 V10 时间窗重跑 |
 | [EV-BRG-008](EV-BRG-008.md) | **BLOCKED**（E4 待测） | TEST-BRG-008 | 同环境阻塞；阈值 250 ms 冻结未放宽；外部回采静音检测/fast-drain/独立复核已备；待 V10 时间窗重跑 |
+| [EV-BRG-001](EV-BRG-001.md) | **PLANNED**（E4 骨架，未测） | TEST-BRG-001 | 3×10 min 三轮纯回声驱动/判定与阈值样本冻结已备（DEC-P6-008/009）；Phase A 无数字 |
+| [EV-BRG-002](EV-BRG-002.md) | **PLANNED**（E4 骨架，未测） | TEST-BRG-002 | 50 次 zh-barge-true 插话驱动/判定与阈值样本冻结已备；待实录与 Phase B 实测 |
+| [EV-BRG-009](EV-BRG-009.md) | **PLANNED**（E4 骨架，未测） | TEST-BRG-009 | ≥2 h + 干扰循环统计报告项；报告格式/样本量冻结与驱动已备 |
+| [EV-BRG-010](EV-BRG-010.md) | **PLANNED**（E4 骨架，未测） | TEST-BRG-010 | 3 音量×2 距离×10 句=60 格统计报告项；矩阵/SPL 登记/驱动已备 |
 
 ## 原始产物纪律
 

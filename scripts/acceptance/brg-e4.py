@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""P6-V8 (#77) barge-in E4 analyzer/verdict CLI.
+"""P6-V8/V10 (#77/#79) barge-in E4 analyzer/verdict CLI.
 
 Reads the raw driver JSON produced by scripts/acceptance/brg-e4-driver.ts plus
 the per-trial artifacts under --raw-dir, independently recomputes the external
-loopback silence point and ledger checks, writes the committed summary JSON and
-exits 0 only when the formal verdict is PASS (smoke always exits 0).
+loopback silence point, speech-stimulus acoustic onset, ledger identity and
+threshold verdicts, writes the committed summary JSON and exits 0 only when
+001/002/003/007-008 PASS or 009/010 report completion checks pass (smoke always
+exits 0).
 
   .venv/bin/python scripts/acceptance/brg-e4.py --case 007-008 \
       --driver-json <raw>/EV-BRG-007-008-driver.json --raw-dir <raw> \
@@ -24,7 +26,9 @@ import brg_e4_lib as lib  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--case", choices=["003", "007-008", "smoke"], required=True)
+    ap.add_argument("--case",
+                    choices=["001", "002", "003", "007-008", "009", "010", "smoke"],
+                    required=True)
     ap.add_argument("--driver-json", type=Path, required=True)
     ap.add_argument("--raw-dir", type=Path, required=True)
     ap.add_argument("--freeze", type=Path, default=None)
@@ -33,10 +37,18 @@ def main(argv=None):
 
     freeze = lib.load_freeze(args.freeze)
     driver = lib.load_json(args.driver_json)
-    if args.case == "003":
+    if args.case == "001":
+        summary = lib.evaluate_001(driver, freeze, args.raw_dir)
+    elif args.case == "002":
+        summary = lib.evaluate_002(driver, freeze, args.raw_dir)
+    elif args.case == "003":
         summary = lib.evaluate_003(driver, freeze, args.raw_dir)
     elif args.case == "007-008":
         summary = lib.evaluate_007_008(driver, freeze, args.raw_dir, smoke=False)
+    elif args.case == "009":
+        summary = lib.evaluate_009(driver, freeze, args.raw_dir)
+    elif args.case == "010":
+        summary = lib.evaluate_010(driver, freeze, args.raw_dir)
     else:
         summary = lib.evaluate_smoke(driver, freeze, args.raw_dir)
 
@@ -45,7 +57,20 @@ def main(argv=None):
         args.summary_out.write_text(
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    if args.case == "003":
+    if args.case == "001":
+        print(f"TEST-BRG-001: rounds={len(summary['rounds'])} "
+              f"interruptions={summary['totals']['total_interruptions']} "
+              f"seconds={summary['totals']['total_active_seconds']} verdict={summary['verdict']}")
+        for r in summary["rounds"]:
+            print(f"  round={r['round']} active={r['active_seconds']}s "
+                  f"interruptions={r['interruptions']} "
+                  f"rate10min={r['interrupts_per_10min']} ok={r['ok']}")
+    elif args.case == "002":
+        lat = summary["detection_latency_ms"]
+        print(f"TEST-BRG-002: n={summary['n_trials']} missed={summary['missed']} "
+              f"miss_rate={summary['miss_rate']} p50={lat['p50']}ms p95={lat['p95']}ms "
+              f"verdict={summary['verdict']}")
+    elif args.case == "003":
         print(f"TEST-BRG-003: sessions={len(summary['sessions'])} "
               f"interruptions={summary['interruptions_per_session']} "
               f"auto_interrupts={summary['auto_interrupts']} verdict={summary['verdict']}")
@@ -62,6 +87,17 @@ def main(argv=None):
         print(f"TEST-BRG-008: n={summary['n_trials']} p50={sil['p50']}ms p95={sil['p95']}ms "
               f"threshold={summary['thresholds']['BRG-008']['p95_ms_max']}ms")
         print(f"per-level={summary['per_level_counts']} verdict={summary['verdict']}")
+    elif args.case == "009":
+        print(f"TEST-BRG-009: hours={summary['playback_hours']} interrupts={summary['total_interrupts']} "
+              f"per_hour={summary['interrupts_per_hour']} loop_rounds={summary['loop_rounds']} "
+              f"verdict={summary['verdict']}")
+        for b in summary["bins"]:
+            print(f"  bin={b['bin']} {b['from_seconds']}-{b['to_seconds']}s "
+                  f"interrupts={b['interrupts']} segments={b['playback_segments']} "
+                  f"clips={b['interference_clips']} loops={b['interference_loop_rounds_completed']}")
+    elif args.case == "010":
+        print(f"TEST-BRG-010: cells={summary['total_cells']} missed={summary['missed']} "
+              f"miss_rate={summary['miss_rate']} verdict={summary['verdict']}")
     else:
         print(f"smoke: n={len(summary['trials'])} margin={summary['margin']} verdict={summary['verdict']}")
 
@@ -72,6 +108,8 @@ def main(argv=None):
     print("TOTAL_FAIL", len(failed))
     if args.case == "smoke":
         return 0
+    if args.case in ("009", "010"):
+        return 0 if summary.get("report_complete") else 1
     return 0 if summary.get("verdict") == "PASS" else 1
 
 

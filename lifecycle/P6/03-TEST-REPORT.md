@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Test Report
 
-> 文档版本 0.4.0 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.1 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [P6-V8 阻塞与作废记录](#p6-v8-阻塞与作废记录) · [结果](#结果)
 
@@ -42,13 +42,23 @@
 
 | Test ID | 状态 | Evidence ID | 备注 |
 |---|---|---|---|
-| TEST-BRG-001 | NOT RUN | N/A | |
-| TEST-BRG-002 | NOT RUN | N/A | |
+| TEST-BRG-001 | NOT RUN | N/A | Phase A 驱动/冻结/E3 已备（骨架 EV-BRG-001）；待负责人时间窗 Phase B E4 实测 |
+| TEST-BRG-002 | NOT RUN | N/A | Phase A 驱动/冻结/E3 与 50 take 清单/实录指引已备（骨架 EV-BRG-002）；待实录与 Phase B E4 实测 |
 | TEST-BRG-003 | BLOCKED | — | 环境音量 0.01 外部回采不可分；两次尝试作废不记分；待 V10 时间窗重跑（阻塞记录 EV-BRG-003） |
 | TEST-BRG-004 | NOT RUN | N/A | |
 | TEST-BRG-005 | NOT RUN | N/A | |
 | TEST-BRG-006 | NOT RUN | N/A | |
 | TEST-BRG-007 | BLOCKED | — | 同环境阻塞；50 ms 阈值已冻结未放宽；待 V10 时间窗重跑（阻塞记录 EV-BRG-007） |
 | TEST-BRG-008 | BLOCKED | — | 同环境阻塞；250 ms 阈值已冻结未放宽；待 V10 时间窗重跑（阻塞记录 EV-BRG-008） |
-| TEST-BRG-009 | NOT RUN | N/A | |
-| TEST-BRG-010 | NOT RUN | N/A | |
+| TEST-BRG-009 | NOT RUN | N/A | 统计报告项；Phase A 报告格式/样本量冻结/驱动/E3 已备（骨架 EV-BRG-009）；待实录与 Phase B E4 实测 |
+| TEST-BRG-010 | NOT RUN | N/A | 统计报告项；Phase A 报告格式/样本量冻结、60 格驱动、6 条件录音/SPL 指引/E3 已备（骨架 EV-BRG-010）；待实录与 Phase B E4 实测 |
+
+## P6-V10 Phase A（#79）
+
+Phase A 仅交付非设备代码/冻结/证据骨架/runbook；**未录音频、未跑任何出声测量、无 003/007/008/001/002/009/010 新 E4 数字**。设备测量与语料实录归负责人时间窗 Phase B。
+
+- **E3 合成数据单测**：`tests/python/test_brg_e4_v10_stats.py` 21/21 PASS（`evaluate_001` 3 轮 PASS/1 次打断续段/2 次打断 FAIL/短轮/未收敛/观测缺口/账本断裂；`evaluate_002` 50 检出/5 漏检边界 PASS/6 漏检 FAIL/p95 >300 ms FAIL/schedule 不符/声学未观测/未 ARMED；`evaluate_009` 2 h 分段与样本量/短轮/含真插话；`evaluate_010` 60 格矩阵/缺 SPL/缺格；冻结值/样本量/未放宽检查）。全部使用合成占位产物，按 CODING_STANDARDS §6/§8 不产出任何 E4 数字。
+- **冻结**：`evidence/p6/brg-e4-freeze.json` `v10` 块（DEC-P6-008/009，`recorded_at=2026-12-27T00:26:02+08:00`，先于任何正式数据）；001 ≤1 次/10 min、002 漏检 ≤10% 且 p95 ≤300 ms 未放宽；009/010 报告格式+样本量冻结（无 PASS 阈值）。
+- **设备状态**：TEST-BRG-001/002/009/010 保持 **NOT RUN / PLANNED**（[骨架 EV-BRG-001](../../evidence/p6/EV-BRG-001.md)、[EV-BRG-002](../../evidence/p6/EV-BRG-002.md)、[EV-BRG-009](../../evidence/p6/EV-BRG-009.md)、[EV-BRG-010](../../evidence/p6/EV-BRG-010.md)）；TEST-BRG-003/007/008 保持 **BLOCKED**（环境音量阻塞记录与重跑前提见上节；重跑命令见 `evidence/p6/corpus/README.md`）。
+- **负责人操作指引**：[evidence/p6/corpus/README.md](../../evidence/p6/corpus/README.md)（zh-barge 130 takes 实录步骤与预计时长、音量档 ~5–7% 可测要求、010 声级计 SPL 登记格式、Phase B 实测顺序 003→007-008→001→002→010→009 与命令）。
+- **验证**：`npm run check` 全绿（lint/lint:python/typecheck/test:unit/test:python/validate:docs）；无音频入库；P3/P5 冻结件与 schema 零改动。
