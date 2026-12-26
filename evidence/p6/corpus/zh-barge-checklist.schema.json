@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diis.invalid/schemas/0.3/zh-barge/zh-barge-checklist.schema.json",
+  "title": "DIIS P6 zh-barge corpus checklist (docs/23 §zh-barge 语料规范, issue #78)",
+  "description": "Frozen 40-item text/cue plan for the zh-barge corpus: 20 barge-true interactive utterances (commands/questions/short words, short 2-6 chars and full 7-20 chars), 10 barge-nonvoice disturbances (cough/keyboard/cup_clink/door) and 10 barge-bg background voice/TV loops. Texts and metadata only; recorded WAV audio lives on persistent disk and is never committed. duration_ms/sha256/capture stay null until an approved recording window (P6.5) produces a take manifest and its metadata is merged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema_ref",
+    "version",
+    "generated_on",
+    "spec_ref",
+    "status",
+    "recording_environment",
+    "counts",
+    "corpus_sha256",
+    "items"
+  ],
+  "properties": {
+    "$schema_ref": {
+      "const": "https://diis.invalid/schemas/0.3/zh-barge/zh-barge-checklist.schema.json"
+    },
+    "version": { "const": 1 },
+    "generated_on": { "type": "string", "format": "date" },
+    "spec_ref": { "const": "docs/23-BARGE-IN-TEST-SPECIFICATION.md#zh-barge-语料规范" },
+    "status": { "enum": ["checklist", "recorded"] },
+    "recording_environment": { "$ref": "#/$defs/recording_environment" },
+    "counts": { "$ref": "#/$defs/counts" },
+    "corpus_sha256": { "$ref": "#/$defs/sha256" },
+    "items": {
+      "type": "array",
+      "minItems": 40,
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "per_subset"],
+      "properties": {
+        "total": { "const": 40 },
+        "per_subset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["barge-true", "barge-nonvoice", "barge-bg"],
+          "properties": {
+            "barge-true": { "const": 20 },
+            "barge-nonvoice": { "const": 10 },
+            "barge-bg": { "const": 10 }
+          }
+        }
+      }
+    },
+    "recording_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playback_condition",
+        "playback_sink",
+        "capture_source",
+        "same_batch",
+        "same_room",
+        "same_capture_chain",
+        "adjacent_window",
+        "human_read_only",
+        "tts_synthesis_allowed",
+        "persistent_root",
+        "file_pattern",
+        "recording_window",
+        "capture_session"
+      ],
+      "properties": {
+        "playback_condition": { "const": "target-machine physical HDA external playback" },
+        "playback_sink": { "const": "alsa_output.pci-0000_03_00.6.analog-stereo" },
+        "capture_source": { "const": "alsa_input.pci-0000_03_00.6.analog-stereo" },
+        "same_batch": { "const": true },
+        "same_room": { "const": true },
+        "same_capture_chain": { "const": true },
+        "adjacent_window": { "const": true },
+        "human_read_only": { "const": true },
+        "tts_synthesis_allowed": { "const": false },
+        "persistent_root": { "const": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge" },
+        "file_pattern": { "const": "<subset>-<NN>-<take>.wav" },
+        "recording_window": { "type": "string", "minLength": 1 },
+        "capture_session": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/capture_session" }
+          ]
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_on",
+        "operator",
+        "room",
+        "microphone",
+        "placement",
+        "distance_m",
+        "volume"
+      ],
+      "properties": {
+        "recorded_on": { "type": "string", "format": "date-time" },
+        "operator": { "type": "string", "minLength": 1 },
+        "room": { "type": "string", "minLength": 1 },
+        "microphone": { "type": "string", "minLength": 1 },
+        "placement": { "type": "string", "minLength": 1 },
+        "distance_m": { "type": ["number", "null"], "minimum": 0 },
+        "volume": { "enum": ["low", "medium", "high", "n/a"] }
+      }
+    },
+    "capture_session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_on",
+        "operator",
+        "room",
+        "microphone",
+        "placement",
+        "playback_sink",
+        "capture_source",
+        "distances_m",
+        "volume_levels",
+        "batch_id"
+      ],
+      "properties": {
+        "recorded_on": { "type": "string", "format": "date-time" },
+        "operator": { "type": "string", "minLength": 1 },
+        "room": { "type": "string", "minLength": 1 },
+        "microphone": { "type": "string", "minLength": 1 },
+        "placement": { "type": "string", "minLength": 1 },
+        "playback_sink": { "type": "string", "minLength": 1 },
+        "capture_source": { "type": "string", "minLength": 1 },
+        "distances_m": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "volume_levels": {
+          "type": "array",
+          "items": { "enum": ["low", "medium", "high", "n/a"] }
+        },
+        "batch_id": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subset",
+        "category",
+        "text",
+        "cue",
+        "chars_cjk",
+        "duration_ms",
+        "sha256",
+        "capture"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^barge-(true|nonvoice|bg)-[0-9]{2}$" },
+        "subset": { "enum": ["barge-true", "barge-nonvoice", "barge-bg"] },
+        "category": {
+          "enum": [
+            "command",
+            "question",
+            "short_word",
+            "cough",
+            "keyboard",
+            "cup_clink",
+            "door",
+            "background_voice",
+            "tv"
+          ]
+        },
+        "text": { "type": ["string", "null"], "minLength": 2, "maxLength": 20 },
+        "cue": { "type": ["string", "null"], "minLength": 2 },
+        "chars_cjk": { "type": ["integer", "null"], "minimum": 2, "maximum": 20 },
+        "duration_ms": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 1 }
+          ]
+        },
+        "sha256": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/sha256" }
+          ]
+        },
+        "capture": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/capture" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["subset"],
+            "properties": { "subset": { "const": "barge-true" } }
+          },
+          "then": {
+            "required": ["text", "chars_cjk"],
+            "properties": {
+              "text": { "type": "string" },
+              "cue": { "type": "null" },
+              "chars_cjk": { "type": "integer", "minimum": 2, "maximum": 20 },
+              "category": { "enum": ["command", "question", "short_word"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["subset"],
+            "properties": { "subset": { "const": "barge-nonvoice" } }
+          },
+          "then": {
+            "required": ["cue"],
+            "properties": {
+              "text": { "type": "null" },
+              "cue": { "type": "string" },
+              "chars_cjk": { "type": "null" },
+              "category": { "enum": ["cough", "keyboard", "cup_clink", "door"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["subset"],
+            "properties": { "subset": { "const": "barge-bg" } }
+          },
+          "then": {
+            "required": ["cue"],
+            "properties": {
+              "text": { "type": "null" },
+              "cue": { "type": "string" },
+              "chars_cjk": { "type": "null" },
+              "category": { "enum": ["background_voice", "tv"] }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
