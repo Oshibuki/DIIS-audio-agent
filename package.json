@@ -25,6 +25,7 @@
     "demo:asr": "bash scripts/demo/asr-e2e.sh",
     "demo:tts": "bash scripts/demo/tts-e2e.sh",
     "test:sherpa:target": "cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_SHERPA_ASR=ON && cmake --build build/native-sherpa && DIIS_SHERPA_ASR_TEST=1 node --test --experimental-strip-types tests/contract/asr-sherpa-service.test.ts",
+    "test:ltvox:target": "cmake -S native -B build/native-ltvox -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_LTVOX_TTS=ON -DDIIS_BUILD_LTVOX_SELFCHECK=ON && cmake --build build/native-ltvox && DIIS_LTVOX_TTS_TEST=1 node --test --experimental-strip-types tests/contract/tts-ltvox-service.test.ts",
     "lint:python": ".venv/bin/ruff check scripts tests/python"
   }
 }

@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 
 namespace diis::tts {
@@ -64,5 +65,12 @@ class ITtsEngine {
 // Maps a ltvox voice id to the upstream ch8_voice_select id (1..3). Unknown
 // ids keep the session default so the fake engine never dies on labels.
 int voice_number(const std::string& voice_id);
+
+// Real LtVox engine factory (P5-V5). Defined in ltvox_engine.cpp, which is
+// compiled into diis_tts_core only when DIIS_BUILD_LTVOX_TTS=ON (the same
+// gate that defines DIIS_TTS_HAS_LTVOX); callers guard with that macro.
+// init() loads and validates every blob and refuses startup on any failure
+// (no default weight paths, no fallback to the fake engine).
+std::unique_ptr<ITtsEngine> make_ltvox_engine();
 
 }  // namespace diis::tts
