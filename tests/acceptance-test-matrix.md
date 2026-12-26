@@ -44,7 +44,7 @@
 | TEST-TTS-004 | P5 | Submitted Frontier | 是 | PASS | [EV-TTS-006](../evidence/tts/EV-TTS-006.md)（E4 目标机真引擎实播，#64 P5-V9；harness native 接缝 ~5 ms 节奏连续采样 2,518 次（逐采样 JSONL 导出，非人工估算）：已消费≤已提交、两前沿单调不减、账本不越已 stage 边界，违例=0） |
 | TEST-TTS-005 | P5 | Cancel | 否 | PASS | —（E3 自动化：ctest `diis_tts_tests` 39/39（P5-V3 新增取消与 `-15` 三态 9 例，注入停驻使交错确定）；契约 `tts-conformance.ts` 双路径三例（Mock 与真实 `diis-tts-ltvox-service` 子进程同一套断言：cancel resolve 后后续块=0 且后续 TtsEvent=0 并无 UNAVAILABLE、在途 revision 中止不误触发 CANCELLED、end() 排空已接受队列后才关闭事件流） + 真实侧五例（`-15` 三态各有确定终态：cancel 后 / cancel 前一刻 / 非 cancel；在途 revision 中止复用同一个 `-15` 却不进 CANCELLED；客户端非取消 `-15` 上报唯一 error、取消竞态零 error；cancel 回收独占子进程与 0700 临时目录；AbortSignal 与 cancel 同路径且重复触发不抛），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 记录与台账行待 #68 回填。判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
 | TEST-TTS-006 | P5 | Audio Format | 是 | PASS | [EV-TTS-004](../evidence/tts/EV-TTS-004.md)（E4 真引擎 24k/48k 各一例协商+服务出口重采样+harness 实播，#63 P5-V8；时长误差两路 0.0000%≤1%；无变速由引擎确定性探针（sha256 逐字节一致）、包络相关 0.9994/1.0 与参考 ASR 三路一致证明；无杂音客观代理全绿，主观听感受用户音量 ~5% 限制留人工复核位） |
-| TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | —（Q18 口径：两个独立 OS 进程 LtVox 实例） |
+| TEST-TTS-007 | P5 | TTS 切换 | 是 | PASS | [EV-TTS-007](../evidence/tts/EV-TTS-007.md)（E4 目标机，#65 P5-V10；Q18 口径：两个独立 OS 进程 LtVox session（ltvox-01/ltvox-02）段边界切换，按 `pw_stream` 逐帧输出账本判新旧区间重叠样本=0（基线/切换中 cancel/切换中 kill -9 三轮均 0），旧代切换后零输出（`discarded_stale_frames×480`=账本断口、`submitted=账本+discarded` 恒等核对），不使用 `explicit_stop`；无孤儿进程/临时目录零残留；段边界无双重发声听测留人工复核位，机器判定以账本为准） |
 | TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
 | TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | — |
 | TEST-BRG-003 | P6 | AEC Unavailable | 是 | PLANNED | — |

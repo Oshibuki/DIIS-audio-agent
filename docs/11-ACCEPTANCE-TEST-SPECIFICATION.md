@@ -482,8 +482,8 @@
 | 量化通过条件 | 重叠样本=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V10 #65；双独立 OS 进程 LtVox session 段边界切换，`pw_stream` 逐帧账本新旧区间重叠样本=0（含切换中 cancel 与 kill -9 注入两轮），旧代零输出经 discarded 计数恒等核对，未使用 `explicit_stop`；无进程/临时目录泄漏） |
+| Evidence ID | [EV-TTS-007](../evidence/tts/EV-TTS-007.md) |
 
 ## Barge-in
 
