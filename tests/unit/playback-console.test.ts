@@ -86,6 +86,8 @@ test("console serves the real page and authenticated status/stop APIs", async ()
     reverse_generation: 4,
     gate_reason: "OK",
     last_interrupt: true,
+    barge_in_state: "ARMED",
+    reason_counts: { NO_NEAR_END: 120, TOO_SHORT: 3, OK: 1 },
     submitted_frontier: 4800,
     clock: () => process.hrtime.bigint(),
   });
@@ -98,6 +100,7 @@ test("console serves the real page and authenticated status/stop APIs", async ()
     const html = await pageRes.text();
     for (const marker of [
       'id="aec-health"', 'id="near-end"', 'id="gate-reason"',
+      'id="barge-in-state"', 'id="reason-counts"',
       'id="receipt-tx"', 'id="receipt-accepted-ns"', 'id="receipt-frontier"',
       'id="stop-button"', 'id="physical-silence-card"', 'id="degraded"',
       "explicit_stop_only", "无播放",
@@ -122,6 +125,12 @@ test("console serves the real page and authenticated status/stop APIs", async ()
     assert.equal(status.aec_health, "CONVERGED");
     assert.equal(status.near_end, "NEAR_END");
     assert.equal(status.gate_reason, "OK");
+    assert.equal(status.barge_in_state, "ARMED");
+    assert.deepEqual(status.reason_counts, {
+      OK: 1, NOT_PLAYING: 0, AEC_UNAVAILABLE: 0, AEC_NOT_CONVERGED: 0,
+      REFERENCE_GAP: 0, NEAR_END_UNKNOWN: 0, NO_NEAR_END: 120,
+      REVERSE_GENERATION_MISMATCH: 0, TOO_SHORT: 3,
+    });
     assert.equal(status.playing, true);
     assert.equal(status.stop_receipt, null);
     assert.equal(status.physical_silence, null);
@@ -185,6 +194,7 @@ test("console status degrades with no AEC and no playback, and rejects wrong met
     assert.equal(status.aec_health, "UNAVAILABLE");
     assert.equal(status.near_end, "UNKNOWN");
     assert.equal(status.gate_reason, "NOT_PLAYING");
+    assert.equal(status.barge_in_state, "DISARMED");
 
     const wrongMethod = await fetch(`${handle.url}api/status`, {
       method: "POST",
@@ -198,5 +208,7 @@ test("console status degrades with no AEC and no playback, and rejects wrong met
     const html = await (await fetch(handle.url)).text();
     assert.ok(html.includes("AEC 不可用"));
     assert.ok(html.includes("无播放"));
+    assert.ok(html.includes('data-field="barge_in_state"'));
+    assert.ok(html.includes('data-field="reason_counts"'));
   });
 });

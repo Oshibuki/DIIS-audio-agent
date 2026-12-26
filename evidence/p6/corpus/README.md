@@ -9,12 +9,13 @@
 
 1. 确认默认输出是物理 HDA 外放（`pactl get-default-sink` = `alsa_output.pci-0000_03_00.6.analog-stereo`）、默认输入是 HDA 麦克风，设备空闲、无其他录音/播放；默认 Sink 音量调到**可测档 ~5–7%**并保持全程不变（只读确认 `wpctl get-volume @DEFAULT_AUDIO_SINK@`；DIIS 不改音量、不写持久配置）。
 2. 根目录固定持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge`（禁 `/tmp`）；WAV 留持久盘不入 git，`takes.json` 自动累计，可断点续录。
+   - **播放侧 TTS PCM（DEC-P6-010，非实录语料）**：001/002/009/010 的「远端播放」素材由 `brg-e4-driver.ts` 调用 P5 `src/tts/` 真实 `diis-tts-ltvox-service`（`ltvox` 引擎，禁 Fake）按冻结文本清单 `v10.tts_playback.text_manifest` 实时合成为 48 kHz mono s16le PCM（句间 200 ms 静音），缓存在持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/`（不入 git）。运行 001/002/009/010 前需具备真实 ltvox 服务二进制（`build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service` 或 `--tts-service-bin`）与模型目录（`LTVOX_MODEL_DIR` / `${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3/models` 或 `--tts-model-dir`）；正式数据前先确认 `brg-e4-driver.ts --case 001 --help` 与驱动启动日志能合成 PCM（`playback_material_artifact` 记录 sha256/manifest_sha256），失败即中止不造数。近端插话/干扰素材仍必须真人实录（禁用 TTS）。
 3. 基础 40 条：`barge-true` 20 条真人朗读（`--volume medium --distance 0.8` 起，同批同房间同采集链路）；`barge-nonvoice` 10 条 + `barge-bg` 10 条按提示制造/播放（`--distance 1.0`）。每条约 5–10 秒，约 10–15 分钟。
 4. 002 补足 30 takes（同批真人声）：`barge-true` 20 条各补 `take02`（约 4 分钟）+ `barge-true-01..10` 补 `take03`（约 2 分钟）。
 5. 010 矩阵 60 takes：10 句（`barge-true-01,03,05,08,10,12,13,15,17,20`）× 6 条件（low/medium/high 音量 × 0.5m/2.0m 距离）各录一遍，约 12–15 分钟；同时用声级计记录 6 条件 dB SPL 写入 `<root>/010-spl.json`（格式见下）。
 6. 合计约 130 条 WAV、录音净时长约 30–40 分钟；不要用 TTS 合成替代人声，宁可重录（脚本会拒绝空/过短录音）。
 7. 录完跑：`npm run eval:zh-barge:verify -- --takes "<root>/takes.json" --audio-root "<root>"`，必须 `TOTAL_FAIL 0`。
-8. Phase B 实测（同一时间窗、串行）：先 003/007/008 重跑（约 10 分钟）→ 001（3×10 min）→ 002（50 次）→ 010（60 格）→ 009（≥2 h，独占）；具体命令见下节。
+8. Phase B 实测（同一时间窗、串行）：先 003/007/008 重跑（约 10 分钟；4 kHz 为仪器探针）→ 001（3×10 min，TTS 播放素材 + 宽频 RMS READY）→ 002（50 次）→ 010（60 格）→ 009（≥2 h，独占）；具体命令见下节。TTS 轮如需校准宽频 RMS 基线/READY/静音裕量，须在正式数据前完成并登记新 DEC（时间戳先于正式数据），阈值与样本量不放宽。
 9. 原始产物只留持久盘；报告只提交小型汇总 JSON；负责人按 docs/23 听回采 WAV 复核漏检/误打断并签名，脚本不代签。
 10. 任何语料条数/子集/环境或阈值调整必须先登记 `DEC-P6`（时间戳先于正式数据）；正式跑分后不放宽阈值，未达如实 FAIL。
 

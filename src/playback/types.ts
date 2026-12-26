@@ -13,9 +13,12 @@ export const BARGE_IN_REASON_VALUES = [
   "OK", "NOT_PLAYING", "AEC_UNAVAILABLE", "AEC_NOT_CONVERGED", "REFERENCE_GAP",
   "NEAR_END_UNKNOWN", "NO_NEAR_END", "REVERSE_GENERATION_MISMATCH", "TOO_SHORT",
 ] as const;
+export const BARGE_IN_STATE_VALUES = ["DISARMED", "ARMED", "CANDIDATE", "STOPPING", "SILENT"] as const;
 export const PHYSICAL_SILENCE_METHODS = ["device_reported", "external_loopback"] as const;
 
 export type PlaybackPhysicalSilenceMethod = (typeof PHYSICAL_SILENCE_METHODS)[number];
+export type BargeInStateValue = (typeof BARGE_IN_STATE_VALUES)[number];
+export type BargeInReasonCounts = Record<BargeInReason, number>;
 
 export class PlaybackControlError extends Error {
   readonly code: string;
@@ -52,6 +55,8 @@ export interface PlaybackControlStatus {
   reverse_generation: number;
   gate_reason: BargeInReason;
   last_interrupt: boolean;
+  barge_in_state: BargeInStateValue;
+  reason_counts: BargeInReasonCounts;
   stop_receipt: StopReceipt | null;
   physical_silence: PlaybackPhysicalSilence | null;
   last_stop_source: string | null;
@@ -210,6 +215,23 @@ export function parsePlaybackControlStatus(value: unknown): PlaybackControlStatu
   if (typeof value.last_interrupt !== "boolean") {
     throw new PlaybackControlError("INVALID_ARGUMENT", "playback status last_interrupt invalid");
   }
+  if (!oneOf(BARGE_IN_STATE_VALUES, value.barge_in_state)) {
+    throw new PlaybackControlError("INVALID_ARGUMENT", "playback status barge_in_state invalid");
+  }
+  if (!isRecord(value.reason_counts)) {
+    throw new PlaybackControlError("INVALID_ARGUMENT", "playback status reason_counts must be an object");
+  }
+  const reasonCounts = {} as BargeInReasonCounts;
+  const reasonKeys = Object.keys(value.reason_counts).sort();
+  const expectedReasonKeys = [...BARGE_IN_REASON_VALUES].sort();
+  if (reasonKeys.length !== expectedReasonKeys.length ||
+      reasonKeys.some((key, index) => key !== expectedReasonKeys[index])) {
+    throw new PlaybackControlError("INVALID_ARGUMENT", "playback status reason_counts keys must be the nine BargeInReason values");
+  }
+  for (const reason of BARGE_IN_REASON_VALUES) {
+    reasonCounts[reason] = requireNonNegInt(
+      value.reason_counts[reason], `playback status reason_counts.${reason}`);
+  }
   if (value.last_stop_source !== null && typeof value.last_stop_source !== "string") {
     throw new PlaybackControlError("INVALID_ARGUMENT", "playback status last_stop_source invalid");
   }
@@ -225,6 +247,8 @@ export function parsePlaybackControlStatus(value: unknown): PlaybackControlStatu
     reverse_generation: value.reverse_generation,
     gate_reason: value.gate_reason,
     last_interrupt: value.last_interrupt,
+    barge_in_state: value.barge_in_state,
+    reason_counts: reasonCounts,
     stop_receipt: value.stop_receipt === null ? null : parseStopReceipt(value.stop_receipt),
     physical_silence: value.physical_silence === null
       ? null : parsePlaybackPhysicalSilence(value.physical_silence),

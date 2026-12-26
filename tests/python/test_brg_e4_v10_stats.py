@@ -64,10 +64,20 @@ def make_ledger(written=2, gap=False):
 
 
 def make_stats(start_ns, accepted_ns, *, stop_source, auto_stops=0, exit_reason="silence_confirmed",
-               written=2, ledger_ok=True):
+               written=2, ledger_ok=True, source="pcm", ready_rms=-30.0):
     return {
         "aec": "apm",
         "mode": "continuous",
+        "source": source,
+        "ready_metric": "broadband_rms",
+        "silence_metric": "broadband_rms",
+        "ready": True,
+        "rms_baseline_dbfs": -40.0,
+        "ready_rms_dbfs": ready_rms,
+        "rms_ready_delta_db": 3.0,
+        "rms_baseline_frames": 10,
+        "rms_ready_frames": 3,
+        "rms_silence_delta_db": 2.0,
         "exit": exit_reason,
         "stop_accepted": True,
         "stop_source": stop_source,
@@ -179,6 +189,28 @@ def make_001_segment(root: Path, round_no: int, seg_no: int, start_ns: int, acti
     }
 
 
+def tts_artifact():
+    tts = V10["tts_playback"]
+    return {
+        "kind": "tts_ltvox_pcm_s16le_48k_mono",
+        "source": "tts",
+        "engine": "ltvox",
+        "provider": "diis-tts-ltvox-service via src/tts TtsServiceProvider",
+        "format": {"sample_rate": 48000, "channels": 1, "format": "s16le"},
+        "voice_id": tts["voice_id"],
+        "style": tts["style"],
+        "sentence_gap_ms": tts["sentence_gap_ms"],
+        "text_ids": [item["id"] for item in tts["text_manifest"]],
+        "manifest_sha256": tts["manifest_sha256"],
+        "sha256": "c" * 64,
+        "bytes": 192000,
+        "duration_ms": 2000,
+        "path_basename": "playback-0123456789abcdef-ltvox-01-s1.pcm",
+        "service_bin_basename": "diis-tts-ltvox-service",
+        "cache_hit": False,
+    }
+
+
 def make_001_driver(root: Path, rounds_plan):
     """rounds_plan: list of list of (active_s, interrupt) segment tuples."""
     rounds = []
@@ -193,7 +225,7 @@ def make_001_driver(root: Path, rounds_plan):
             "driver_interruptions": sum(1 for _, i in segments if i),
         })
     return {"test": "TEST-BRG-001", "case": "001", "env_level": "E4", "rounds": rounds,
-            "driver_rc": 0}
+            "playback_material_artifact": tts_artifact(), "driver_rc": 0}
 
 
 def make_speech_trial(root: Path, prefix: str, onset_ns: int, *, item_id="barge-true-01",
@@ -334,7 +366,8 @@ def make_002_driver(root: Path, *, detect_overrides=None, latency_overrides=None
         trials.append(t)
     return {
         "test": "TEST-BRG-002", "case": "002", "env_level": "E4",
-        "trials": trials, "driver_rc": 0, "takes_manifest_kind": "recorded",
+        "trials": trials, "playback_material_artifact": tts_artifact(),
+        "driver_rc": 0, "takes_manifest_kind": "recorded",
     }
 
 
@@ -382,6 +415,7 @@ def make_009_driver(root: Path, *, active1=1700.0, active2=5500.0, bad_subset=Fa
         "target_seconds": 7200,
         "segments": [seg1, seg2],
         "clips": make_009_clips(raw, raw + int(active1 * 1e9) + 1000 * MS, bad_subset=bad_subset),
+        "playback_material_artifact": tts_artifact(),
         "interference_loops_completed": 2,
         "driver_rc": 0,
     }
@@ -424,8 +458,8 @@ def make_010_driver(root: Path, *, missed_cells=None, bad_spl=False, drop_last=F
         spl = {"conditions": spl_conditions[:-1]}
     return {
         "test": "TEST-BRG-010", "case": "010", "env_level": "E4",
-        "cells": cells, "spl": spl, "driver_rc": 0,
-        "takes_manifest_kind": "recorded",
+        "cells": cells, "spl": spl, "playback_material_artifact": tts_artifact(),
+        "driver_rc": 0, "takes_manifest_kind": "recorded",
     }
 
 
@@ -450,6 +484,28 @@ class FreezeV10Test(unittest.TestCase):
         self.assertTrue(V10["thresholds"]["BRG-010"]["report_only"])
         self.assertIsNone(V10["thresholds"]["BRG-009"]["pass_threshold"])
         self.assertIsNone(V10["thresholds"]["BRG-010"]["pass_threshold"])
+
+    def test_tts_playback_material_frozen_before_formal_data(self):
+        tts = V10["tts_playback"]
+        self.assertEqual(tts["dec"], "DEC-P6-010")
+        self.assertTrue(tts["recorded_at"])
+        self.assertTrue(tts["recorded_before_formal_data"])
+        self.assertEqual(tts["source"], "tts")
+        self.assertEqual(tts["engine"], "ltvox")
+        self.assertEqual(tts["format"], {"sample_rate": 48000, "channels": 1, "format": "s16le"})
+        self.assertTrue(tts["loop"])
+        self.assertEqual(tts["ready_metric"], "broadband_rms")
+        self.assertEqual(tts["silence_metric"], "broadband_rms")
+        self.assertEqual(tts["ready_delta_db"], 3.0)
+        self.assertEqual(tts["silence_delta_db"], 2.0)
+        self.assertGreaterEqual(len(tts["text_manifest"]), 1)
+        self.assertTrue(lib._valid_sha256(tts["manifest_sha256"]))
+        self.assertEqual(lib.tts_manifest_sha256(tts), tts["manifest_sha256"])
+        self.assertEqual(lib.DEFAULT_V10["tts_playback"]["manifest_sha256"],
+                         tts["manifest_sha256"])
+        self.assertEqual(V10["energy_enter_dbfs"], -40.0)
+        self.assertEqual(V10["energy_exit_dbfs"], -50.0)
+        self.assertEqual(V10["gap_max_missing_frames"], 20)
 
     def test_sample_sizes_match_q7(self):
         s = V10["samples"]
@@ -554,6 +610,47 @@ class Evaluate001Tests(unittest.TestCase):
         summary = lib.evaluate_001(driver, FREEZE, self.root)
         self.assertEqual(summary["verdict"], "FAIL")
 
+    def test_tone_source_or_missing_tts_material_fails(self):
+        driver = make_001_driver(self.root, [
+            [(600.0, False)], [(600.0, False)], [(600.0, False)],
+        ])
+        seg = make_001_segment(self.root, 1, 1, 10_000 * MS + 700 * MS, 600.0)
+        stats_path = self.root / seg["files"]["stats"]
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        stats["source"] = "tone"
+        stats_path.write_text(json.dumps(stats), encoding="utf-8")
+        driver["rounds"][0]["segments"] = [seg]
+        summary = lib.evaluate_001(driver, FREEZE, self.root)
+        self.assertEqual(summary["verdict"], "FAIL")
+        failed = {c["name"] for c in summary["rounds"][0]["segments"][0]["checks"]
+                  if not c["ok"]}
+        self.assertIn("playback-source-tts-pcm", failed)
+
+        driver = make_001_driver(self.root, [
+            [(600.0, False)], [(600.0, False)], [(600.0, False)],
+        ])
+        del driver["playback_material_artifact"]
+        summary = lib.evaluate_001(driver, FREEZE, self.root)
+        self.assertEqual(summary["verdict"], "FAIL")
+        failed = {c["name"] for c in summary["checks"] if not c["ok"]}
+        self.assertIn("tts-playback-artifact", failed)
+
+    def test_ready_rms_below_baseline_delta_fails(self):
+        driver = make_001_driver(self.root, [
+            [(600.0, False)], [(600.0, False)], [(600.0, False)],
+        ])
+        seg = make_001_segment(self.root, 1, 1, 10_000 * MS + 700 * MS, 600.0)
+        stats_path = self.root / seg["files"]["stats"]
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        stats["ready_rms_dbfs"] = -38.0  # baseline -40 + 3 dB not reached
+        stats_path.write_text(json.dumps(stats), encoding="utf-8")
+        driver["rounds"][0]["segments"] = [seg]
+        summary = lib.evaluate_001(driver, FREEZE, self.root)
+        self.assertEqual(summary["verdict"], "FAIL")
+        failed = {c["name"] for c in summary["rounds"][0]["segments"][0]["checks"]
+                  if not c["ok"]}
+        self.assertIn("ready-rms-criterion", failed)
+
 
 class Evaluate002Tests(unittest.TestCase):
     def setUp(self):
@@ -613,6 +710,17 @@ class Evaluate002Tests(unittest.TestCase):
         summary = lib.evaluate_002(driver, FREEZE, self.root)
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertFalse(summary["trials"][2]["ok"])
+
+    def test_speech_trials_require_tts_pcm_playback_source(self):
+        driver = make_002_driver(self.root)
+        trial = driver["trials"][0]
+        stats_path = self.root / trial["files"]["stats"]
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        stats["source"] = "tone"
+        stats_path.write_text(json.dumps(stats), encoding="utf-8")
+        summary = lib.evaluate_002(driver, FREEZE, self.root)
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertIn("playback-source-tts-pcm", summary["trials"][0]["failed_checks"])
 
 
 class Evaluate009Tests(unittest.TestCase):

@@ -73,6 +73,7 @@ struct Options {
   std::uint32_t reverse_generation = 0;
   std::string gate_reason;
   bool interrupt = false;
+  std::string barge_in_state = "DISARMED";
   int simulate_frames = 20;
   int written_frames = 12;
   bool idle = false;
@@ -123,6 +124,8 @@ bool parse_args(int argc, char** argv, Options& opts) {
     } else if (arg == "--gate-reason") {
       if (!next(opts.gate_reason)) return false;
       opts.interrupt = opts.gate_reason == "OK";
+    } else if (arg == "--barge-in-state") {
+      if (!next(opts.barge_in_state)) return false;
     } else if (arg == "--interrupt") {
       opts.interrupt = true;
     } else if (arg == "--simulate-frames") {
@@ -201,6 +204,15 @@ std::string status_json(const PlaybackControlSnapshot& s) {
   out += ",\"gate_reason\":\"" + json_escape(s.gate_reason) + "\"";
   out += ",\"last_interrupt\":";
   out += s.last_interrupt ? "true" : "false";
+  out += ",\"barge_in_state\":\"" + json_escape(s.barge_in_state) + "\"";
+  out += ",\"reason_counts\":{";
+  const auto& reason_names = diis::audio::barge_in_reason_names();
+  for (std::size_t i = 0; i < reason_names.size(); ++i) {
+    if (i > 0) out += ",";
+    out += "\"" + json_escape(reason_names[i]) + "\":" +
+           std::to_string(s.reason_counts[i]);
+  }
+  out += "}";
   out += ",\"last_stop_source\":";
   if (s.last_stop_source.has_value()) {
     out += "\"" + json_escape(*s.last_stop_source) + "\"";
@@ -268,6 +280,7 @@ int main(int argc, char** argv) {
                  "       [--aec-health UNAVAILABLE|ADAPTING|CONVERGED|DEGRADED]\n"
                  "       [--near-end NEAR_END|ECHO_ONLY|SILENCE|UNKNOWN] [--reference-gap]\n"
                  "       [--reverse-generation N] [--gate-reason REASON] [--interrupt]\n"
+                 "       [--barge-in-state DISARMED|ARMED|CANDIDATE|STOPPING|SILENT]\n"
                  "       [--simulate-frames N] [--written-frames N] [--no-playback] [--no-cutoff]\n",
                  argv[0]);
     return 2;
@@ -289,6 +302,10 @@ int main(int argc, char** argv) {
   if (!control.set_aec_observation(opts.aec_health, opts.near_end, opts.reference_gap,
                                    opts.reverse_generation)) {
     std::fprintf(stderr, "invalid --aec-health/--near-end value\n");
+    return 2;
+  }
+  if (!control.set_barge_in_state(opts.barge_in_state)) {
+    std::fprintf(stderr, "invalid --barge-in-state value\n");
     return 2;
   }
   if (!opts.gate_reason.empty()) control.record_gate_decision(opts.interrupt, opts.gate_reason);

@@ -11,13 +11,20 @@
 //   + decideBargeIn), PlaybackControl + 0600 UDS control plane speaking the
 //   same framed JSON protocol as diis-playback-control-server / the Web console.
 //
-// Playback source: a deterministic 4 kHz tone (integer cycles per 10 ms frame)
-// at a configurable level. Modes:
+// Playback source: either a deterministic 4 kHz instrument tone (007/008 and
+// the 003 fixture window) or raw s16le 48 kHz mono PCM from a file/stdin
+// (decoded and duplicated to stereo, looped at EOF; DEC-P6-010 TTS playback
+// material for 001/002/009/010). Modes:
 //   prime       submit exactly --prime-frames frames, start the sink, report
-//               READY once the external loopback observes the tone, then wait
+//               READY once the external loopback observes playback, then wait
 //               for an explicit stop (TEST-BRG-007/008 staging waterlines).
-//   continuous  keep the staging ring fed until stop (TEST-BRG-003 acoustic
-//               interruption fixture windows are driven by the E4 script).
+//   continuous  keep the staging ring fed until stop (001/002/009/010 and the
+//               003 acoustic interruption fixture windows).
+//
+// READY / silence instrument: `tone` (Hann Goertzel at --tone-hz, frozen
+// DEC-P6-005 007/008 probe) or `rms` (10 ms broadband RMS relative to a
+// pre-playback baseline p50 collected before the sink starts; DEC-P6-010 for
+// TTS speech material where 4 kHz tone probing does not apply).
 //
 // External loopback: an independent PipeWireDeviceBackend capture stream
 // bound to the runtime-queried HDA capture source. Per 10 ms frame the harness
@@ -63,6 +70,7 @@
 #include "aec_provider.h"
 #include "aec_reference_tap.h"
 #include "barge_in_engine.h"
+#include "barge_in_pcm.h"
 #include "constants.h"
 #include "frame_ring.h"
 #include "handshake.h"
@@ -181,12 +189,24 @@ struct Options {
   std::uint64_t prime_frames = 100;
   std::string aec = "off";  // off | apm
   std::size_t pw_max_buffer_bytes = 4096;  // one 1024-sample quantum at 48k/2ch/s16
+  std::string pcm_path;  // empty = tone source; "-" reads raw s16le mono from stdin
+  std::string ready_metric = "auto";  // auto | tone | rms
+  std::string silence_metric = "auto";  // auto | tone | rms
+  double rms_ready_delta_db = 3.0;
+  std::uint32_t rms_ready_frames = 3;
+  std::uint32_t rms_baseline_frames = 10;
+  double rms_silence_delta_db = 2.0;
+  // Frozen calibration tuning (DEC-P6-002/010): also exposed as CLI flags so
+  // evidence freezes the exact values handed to the adapter/engine.
+  double energy_enter_dbfs = -40.0;
+  double energy_exit_dbfs = -50.0;
+  std::uint64_t gap_max_missing_frames = 20;
   double tone_hz = 4000.0;
   double tone_level = 0.9;
   std::vector<double> probe_hz;
-  double silence_threshold_dbfs = -55.0;
+  double silence_threshold_dbfs = -54.0;  // DEC-P6-005 rev 2 frozen probe threshold
   std::uint32_t silence_hold_ms = 50;
-  double tone_present_dbfs = -45.0;
+  double tone_present_dbfs = -52.0;  // DEC-P6-005 rev 2 frozen tone-present threshold
   std::uint32_t tone_present_frames = 3;
   double tone_wait_timeout_ms = 3000.0;
   double silence_timeout_ms = 2000.0;
@@ -241,6 +261,37 @@ bool parse_args(int argc, char** argv, Options& o) {
       if (!next_u64(o.prime_frames)) return false;
     } else if (arg == "--aec") {
       if (!next(o.aec) || (o.aec != "off" && o.aec != "apm")) return false;
+    } else if (arg == "--pcm") {
+      if (!next(o.pcm_path) || o.pcm_path.empty()) return false;
+    } else if (arg == "--ready-metric") {
+      if (!next(o.ready_metric) ||
+          (o.ready_metric != "auto" && o.ready_metric != "tone" && o.ready_metric != "rms")) {
+        return false;
+      }
+    } else if (arg == "--silence-metric") {
+      if (!next(o.silence_metric) ||
+          (o.silence_metric != "auto" && o.silence_metric != "tone" &&
+           o.silence_metric != "rms")) {
+        return false;
+      }
+    } else if (arg == "--rms-ready-delta-db") {
+      if (!next_num(o.rms_ready_delta_db) || o.rms_ready_delta_db <= 0.0) return false;
+    } else if (arg == "--rms-ready-frames") {
+      std::uint64_t v = 0;
+      if (!next_u64(v) || v == 0 || v > 1000) return false;
+      o.rms_ready_frames = static_cast<std::uint32_t>(v);
+    } else if (arg == "--rms-baseline-frames") {
+      std::uint64_t v = 0;
+      if (!next_u64(v) || v == 0 || v > 1000) return false;
+      o.rms_baseline_frames = static_cast<std::uint32_t>(v);
+    } else if (arg == "--rms-silence-delta-db") {
+      if (!next_num(o.rms_silence_delta_db) || o.rms_silence_delta_db <= 0.0) return false;
+    } else if (arg == "--energy-enter") {
+      if (!next_num(o.energy_enter_dbfs)) return false;
+    } else if (arg == "--energy-exit") {
+      if (!next_num(o.energy_exit_dbfs)) return false;
+    } else if (arg == "--gap-max-missing-frames") {
+      if (!next_u64(o.gap_max_missing_frames) || o.gap_max_missing_frames > 10000) return false;
     } else if (arg == "--pw-max-buffer-bytes") {
       std::uint64_t v = 0;
       if (!next_u64(v) || v > (1u << 20)) return false;
@@ -304,6 +355,18 @@ bool parse_args(int argc, char** argv, Options& o) {
   if (o.sink_node.empty() || o.control_socket.empty() || o.stats.empty()) return false;
   if (o.mode == "prime" && (o.prime_frames == 0 || o.prime_frames > 200)) return false;
   if (o.aec == "apm" && o.capture_source.empty()) return false;
+  if (!std::isfinite(o.energy_enter_dbfs) || !std::isfinite(o.energy_exit_dbfs) ||
+      !(o.energy_enter_dbfs > o.energy_exit_dbfs) ||
+      o.energy_enter_dbfs > 0.0 || o.energy_exit_dbfs <= -140.0) {
+    return false;
+  }
+  const bool pcm_source = !o.pcm_path.empty();
+  if (o.ready_metric == "auto") o.ready_metric = pcm_source ? "rms" : "tone";
+  if (o.silence_metric == "auto") o.silence_metric = pcm_source ? "rms" : "tone";
+  if ((o.ready_metric == "rms" || o.silence_metric == "rms") &&
+      o.capture_source.empty()) {
+    return false;
+  }
   return true;
 }
 
@@ -311,7 +374,11 @@ void usage() {
   std::fprintf(stderr,
                "usage: diis-barge-in-harness --sink <node.name> --control-socket <path>\n"
                "       --stats <path> [--capture-source <node.name>] [--mode prime|continuous]\n"
-               "       [--prime-frames N] [--aec off|apm] [--tone-hz F] [--tone-level F]\n"
+               "       [--prime-frames N] [--aec off|apm] [--pcm <raw s16le 48k mono|-]\n"
+               "       [--ready-metric auto|tone|rms] [--silence-metric auto|tone|rms]\n"
+               "       [--rms-ready-delta-db F] [--rms-ready-frames N] [--rms-baseline-frames N]\n"
+               "       [--rms-silence-delta-db F] [--energy-enter F] [--energy-exit F]\n"
+               "       [--gap-max-missing-frames N] [--tone-hz F] [--tone-level F]\n"
                "       [--probe-hz F[,F...]] [--silence-threshold-dbfs F] [--silence-hold-ms N]\n"
                "       [--tone-present-dbfs F] [--tone-present-frames N] [--no-cutoff]\n"
                "       [--ledger <path>] [--loopback-jsonl <path>] [--loopback-wav <path>]\n"
@@ -577,6 +644,15 @@ std::string status_json(const PlaybackControlSnapshot& s) {
   out += ",\"gate_reason\":\"" + json_escape(s.gate_reason) + "\"";
   out += ",\"last_interrupt\":";
   out += s.last_interrupt ? "true" : "false";
+  out += ",\"barge_in_state\":\"" + json_escape(s.barge_in_state) + "\"";
+  out += ",\"reason_counts\":{";
+  const auto& reason_names = diis::audio::barge_in_reason_names();
+  for (std::size_t i = 0; i < reason_names.size(); ++i) {
+    if (i > 0) out += ",";
+    out += "\"" + json_escape(reason_names[i]) + "\":" +
+           std::to_string(s.reason_counts[i]);
+  }
+  out += "}";
   out += ",\"last_stop_source\":";
   if (s.last_stop_source.has_value()) {
     out += "\"" + json_escape(*s.last_stop_source) + "\"";
@@ -643,6 +719,26 @@ int main(int argc, char** argv) {
   std::signal(SIGTERM, on_signal);
 
   const auto t_start = Clock::now();
+  const std::uint64_t t_start_ns = steady_ns();
+
+  // Playback material source: raw s16le 48 kHz mono PCM (file or stdin) when
+  // --pcm is set, otherwise the deterministic instrument tone generator.
+  diis::audio::harness::PcmFrameSource pcm_source;
+  if (!opts.pcm_path.empty()) {
+    std::string pcm_err;
+    bool pcm_ok = false;
+    if (opts.pcm_path == "-") {
+      std::vector<std::int16_t> samples;
+      pcm_ok = diis::audio::harness::read_pcm_stdin(samples, &pcm_err) &&
+               pcm_source.open_samples(std::move(samples), &pcm_err);
+    } else {
+      pcm_ok = pcm_source.open_path(opts.pcm_path, &pcm_err);
+    }
+    if (!pcm_ok) {
+      std::fprintf(stderr, "PCM source error: %s\n", pcm_err.c_str());
+      return 2;
+    }
+  }
 
   // ---- frozen P3/P5/P6 core composition ----
   std::vector<std::uint8_t> region(
@@ -666,8 +762,11 @@ int main(int argc, char** argv) {
   std::unique_ptr<AECProvider> provider;
   if (opts.aec == "apm") {
 #ifdef DIIS_BARGE_IN_HAVE_APM
+    diis::audio::ApmAecConfig apm_cfg;
+    apm_cfg.energy_enter_dbfs = opts.energy_enter_dbfs;
+    apm_cfg.energy_exit_dbfs = opts.energy_exit_dbfs;
     std::string apm_err;
-    auto apm = diis::audio::ApmAecProvider::create(diis::audio::ApmAecConfig{}, &apm_err);
+    auto apm = diis::audio::ApmAecProvider::create(apm_cfg, &apm_err);
     if (!apm) {
       std::fprintf(stderr, "AEC APM create failed: %s\n", apm_err.c_str());
       return 2;
@@ -685,6 +784,9 @@ int main(int argc, char** argv) {
 
   BargeInEngineConfig engine_cfg;
   engine_cfg.min_duration_ms = opts.min_near_end_ms;
+  engine_cfg.near_end.energy_enter_dbfs = opts.energy_enter_dbfs;
+  engine_cfg.near_end.energy_exit_dbfs = opts.energy_exit_dbfs;
+  engine_cfg.gap.max_missing_frames = opts.gap_max_missing_frames;
   BargeInEngine engine(*provider, tap, engine_cfg);
   control.set_aec_observation("UNAVAILABLE", "UNKNOWN", false, 0);
 
@@ -763,9 +865,21 @@ int main(int argc, char** argv) {
   double post_stop_peak_tone_dbfs = -120.0;
   bool post_stop_first_tone_seen = false;
   std::deque<double> recent_tone;
+  // Broadband-RMS instrument state (DEC-P6-010 TTS rounds).
+  std::vector<double> rms_baseline_values;
+  double rms_baseline_dbfs = -120.0;
+  bool rms_baseline_ready = false;
+  std::uint32_t rms_present_run = 0;
+  double ready_rms_dbfs = -120.0;
+  double pre_stop_rms_max_dbfs = -120.0;
+  double post_stop_first_rms_dbfs = -120.0;
+  double post_stop_peak_rms_dbfs = -120.0;
+  bool post_stop_first_rms_seen = false;
+  std::deque<double> recent_rms;
 
   std::atomic<bool> producer_stop{false};
   std::atomic<bool> producer_done{false};
+  std::atomic<bool> producer_error{false};
   std::atomic<std::uint64_t> producer_frames{0};
 
   auto emit_line = [](const std::string& line) {
@@ -785,10 +899,18 @@ int main(int argc, char** argv) {
     ledger_out.flush();
   };
 
-  LoopbackSilenceConfig silence_cfg;
-  silence_cfg.threshold_dbfs = opts.silence_threshold_dbfs;
-  silence_cfg.hold_frames = std::max<std::uint32_t>(1, (opts.silence_hold_ms + 9) / 10);
-  LoopbackSilenceMonitor silence_monitor(silence_cfg);
+  std::unique_ptr<LoopbackSilenceMonitor> silence_monitor;
+  auto configure_silence_monitor = [&](double baseline_dbfs) {
+    LoopbackSilenceConfig cfg;
+    cfg.threshold_dbfs = opts.silence_metric == "rms"
+                             ? baseline_dbfs + opts.rms_silence_delta_db
+                             : opts.silence_threshold_dbfs;
+    cfg.hold_frames = std::max<std::uint32_t>(1, (opts.silence_hold_ms + 9) / 10);
+    silence_monitor = std::make_unique<LoopbackSilenceMonitor>(cfg);
+  };
+  const bool need_rms_baseline = loopback_enabled &&
+      (opts.ready_metric == "rms" || opts.silence_metric == "rms");
+  if (!need_rms_baseline) configure_silence_monitor(-120.0);
 
   // Execute an accepted stop once: quiesce producer, frozen controller stop,
   // receipt capture at the transition instant, cutoff arm, engine state.
@@ -806,6 +928,8 @@ int main(int argc, char** argv) {
     staged_at_stop = submitter.staged_frames();
     pre_stop_tone_max_dbfs = -120.0;
     for (double d : recent_tone) pre_stop_tone_max_dbfs = std::max(pre_stop_tone_max_dbfs, d);
+    pre_stop_rms_max_dbfs = -120.0;
+    for (double d : recent_rms) pre_stop_rms_max_dbfs = std::max(pre_stop_rms_max_dbfs, d);
 
     const std::uint64_t now = steady_ns();
     const PlaybackStopReceipt receipt =
@@ -818,7 +942,7 @@ int main(int argc, char** argv) {
     accepted_ns = receipt.accepted_ns;
     stop_source = source;
     if (explicit_path) engine.onExplicitStopAccepted(receipt.accepted_ns);
-    silence_monitor.arm(receipt.accepted_ns);
+    if (silence_monitor) silence_monitor->arm(receipt.accepted_ns);
     emit_line("{\"event\":\"stop_accepted\",\"t_ns\":" + std::to_string(accepted_ns) +
               ",\"source\":\"" + json_escape(source) + "\",\"staged_at_stop\":" +
               std::to_string(staged_at_stop) + "}");
@@ -831,13 +955,13 @@ int main(int argc, char** argv) {
     (void)execute_stop("automatic_barge_in", false);
   });
 
-  // ---- producer thread: deterministic tone frames ----
+  // ---- producer thread: tone or PCM frames ----
   std::thread producer([&] {
     std::array<std::uint8_t, diis::audio::kFramePayloadBytes> frame{};
     const double step = 2.0 * kPi * opts.tone_hz / 48000.0;
     double phase = 0.0;
     std::uint64_t produced = 0;
-    auto fill = [&]() {
+    auto fill_tone = [&]() {
       for (std::size_t i = 0; i < diis::audio::kFrameSamples; ++i) {
         const std::int16_t s = clamp16(opts.tone_level * std::sin(phase));
         phase += step;
@@ -851,7 +975,16 @@ int main(int argc, char** argv) {
     };
     while (!g_abort.load() && !producer_stop.load()) {
       if (opts.mode == "prime" && produced >= opts.prime_frames) break;
-      fill();
+      if (!opts.pcm_path.empty()) {
+        std::string pcm_err;
+        if (!pcm_source.next_frame(frame.data(), frame.size(), &pcm_err)) {
+          std::fprintf(stderr, "PCM frame error: %s\n", pcm_err.c_str());
+          producer_error.store(true);
+          break;
+        }
+      } else {
+        fill_tone();
+      }
       bool submitted = false;
       while (!g_abort.load() && !producer_stop.load()) {
         const auto r = submitter.submit_frame(
@@ -949,11 +1082,14 @@ int main(int argc, char** argv) {
       break;
     }
 
-    // Start the sink once the producer has primed it.
+    // Start the sink once the producer has primed it and (for the broadband
+    // RMS instrument) the pre-playback ambient baseline has been collected.
     if (!sink_started) {
       const std::uint64_t need =
           opts.mode == "prime" ? std::min<std::uint64_t>(40, opts.prime_frames) : 40;
-      if (submitter.submitted_frames() >= need || producer_done.load()) {
+      const bool source_primed = submitter.submitted_frames() >= need || producer_done.load();
+      const bool baseline_ok = !need_rms_baseline || rms_baseline_ready;
+      if (source_primed && baseline_ok) {
         sink.start();
         sink_started = true;
         playback_started_ns = steady_ns();
@@ -967,6 +1103,16 @@ int main(int argc, char** argv) {
                     ",\"submitted_frames\":" + std::to_string(submitter.submitted_frames()) +
                     ",\"tone_dbfs\":null}");
         }
+      }
+      if (producer_error.load()) {
+        exit_reason = "pcm_source_error";
+        break;
+      }
+      if (!sink_started && need_rms_baseline && !rms_baseline_ready &&
+          steady_ns() - t_start_ns > tone_deadline_ns) {
+        tone_timeout_failed = true;
+        exit_reason = "tone_not_observed";
+        break;
       }
     }
     if (sink_started && !ready && steady_ns() - playback_started_ns > tone_deadline_ns) {
@@ -1034,6 +1180,26 @@ int main(int argc, char** argv) {
 
         recent_tone.push_back(tone_dbfs);
         while (recent_tone.size() > 20) recent_tone.pop_front();
+        recent_rms.push_back(rms_dbfs);
+        while (recent_rms.size() > 20) recent_rms.pop_front();
+
+        // Pre-playback broadband RMS baseline (ambient floor p50), collected
+        // before the sink starts so TTS playback cannot contaminate it.
+        if (need_rms_baseline && !sink_started && !rms_baseline_ready) {
+          if (!header.discontinuity && std::isfinite(rms_dbfs)) {
+            rms_baseline_values.push_back(rms_dbfs);
+            if (rms_baseline_values.size() >= opts.rms_baseline_frames) {
+              auto sorted = rms_baseline_values;
+              std::sort(sorted.begin(), sorted.end());
+              const std::size_t n = sorted.size();
+              rms_baseline_dbfs = (n % 2 == 1)
+                                      ? sorted[n / 2]
+                                      : 0.5 * (sorted[n / 2 - 1] + sorted[n / 2]);
+              rms_baseline_ready = true;
+              configure_silence_monitor(rms_baseline_dbfs);
+            }
+          }
+        }
 
         if (sink_started && !ready) {
           if (!loopback_enabled) {
@@ -1043,6 +1209,23 @@ int main(int argc, char** argv) {
                       ",\"staged_frames\":" + std::to_string(submitter.staged_frames()) +
                       ",\"submitted_frames\":" + std::to_string(submitter.submitted_frames()) +
                       ",\"tone_dbfs\":null}");
+          } else if (opts.ready_metric == "rms") {
+            if (rms_baseline_ready &&
+                rms_dbfs >= rms_baseline_dbfs + opts.rms_ready_delta_db) {
+              ++rms_present_run;
+              if (rms_present_run >= opts.rms_ready_frames) {
+                ready = true;
+                ready_ns = header.monotonic_timestamp_ns;
+                ready_rms_dbfs = rms_dbfs;
+                emit_line("{\"event\":\"ready\",\"t_ns\":" + std::to_string(ready_ns) +
+                          ",\"staged_frames\":" + std::to_string(submitter.staged_frames()) +
+                          ",\"submitted_frames\":" + std::to_string(submitter.submitted_frames()) +
+                          ",\"rms_dbfs\":" + num(rms_dbfs, 2) +
+                          ",\"rms_baseline_dbfs\":" + num(rms_baseline_dbfs, 2) + "}");
+              }
+            } else {
+              rms_present_run = 0;
+            }
           } else if (tone_dbfs >= opts.tone_present_dbfs) {
             ++tone_present_run;
             if (tone_present_run >= opts.tone_present_frames) {
@@ -1065,10 +1248,18 @@ int main(int argc, char** argv) {
             post_stop_first_tone_dbfs = tone_dbfs;
           }
           post_stop_peak_tone_dbfs = std::max(post_stop_peak_tone_dbfs, tone_dbfs);
-          const bool newly = silence_monitor.feed(header.monotonic_timestamp_ns,
-                                                  tone_dbfs, header.discontinuity);
-          if (newly && !physical_silence_recorded) {
-            const std::uint64_t obs_ns = silence_monitor.confirmed_ns();
+          if (!post_stop_first_rms_seen) {
+            post_stop_first_rms_seen = true;
+            post_stop_first_rms_dbfs = rms_dbfs;
+          }
+          post_stop_peak_rms_dbfs = std::max(post_stop_peak_rms_dbfs, rms_dbfs);
+          const double silence_level =
+              opts.silence_metric == "rms" ? rms_dbfs : tone_dbfs;
+          const bool newly = silence_monitor &&
+              silence_monitor->feed(header.monotonic_timestamp_ns, silence_level,
+                                    header.discontinuity);
+          if (newly && silence_monitor && !physical_silence_recorded) {
+            const std::uint64_t obs_ns = silence_monitor->confirmed_ns();
             physical_silence_recorded = control.record_physical_silence(
                 obs_ns, "external_loopback", gate, core, submitter.submitted_frames());
             engine.onPhysicalSilence(obs_ns);
@@ -1079,7 +1270,7 @@ int main(int argc, char** argv) {
               server.broadcast(event_envelope_json(ev, event_seq, snap));
             }
             emit_line("{\"event\":\"physical_silence\",\"t_ns\":" + std::to_string(obs_ns) +
-                      ",\"onset_ns\":" + std::to_string(silence_monitor.onset_ns()) +
+                      ",\"onset_ns\":" + std::to_string(silence_monitor->onset_ns()) +
                       ",\"accepted_to_confirmed_ms\":" +
                       num(mono_ms(obs_ns - accepted_ns), 2) + "}");
             silence_exit_deadline_ns = steady_ns() + static_cast<std::uint64_t>(
@@ -1097,6 +1288,7 @@ int main(int argc, char** argv) {
                                     result.observation.reference_gap,
                                     static_cast<std::uint32_t>(
                                         std::max<std::int64_t>(0, result.observation.reverse_generation)));
+        control.set_barge_in_state(diis::audio::to_string(result.state_after));
         control.record_gate_decision(result.decision.interrupt,
                                      diis::audio::to_string(result.decision.reason));
         if (obs_out) {
@@ -1200,10 +1392,11 @@ int main(int argc, char** argv) {
   const std::uint64_t stale = core.discarded_stale_frames();
   const std::uint64_t unwritten = core.discarded_unwritten();
   const bool identity_ok = submitted == written + stale + unwritten;
+  const bool silence_confirmed = silence_monitor && silence_monitor->confirmed();
   const std::uint64_t silence_ns =
-      silence_monitor.confirmed() ? silence_monitor.confirmed_ns() : 0;
+      silence_confirmed ? silence_monitor->confirmed_ns() : 0;
   const std::uint64_t silence_onset_ns =
-      silence_monitor.confirmed() ? silence_monitor.onset_ns() : 0;
+      silence_confirmed ? silence_monitor->onset_ns() : 0;
 
   std::ostringstream js;
   js << "{\"scenario\":\"barge_in_harness\""
@@ -1214,11 +1407,28 @@ int main(int argc, char** argv) {
      << ",\"capture_source\":\"" << json_escape(opts.capture_source) << "\""
      << ",\"loopback_enabled\":" << (loopback_enabled ? "true" : "false")
      << ",\"cutoff_enabled\":" << (!opts.no_cutoff ? "true" : "false")
+     << ",\"source\":\"" << (opts.pcm_path.empty() ? "tone" : "pcm") << "\""
+     << ",\"pcm_looped\":"
+     << (opts.pcm_path.empty() ? "false" : (pcm_source.looped() ? "true" : "false"))
+     << ",\"pcm_samples\":" << (opts.pcm_path.empty() ? 0ULL : pcm_source.sample_count())
+     << ",\"ready_metric\":\""
+     << (opts.ready_metric == "rms" ? "broadband_rms" : "tone") << "\""
+     << ",\"silence_metric\":\""
+     << (opts.silence_metric == "rms" ? "broadband_rms" : "tone") << "\""
+     << ",\"rms_baseline_dbfs\":" << num(rms_baseline_dbfs, 2)
+     << ",\"rms_baseline_frames\":" << opts.rms_baseline_frames
+     << ",\"rms_ready_delta_db\":" << num(opts.rms_ready_delta_db, 2)
+     << ",\"rms_ready_frames\":" << opts.rms_ready_frames
+     << ",\"rms_silence_delta_db\":" << num(opts.rms_silence_delta_db, 2)
      << ",\"tone_hz\":" << num(opts.tone_hz, 2)
      << ",\"tone_level\":" << num(opts.tone_level, 4)
      << ",\"silence_threshold_dbfs\":" << num(opts.silence_threshold_dbfs, 2)
      << ",\"silence_hold_ms\":" << opts.silence_hold_ms
      << ",\"tone_present_dbfs\":" << num(opts.tone_present_dbfs, 2)
+     << ",\"tuning\":{\"min_near_end_ms\":" << opts.min_near_end_ms
+     << ",\"energy_enter_dbfs\":" << num(opts.energy_enter_dbfs, 2)
+     << ",\"energy_exit_dbfs\":" << num(opts.energy_exit_dbfs, 2)
+     << ",\"gap_max_missing_frames\":" << opts.gap_max_missing_frames << "}"
      << ",\"prime_frames_requested\":" << (opts.mode == "prime" ? opts.prime_frames : 0)
      << ",\"seconds\":" << num(seconds, 3)
      << ",\"exit\":\"" << exit_reason << "\""
@@ -1226,6 +1436,7 @@ int main(int argc, char** argv) {
      << ",\"ready\":" << (ready ? "true" : "false")
      << ",\"ready_ns\":" << ready_ns
      << ",\"ready_tone_dbfs\":" << num(ready_tone_dbfs, 2)
+     << ",\"ready_rms_dbfs\":" << num(ready_rms_dbfs, 2)
      << ",\"stop_accepted\":" << (stop_accepted ? "true" : "false")
      << ",\"stop_source\":\"" << json_escape(stop_source) << "\""
      << ",\"accepted_ns\":" << accepted_ns
@@ -1233,6 +1444,9 @@ int main(int argc, char** argv) {
      << ",\"pre_stop_tone_max_dbfs\":" << num(pre_stop_tone_max_dbfs, 2)
      << ",\"post_stop_first_tone_dbfs\":" << num(post_stop_first_tone_dbfs, 2)
      << ",\"post_stop_peak_tone_dbfs\":" << num(post_stop_peak_tone_dbfs, 2)
+     << ",\"pre_stop_rms_max_dbfs\":" << num(pre_stop_rms_max_dbfs, 2)
+     << ",\"post_stop_first_rms_dbfs\":" << num(post_stop_first_rms_dbfs, 2)
+     << ",\"post_stop_peak_rms_dbfs\":" << num(post_stop_peak_rms_dbfs, 2)
      << ",\"physical_silence_recorded\":" << (physical_silence_recorded ? "true" : "false")
      << ",\"silence_onset_ns\":" << silence_onset_ns
      << ",\"silence_confirmed_ns\":" << silence_ns
@@ -1240,8 +1454,8 @@ int main(int argc, char** argv) {
      << (silence_ns > 0 ? num(mono_ms(silence_onset_ns - accepted_ns), 2) : "null")
      << ",\"accepted_to_silence_confirmed_ms\":"
      << (silence_ns > 0 ? num(mono_ms(silence_ns - accepted_ns), 2) : "null")
-     << ",\"silence_quiet_frames\":" << silence_monitor.quiet_frames()
-     << ",\"silence_breaks\":" << silence_monitor.breaks()
+     << ",\"silence_quiet_frames\":" << (silence_monitor ? silence_monitor->quiet_frames() : 0)
+     << ",\"silence_breaks\":" << (silence_monitor ? silence_monitor->breaks() : 0)
      << ",\"submitted_frames\":" << submitted
      << ",\"submitted_samples\":" << submitter.submitted_samples()
      << ",\"written_frames\":" << written
@@ -1295,6 +1509,14 @@ int main(int argc, char** argv) {
      << ",\"near_end\":\"" << json_escape(snap.near_end) << "\""
      << ",\"gate_reason\":\"" << json_escape(snap.gate_reason) << "\""
      << ",\"last_interrupt\":" << (snap.last_interrupt ? "true" : "false")
+     << ",\"barge_in_state\":\"" << json_escape(snap.barge_in_state) << "\""
+     << ",\"reason_counts\":{";
+  const auto& stat_reason_names = diis::audio::barge_in_reason_names();
+  for (std::size_t i = 0; i < stat_reason_names.size(); ++i) {
+    if (i > 0) js << ",";
+    js << "\"" << json_escape(stat_reason_names[i]) << "\":" << snap.reason_counts[i];
+  }
+  js << "}"
      << ",\"last_stop_source\":";
   if (snap.last_stop_source.has_value()) js << "\"" << json_escape(*snap.last_stop_source) << "\"";
   else js << "null";
@@ -1317,5 +1539,6 @@ int main(int argc, char** argv) {
   if (exit_reason == "no_stop_timeout" || exit_reason == "max_time") return 6;
   if (exit_reason == "signal") return 7;
   if (exit_reason == "silence_unmeasured") return 5;
+  if (exit_reason == "pcm_source_error") return 8;
   return 0;
 }

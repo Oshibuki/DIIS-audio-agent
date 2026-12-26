@@ -1,13 +1,13 @@
 # P6 播放控制面与本地 Web 控制台（ADR-013）
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[范围](#范围) · [本地启动](#本地启动) · [页面验证](#页面验证) · [自动测试](#自动测试) · [接口与安全边界](#接口与安全边界)
 
 ## 范围
 
 
-P6（工单 #75）最小 `StopReceipt{playback_tx_id, accepted_ns, submitted_frontier}` 控制面（native + TS 客户端）与 ADR-013 极简本地 Web 控制台。控制台展示 AEC 健康度、near-end 状态、门控原因、Stop 回执；accepted 与物理静音分别记录；无 AEC / 无播放时降级显示。冻结 `schemas/diis-v0.3.schema.ts` 的 `StopReceipt` 签名未改动。
+P6（工单 #75）最小 `StopReceipt{playback_tx_id, accepted_ns, submitted_frontier}` 控制面（native + TS 客户端）与 ADR-013 极简本地 Web 控制台。控制台展示 AEC 健康度、near-end 状态、门控原因、barge-in 状态机状态（`barge_in_state`）、九枚举累计 `BargeInReason` 计数（`reason_counts`）、Stop 回执；accepted 与物理静音分别记录；无 AEC / 无播放时降级显示。冻结 `schemas/diis-v0.3.schema.ts` 的 `StopReceipt` 签名未改动。
 
 - native：`native/audio-worker/core/playback_control.{h,cpp}`（receipt/状态/事件模型）、`native/audio-worker/cli/playback_control_server.cpp`（0600 UDS 控制面；PipeWire-free E3/demo 会话驱动），编入 `diis_audio_core`。
 - TS：`src/playback/control-client.ts`（UDS 客户端）、`src/playback/web-console.ts` + `console.html`（127.0.0.1 HTTP 控制台）、`src/playback/console-cli.ts`（启动器）、`src/playback/stop-cli.ts`（ADR-013 等价本地 CLI 显式停止入口，`npm run playback:stop -- --socket <sock>`，打印三字段回执与同单调时钟 `sent_ns`/`received_ns`）、`src/testing/mocks/mock-playback-control.ts`（Mock 路径与 `--demo`）。
@@ -38,7 +38,7 @@ build/native/audio-worker/diis_playback_control_server \
 # 输出：LISTENING <socket> tx=<tx-id>
 ```
 
-降级演示可改为 `--aec-health UNAVAILABLE --near-end UNKNOWN --no-playback`；`--no-cutoff` 可关闭演示截流。默认 `--simulate-frames 20 --written-frames 12` 使 `submitted_frontier=5760`（12×480 样本），后 8 帧在 stop 后进入 `discarded_unwritten`。
+降级演示可改为 `--aec-health UNAVAILABLE --near-end UNKNOWN --no-playback`；`--no-cutoff` 可关闭演示截流；`--barge-in-state ARMED|DISARMED|CANDIDATE|STOPPING|SILENT` 可设置状态机状态（`--gate-reason <reason>` 计入 `reason_counts`）。默认 `--simulate-frames 20 --written-frames 12` 使 `submitted_frontier=5760`（12×480 样本），后 8 帧在 stop 后进入 `discarded_unwritten`。
 
 3. 启动本地 Web 控制台并记录 `LISTENING` 输出版本：
 
@@ -75,14 +75,14 @@ google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=25
   --dump-dom "${URL}?token=$TOKEN"
 ```
 
-页面验收点：AEC 健康度（`id="aec-health"`）、near-end（`id="near-end"`）、门控原因（`id="gate-reason"`）、Stop 回执三字段（`id="receipt-tx"`/`receipt-accepted-ns`/`receipt-frontier`）、物理静音独立卡片（`id="physical-silence-card"`，未确认时显示「尚未确认（P6 仅由外部回采确认）」）、显式停止按钮（`id="stop-button"`，来源 `non_voice_confirmation`）。降级状态：`--no-playback --aec-health UNAVAILABLE --near-end UNKNOWN` 时横幅显示「AEC 不可用：仅允许显式停止（explicit_stop_only） · 无播放…」，停止按钮禁用。页面无外部脚本/样式引用。
+页面验收点：AEC 健康度（`id="aec-health"`）、near-end（`id="near-end"`）、门控原因（`id="gate-reason"`）、barge-in 状态机（`id="barge-in-state"`）与 `BargeInReason` 计数（`id="reason-counts"`）、Stop 回执三字段（`id="receipt-tx"`/`receipt-accepted-ns`/`receipt-frontier`）、物理静音独立卡片（`id="physical-silence-card"`，未确认时显示「尚未确认（P6 仅由外部回采确认）」）、显式停止按钮（`id="stop-button"`，来源 `non_voice_confirmation`）。降级状态：`--no-playback --aec-health UNAVAILABLE --near-end UNKNOWN` 时横幅显示「AEC 不可用：仅允许显式停止（explicit_stop_only） · 无播放…」，停止按钮禁用。页面无外部脚本/样式引用。
 
 ## 自动测试
 
 
-- TS 客户端 Mock 路径契约：`npm run test:contract:playback`（`tests/contract/playback-control.test.ts`）——三字段/幂等/单调/事件送达/物理静音独立/畸形回执拒绝。
+- TS 客户端 Mock 路径契约：`npm run test:contract:playback`（`tests/contract/playback-control.test.ts`）——三字段/幂等/单调/事件送达/物理静音独立/畸形回执拒绝/状态 `barge_in_state` 与九枚举 `reason_counts` 严格解析。
 - Web 控制台单测：`npm run test:unit`（含 `tests/unit/playback-console.test.ts`）——仅回环绑定、0600 token、真实页面与鉴权 API、降级状态。
-- 原生：`npm run test:native`（含 `diis_playback_receipt_tests`）——StopReceipt 接受瞬间/幂等与单调、物理静音独立并引用 V5 截流账本、状态快照降级与事件送达。
+- 原生：`npm run test:native`（含 `diis_playback_receipt_tests`）——StopReceipt 接受瞬间/幂等与单调、物理静音独立并引用 V5 截流账本、状态快照降级与事件送达、`barge_in_state` 校验与累计 reason 直方。
 - CLI 入口单测：`npm run test:unit`（含 `tests/unit/stop-cli.test.ts`）——真实 UDS 握手、`playback.explicit_stop` reason 透传、三字段回执与单调时钟戳、缺 socket 非零退出。
 
 ## 接口与安全边界

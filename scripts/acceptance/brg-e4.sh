@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # P6-V8/V10 (#77/#79) target-machine barge-in E4 runner:
-#   TEST-BRG-001  3 x 10 min pure echo (AEC apm, continuous 4 kHz playback)
+#   TEST-BRG-001  3 x 10 min pure echo (AEC apm, continuous real-TTS PCM playback)
 #   TEST-BRG-002  50 zh-barge-true speech interruptions (AEC apm, >=5 s apart)
 #   TEST-BRG-003  AEC disabled, 20 acoustic interruptions x 2 entries + explicit stop
 #   TEST-BRG-007  stop accepted latency (>=30 stops, 3 staging waterlines)
@@ -31,6 +31,9 @@ TRIALS_PER_LEVEL=""
 CORPUS_ROOT=""
 TAKES=""
 SPL_JSON=""
+TTS_SERVICE_BIN=""
+TTS_MODEL_DIR=""
+TTS_PCM_DIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --case) CASE="$2"; shift 2;;
@@ -41,11 +44,14 @@ while [ $# -gt 0 ]; do
     --build-dir) BUILD="$2"; shift 2;;
     --trials-per-level) TRIALS_PER_LEVEL="$2"; shift 2;;
     --corpus-root) CORPUS_ROOT="$2"; shift 2;;
-    --takes) TAKES="$2"; shift 2;;
-    --spl-json) SPL_JSON="$2"; shift 2;;
-    -h|--help)
-      echo "usage: scripts/acceptance/brg-e4.sh --case 001|002|003|007-008|009|010|smoke|all --out-dir DIR [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N] [--corpus-root DIR] [--takes takes.json] [--spl-json FILE]"
-      exit 0;;
+     --takes) TAKES="$2"; shift 2;;
+     --spl-json) SPL_JSON="$2"; shift 2;;
+     --tts-service-bin) TTS_SERVICE_BIN="$2"; shift 2;;
+     --tts-model-dir) TTS_MODEL_DIR="$2"; shift 2;;
+     --tts-pcm-dir) TTS_PCM_DIR="$2"; shift 2;;
+     -h|--help)
+       echo "usage: scripts/acceptance/brg-e4.sh --case 001|002|003|007-008|009|010|smoke|all --out-dir DIR [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N] [--corpus-root DIR] [--takes takes.json] [--spl-json FILE] [--tts-service-bin BIN] [--tts-model-dir DIR] [--tts-pcm-dir DIR]"
+       exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -111,7 +117,7 @@ check_idle() {
   mods="$(pactl list short modules | grep -iE 'echo[-_]cancel' || true)"
   if [ -n "$mods" ]; then busy="echo-cancel module loaded: $mods"; fi
   local procs
-  procs="$(pgrep -af 'aec-poc-pw|aec-poc|p6-v4|zh-barge-record|echo[-_]cancel|diis_barge_in_harness|tts-e4-0' | grep -v "brg-e4" || true)"
+  procs="$(pgrep -af 'aec-poc-pw|aec-poc|p6-v4|zh-barge-record|echo[-_]cancel|diis_barge_in_harness|diis-tts-ltvox|tts-e4-0' | grep -v "brg-e4" || true)"
   if [ -n "$procs" ]; then busy="${busy}${busy:+; }competing audio processes: $procs"; fi
   if [ -n "$busy" ]; then
     echo "DEVICE BUSY: $busy" | tee -a "$OUT/governance/idle-check.txt" >&2
@@ -135,6 +141,9 @@ run_case() {
   [ -n "$CORPUS_ROOT" ] && driver_args+=(--corpus-root "$CORPUS_ROOT")
   [ -n "$TAKES" ] && driver_args+=(--takes "$TAKES")
   [ -n "$SPL_JSON" ] && driver_args+=(--spl-json "$SPL_JSON")
+  [ -n "$TTS_SERVICE_BIN" ] && driver_args+=(--tts-service-bin "$TTS_SERVICE_BIN")
+  [ -n "$TTS_MODEL_DIR" ] && driver_args+=(--tts-model-dir "$TTS_MODEL_DIR")
+  [ -n "$TTS_PCM_DIR" ] && driver_args+=(--tts-pcm-dir "$TTS_PCM_DIR")
   echo "== driver case=$c"
   local drc=0
   node --experimental-strip-types scripts/acceptance/brg-e4-driver.ts "${driver_args[@]}" || drc=$?

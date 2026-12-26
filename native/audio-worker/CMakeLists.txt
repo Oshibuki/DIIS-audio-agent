@@ -124,6 +124,15 @@ target_include_directories(diis_loopback_monitor_tests PRIVATE ${CMAKE_CURRENT_S
 target_link_libraries(diis_loopback_monitor_tests PRIVATE diis_audio_core)
 add_test(NAME diis_loopback_monitor_tests COMMAND diis_loopback_monitor_tests)
 
+# DEC-P6-010: raw s16le 48 kHz mono PCM playback source (TTS material) used by
+# the barge-in harness; header-only and PipeWire-free so CI tests it directly.
+add_executable(diis_barge_in_pcm_tests tests/barge_in_pcm_tests.cpp)
+target_include_directories(diis_barge_in_pcm_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/../tests
+  ${CMAKE_CURRENT_SOURCE_DIR}/cli)
+target_link_libraries(diis_barge_in_pcm_tests PRIVATE diis_audio_core)
+add_test(NAME diis_barge_in_pcm_tests COMMAND diis_barge_in_pcm_tests)
+
 # Issue #72 (P6-V3): WebRTC APM prefix validation + configure-time refusal tests.
 # Registered unconditionally (artifact-free: throwaway fixtures only) so the
 # default OFF build regress-guards every refusal branch with zero WebRTC deps.

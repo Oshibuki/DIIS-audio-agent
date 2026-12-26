@@ -1,5 +1,6 @@
 #include "playback_control.h"
 
+#include <cstddef>
 #include <utility>
 
 namespace diis::audio {
@@ -19,7 +20,27 @@ bool valid_silence_method(const std::string& value) {
   return value == "device_reported" || value == "external_loopback";
 }
 
+bool valid_barge_in_state(const std::string& value) {
+  return value == "DISARMED" || value == "ARMED" || value == "CANDIDATE" ||
+         value == "STOPPING" || value == "SILENT";
+}
+
 }  // namespace
+
+const std::array<const char*, 9>& barge_in_reason_names() {
+  static const std::array<const char*, 9> kNames = {
+      "OK",
+      "NOT_PLAYING",
+      "AEC_UNAVAILABLE",
+      "AEC_NOT_CONVERGED",
+      "REFERENCE_GAP",
+      "NEAR_END_UNKNOWN",
+      "NO_NEAR_END",
+      "REVERSE_GENERATION_MISMATCH",
+      "TOO_SHORT",
+  };
+  return kNames;
+}
 
 PlaybackControl::PlaybackControl(std::string playback_tx_id, std::string session_id,
                                  std::uint64_t epoch)
@@ -107,10 +128,24 @@ bool PlaybackControl::set_aec_observation(const std::string& health,
   return true;
 }
 
+bool PlaybackControl::set_barge_in_state(const std::string& state) {
+  if (!valid_barge_in_state(state)) return false;
+  std::lock_guard<std::mutex> lock(mu_);
+  barge_in_state_ = state;
+  return true;
+}
+
 void PlaybackControl::record_gate_decision(bool interrupt, const std::string& reason) {
   std::lock_guard<std::mutex> lock(mu_);
   last_interrupt_ = interrupt;
   gate_reason_ = reason;
+  const auto& names = barge_in_reason_names();
+  for (std::size_t i = 0; i < names.size(); ++i) {
+    if (reason == names[i]) {
+      ++reason_counts_[i];
+      break;
+    }
+  }
 }
 
 void PlaybackControl::set_playing(bool playing) {
@@ -142,6 +177,8 @@ PlaybackControlSnapshot PlaybackControl::snapshot() const {
   snap.reverse_generation = reverse_generation_;
   snap.gate_reason = gate_reason_.empty() ? derive_gate_reason_locked() : gate_reason_;
   snap.last_interrupt = last_interrupt_;
+  snap.barge_in_state = barge_in_state_;
+  snap.reason_counts = reason_counts_;
   snap.stop_receipt = stop_receipt_;
   snap.physical_silence = physical_silence_;
   snap.last_stop_source = last_stop_source_;

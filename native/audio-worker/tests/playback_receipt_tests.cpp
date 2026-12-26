@@ -236,9 +236,16 @@ TEST(snapshot_exposes_aec_near_end_gate_and_degrades_honestly) {
   CHECK_EQ(snap.reverse_generation, 0U);
   CHECK_EQ(snap.gate_reason, std::string("AEC_UNAVAILABLE"));
   CHECK(!snap.last_interrupt);
+  CHECK_EQ(snap.barge_in_state, std::string("DISARMED"));
+  for (std::uint64_t count : snap.reason_counts) CHECK_EQ(count, 0ULL);
   CHECK(!snap.stop_receipt.has_value());
   CHECK(!snap.physical_silence.has_value());
   CHECK(!snap.last_stop_source.has_value());
+
+  // Barge-in state machine state: valid values accepted, bogus rejected.
+  CHECK(control.set_barge_in_state("ARMED"));
+  CHECK(!control.set_barge_in_state("BOGUS"));
+  CHECK_EQ(control.snapshot().barge_in_state, std::string("ARMED"));
 
   CHECK(control.set_aec_observation("CONVERGED", "NEAR_END", false, 7));
   control.record_gate_decision(true, "OK");
@@ -248,14 +255,32 @@ TEST(snapshot_exposes_aec_near_end_gate_and_degrades_honestly) {
   CHECK_EQ(snap.reverse_generation, 7U);
   CHECK_EQ(snap.gate_reason, std::string("OK"));
   CHECK(snap.last_interrupt);
+  CHECK_EQ(snap.barge_in_state, std::string("ARMED"));
+  control.record_gate_decision(false, "TOO_SHORT");
+  control.record_gate_decision(false, "NO_NEAR_END");
+  control.record_gate_decision(false, "NO_NEAR_END");
+  snap = control.snapshot();
+  CHECK_EQ(snap.gate_reason, std::string("NO_NEAR_END"));
+  CHECK(!snap.last_interrupt);
+  const auto& names = barge_in_reason_names();
+  CHECK_EQ(names.size(), 9ULL);
+  std::uint64_t total_counts = 0;
+  for (std::uint64_t count : snap.reason_counts) total_counts += count;
+  CHECK_EQ(total_counts, 4ULL);
+  CHECK_EQ(snap.reason_counts[0], 1ULL);  // OK
+  CHECK_EQ(snap.reason_counts[6], 2ULL);  // NO_NEAR_END
+  CHECK_EQ(snap.reason_counts[8], 1ULL);  // TOO_SHORT
 
   CHECK(control.set_aec_observation("DEGRADED", "ECHO_ONLY", true, 8));
+  CHECK(control.set_barge_in_state("DISARMED"));
   control.record_gate_decision(false, "REFERENCE_GAP");
   snap = control.snapshot();
   CHECK_EQ(snap.aec_health, std::string("DEGRADED"));
   CHECK_EQ(snap.near_end, std::string("ECHO_ONLY"));
   CHECK(snap.reference_gap);
   CHECK_EQ(snap.gate_reason, std::string("REFERENCE_GAP"));
+  CHECK_EQ(snap.barge_in_state, std::string("DISARMED"));
+  CHECK_EQ(snap.reason_counts[4], 1ULL);  // REFERENCE_GAP (cumulative)
   CHECK(!snap.last_interrupt);
 
   CHECK(!control.set_aec_observation("BOGUS", "NEAR_END", false, 8));

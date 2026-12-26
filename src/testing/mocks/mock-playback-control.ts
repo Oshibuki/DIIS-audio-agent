@@ -9,10 +9,10 @@ import type {
   AecHealth, BargeInReason, NearEnd, StopReceipt,
 } from "../../../schemas/diis-v0.3.schema.ts";
 import type {
-  PlaybackControlBackend, PlaybackControlStatus, PlaybackPhysicalSilence,
-  PlaybackPhysicalSilenceMethod,
+  BargeInReasonCounts, BargeInStateValue, PlaybackControlBackend,
+  PlaybackControlStatus, PlaybackPhysicalSilence, PlaybackPhysicalSilenceMethod,
 } from "../../playback/types.ts";
-import { PlaybackControlError } from "../../playback/types.ts";
+import { BARGE_IN_REASON_VALUES, PlaybackControlError } from "../../playback/types.ts";
 
 export interface MockPlaybackControlOptions {
   playback_tx_id?: string;
@@ -26,6 +26,8 @@ export interface MockPlaybackControlOptions {
   reverse_generation?: number;
   gate_reason?: BargeInReason;
   last_interrupt?: boolean;
+  barge_in_state?: BargeInStateValue;
+  reason_counts?: Partial<BargeInReasonCounts>;
   submitted_frontier?: number;
   clock?: () => bigint;
   stop_receipt?: StopReceipt | null;
@@ -49,6 +51,9 @@ export class MockPlaybackControl implements PlaybackControlBackend {
       : aecHealth === "UNAVAILABLE" ? "AEC_UNAVAILABLE" : "AEC_NOT_CONVERGED");
     this.#frontier = options.submitted_frontier ?? 0;
     this.#clock = options.clock ?? (() => process.hrtime.bigint());
+    const reasonCounts = Object.fromEntries(
+      BARGE_IN_REASON_VALUES.map((reason) => [reason, options.reason_counts?.[reason] ?? 0]),
+    ) as BargeInReasonCounts;
     this.#status = {
       has_session: options.has_session ?? true,
       playing,
@@ -61,6 +66,8 @@ export class MockPlaybackControl implements PlaybackControlBackend {
       reverse_generation: options.reverse_generation ?? 0,
       gate_reason: gateReason,
       last_interrupt: options.last_interrupt ?? false,
+      barge_in_state: options.barge_in_state ?? "DISARMED",
+      reason_counts: reasonCounts,
       stop_receipt: options.stop_receipt ?? null,
       physical_silence: options.physical_silence ?? null,
       last_stop_source: options.last_stop_source ?? null,
