@@ -117,6 +117,7 @@
 | [evidence/tts/P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/README.md](../evidence/tts/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/blind-mos-summary.md](../evidence/tts/blind-mos-summary.md) | P0 起 | 执行者 | Draft |
 | [lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md](../lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md) | 每阶段 | 文档负责人 | Draft |
 | [lifecycle/P0/00-PHASE-PLAN.md](../lifecycle/P0/00-PHASE-PLAN.md) | P0 | 阶段负责人 | Planned |
 | [lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md) | P0 | 阶段负责人 | Planned |

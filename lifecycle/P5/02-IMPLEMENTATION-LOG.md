@@ -123,3 +123,11 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 8. **盲包映射表与答题表的入库边界**：映射表（盲码→候选/文本）留在持久盘 `<EVAL_ROOT>/blind/mapping.json`（清单只记其 sha256 与路径占位符），仓库内 `blind-answer-sheet.md` 仅含盲码——评分结束前仓内材料不泄露候选身份；EV 证据编号与 docs/13 台账行留待 #67 人工评分收口时统一登记（docs/21 §测试到证据的映射「规格阶段不预造编号」）。
 9. **新增两个 `evidence/tts/` 证据 Schema 而非动 `schemas/`**：`tts-corpus-manifest.schema.json` 与 `tts-batch-manifest.schema.json` 按 AGENTS.md 证据 Schema 位置约定放证据域（对照 `evidence/audio/hotplug-evidence.schema.json` 先例），五个冻结 schema 与 `validate.py` 的 schema 集合零改动；批清单 schema 用 `rtf_mode: const offline` 把「本域数字不得冒充实时口径」写死进结构。`validate.py` 未新增 tts 规则（非本工单所有权），等价校验落在 `eval:tts:verify` 与单测双道。
 10. **证据路径脱敏**：入库 JSON 一律以 `<EVAL_ROOT>/<UPSTREAM_DIR>/<MELO_MODEL_DIR>/<XDG_DATA_HOME>/<ASR_MODEL_DIR>` 占位符记录路径，运行期真实路径只出现在持久盘；`no-hardcoded-user-home-paths` 规则实测通过。
+
+### P5-V12 盲听评分工具（#67 工具切片，负责人指定）
+
+1. **交付边界：工具不代评分**：MOS 必须真人（#67/issue 背景），`tts-blind-score.py` 只做播放驱动、录入校验、持久化与解盲聚合；一切分数来自负责人本人键入，工具无法自造（非法输入重提示、终稿每样本恰一个整数分、覆盖式）。
+2. **映射防火墙落点**：评分循环只读 `<EVAL_ROOT>/blind/questions.json`（prepare 步骤从 mapping 拆出的 code→{subset,text}，无候选字段）与 `pack/*.wav`；`mapping.json` 仅在评满后的解盲阶段打开，且先按仓内清单校验 `blind_codes_sorted_sha256` 与 `mapping_sha256` 才揭示。门控单测 `test_mapping_never_opened_while_scoring_all_but_last`（builtins.open 全程 spy，评至 7/8——等价真包 159/160——mapping 零次打开、屏幕无候选名），并有 `test_session_survives_mapping_deleted`（映射删除后评分照常）与 `test_mapping_opened_only_after_every_sample_scored`（对照组：评满才允许读）三向锁死。
+3. **续评与防串包**：进度按样本级 `updated_at` 实时原子落盘（tmp+fsync+rename），重启从首个未评样本继续、可跳回改分；进度文件绑定盲序 digest，与清单不符直接拒载（`test_progress_from_foreign_pack_refused`）。
+4. **设备纪律（交付时实况）**：本机 #65 E4 物理播放占用中，全部自动化自测走合成 fixture 盲包（tmp 内 8 条 <1s 正弦 wav）+ `--dry-run`；真包仅跑 prepare→首条 dry-run 播放→`q` 退出冒烟（0 评分落盘，不触碰音频设备），pw-play/aplay 回退顺序由单测断言。
+5. **汇总口径**：`evidence/tts/blind-mos-summary.md`（先占位骨架，评满后由工具整体重写）含总体/候选×子集 MOS（均值/n/min/≤2 数）、≤2「不可懂」清单（候选/item_id/子集/备注=根因位）与 3.5 线达标与否的**数据事实**；选型结论与 OQ-12 定稿仍归 #67 人工回收环节。仓内入库仅汇总 md + `raw/blind-scores-final.json` 文本终稿。

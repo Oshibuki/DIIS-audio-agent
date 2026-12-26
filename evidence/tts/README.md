@@ -1,6 +1,6 @@
 # tts 证据
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[状态](#状态)
 
@@ -9,5 +9,7 @@
 已落 6 条 E4 记录：[EV-TTS-001](EV-TTS-001.md)（P5-V5 #60，LtVox 真引擎三声线合成、上游只读与拒启校验；非 TEST-TTS 正式判据）、[EV-TTS-002](EV-TTS-002.md)（P5-V7 #62，PipeWire 播放链路与背压/generation 底座目标机自测；非 TEST-TTS 正式判据）、[EV-TTS-003](EV-TTS-003.md)（P5-V8 #63，**TEST-TTS-001 E4 正式跑分 PASS**：N=30 首包 p50=3.3 ms、p95=5.22 ms，阈值 1.0 s 跑分前冻结）、[EV-TTS-004](EV-TTS-004.md)（P5-V8 #63，**TEST-TTS-006 E4 正式跑分 PASS**：24k/48k 协商重采样实播，时长误差两路 0.0000%）、[EV-TTS-005](EV-TTS-005.md)（P5-V9 #64，**TEST-TTS-002 E4 正式跑分 PASS**：快/慢三场景峰值 ≤200 帧且 dropped=0，快合成欠载=0，慢合成欠载 676 帧如实记录）、[EV-TTS-006](EV-TTS-006.md)（P5-V9 #64，**TEST-TTS-004 E4 正式跑分 PASS**：连续采样 2,518 次前沿违例=0）。其余 `TEST-TTS-*` 正式 E4 记录随 #65 切片产出。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
 
 P5-V11（#66，离线评估口径、非 TEST ID）入库产物：冻结评测文本集清单 [corpus/tts-eval-corpus.json](corpus/tts-eval-corpus.json)（120 条，`corpus_sha256` 全候选共用）、证据 Schema [tts-corpus-manifest.schema.json](tts-corpus-manifest.schema.json) / [tts-batch-manifest.schema.json](tts-batch-manifest.schema.json)（`evidence/tts/` 位置约定见 docs/21 §测试到证据的映射）、`raw/` 下 LtVox 三声线与 MeloTTS 批清单、MeloTTS 来源与 OOV 预检、参考 CER 各候选报告与汇总，以及汇总报告骨架 [P5-V11-EVAL-REPORT.md](P5-V11-EVAL-REPORT.md) 与盲听答题表模板 [blind-answer-sheet.md](blind-answer-sheet.md)。音频与映射表留持久盘不入库；EV 证据编号待 #67 人工盲听收口时按 docs/13 台账登记。
+
+P5-V12（#67 工具切片）新增交互式盲听评分工具 `scripts/acceptance/tts-blind-score.py`（入口 `npm run eval:tts:blind-score`）：逐条顺序播放盲包 160 条（pw-play 优先、回退 aplay），只显编号/盲听码/子集与文本，评分阶段代码不打开 `<EVAL_ROOT>/blind/mapping.json`、不显示候选（单测 `test_mapping_never_opened_while_scoring_all_but_last` 门控）；进度实时落盘 `<EVAL_ROOT>/blind/scores/scores.json`（每样本终稿一个整数分，中断续评）；评满后自动解盲（按清单校验盲序与 mapping sha256 再揭示），生成汇总 [blind-mos-summary.md](blind-mos-summary.md)（当前为占位骨架）与 `raw/blind-scores-final.json` 分数终稿。MOS 分数一律由负责人本人录入，AI 不代评。
 
 > 纪律：二进制证据（WAV/PCM/模型）不入库；`raw/` 下 `*.pcm`/`*.wav` 由根 `.gitignore` 排除，仅提交文本（md/json/txt）。

@@ -168,6 +168,7 @@
 - [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
 - [README.md](../evidence/tts/README.md)
 - [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
+- [blind-mos-summary.md](../evidence/tts/blind-mos-summary.md)
 
 ### lifecycle
 
@@ -390,6 +391,7 @@
 - [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
+- [scripts/acceptance/tts-blind-score.py](../scripts/acceptance/tts-blind-score.py)
 - [scripts/acceptance/tts-e4-stats.py](../scripts/acceptance/tts-e4-stats.py)
 - [scripts/acceptance/tts-eval-build-corpus.py](../scripts/acceptance/tts-eval-build-corpus.py)
 - [scripts/acceptance/tts-eval-cer.py](../scripts/acceptance/tts-eval-cer.py)
