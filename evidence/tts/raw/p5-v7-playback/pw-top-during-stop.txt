@@ -1,0 +1,14 @@
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME 
+C   30      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+C   31      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+C   39      0      0    ---     ---   ---   ---     0                  effect_input.rnnoise
+C   40      0      0    ---     ---   ---   ---     0                  effect_output.rnnoise
+C   54      0      0    ---     ---   ---   ---     0                  Midi-Bridge
+C   57      0      0    ---     ---   ---   ---     0                  bluez_midi.server
+C   60      0      0    ---     ---   ---   ---     0                  alsa_output.pci-0000_03_00.6.analog-stereo
+C   61      0      0    ---     ---   ---   ---     0                  alsa_input.pci-0000_03_00.6.analog-stereo
+C   73      0      0    ---     ---   ---   ---     0                  null-sink
+C   78      0      0    ---     ---   ---   ---     0                  v4l2_input.pci-0000_03_00.3-usb-0_4_1.0
+C  117      0      0    ---     ---   ---   ---     0                  alsa_output.pci-0000_03_00.1.hdmi-stereo-extra1
+C   93      0      0    ---     ---   ---   ---     0                  ALSA plug-in [sodam]
+C   86      0      0    ---     ---   ---   ---     0                  diis_tts_playback_harness
