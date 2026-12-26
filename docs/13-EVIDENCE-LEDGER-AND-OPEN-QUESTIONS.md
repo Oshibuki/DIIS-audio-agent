@@ -64,6 +64,7 @@
 | EV-AUD-004 | P3 | TEST-AUD-004 Hotplug（Profile V per ADR-017） | E4（本机虚拟节点级） | 10/10 恢复、最大 0.0223 s ≤5 s、旧代接受 0、崩溃 0、默认路由还原、残留 0；Profile U physical USB: NOT COVERED | [EV-AUD-004](../evidence/audio/EV-AUD-004.md) |
 | EV-AUD-001 | P3 | TEST-AUD-001 连续采集 30 分钟 | E4（目标机） | 见 [EV-AUD-001](../evidence/audio/EV-AUD-001.md) | [EV-AUD-001](../evidence/audio/EV-AUD-001.md) |
 | EV-AUD-002 | P3 | TEST-AUD-002 Sample Cursor 单调 | E4（目标机） | 见 [EV-AUD-002](../evidence/audio/EV-AUD-002.md) | [EV-AUD-002](../evidence/audio/EV-AUD-002.md) |
+| EV-BRG-BUILD-001 | P6 | P6-V3（#72）WebRTC APM 路线 A 源码构建、许可证/版本登记与进程内适配器（非 TEST ID） | E4（目标机构建/ON 冒烟）+ E3（合成信号单测） | pin `v1.3`（commit `8e258a19…`）tarball sha256 `b0440488…` + 捆绑 abseil-cpp 20230125.1（Apache-2.0）源码/补丁 sha256 登记；BSD-3-Clause 许可证与 `BUILD-INFO.json` 落持久盘 prefix（无 sudo、无 `/tmp`）；`DIIS_BUILD_AEC` 默认 OFF、ON 缺产物/坏路径/哈希或版本不符/许可证缺失 configure 拒配（reject 测试 11 例）；`diis_aec_apm_tests` 6 例（合成回声 ERLE 下降 + 近端通过、health 五映射、reset 旧代作废、near_end 四值），ON ctest 15/15；不宣称 TEST-BRG PASS | [EV-BRG-BUILD-001](../evidence/p6/EV-BRG-BUILD-001.md) |
 
 ## Open Questions
 
