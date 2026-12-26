@@ -1,0 +1,4 @@
+== route-after 2026-12-26T14:25:08+08:00 ==
+default-sink: alsa_output.pci-0000_03_00.6.analog-stereo (unchanged: yes)
+default-source: alsa_input.pci-0000_03_00.6.analog-stereo (unchanged: yes)
+residual self-created harness nodes: 0

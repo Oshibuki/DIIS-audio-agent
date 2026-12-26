@@ -1,0 +1,4 @@
+E4 driver start test=002 node=alsa_output.pci-0000_03_00.6.analog-stereo out=evidence/tts/raw/p5-v9-e4
+phase fast-single: peak=200 dropped=0 underrun=0
+phase fast-burst: peak=200 dropped=0 underrun=0
+phase slow-paced: peak=18 dropped=0 underrun=676

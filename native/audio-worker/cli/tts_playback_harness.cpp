@@ -72,6 +72,7 @@ struct Options {
   std::string node;
   std::string stats;
   std::string ledger;
+  std::string frontier_log;
   std::string scenario = "default";
   std::uint32_t rate = 16000;
   std::uint16_t channels = 1;
@@ -94,6 +95,8 @@ bool parse_args(int argc, char** argv, Options& opts) {
       if (!next(opts.stats)) return false;
     } else if (arg == "--ledger") {
       if (!next(opts.ledger)) return false;
+    } else if (arg == "--frontier-log") {
+      if (!next(opts.frontier_log)) return false;
     } else if (arg == "--scenario") {
       if (!next(opts.scenario)) return false;
     } else if (arg == "--rate") {
@@ -137,7 +140,8 @@ bool parse_args(int argc, char** argv, Options& opts) {
 void usage() {
   std::fprintf(stderr,
                "usage: diis_tts_playback_harness --node <sink.node.name> --stats <path>"
-               " [--ledger <path>] [--rate 16000|24000|48000] [--channels 1|2]"
+               " [--ledger <path>] [--frontier-log <path>]"
+               " [--rate 16000|24000|48000] [--channels 1|2]"
                " [--scenario <label>] [--max-seconds S] [--drain-timeout S]"
                " [--explicit-stop-on-eof]\n"
                "reads little-endian {u32 pcm_bytes,u32 generation}+payload chunks"
@@ -382,6 +386,10 @@ int main(int argc, char** argv) {
 
   // ---- main thread: activate sink once primed, sample frontiers, ledger ----
   std::ofstream ledger_out(opts.ledger, std::ios::trunc);
+  // TEST-TTS-004 (issue #64): export every periodic frontier sample as a JSONL
+  // row so the continuous-sampling evidence is machine-readable, not derived
+  // from the end-of-run counters alone.
+  std::ofstream frontier_out(opts.frontier_log, std::ios::trunc);
   diis::audio::FrontierMonitor frontier;
   auto last_ledger_flush = Clock::now();
   bool sink_started = false;
@@ -409,10 +417,22 @@ int main(int argc, char** argv) {
       sink.start();
       sink_started = true;
     }
-    frontier.sample(submitter.submitted_samples(), core.output_samples());
+    const std::uint64_t frontier_submitted = submitter.submitted_samples();
+    const std::uint64_t frontier_consumed = core.output_samples();
+    frontier.sample(frontier_submitted, frontier_consumed);
+    if (frontier_out) {
+      const double t_ms =
+          std::chrono::duration<double, std::milli>(Clock::now() - t_start).count();
+      frontier_out << "{\"t_ms\":" << static_cast<std::uint64_t>(t_ms)
+                   << ",\"submitted_samples\":" << frontier_submitted
+                   << ",\"consumed_samples\":" << frontier_consumed
+                   << ",\"staged_frames\":" << submitter.staged_frames()
+                   << ",\"violations\":" << frontier.violations() << "}\n";
+    }
     if (Clock::now() - last_ledger_flush >= std::chrono::milliseconds(500)) {
       last_ledger_flush = Clock::now();
       flush_ledger();
+      frontier_out.flush();
     }
 
     if (eof_seen || g_abort.load() || elapsed >= opts.max_seconds) {
@@ -461,6 +481,8 @@ int main(int argc, char** argv) {
   sink.close();
   flush_ledger();
   ledger_out.close();
+  frontier_out.flush();
+  frontier_out.close();
 
   std::ostringstream js;
   js << "{\"scenario\":\"" << opts.scenario << "\",\"target_node\":\"" << opts.node
