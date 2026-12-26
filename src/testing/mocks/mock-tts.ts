@@ -1,6 +1,12 @@
 import type { AudioFormat, OpenOptions, TTSProvider, TTSSession, TtsEvent, TtsSegment, TtsVoice } from "../../../schemas/diis-v0.3.schema.ts";
-import { BoundedQueue, PCM24K, caps } from "./support.ts";
+import { BoundedQueue, PCM16K, PCM24K, caps } from "./support.ts";
 import { FaultRuntime, NO_FAULTS, type FaultInjectionConfig } from "./faults.ts";
+
+/** The negotiated output set, kept byte-for-byte in step with the real client
+ * (docs/20 §能力声明口径) so the shared conformance suite can assert it verbatim
+ * against both paths (review P2-12 / P1-4). */
+const PCM48K: AudioFormat = { sample_rate: 48000, channels: 1, format: "s16le" };
+const OUTPUT_FORMATS: readonly AudioFormat[] = [PCM16K, PCM24K, PCM48K];
 
 /** Upstream voice tags stay out of segment text (docs/20 §声线标签拦截, DEC-P5-001). */
 const VOICE_TAG = /\[(?:01|02|03)\]/;
@@ -39,7 +45,14 @@ export class MockTtsProvider implements TTSProvider {
     this.id = id; this.faults = new FaultRuntime(faults);
   }
   capabilities() {
-    return caps(this.id, "tts", { revision: "yes", output_formats: [PCM24K], cancellation: "yes" });
+    // Aligned to the real LtVox capability table (16/24/48k mono s16le, zh-CN/en) so
+    // the shared conformance suite gives no false sense of security (review P2-12).
+    return caps(this.id, "tts", {
+      revision: "yes",
+      cancellation: "yes",
+      languages: ["zh-CN", "en"],
+      output_formats: [...OUTPUT_FORMATS],
+    });
   }
   async health() {
     const err = this.faults.before("health");
@@ -53,6 +66,17 @@ export class MockTtsProvider implements TTSProvider {
     }
     // No speed control exists upstream, so rate != 1.0 is refused, never faked.
     if (o.voice.rate !== 1) throw new Error(`UNSUPPORTED: voice.rate ${o.voice.rate} unsupported (1.0 only)`);
+    // `language` is required and whitelisted to zh-CN|en on the real client; the Mock
+    // must reject identically or it gives a false sense of security (review P1-4).
+    if (o.voice.language !== "zh-CN" && o.voice.language !== "en") {
+      throw new Error(`UNSUPPORTED: voice.language '${o.voice.language}' unsupported (zh-CN, en)`);
+    }
+    // Non-negotiated output format is refused before anything is queued, matching the
+    // real client's pre-spawn rejection (docs/20 §格式协商, review P1-4).
+    if (!OUTPUT_FORMATS.some((f) => f.sample_rate === o.format.sample_rate &&
+      f.channels === o.format.channels && f.format === o.format.format)) {
+      throw new Error(`UNSUPPORTED: format ${o.format.sample_rate}/${o.format.channels}/${o.format.format} unsupported (16000/24000/48000 mono s16le)`);
+    }
     const q = new BoundedQueue<TtsEvent>(this.faults.queueCapacity);
     const queue: TtsSegment[] = [];
     const seen = new Map<string, SegmentRecord>();
@@ -113,7 +137,9 @@ export class MockTtsProvider implements TTSProvider {
       if (dead) throw new Error("INVALID_ARGUMENT: session is closed or cancelled");
       if (submitClosed) throw new Error("INVALID_ARGUMENT: end() already called; the submit window is closed");
       if (typeof s.segment_id !== "string" || s.segment_id.length === 0) throw new Error("INVALID_ARGUMENT: segment_id is required");
-      if (!Number.isInteger(s.revision) || s.revision < 0) throw new Error("INVALID_ARGUMENT: revision must be a non-negative integer");
+      // revision starts at 1 (docs/20 §text 与 revision); the real client rejects <1,
+      // so the Mock must not accept revision 0 (review P1-5).
+      if (!Number.isInteger(s.revision) || s.revision < 1) throw new Error("INVALID_ARGUMENT: revision must be an integer >= 1");
       if (typeof s.text !== "string" || s.text.length === 0) throw new Error("INVALID_ARGUMENT: text must be a non-empty snapshot");
       if (typeof s.final !== "boolean") throw new Error("INVALID_ARGUMENT: final must be a boolean");
       if (VOICE_TAG.test(s.text)) throw new Error("INVALID_ARGUMENT: voice tags [01]/[02]/[03] are reserved and cannot appear in segment text");

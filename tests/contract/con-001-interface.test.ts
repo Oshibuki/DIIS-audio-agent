@@ -27,7 +27,7 @@ test("TEST-CON-001 五类 Provider 接口方法与 capabilities 一致", async (
   await asrInterfaceContract(asr, (i) => frame({ sequence: i, start_sample: i * 160, end_sample: (i + 1) * 160 }));
 
   const ts = await tts.open(TTS_OPEN);
-  await ts.speak({ segment_id: "g1", revision: 0, text: "你好", final: true }); await ts.end();
+  await ts.speak({ segment_id: "g1", revision: 1, text: "你好", final: true }); await ts.end();
   assert.deepEqual((await drain(ts.events())).map((e) => e.type), ["audio", "segment_done"]);
 
   const le = await drain(llm.generate({ messages: [{ role: "user", content: "hi" }], timeout_ms: 100 }, O0));

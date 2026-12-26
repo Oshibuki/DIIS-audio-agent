@@ -142,3 +142,32 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 3. **续评与防串包**：进度按样本级 `updated_at` 实时原子落盘（tmp+fsync+rename），重启从首个未评样本继续、可跳回改分；进度文件绑定盲序 digest，与清单不符直接拒载（`test_progress_from_foreign_pack_refused`）。
 4. **设备纪律（交付时实况）**：本机 #65 E4 物理播放占用中，全部自动化自测走合成 fixture 盲包（tmp 内 8 条 <1s 正弦 wav）+ `--dry-run`；真包仅跑 prepare→首条 dry-run 播放→`q` 退出冒烟（0 评分落盘，不触碰音频设备），pw-play/aplay 回退顺序由单测断言。
 5. **汇总口径**：`evidence/tts/blind-mos-summary.md`（先占位骨架，评满后由工具整体重写）含总体/候选×子集 MOS（均值/n/min/≤2 数）、≤2「不可懂」清单（候选/item_id/子集/备注=根因位）与 3.5 线达标与否的**数据事实**；选型结论与 OQ-12 定稿仍归 #67 人工回收环节。仓内入库仅汇总 md + `raw/blind-scores-final.json` 文本终稿。
+
+### 评审修复 A（Standards + Spec 两轴 code review 收口，worktree `p5/fix-a`）
+
+本节记录两轴 code review（`review-standards.md` / `review-spec.md`）中「代码/契约/文档」相关条目的修复；TDD 纪律为每项先落失败测试/行为断言再接地。
+
+**Standards**
+
+1. **§4.1 TS `finally` 清理缺口**：`tts-real-service.test.ts`「核心不变量 1」「open() 托管独占子进程」两例改为 `try { …speak/waitUntil/断言… } finally { await session.close(); }`，`tts-conformance.ts` 的 `ttsCancellation`/`ttsCloseIdempotent` 断言移入 `try`、清理入 `finally`——断言/`waitUntil` 超时不再泄漏每会话独占子进程与 0700 临时目录。评审把「握手与消息纪律」也列为缺口属误判：该例 `close()` 本就是 open 后第一条语句、且断言正是要核验含 `tts.close` 的出向 trace（close 必须在断言前），无前置断言可泄漏，故不改并加注说明。并新增行为断言 `断言失败触发 finally 清理，无残留服务进程`：故意在 `open()` 后抛断言失败，验证 `finally` 仍回收子进程与临时目录（`assertReclaimed` 断言 pid 已死、socket 目录已删），锁定 §4 纪律。
+2. **§4.1 C++ 停驻挂死守卫**：根因是 `~TtsSession`/`close()` 在 `join` 前无法唤醒停在 `FakeTtsEngine::parkAtSinkFault()`（等 `fault_released_`，与 `stop_` 无关）的 worker，断言在 `releaseSinkFault()` 之前抛出会挂死 ctest。修在通用接缝而非改测试体：`ITtsEngine` 新增默认 no-op 虚函数 `on_session_terminating()`，`FakeTtsEngine` 覆写为释放停驻，`TtsSession::close()` 在 `join` 前调用之——`LtVoxEngine`（本切片不改）因默认实现零影响。新增回归 `parked_sink_fault_close_joins_without_explicit_release`（park 不释放直接 `close()`，限时断言 join 完成，红为挂死→ctest 超时、绿为自释放）；受影响三例（`tts_tests.cpp:396/441/552`）现由 `close()` 自愈，无需逐例守卫。
+3. **2.3 终态谓词/清队列助手**：`session.h/.cpp` 抽出 `is_terminal_locked()`（CANCELLED/FAILED）与 `drop_queue_locked()`，替换 `session.cpp` 五处终态谓词与四处 `queue_.clear()+queued=false`，取消/关闭/超时/错误四路清队列收口。
+4. **2.7 诊断字符串统一**：新增 `TtsSession::format_engine_diagnostic(DiagKind, rc_or_limit, last_error)`，`emit_error` 与 `fire_timeout_locked` 的 stderr 行与事件 `error_message` 共用同一脱敏字符串（引擎名+原始负码/窗口+映射，绝不含段文本）。
+5. **3.1 `--voice` 启动校验**：`main.cpp` 解析后以 `voice_supported()` 拒绝非法 `--voice`（非零退出），与 `TtsSession::open` 白名单口径一致，不再经 `voice_number()` 静默折到 1。
+6. **3.2 `tts.end_ack` 区分 draining/ended**：`connection.cpp` 依 `session.ended_emitted()` 回 `"ended"`（已排空会话 `end()` 同步发 `tts.ended`）或 `"draining"`；`docs/20` §控制面协议 `tts.end` 行同步为 `{status:"draining"|"ended"}`。
+7. **3.6 `handle_request` 返值改 void**：`connection.cpp` `handle_request`/`handle_ring` 全部 `return true` 改 `void`，连接关闭只由 `should_close` 与 poll 循环决定（消除形同虚设的布尔）。
+8. **暂缓项（P5 收尾后独立切片）**：2.1（IPC 样板收拢）、2.4（`RingPublisher`）、2.5（`SessionEvent` 变体化）、3.4（`_tts_paths.py`）属跨模块大重构，本次不动，按评审 §5 优先级留后续切片；2.6（`clear_stop`）属 `native/audio-worker/**`（fixer B 所有），未触碰。
+
+**Spec**
+
+9. **P1-3 服务端 `ignored_message_count`**：`SessionStats` 增 `ignored_message_count` + `TtsSession::record_ignored_message()`，`connection.cpp` 在「无 `type`/未知请求类型/JSON 不可解析」三处计入并随 `tts.stats` 下发；语义 reject（如 `revision:0`）不计入。ctest `stats_report_ignored_message_count` + 契约 `服务端 tts.stats 暴露 ignored_message_count` 断言线上字段。选择「补字段」而非删 docs/20 承诺：docs/20 §诊断指标已把该计数器列为服务端字段，补字段即令线上与权威规格一致。
+10. **P1-4 language 必填仅 zh-CN|en**：`provider.ts` 去掉 `open.voice.language || … || "zh-CN"` 兜底（wire 取已校验的 `voice.language`）；`mock-tts.ts` `open` 补 `language` 白名单 + `format` 白名单（真实/Mock 同拒）。受影响的 P2 基线契约 `con-001`/`con-007` 用 `revision:0` 依赖旧宽松 Mock，已就地改 `revision:1`（新行为下正确）。
+11. **P1-5 revision 下界**：`mock-tts.ts` `revision < 0` 改 `< 1`，与真实客户端一致；共享断言 `ttsRevisionMonotonicReject` 增 `revision:0` 用例（两侧同拒）。
+12. **P1-6 open 错误码**：`provider.ts` abort 前检查改抛 `TtsControlError("CANCELLED", …)`；`spawn.ts`「缺二进制/未就绪/提前退出/启动 error」统一 `TtsControlError("UNAVAILABLE", …)`。契约 `open 失败带 DiisError.code` 断言 CANCELLED/UNAVAILABLE。
+13. **P2-10 TS 侧路径解析**：新增 `src/tts/config.ts`（`resolveServiceBin`/`resolveTtsLaunchConfig`），复用 P2 `src/config/paths.ts` 展开相对/`~`/`${HOME}`/`${DIIS_ROOT}`，支持 `DIIS_TTS_SERVICE_BIN/ACOUSTIC/VOCODER/LEXICON/VOICE`（及 `MODEL_DIR/SPK_*`），`/tmp` 与硬编码家目录经 `forbidTmp`/`hasHardcodedUserHome` 拒启；`provider.open()` 先解析、`!ok` 抛 `UNAVAILABLE` 拒启。单测 `tests/unit/tts-config-paths.test.ts`（含 `/tmp` 拒启透传口径、env 覆盖、option 优先）。
+14. **P2-12 capabilities 逐字全表**：`ttsCapabilitiesContract` 扩到 `tool_calling/barge_in_signal/timestamps/text_audio_alignment/languages/output_formats(16/24/48k)/max_session_seconds/context_limit_tokens/resource_profile` 全字段；`mock-tts.ts` `capabilities()` 对齐真实表（`languages:["zh-CN","en"]`、`output_formats` 16/24/48k），Mock 不再给出虚假安全感。
+15. **P2-13 `end()` 边界句**：`docs/20` §`end()` 用法约定补「调用方停止消费时 `end()` 不保证 resolve（背压使服务既不发 `tts.ended` 也不断连）」边界。
+16. **P2-14 docs/20 状态与模块清单**：L57 去 `session.ts` 漂移（`TtsServiceSession` 在 `provider.ts`，并补列 `config.ts`）。状态行**保持 `Draft` 不改**：本仓设计文档惯例（`docs/03`/`docs/05`/`docs/21` L3 均「状态：Draft」）即如此，单改 docs/20 会破坏 docs/15 门禁第 5 项的状态口径一致性，故按惯例处理、目录无需同步。
+17. **P2-9b `--stat` 口径**：`docs/20` 参数表实际**未列** `--stat`（仅 GitHub spec issue-55 §运行期参数提及），ASR 服务同样无 `--stat`。诚实且最小的一侧：本服务**不实现** `--stat`（无 ASR 先例可依，且实现将按 §5 触发「新参数必配行为测试」成本、与首包/RTF 统计归 E4 harness 的职责重复）；`docs/20` 无列可删，故仅在此记决策与 spec 差异留痕。正式 `DEC-P5-*` 登记归 `lifecycle/P5/04`（fixer B 所有权），本节以日志记明。
+
+**待主代理验证**：`npm run check`、`ctest --test-dir build/native -R diis_tts`、`node --test tests/contract/tts-*.test.ts`；§4.1 五处与停驻回归在引入守卫前后行为一致。

@@ -3,6 +3,8 @@ import { chmodSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { TtsControlError } from "./protocol.ts";
+
 export interface TtsServiceProcess {
   socketPath: string;
   pid: number | undefined;
@@ -34,7 +36,8 @@ export async function spawnTtsService(
     process.env.DIIS_TTS_SERVICE_BIN ??
     "build/native/services/tts-ltvox/diis-tts-ltvox-service";
   if (!existsSync(bin)) {
-    throw new Error(
+    throw new TtsControlError(
+      "UNAVAILABLE",
       `missing diis-tts-ltvox-service binary: ${bin} (run npm run test:native:model-services)`,
     );
   }
@@ -69,7 +72,7 @@ export async function spawnTtsService(
   await new Promise<void>((resolve, reject) => {
     let output = "";
     const timer = setTimeout(() => {
-      reject(new Error(`diis-tts-ltvox-service did not become ready: ${output}`));
+      reject(new TtsControlError("UNAVAILABLE", `diis-tts-ltvox-service did not become ready: ${output}`));
     }, options.timeoutMs ?? 5000);
     child.stdout?.on("data", (chunk: Buffer) => {
       output += chunk.toString();
@@ -83,11 +86,11 @@ export async function spawnTtsService(
     });
     child.on("error", (error) => {
       clearTimeout(timer);
-      reject(error);
+      reject(new TtsControlError("UNAVAILABLE", `failed to launch diis-tts-ltvox-service: ${error.message}`));
     });
     child.on("exit", (code) => {
       clearTimeout(timer);
-      reject(new Error(`diis-tts-ltvox-service exited before LISTENING (${code}): ${output}`));
+      reject(new TtsControlError("UNAVAILABLE", `diis-tts-ltvox-service exited before LISTENING (${code}): ${output}`));
     });
   }).catch(async (error: Error) => {
     await stop();

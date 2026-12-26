@@ -83,6 +83,26 @@ export async function ttsCapabilitiesContract(provider: TTSProvider): Promise<vo
   assert.equal(caps.session_resume, "no");
   assert.equal(caps.partial_results, "no");
   assert.deepEqual(caps.input_formats, [], "TTS consumes no audio input");
+  // Full table verbatim (spec §ProviderCapabilities + docs/20 §能力声明口径): every
+  // field the Mock and the real client share is pinned, not just the first nine
+  // (review P2-12 — the Mock must not hand back a weaker capability surface).
+  assert.equal(caps.tool_calling, "no");
+  assert.equal(caps.barge_in_signal, "no");
+  assert.equal(caps.timestamps, "no");
+  assert.equal(caps.text_audio_alignment, "no");
+  assert.deepEqual(caps.languages, ["zh-CN", "en"], "languages whitelist is zh-CN, en");
+  assert.deepEqual(
+    caps.output_formats,
+    [
+      { sample_rate: 16000, channels: 1, format: "s16le" },
+      { sample_rate: 24000, channels: 1, format: "s16le" },
+      { sample_rate: 48000, channels: 1, format: "s16le" },
+    ],
+    "output_formats are 16/24/48k mono s16le",
+  );
+  assert.equal(caps.max_session_seconds, null);
+  assert.equal(caps.context_limit_tokens, null);
+  assert.deepEqual(caps.resource_profile, { expected_rss_mb: null, needs_gpu: false, needs_network: false });
   assert.equal((await provider.health(new AbortController().signal)).ok, true);
 }
 
@@ -165,11 +185,17 @@ export async function ttsCancellation(
   over: Partial<TtsOpenOptions> = {},
 ): Promise<void> {
   const session = await provider.open(ttsOpen(over));
-  await session.speak({ segment_id: "g", revision: 1, text: "你好", final: true });
-  await session.cancel("x");
-  await session.cancel("x");
-  assert.deepEqual(await drain(session.events()), [], "cancel drops every pending event");
-  await session.close();
+  // CODING_STANDARDS §4: close runs in `finally` so an assertion failure between the
+  // two cancel() calls can never leave the per-session child process / temp dir alive
+  // (review §4.1 — the old shape closed only on the happy path).
+  try {
+    await session.speak({ segment_id: "g", revision: 1, text: "你好", final: true });
+    await session.cancel("x");
+    await session.cancel("x");
+    assert.deepEqual(await drain(session.events()), [], "cancel drops every pending event");
+  } finally {
+    await session.close();
+  }
 }
 
 /**
@@ -266,9 +292,15 @@ export async function ttsCloseIdempotent(
   over: Partial<TtsOpenOptions> = {},
 ): Promise<void> {
   const session = await provider.open(ttsOpen(over));
-  await session.close();
-  await session.close();
-  assert.deepEqual(await drain(session.events()), []);
+  // close() is idempotent, so the `finally` re-run is a no-op; the assert no longer
+  // sits between the closes and cannot strand the session if it throws (review §4.1).
+  try {
+    await session.close();
+    await session.close();
+    assert.deepEqual(await drain(session.events()), []);
+  } finally {
+    await session.close();
+  }
 }
 
 /**
@@ -467,6 +499,14 @@ export async function ttsRevisionMonotonicReject(
         `revision ${revision} must not reuse or regress`,
       );
     }
+    // revision starts at 1 (docs/20 §text 与 revision): a fresh segment opened at 0 is
+    // rejected by both clients, so the lower bound can no longer drift on the Mock
+    // (review P1-5).
+    await assert.rejects(
+      () => session.speak({ segment_id: "zero", revision: 0, text: "第零版。", final: true }),
+      (error: unknown) => rejectCode(error) === "INVALID_ARGUMENT",
+      "revision 0 is below the 1-based floor",
+    );
     assert.equal(errorsOf(seen), 0, "rejects stay on the Promise, not the stream");
     await waitFor(() => doneOf(seen, "plan", 3) === 1, 30_000, "plan segment_done(rev=3)");
     assert.equal(audioOf(seen, "plan", 2), 0, "rejected snapshots produced nothing");
