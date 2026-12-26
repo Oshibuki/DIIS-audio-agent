@@ -1,0 +1,42 @@
+{
+  "slice": "P5-V5 #60",
+  "level": "E4 (target device, real engine)",
+  "voices": [
+    {
+      "voice_id": "ltvox-01",
+      "text": "你好，我是男声演示，今天的天气非常晴朗。",
+      "style": 1,
+      "audio_chunks": 66,
+      "pcm_bytes": 126000,
+      "pcm_sha256": "f8920863ebaad227528219623ce383ed2dae3d156456f76cb33a9a249c042a0d",
+      "first_audio_ms": 5,
+      "segment_done": true,
+      "error_events": 0,
+      "pcm_path": "evidence/tts/raw/ltvox-01-zh.pcm"
+    },
+    {
+      "voice_id": "ltvox-02",
+      "text": "你好，我是女声演示，我们一起出去散步吧。",
+      "style": 1,
+      "audio_chunks": 63,
+      "pcm_bytes": 119200,
+      "pcm_sha256": "eb76200ca32f754848fb0565277be2f289a1c6ab0ac660ca04f20d5ada0862c3",
+      "first_audio_ms": 5,
+      "segment_done": true,
+      "error_events": 0,
+      "pcm_path": "evidence/tts/raw/ltvox-02-zh.pcm"
+    },
+    {
+      "voice_id": "ltvox-03",
+      "text": "第三声线测试：中文合成与流式输出均正常。",
+      "style": 1,
+      "audio_chunks": 77,
+      "pcm_bytes": 146400,
+      "pcm_sha256": "463d03d88094de210a3421838edb62b502fd603535a9494bcb9db81f71966ad0",
+      "first_audio_ms": 4,
+      "segment_done": true,
+      "error_events": 0,
+      "pcm_path": "evidence/tts/raw/ltvox-03-zh.pcm"
+    }
+  ]
+}
