@@ -32,7 +32,8 @@ export class MockTtsProvider implements TTSProvider {
         if (this.faults.shouldDrop()) return; // 丢块注入
         const ev: TtsEvent = { type: "audio", segment_id: s.segment_id, revision: s.revision, chunk_index: 0, format: o.format, data, epoch: o.epoch };
         for (let i = 0; i < this.faults.duplicateEvents; i++) q.push(ev);
-        q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: o.epoch });
+        // docs/20 §final：仅 final=true 的段收尾发 segment_done（P5-V1 契约对齐）。
+        if (s.final) q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: o.epoch });
         const late = this.faults.lateEvents();
         for (let i = 0; i < late.count; i++) {
           q.push({ type: "segment_done", segment_id: s.segment_id, revision: s.revision, epoch: late.epoch ?? Math.max(0, o.epoch - 1) });

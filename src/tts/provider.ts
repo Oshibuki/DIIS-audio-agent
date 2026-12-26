@@ -1,0 +1,439 @@
+/**
+ * TTSProvider backed by real diis-tts-ltvox-service processes (docs/20).
+ * Every open() hosts one dedicated child process (RK-13: upstream global-arena
+ * isolation is structural, per-session); close()/cancel() reclaim it with
+ * SIGTERM→1s→SIGKILL and remove the 0700 temp dir. PCM travels only through
+ * the service-owned memfd ring, never through JSON.
+ */
+import { existsSync } from "node:fs";
+
+import type {
+  AudioFormat,
+  OpenOptions,
+  ProviderCapabilities,
+  TTSProvider,
+  TTSSession,
+  TtsEvent,
+  TtsSegment,
+  TtsVoice,
+} from "../../schemas/diis-v0.3.schema.ts";
+import { BoundedQueue } from "../core/queue.ts";
+import type { TtsTrace } from "./connection.ts";
+import { TtsControlConnection } from "./connection.ts";
+import { TtsRingConsumer } from "./frame-ring.ts";
+import { TtsControlError, type RingOkMessage, type TtsControlMessage } from "./protocol.ts";
+import { spawnTtsService, type TtsServiceProcess } from "./spawn.ts";
+
+/** P5-V1 serves the engine-native format; 24k/48k land with the resampler slice. */
+const PCM16K: AudioFormat = { sample_rate: 16000, channels: 1, format: "s16le" };
+
+/** Upstream voice-tag regex — these labels may never ride inside segment text. */
+const VOICE_TAG = /\[(?:01|02|03)\]/;
+
+export interface TtsServiceProviderOptions {
+  providerId?: string;
+  bin?: string;
+  /** "fake" (default CI engine) or "ltvox" (later P5 slices). */
+  engine?: string;
+  /** Extra service CLI args (fault-injection flags arrive with their slices). */
+  args?: string[];
+  /** Provider-level style 0..3 (docs/20 §声线与语速); forwarded via tts.open. */
+  style?: number;
+  ringCapacity?: number;
+  spawnTimeoutMs?: number;
+  trace?: TtsTrace;
+}
+
+/** Client-side counters (docs/20 §诊断指标, TS half). */
+export interface TtsClientStats {
+  received_audio_chunks: number;
+  received_audio_bytes: number;
+  emitted_segment_done: number;
+  received_error_events: number;
+  dropped_stale_epoch_events: number;
+  ignored_message_count: number;
+}
+
+interface SessionTransport {
+  connection: TtsControlConnection;
+  ring: TtsRingConsumer;
+  service: TtsServiceProcess;
+}
+
+async function openTtsTransport(
+  options: TtsServiceProviderOptions,
+  open: OpenOptions & { voice: TtsVoice; format: AudioFormat },
+  style: number,
+): Promise<SessionTransport> {
+  const service = await spawnTtsService({
+    bin: options.bin,
+    engine: options.engine,
+    args: options.args,
+    timeoutMs: options.spawnTimeoutMs,
+  });
+  let connection: TtsControlConnection | undefined;
+  let ring: TtsRingConsumer | undefined;
+  try {
+    connection = await TtsControlConnection.connect(service.socketPath, {
+      timeoutMs: 2000,
+      trace: options.trace,
+    });
+    await connection.request("tts.open", {
+      session_id: open.session_id,
+      epoch: open.epoch,
+      voice_id: open.voice.voice_id,
+      style,
+      language: open.voice.language || open.language || "zh-CN",
+      sample_rate: open.format.sample_rate,
+      channels: open.format.channels,
+      format: open.format.format,
+    });
+    const ringOk = await connection.request<RingOkMessage>("tts.ring", {
+      has_fd: false,
+      capacity: options.ringCapacity ?? 256,
+      ring_bytes: 0,
+      generation: 1,
+    });
+    if (ringOk.ring_pid === 0 || ringOk.ring_fd === 0) {
+      throw new Error("tts.ring_ok did not carry a service-owned memfd");
+    }
+    ring = TtsRingConsumer.attach(ringOk.ring_pid, ringOk.ring_fd, ringOk, ringOk.capacity);
+    return { connection, ring, service };
+  } catch (error) {
+    ring?.close();
+    connection?.close();
+    await service.stop();
+    throw error;
+  }
+}
+
+/**
+ * `TTSProvider` over the real service binary. Capability fields are stated
+ * honestly for P5-V1: `partial_results:"no"` (no text partials), and
+ * `output_formats` lists only what this build actually negotiates.
+ */
+export class TtsServiceProvider implements TTSProvider {
+  readonly kind = "tts";
+  readonly id: string;
+  #options: TtsServiceProviderOptions;
+  #style: number;
+
+  constructor(options: TtsServiceProviderOptions = {}) {
+    this.id = options.providerId ?? "tts-ltvox-local";
+    this.#options = options;
+    this.#style = options.style ?? 1;
+  }
+
+  capabilities(): ProviderCapabilities {
+    return {
+      provider_id: this.id,
+      kind: "tts",
+      protocol_version: "0.3",
+      location: "local",
+      streaming: "yes",
+      cancellation: "yes",
+      session_resume: "no",
+      partial_results: "no",
+      revision: "yes",
+      tool_calling: "no",
+      barge_in_signal: "no",
+      timestamps: "no",
+      text_audio_alignment: "no",
+      languages: ["zh-CN", "en"],
+      input_formats: [],
+      output_formats: [PCM16K],
+      max_session_seconds: null,
+      context_limit_tokens: null,
+      resource_profile: { expected_rss_mb: null, needs_gpu: false, needs_network: false },
+    };
+  }
+
+  async health(signal: AbortSignal): Promise<{ ok: boolean; detail?: string }> {
+    if (signal.aborted) return { ok: false, detail: "CANCELLED" };
+    const bin =
+      this.#options.bin ??
+      process.env.DIIS_TTS_SERVICE_BIN ??
+      "build/native/services/tts-ltvox/diis-tts-ltvox-service";
+    if (!existsSync(bin)) {
+      return { ok: false, detail: `missing diis-tts-ltvox-service binary: ${bin}` };
+    }
+    return { ok: true };
+  }
+
+  async open(
+    options: OpenOptions & { voice: TtsVoice; format: AudioFormat },
+  ): Promise<TTSSession> {
+    if (options.signal.aborted) throw new Error("CANCELLED: open aborted");
+    if (!options.voice || typeof options.voice.voice_id !== "string" || options.voice.voice_id.length === 0) {
+      throw new TtsControlError("INVALID_ARGUMENT", "voice.voice_id is required");
+    }
+    // LtVox exposes no speed control: rate != 1.0 is refused, never faked
+    // (docs/20 §能力声明口径, DEC-P5-001).
+    if (options.voice.rate !== 1) {
+      throw new TtsControlError(
+        "UNSUPPORTED",
+        `voice.rate ${options.voice.rate} unsupported (LtVox serves 1.0 only)`,
+      );
+    }
+    if (options.voice.language !== "zh-CN" && options.voice.language !== "en") {
+      throw new TtsControlError(
+        "UNSUPPORTED",
+        `voice.language '${options.voice.language}' unsupported (zh-CN, en)`,
+      );
+    }
+    const format = options.format;
+    if (
+      format.sample_rate !== PCM16K.sample_rate ||
+      format.channels !== 1 ||
+      format.format !== "s16le"
+    ) {
+      throw new TtsControlError(
+        "UNSUPPORTED",
+        `format ${format.sample_rate}/${format.channels}/${format.format} unsupported ` +
+          "(this build serves 16000/1/s16le until the resampler slice)",
+      );
+    }
+    const transport = await openTtsTransport(this.#options, options, this.#style);
+    try {
+      const session = new TtsServiceSession(transport, options, this.id);
+      options.signal.addEventListener("abort", () => void session.cancel("aborted"), { once: true });
+      return session;
+    } catch (error) {
+      await transport.service.stop();
+      throw error;
+    }
+  }
+}
+
+/** `TTSSession` bound 1:1 to its service child process (docs/20 §事件映射与身份). */
+export class TtsServiceSession implements TTSSession {
+  readonly session_id: string;
+  readonly epoch: number;
+  readonly service: TtsServiceProcess;
+  readonly format: AudioFormat;
+  #connection: TtsControlConnection;
+  #ring: TtsRingConsumer;
+  #providerId: string;
+  #queue = new BoundedQueue<TtsEvent>(256);
+  #dead = false;
+  #closing = false;
+  #closePromise: Promise<void> | null = null;
+  #terminalError = false;
+  #ringClosed = false;
+  #stats: TtsClientStats = {
+    received_audio_chunks: 0,
+    received_audio_bytes: 0,
+    emitted_segment_done: 0,
+    received_error_events: 0,
+    dropped_stale_epoch_events: 0,
+    ignored_message_count: 0,
+  };
+
+  constructor(
+    transport: SessionTransport,
+    options: OpenOptions & { format: AudioFormat },
+    providerId: string,
+  ) {
+    this.session_id = options.session_id;
+    this.epoch = options.epoch;
+    this.format = options.format;
+    this.service = transport.service;
+    this.#connection = transport.connection;
+    this.#ring = transport.ring;
+    this.#providerId = providerId;
+    this.#connection.onEvent((message) => this.#onEvent(message));
+    this.#connection.onUnknownEvent(() => {
+      this.#stats.ignored_message_count += 1;
+    });
+    this.#connection.onClose(() => this.#onDisconnect());
+  }
+
+  get servicePid(): number | undefined {
+    return this.service.pid;
+  }
+
+  get clientStats(): Readonly<TtsClientStats> {
+    return { ...this.#stats };
+  }
+
+  get ringDropped(): number {
+    return this.#ringClosed ? 0 : this.#ring.dropped;
+  }
+
+  async speak(segment: TtsSegment): Promise<void> {
+    if (this.#dead) {
+      throw new TtsControlError("INVALID_ARGUMENT", "session is closed or cancelled");
+    }
+    if (typeof segment.segment_id !== "string" || segment.segment_id.length === 0) {
+      throw new TtsControlError("INVALID_ARGUMENT", "segment_id is required");
+    }
+    if (!Number.isInteger(segment.revision) || segment.revision < 1) {
+      throw new TtsControlError("INVALID_ARGUMENT", "revision must be an integer >= 1");
+    }
+    if (typeof segment.text !== "string") {
+      throw new TtsControlError("INVALID_ARGUMENT", "text must be a string");
+    }
+    if (typeof segment.final !== "boolean") {
+      throw new TtsControlError("INVALID_ARGUMENT", "final must be a boolean");
+    }
+    if (VOICE_TAG.test(segment.text)) {
+      throw new TtsControlError(
+        "INVALID_ARGUMENT",
+        "voice tags [01]/[02]/[03] are reserved and cannot appear in segment text",
+      );
+    }
+    // Parameter-shaped rejections only reject this Promise; the event stream
+    // stays untouched (docs/20 §speak() Promise 与 reject 映射).
+    await this.#connection.request(
+      "tts.speak",
+      {
+        segment_id: segment.segment_id,
+        revision: segment.revision,
+        text: segment.text,
+        final: segment.final,
+      },
+      5000,
+    );
+  }
+
+  /**
+   * P5-V1: end-drain semantics (tts.end → queued segments → tts.ended) land
+   * with the queue slice; here end() matches the Mock contract and closes the
+   * event stream once nothing is pending.
+   */
+  async end(): Promise<void> {
+    if (this.#dead) return;
+    this.#queue.close();
+  }
+
+  async cancel(_reason: string): Promise<void> {
+    if (this.#dead) return;
+    this.#dead = true;
+    this.#queue.abort();
+    await this.#teardown();
+  }
+
+  close(): Promise<void> {
+    if (this.#closePromise) return this.#closePromise;
+    this.#closing = true;
+    this.#closePromise = (async () => {
+      try {
+        if (!this.#connection.closed) {
+          await this.#connection.request("tts.close", {}, 2000).catch(() => {});
+        }
+      } finally {
+        this.#dead = true;
+        this.#queue.close();
+        await this.#teardown();
+      }
+    })();
+    return this.#closePromise;
+  }
+
+  events(): AsyncIterable<TtsEvent> {
+    return this.#queue;
+  }
+
+  async #teardown(): Promise<void> {
+    this.#connection.close();
+    if (!this.#ringClosed) {
+      this.#ringClosed = true;
+      this.#ring.close();
+    }
+    await this.service.stop();
+  }
+
+  #onDisconnect(): void {
+    if (this.#dead || this.#closing) return;
+    // Child crash / EOF: exactly one terminal UNAVAILABLE, stream ends, and
+    // never auto-reconnects to resend delivered audio (CODING_STANDARDS §1/2).
+    this.#pushTerminalError("UNAVAILABLE", "tts service connection lost", false);
+  }
+
+  #pushTerminalError(code: string, message: string, retryable: boolean): void {
+    if (this.#terminalError) return;
+    this.#terminalError = true;
+    this.#stats.received_error_events += 1;
+    this.#queue.push({
+      type: "error",
+      error: { code: code as never, message, retryable, provider_id: this.#providerId },
+      epoch: this.epoch,
+    });
+    this.#queue.close();
+  }
+
+  #onEvent(message: TtsControlMessage): void {
+    if (this.#dead) return;
+    if (message.epoch !== this.epoch) {
+      this.#stats.dropped_stale_epoch_events += 1;
+      return;
+    }
+    if (message.type === "tts.audio_ready") {
+      this.#onAudioReady(message);
+      return;
+    }
+    if (message.type === "tts.segment_done") {
+      if (typeof message.segment_id !== "string" || typeof message.revision !== "number") {
+        this.#stats.ignored_message_count += 1;
+        return;
+      }
+      this.#stats.emitted_segment_done += 1;
+      this.#queue.push({
+        type: "segment_done",
+        segment_id: message.segment_id,
+        revision: message.revision,
+        epoch: this.epoch,
+      });
+      return;
+    }
+    if (message.type === "tts.error") {
+      const code = typeof message.error_code === "string" ? message.error_code : "INTERNAL";
+      const text = typeof message.error_message === "string" ? message.error_message : "engine failure";
+      this.#pushTerminalError(code, text, message.retryable === true);
+      return;
+    }
+    if (message.type === "tts.ended") {
+      this.#queue.close();
+      return;
+    }
+    this.#stats.ignored_message_count += 1;
+  }
+
+  #onAudioReady(message: TtsControlMessage): void {
+    const byteLength = message.byte_length;
+    const chunkIndex = message.chunk_index;
+    const segmentId = message.segment_id;
+    const revision = message.revision;
+    if (
+      typeof byteLength !== "number" ||
+      typeof chunkIndex !== "number" ||
+      typeof segmentId !== "string" ||
+      typeof revision !== "number"
+    ) {
+      this.#stats.ignored_message_count += 1;
+      return;
+    }
+    const chunk = this.#ring.readNext();
+    if (!chunk || chunk.payloadBytes !== byteLength) {
+      // Ring bytes disagree with the control-plane reference: data-plane fault
+      // (docs/20 §ring 附着路径), terminal and single.
+      this.#pushTerminalError(
+        "UNAVAILABLE",
+        "ring payload does not match tts.audio_ready byte_length",
+        true,
+      );
+      return;
+    }
+    this.#stats.received_audio_chunks += 1;
+    this.#stats.received_audio_bytes += chunk.payloadBytes;
+    this.#queue.push({
+      type: "audio",
+      segment_id: segmentId,
+      revision,
+      chunk_index: chunkIndex,
+      format: this.format,
+      data: chunk.data,
+      epoch: this.epoch,
+    });
+  }
+}

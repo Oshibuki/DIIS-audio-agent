@@ -23,6 +23,7 @@
     "test:contract": "npm run test:native:model-services && node --test --experimental-strip-types tests/contract/*.test.ts",
     "test:contract:only": "node --test --experimental-strip-types tests/contract/*.test.ts",
     "demo:asr": "bash scripts/demo/asr-e2e.sh",
+    "demo:tts": "bash scripts/demo/tts-e2e.sh",
     "test:sherpa:target": "cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -DDIIS_BUILD_SHERPA_ASR=ON && cmake --build build/native-sherpa && DIIS_SHERPA_ASR_TEST=1 node --test --experimental-strip-types tests/contract/asr-sherpa-service.test.ts",
     "lint:python": ".venv/bin/ruff check scripts tests/python"
   }

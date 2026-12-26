@@ -1,0 +1,256 @@
+#include "connection.h"
+
+#include <poll.h>
+#include <unistd.h>
+
+#include <cstdint>
+#include <string>
+#include <utility>
+
+#include "fd_pass.h"
+#include "frame_ring.h"
+#include "handshake.h"
+#include "json_lite.h"
+#include "ring_layout.h"
+#include "service_wire.h"
+#include "session.h"
+#include "shared_ring.h"
+#include "uds.h"
+
+namespace diis::tts {
+namespace {
+
+using diis::ipc::JsonObject;
+using diis::ipc::JsonValue;
+
+struct Connection {
+  int fd = -1;
+  TtsSession session;
+
+  Connection(int socket_fd, ITtsEngine* engine) : fd(socket_fd), session(engine) {}
+};
+
+bool handle_ring(Connection& conn, const JsonObject& request) {
+  std::uint64_t capacity = 256;
+  std::uint64_t ring_bytes = 0;
+  std::uint64_t generation = 1;
+  bool has_fd = false;
+  if (!get_u64(request, "capacity", capacity, false, 256) ||
+      !get_u64(request, "ring_bytes", ring_bytes, false) ||
+      !get_u64(request, "generation", generation, false, 1) ||
+      !get_bool(request, "has_fd", has_fd)) {
+    reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.ring fields");
+    return true;
+  }
+  if (capacity == 0 || (capacity & (capacity - 1)) != 0 || capacity > 65536) {
+    reject(conn.fd, request, "INVALID_ARGUMENT", "capacity must be a power of two <= 65536");
+    return true;
+  }
+  const std::size_t expected_bytes = diis::audio::FrameRing::required_bytes(capacity);
+  if (ring_bytes != 0 && ring_bytes != expected_bytes) {
+    reject(conn.fd, request, "INVALID_ARGUMENT", "ring_bytes does not match layout");
+    return true;
+  }
+
+  std::uint64_t ring_pid = 0;
+  std::uint64_t ring_fd = 0;
+  diis::audio::SharedRing ring;
+  if (has_fd) {
+    const int received = diis::ipc::recv_fd(conn.fd);
+    if (received < 0) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "SCM_RIGHTS fd missing");
+      return true;
+    }
+    ring = diis::audio::attach_shared_ring(received, capacity);
+  } else {
+    // Service-owned memfd: the Node client attaches via /proc/<pid>/fd/<fd>
+    // (docs/20 §ring 附着路径 — same mechanism as the ASR plane, reversed
+    // roles: here the service is the producer).
+    ring = diis::audio::create_shared_ring(capacity);
+    ring_pid = static_cast<std::uint64_t>(::getpid());
+    ring_fd = static_cast<std::uint64_t>(ring.fd);
+  }
+
+  std::string error;
+  if (!conn.session.attach_ring(std::move(ring), capacity, generation, error)) {
+    reject(conn.fd, request, "INVALID_ARGUMENT", error);
+    return true;
+  }
+
+  JsonObject body;
+  body["ring_bytes"] = JsonValue::make_number(static_cast<double>(expected_bytes));
+  body["capacity"] = JsonValue::make_number(static_cast<double>(capacity));
+  body["ring_pid"] = JsonValue::make_number(static_cast<double>(ring_pid));
+  body["ring_fd"] = JsonValue::make_number(static_cast<double>(ring_fd));
+  body["generation"] = JsonValue::make_number(static_cast<double>(generation));
+  body["sample_rate"] = JsonValue::make_number(static_cast<double>(conn.session.params().sample_rate));
+  body["channels"] = JsonValue::make_number(static_cast<double>(conn.session.params().channels));
+  write_ring_layout(current_ring_layout(), body);
+  respond(conn.fd, "tts.ring_ok", request, std::move(body));
+  return true;
+}
+
+bool handle_request(Connection& conn, const JsonObject& request, bool& should_close) {
+  std::string type;
+  if (!get_string(request, "type", type)) {
+    reject(conn.fd, request, "INVALID_ARGUMENT", "type required");
+    return true;
+  }
+
+  if (type == "tts.open") {
+    OpenParams params;
+    // Absent optional fields keep the OpenParams struct defaults
+    // (voice ltvox-01, style 1, zh-CN, 16000/1/s16le).
+    if (!get_string(request, "session_id", params.session_id) ||
+        !get_u64(request, "epoch", params.epoch) ||
+        !get_string(request, "voice_id", params.voice_id, false) ||
+        !get_int(request, "style", params.style, false, 1) ||
+        !get_string(request, "language", params.language, false) ||
+        !get_int(request, "sample_rate", params.sample_rate, false, kEngineNativeSampleRate) ||
+        !get_int(request, "channels", params.channels, false, 1) ||
+        !get_string(request, "format", params.format, false)) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.open fields");
+      return true;
+    }
+    std::string error;
+    const OpenResult result = conn.session.open(params, error);
+    if (result == OpenResult::Unsupported) {
+      reject(conn.fd, request, "UNSUPPORTED", error);
+      return true;
+    }
+    if (result != OpenResult::Ok) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", error);
+      return true;
+    }
+    const auto& bound = conn.session.params();
+    JsonObject body;
+    body["session_id"] = JsonValue::make_string(bound.session_id);
+    body["epoch"] = JsonValue::make_number(static_cast<double>(bound.epoch));
+    body["voice_id"] = JsonValue::make_string(bound.voice_id);
+    body["style"] = JsonValue::make_number(static_cast<double>(bound.style));
+    body["sample_rate"] = JsonValue::make_number(static_cast<double>(bound.sample_rate));
+    body["channels"] = JsonValue::make_number(static_cast<double>(bound.channels));
+    body["format"] = JsonValue::make_string(bound.format);
+    respond(conn.fd, "tts.opened", request, std::move(body));
+    return true;
+  }
+
+  if (type == "tts.ring") return handle_ring(conn, request);
+
+  if (type == "tts.speak") {
+    SegmentRequest segment;
+    std::uint64_t attempt_id = 0;
+    if (!get_string(request, "segment_id", segment.segment_id) ||
+        !get_u64(request, "revision", segment.revision) ||
+        !get_string(request, "text", segment.text) ||
+        !get_bool(request, "final", segment.is_final) ||
+        !get_u64(request, "attempt_id", attempt_id, false, 0)) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.speak fields");
+      return true;
+    }
+    (void)attempt_id;  // revision-window bookkeeping belongs to a later slice
+    std::string error;
+    const SpeakResult result = conn.session.speak(segment, error);
+    if (result == SpeakResult::Unsupported) {
+      reject(conn.fd, request, "UNSUPPORTED", error);
+      return true;
+    }
+    if (result != SpeakResult::Accepted) {
+      reject(conn.fd, request, "INVALID_ARGUMENT", error);
+      return true;
+    }
+    JsonObject body;
+    body["segment_id"] = JsonValue::make_string(segment.segment_id);
+    body["revision"] = JsonValue::make_number(static_cast<double>(segment.revision));
+    respond(conn.fd, "tts.speak_accepted", request, std::move(body));
+    // Worker wakes only after the accepted frame is on the wire, so every
+    // audio_ready/segment_done event follows its response (docs/20 §speak).
+    conn.session.start_pending_job();
+    return true;
+  }
+
+  if (type == "tts.stats") {
+    const auto& stats = conn.session.stats();
+    JsonObject body;
+    body["state"] = JsonValue::make_string(state_name(conn.session.state()));
+    body["speak_accepted_count"] =
+        JsonValue::make_number(static_cast<double>(stats.speak_accepted_count));
+    body["audio_chunk_count"] = JsonValue::make_number(static_cast<double>(stats.audio_chunk_count));
+    body["bytes_published"] = JsonValue::make_number(static_cast<double>(stats.bytes_published));
+    body["segment_done_count"] = JsonValue::make_number(static_cast<double>(stats.segment_done_count));
+    body["error_count"] = JsonValue::make_number(static_cast<double>(stats.error_count));
+    body["ring_backpressure_count"] =
+        JsonValue::make_number(static_cast<double>(stats.ring_backpressure_count));
+    body["voice_id"] = JsonValue::make_string(conn.session.params().voice_id);
+    body["style"] = JsonValue::make_number(static_cast<double>(conn.session.params().style));
+    body["sample_rate"] = JsonValue::make_number(static_cast<double>(conn.session.params().sample_rate));
+    body["channels"] = JsonValue::make_number(static_cast<double>(conn.session.params().channels));
+    body["format"] = JsonValue::make_string(conn.session.params().format);
+    respond(conn.fd, "tts.stats", request, std::move(body));
+    return true;
+  }
+
+  if (type == "tts.close") {
+    conn.session.close();
+    respond(conn.fd, "tts.closed", request, JsonObject{});
+    should_close = true;
+    return true;
+  }
+
+  // tts.end / tts.cancel semantics (drain, upstream abort, -15 mapping) are a
+  // later slice; refuse explicitly instead of pretending to support them.
+  if (type == "tts.end" || type == "tts.cancel") {
+    reject(conn.fd, request, "UNSUPPORTED", type + " semantics land in a later P5 slice");
+    return true;
+  }
+
+  reject(conn.fd, request, "UNSUPPORTED", "unknown request type: " + type);
+  return true;
+}
+
+}  // namespace
+
+void serve_connection(int fd, ITtsEngine* engine) {
+  std::string hello;
+  if (!diis::ipc::recv_frame(fd, hello)) return;
+  const auto ack = diis::ipc::negotiate_hello(hello);
+  diis::ipc::send_frame(fd, diis::ipc::hello_ack_to_json(ack));
+  if (!ack.accepted) return;
+
+  Connection conn(fd, engine);
+  bool should_close = false;
+  while (!should_close) {
+    pollfd pfds[2];
+    pfds[0] = pollfd{fd, POLLIN, 0};
+    pfds[1] = pollfd{conn.session.event_fd(), POLLIN, 0};
+    const int ready = ::poll(pfds, 2, -1);
+    if (ready < 0) break;
+
+    if (pfds[1].revents != 0) {
+      std::uint64_t counter = 0;
+      const ssize_t ignored = ::read(conn.session.event_fd(), &counter, sizeof(counter));
+      (void)ignored;
+      send_events(fd, conn.session.drain_events());
+    }
+
+    if ((pfds[0].revents & (POLLERR | POLLHUP | POLLNVAL)) != 0) break;
+    if (pfds[0].revents == 0) continue;
+
+    std::string payload;
+    if (!diis::ipc::recv_frame(fd, payload)) break;
+    JsonObject request;
+    std::string error;
+    if (!diis::ipc::parse_object(payload, request, error)) {
+      JsonObject body;
+      body["code"] = JsonValue::make_string("INVALID_ARGUMENT");
+      body["message"] = JsonValue::make_string("malformed JSON: " + error);
+      body["type"] = JsonValue::make_string("tts.rejected");
+      diis::ipc::send_frame(fd, diis::ipc::dump_object(body));
+      continue;
+    }
+    if (!handle_request(conn, request, should_close)) break;
+  }
+  conn.session.close();
+}
+
+}  // namespace diis::tts
