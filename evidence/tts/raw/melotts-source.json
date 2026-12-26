@@ -1,0 +1,34 @@
+{
+  "archive_bytes": 167218472,
+  "archive_name": "vits-melo-tts-zh_en.tar.bz2",
+  "archive_sha256": "826530766943389dad1512371db97997f51676922039268178105d79b5db8217",
+  "files": {
+    "lexicon.txt": {
+      "sha256": "7236884b02435ac5d10cf69b4be40a61b45aa676b5300f0e412f185748fee528"
+    },
+    "model.onnx": {
+      "bytes": 170429550,
+      "sha256": "bf30582eb1b012250a35b1a4a80e7dfbcf8485e7bb9de0d95efbbeef0e4ad86d"
+    },
+    "tokens.txt": {
+      "sha256": "d18664a7e12bd7ea1022ddaf951e534e136815016c5a809d6b64156bffb4369d"
+    }
+  },
+  "git_policy": "archive, weights and generated WAV stay on persistent disk; never committed",
+  "inference": {
+    "backend": "sherpa-onnx 1.13.8 C API OfflineTts (VITS config)",
+    "note": "no espeak-ng-data required; rule FSTs not applied because the frozen corpus contains no Arabic digits (recorded in batch manifest)",
+    "num_threads": 1
+  },
+  "license": {
+    "header_line": "Copyright (c) 2024 MyShell.ai",
+    "kept_at": "<XDG_DATA_HOME>/diis/models/tts/vits-melo-tts-zh_en/LICENSE",
+    "name": "MIT"
+  },
+  "native_sample_rate": 44100,
+  "package": "vits-melo-tts-zh_en",
+  "retrieved_on": "2026-12-26",
+  "role": "P5 second real candidate, offline evaluation only (docs/21, DEC-P5-006)",
+  "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2",
+  "unpack_dir_masked": "<XDG_DATA_HOME>/diis/models/tts/vits-melo-tts-zh_en"
+}

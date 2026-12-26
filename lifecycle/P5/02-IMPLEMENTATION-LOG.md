@@ -29,6 +29,17 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 | 2026-12-26 | P5-V5 LtVox 上游桥接移植、真引擎三声线合成与模型加载拒启校验（#60） | `native/services/tts-ltvox/`（`ltvox_bridge.*`、`ltvox_engine.*`、`ltvox_host_shim/esp_timer.h`、`ltvox_upstream.cmake`、`selfcheck/`、`CMakeLists.txt`、`main.cpp`、`engine.h` 增 `make_ltvox_engine()` 声明）、`native/CMakeLists.txt`（`DIIS_BUILD_LTVOX_SELFCHECK`）、`tests/contract/tts-ltvox-service.test.ts`（新建 opt-in）、`package.json`（`test:ltvox:target`）、`evidence/tts/`、`docs/13` | DIIS 自写 CMake 只读编译上游 pin `811d669`（Apache-2.0）`main/engine/` 最小源集（live8/stream8/text8 + `CH8_RING`/`CH8_DMA_FRAMES=1`/便携 `CH8_C3_TILES`），桥接 TU 定义 `ch8_speaker01..03` 并加载校验全部 blob（magic/尺寸/引擎 loader 全量校验、`/tmp` 与 `/var/tmp` 拒启、无权重硬编码路径），`LtVoxEngine : ITtsEngine` 先 `ch8_voice_select` 再 `ch8_say_utf8` 经 Sink 逐 200 样本出 16k mono s16le，`ch8_voice_bytes()=94,624 B` 启动打印 | ctest `diis_tts_ltvox_reject_tests`（无 .git / 非 pin HEAD / engine dirty 三例拒配 + 阳性对照）在 OFF/ON 两种构建均 100% passed；`diis-ltvox-selfcheck` 三声线 rc=0 非零 PCM（82,200/82,800/92,800 样本）；service+真实客户端三声线 E4（EV-TTS-001，含恰一次 `segment_done`、零 error、模型缺失/坏 magic/`/tmp` 三类拒启 exit 2）；默认构建 `npm run check` TOTAL_FAIL 0、契约全套 77 项 71 pass/6 skip | a26542c |
 
 | 2026-12-26 | P5-V6 服务出口重采样与 16k/24k/48k 格式协商（#61） | `native/services/tts-ltvox/`（新建 `resampler.*`、`tests/resampler_tests.cpp`；`session.*` 出口挂钩与协商集扩容、`CMakeLists.txt` 增 TU）、`src/tts/`（`provider.ts` 协商集、`protocol.ts` `TtsControlError.retryable`）、`tests/contract/tts-resample.test.ts`（新建）、`tests/contract/tts-real-service.test.ts`、`tests/contract/tts-ltvox-service.test.ts`（capabilities 期望同步）、`docs/20` §数据面与格式转换 | 引擎出口确定性窗 sinc 多相插值（16k 位精确直通；24k ×3/2、48k ×3，整数 L/M 相位抽头表、跨调用相位游标，分块喂入逐字节不变；边界零延拓，总样本数 `ceil(N·L/M)`）；协商集双侧扩容并对非集内格式（`f32le`/2ch/32000/44100 等）在 spawn 前拒 `UNSUPPORTED`（`retryable:false`、无 post-open error）；出口块默认 960 输出样本/块，尾块实际长度，`chunk_index` 递增；TS 客户端零信号处理原样透传 | ctest `diis_tts_tests` 22 例全绿（含重采样正弦主频/幅度/镜像/时长/确定性单测与 48k 会话级环级断言）；`tests/contract` 全套 81 pass/0 fail/6 skip（新增 `tts-resample.test.ts` 10 例：合法格式逐 chunk `AudioFormat` 一致 + 字节数核对、200 样本粒度对齐、16k ramp 逐样本透传、两次运行逐字节一致、wire 头协商率对账）；E3 口径，不产出 E4/TEST-TTS-006 数字 | 本分支 `p5/v6` |
+| 2026-12-26 | P5-V11 中文 TTS 音质与第二候选离线评估工具链、自动跑批与盲听包（#66） | `scripts/acceptance/tts-eval-*.py/.sh/.cpp`（新建 9 个评估脚本/工具）、`tests/python/test_tts_corpus.py`（新建）、`evidence/tts/`（`corpus/tts-eval-corpus.json`、`tts-corpus-manifest.schema.json`、`tts-batch-manifest.schema.json`、`raw/ltvox-0{1,2,3}-batch.json`+`ltvox-batch-run-index.json`、`raw/melotts-*.json`、`raw/cer-*.json`、`raw/blind-pack-manifest.json`、`raw/loudnorm-stats.json`、`P5-V11-EVAL-REPORT.md`、`blind-answer-sheet.md`、`README.md`）、`package.json`（`eval:tts:*` 9 个脚本） | 按 docs/21 落地纯自动化评估链：冻结自建 120 条四子集清单（清洗规则+种子 20261226+`corpus_sha256=f490f03b…`，字节级可复现并由单测断言、与 P4 ASR 源文本去重）；LtVox 经已验收 `diis-ltvox-selfcheck` CLI 接缝三声线×120 句串行跑批（16k/mono/s16le WAV 落持久盘 `<EVAL_ROOT>/`，不入库；15 s 跑完 360 条，mean_rtf(offline)≈0.0103–0.0106，权重 pin+SHA-256 记录）；MeloTTS `vits-melo-tts-zh_en`（MIT，159.5 MiB，包/`model.onnx` SHA-256+URL 记录）用 sherpa-onnx 1.13.8 C API `OfflineTts` 离线同集 120/120（num_threads=1、mean_rtf≈0.594、mix 词表 OOV 0/31）；参考 CER 走 P4 已验收 ASR 链（`--pace offline`、复用 `asr_normalize.py`/`asr_metrics.py`、`normalizer_sha256` 与最差 5 条入库，LtVox 均值 0.1153–0.1328 vs MeloTTS 0.2752，仅作相对比较）；响度归一（RMS −20 dBFS/峰值 ≤ −1 dBFS，160 样本仅 1 条软限幅）+ 40 基准文本×4 候选=160 条随机盲序包+映射表（持久盘）+答题表模板，人工 MOS 与 OQ-12 结论留 #67 | 不新增 `TEST-TTS-*` 判据、不挂 E4 名义（离线评估口径）；`npm run check` TOTAL_FAIL 0、ctest 11/11（pre-commit 实测）；音频/权重零入库（git 状态与 `.gitignore` 双证） | 91d0afc |
+
+### P5-V1 偏差与决策
+
+1. **能力声明以实现为准**：`output_formats` 本切片仅声明并协商 `16000/1/s16le`（服务端与客户端双侧拒绝其他格式，`UNSUPPORTED`/`retryable:false`）。24k/48k 随重采样切片与服务端窗 sinc 出口同提交扩容 `docs/20` §能力声明口径的完整表，不虚报。
+2. **`tts.end`/`tts.cancel` 控制面消息本切片显式拒绝**（`UNSUPPORTED: … later P5 slice`）；TS 客户端 `end()` 与 Mock 契约对齐（关闭事件流），`cancel()` 走本地停止派发+子进程回收。docs/20 消息表的完整 drain/upstream-abort 语义属后续工单；段状态位（`segment_started_`、`SessionState` 全五态 + CLOSED）与事件发射点（`emit()`/`run_segment()` 终态分支、sink 非零返回 -15 通路）已为其预留。
+3. **单段纪律**：首段完成/在途后再次 `speak` 返回 `UNSUPPORTED`（段队列属后续切片）；`revision` 窗口校验预留（本切片仅校验 `revision>=1`/非空/标签拦截）。
+4. **数据面无丢失实现**：服务写环前检查 `write_pos-read_pos<capacity`，满则 1 ms 轮询暂停（检查停止位可中断）并计 `ring_backpressure_count`，绝不覆盖未读槽（ctest 断言 `dropped()==0` 且逐帧字节有序完整）；`read_pos` 仅由 TS 客户端推进。
+5. **Mock 唯一语义修正落点**：`mock-tts.ts` 仅将无条件 `segment_done` push 包进 `if (s.final)`；迟到旧 epoch 注入（验证 fencing，非终态唯一）保持无条件，与 issue-55 §Mock 对齐口径一致。既有 `con-001/con-007/fault-injection` 均传 `final:true`，零 re-pin。
+6. **`voice.rate!==1.0` 客户端侧 `UNSUPPORTED`**（DEC-P5-001 口径）；`[01]/[02]/[03]` 声线标签双侧拦截（TS 正则 reject `INVALID_ARGUMENT`，服务兜底同样拒绝）。
+7. **`DIIS_BUILD_LTVOX_TTS=ON` 本切片行为**：完成 `LTVOX_UPSTREAM_DIR`（cache 变量或环境变量）+ pin `811d669b07eebcf96c9ad2b72fa022823eeef1c5` + `models/u16`/`speech16.lex` + `main/engine/` 干净的 CMake 强校验后仍只构建 Fake 骨架（`--engine ltvox` 运行期给出可操作拒启信息），LtVoxEngine TU 由真引擎工单落地；开关 ON 且无 `LTVOX_UPSTREAM_DIR` 时 configure FATAL_ERROR（工单 Acceptance 第 8 条）。本条记录的「只建 Fake」状态自 P5-V5（#60）起失效：ON 构建现在编译真引擎并接入 `--engine ltvox`。
 
 ### P5-V2 偏差与决策
 
@@ -41,16 +52,6 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 7. **Mock 的 revision 下界保持 0**：同上一条，`con-001/con-007` 传的是 `revision: 0`，所以 Mock 只强制「同段 revision 严格递增 + 已发 audio 即冻结」，不强制 `>=1`；`revision >= 1` 由真实客户端与服务端断言（docs/20 §revision 校验）。共享契约用例统一用 `>=1`，两路径口径不冲突。
 8. **段队列测试的确定性做法**：真实子进程侧不靠 sleep——用 `ringCapacity=4`/满环停写让 holder 卡在写环，再一次性提交 `draft rev1` 与 `draft rev2`，「未提交」窗口成为可控状态；Mock 侧以「同一 tick 内入队、worker 每轮只处理一段」复现同一窗口；服务端另用可控引擎（GateEngine 停在首次 Sink 回调之前、SilentEngine 零 PCM 完成）把在途中止、零提交终态补漏这两条无法用真实引擎时序稳定复现的分支钉死。Fake 引擎结果一律标 E3，不作任何音质/延迟（E4）结论。
 9. **`tts_tests.cpp` 属 session 层测试面**：本切片改 `TtsSession` 语义必须同步改该文件（V1 的 `second_speak_is_unsupported_until_queue_slice` 记录的是「队列未实现」这条已被取代的限制，予以删除并替换为排队/替换/中止/提交窗/白名单五组新断言）；与 #60 的真引擎测试若同文件相撞，按「各留各的 TEST」解决，无共享 helper 语义冲突。
-
-### P5-V1 偏差与决策
-
-1. **能力声明以实现为准**：`output_formats` 本切片仅声明并协商 `16000/1/s16le`（服务端与客户端双侧拒绝其他格式，`UNSUPPORTED`/`retryable:false`）。24k/48k 随重采样切片与服务端窗 sinc 出口同提交扩容 `docs/20` §能力声明口径的完整表，不虚报。
-2. **`tts.end`/`tts.cancel` 控制面消息本切片显式拒绝**（`UNSUPPORTED: … later P5 slice`）；TS 客户端 `end()` 与 Mock 契约对齐（关闭事件流），`cancel()` 走本地停止派发+子进程回收。docs/20 消息表的完整 drain/upstream-abort 语义属后续工单；段状态位（`segment_started_`、`SessionState` 全五态 + CLOSED）与事件发射点（`emit()`/`run_segment()` 终态分支、sink 非零返回 -15 通路）已为其预留。
-3. **单段纪律**：首段完成/在途后再次 `speak` 返回 `UNSUPPORTED`（段队列属后续切片）；`revision` 窗口校验预留（本切片仅校验 `revision>=1`/非空/标签拦截）。
-4. **数据面无丢失实现**：服务写环前检查 `write_pos-read_pos<capacity`，满则 1 ms 轮询暂停（检查停止位可中断）并计 `ring_backpressure_count`，绝不覆盖未读槽（ctest 断言 `dropped()==0` 且逐帧字节有序完整）；`read_pos` 仅由 TS 客户端推进。
-5. **Mock 唯一语义修正落点**：`mock-tts.ts` 仅将无条件 `segment_done` push 包进 `if (s.final)`；迟到旧 epoch 注入（验证 fencing，非终态唯一）保持无条件，与 issue-55 §Mock 对齐口径一致。既有 `con-001/con-007/fault-injection` 均传 `final:true`，零 re-pin。
-6. **`voice.rate!==1.0` 客户端侧 `UNSUPPORTED`**（DEC-P5-001 口径）；`[01]/[02]/[03]` 声线标签双侧拦截（TS 正则 reject `INVALID_ARGUMENT`，服务兜底同样拒绝）。
-7. **`DIIS_BUILD_LTVOX_TTS=ON` 本切片行为**：完成 `LTVOX_UPSTREAM_DIR`（cache 变量或环境变量）+ pin `811d669b07eebcf96c9ad2b72fa022823eeef1c5` + `models/u16`/`speech16.lex` + `main/engine/` 干净的 CMake 强校验后仍只构建 Fake 骨架（`--engine ltvox` 运行期给出可操作拒启信息），LtVoxEngine TU 由真引擎工单落地；开关 ON 且无 `LTVOX_UPSTREAM_DIR` 时 configure FATAL_ERROR（工单 Acceptance 第 8 条）。本条记录的「只建 Fake」状态自 P5-V5（#60）起失效：ON 构建现在编译真引擎并接入 `--engine ltvox`。
 
 ### P5-V5 偏差与决策
 
@@ -72,3 +73,16 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 4. **`TtsControlError` 增加 `readonly retryable = false`**（`src/tts/protocol.ts` 一处字段新增，无签名改动）：控制面拒绝按 docs/03 §错误语义一律不可重试，使 open 协商拒绝的 `retryable:false` 口径可断言；与 #57 的会话/队列资产无交集。
 5. **既有 capabilities 深比对同步**：`tests/contract/tts-real-service.test.ts` 与 `tts-ltvox-service.test.ts` 各只改 `EXPECTED_CAPABILITIES.output_formats` 一处（本切片直接使能的断言），`tts-conformance.ts`（#57 所有）零改动；新断言全部落在新文件 `tts-resample.test.ts`。
 6. **时长口径**：内部 ≤0.5% 目标对任意 ≥10 ms 引擎流成立（绝对误差恒 <1 输出样本）；`resampler_duration_error_within_half_percent_on_short_streams` 对 1 样本极端流只断言绝对界，相对界从 160 样本（10 ms）起断言。E3 沙箱数值不冒充 `TEST-TTS-006`（E4 硬线 ≤1% 属目标机）。
+
+### P5-V11 偏差与决策
+
+1. **离线评估口径与 TEST ID 隔离**：本切片全部产物（跑批、CER、RTF、盲包）按 docs/21 §合成参数矩阵标注 `rtf_mode=offline`，不挂 `TEST-TTS-001..007` 任何判据、不产出实时首包数字；LtVox 单句 `synth_ms` 为整句墙钟（含每进程一次引擎 init，自检 CLI 接缝使然），只作离线 RTF 统计口径。首包/流式正式判定仍归 #63/#64/#65。
+2. **LtVox 合成走已验收接缝而非新建二进制**：文件所有权禁改 `native/services/tts-ltvox/` 与 `src/tts/`，跑批采用 EV-TTS-001/#60 已验收的 `diis-ltvox-selfcheck --text/--voice/--style` CLI 面，每句一进程（实测 360 句总墙钟 15 s，无并发，符合 docs/21 §运行隔离的串行要求）；服务/TS 客户端链路留作实时 E4 切片，不在此重复建桥。
+3. **style 0/2/3 全量扫描与 24k/48k 参数矩阵不在本切片**：工单 #66 的 What-to-build 提到参数矩阵，但本切片验收（任务说明逐条化后）只要求「三声线 ×（主测 style=1）× 16k/mono/s16le」；24k/48k 引擎出口由 #61（V6）落在服务重采样层、其音质矩阵属后续，未在此预跑。此口径差异如实记录，避免「矩阵已测」的误读。
+4. **`num` 子集汉字书写含 `〇`→`零` 统一**：初稿电话号码/年份用 `〇`（U+3007），其对 LtVox 词表读取与归一化收益均不确定，且 `零` 为汉字数字的无歧义写法，冻结前统一替换并重算清单 sha256（`selection.notes` 未记，因替换发生在定稿前、非删减）。
+5. **MeloTTS 规则 FST 未启用**：`date.fst/number.fst/phone.fst` 仅在输入含阿拉伯数字时起作用；冻结清单通篇无阿拉伯数字（单测断言），启用与否恒等，故 `OfflineTts` 配置不带 `rule_fsts`，批清单 `notes` 记录该决定。`num_threads=1`（docs/21 建议值）并在报告披露。
+6. **OOV 预检在定稿前执行并双落点**：mix 子集按 lexicon 覆盖选词（`PipeWire`、`ONNX`、`API`、`config` 等 OOV 词全部避开；被排除的词从未进入冻结清单，故 `selection.notes` 记「替换记录」为无 OOV + 预检 JSON 指路 `melotts-oov-check.json`）；预检脚本化（`tts-eval-melotts-batch.py` 阶段 2）在每次跑批前强制复验，OOV≠0 即拒跑，防止清单与词表漂移后静默失配。
+7. **裁判 CER 的汉字数字口径**：参考文本按 docs/21 用汉字字面而 `bilingual-zh-en-int8` 转写输出阿拉伯数字，`digits="keep"`（docs/21 明令禁启 hanzi 转换）下 num 子集 CER 被系统性抬高（LtVox≈0.07–0.10 均值仍最低、MeloTTS≈0.19），此为裁判底噪的一部分；报告与 `cer-summary.json.disclaimer` 均披露「仅作同集相对比较」，`num` 列不做候选间字面解读。
+8. **盲包映射表与答题表的入库边界**：映射表（盲码→候选/文本）留在持久盘 `<EVAL_ROOT>/blind/mapping.json`（清单只记其 sha256 与路径占位符），仓库内 `blind-answer-sheet.md` 仅含盲码——评分结束前仓内材料不泄露候选身份；EV 证据编号与 docs/13 台账行留待 #67 人工评分收口时统一登记（docs/21 §测试到证据的映射「规格阶段不预造编号」）。
+9. **新增两个 `evidence/tts/` 证据 Schema 而非动 `schemas/`**：`tts-corpus-manifest.schema.json` 与 `tts-batch-manifest.schema.json` 按 AGENTS.md 证据 Schema 位置约定放证据域（对照 `evidence/audio/hotplug-evidence.schema.json` 先例），五个冻结 schema 与 `validate.py` 的 schema 集合零改动；批清单 schema 用 `rtf_mode: const offline` 把「本域数字不得冒充实时口径」写死进结构。`validate.py` 未新增 tts 规则（非本工单所有权），等价校验落在 `eval:tts:verify` 与单测双道。
+10. **证据路径脱敏**：入库 JSON 一律以 `<EVAL_ROOT>/<UPSTREAM_DIR>/<MELO_MODEL_DIR>/<XDG_DATA_HOME>/<ASR_MODEL_DIR>` 占位符记录路径，运行期真实路径只出现在持久盘；`no-hardcoded-user-home-paths` 规则实测通过。
