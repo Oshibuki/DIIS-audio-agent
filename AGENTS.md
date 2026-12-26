@@ -20,6 +20,6 @@ Single-context: `GLOSSARY.md` at the repo root and ADRs in `adr/`. See `docs/age
 - 每完成一个 P4/P5 切片：按 `docs/15`「切片收尾清单」执行（同步 `lifecycle/P*` 00–04 → 更新状态镜像 → 按 `CODING_STANDARDS.md` 做两轴评审并修复 → 跑 `scripts/finalize.py` 与 `npm run check` → 评论并关闭 issue → commit/push 需批准）。
 - Review 判断标准见 `CODING_STANDARDS.md`；机械规则以 `npm run check` 为准，勿在评审中重复。
 - 阶段状态同步（2026-12-25 起强制，见 `docs/15`「阶段状态同步」）：每阶段门禁签字通过或状态变动时，须在同一提交内同步 `README.md`、`docs/14`、`AGENTS.md`、`docs/10` 的 `> 当前阶段状态：...` 规范行（逐字一致）并清除过期措辞；`validate.py` 的 `phase-status-sync` 与 `no-stale-status-phrases` 强制校验，失败即 Documentation Gate 第 11 项不通过。
-- 设计评审共识、ADR 状态与逐阶段批准历史（P0–P4 的签字日期、commit、ADR 新增）统一见 `docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md`、`adr/ADR-INDEX.md` 与 `docs/10-ROADMAP-AND-WBS.md`，**不要在本文件重复叙述**。唯一需要在此保留的硬约束：**P4 已人工签字通过；P5 规格基线已批准并发布 spec issue #55（`docs/20`、`docs/21`、ADR-020，裁决见 `lifecycle/P5/04`），实施须走自身规格工单并独立门禁签字，P6 入口要求 P4 与 P5 均签字通过**。
+- 设计评审共识、ADR 状态与逐阶段批准历史（P0–P4 的签字日期、commit、ADR 新增）统一见 `docs/16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md`、`adr/ADR-INDEX.md` 与 `docs/10-ROADMAP-AND-WBS.md`，**不要在本文件重复叙述**。唯一需要在此保留的硬约束：**P4、P5 均已人工签字通过（P5 于 2026-12-26 签字，裁决与签字记录见 `lifecycle/P5/04`、`lifecycle/P5/05` 与 `docs/16`），P6 入口条件已满足；P6 实施须走自身规格工单并独立门禁签字**。
 
-> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5（TTS Provider）进行中；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4、P5 已通过；P6–P13 未开始。

@@ -205,7 +205,7 @@ flowchart LR
 - **交付物与验收**：`TEST-ASR-001..009` PASS；CER 如实记录（含挑战集较差结果也不得粉饰）；OQ-12 的 ASR 对比数据入报告。
 - **需用户批准/签字**：模型权重/依赖下载批准；P4 Documentation Gate 人工签字。
 
-### P5 TTS Provider（实施中：工单 #56–#68 已发布）
+### P5 TTS Provider（已通过：工单 #56–#68 全部完成，2026-12-26 签字）
 
 - **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）；自身规格（`docs/20`、`docs/21`、ADR-020）与 spec issue 经项目负责人确认批准。当前状态：2026-12-26 完成 `/grill-with-docs` 质询并切出 `p5/tts-provider` 分支，规格基线已获批准并发布 spec issue [#55](https://github.com/Oshibuki/DIIS-audio-agent/issues/55)（标签 `ready-for-agent`；裁决与偏差见 [lifecycle/P5/04](../lifecycle/P5/04-DEVIATIONS-AND-DECISIONS.md)），13 张垂直切片实施工单 #56–#68 已创建。
 - **设计与规范入口**：[ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)、[docs/20](20-TTS-PROVIDER-DESIGN.md)（TTS Provider 设计）、[docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)（中文 TTS 音质评估规范）。
@@ -217,7 +217,7 @@ flowchart LR
   4. 同集离线评估已批准下载的第二真实候选 `vits-melo-tts-zh_en`（MIT，仅离线对比不进实时链路与 007），完成听测与首包延迟实测（E4），盲听 MOS 目标线 ≥3.5（`docs/21`），收口 OQ-12 TTS 侧。
 
 - **交付物与验收**：`TEST-TTS-001..007` PASS（`001/002/005` 按修订后判据，Proposed 首包阈值正式跑分前冻结）；声线配置、格式转换、TTS Test Report 与音质/首包报告齐全；许可证非商业限制写入报告；OQ-12 TTS 侧结论落定。
-- **需用户批准/签字**：第二候选 `vits-melo-tts-zh_en` 权重下载**已获批准**（2026-12-26 质询确认）；规格基线**已获批准**（spec issue #55，2026-12-26）；P5 独立门禁人工签字（Documentation Gate 13 项，与 P4 已独立签过，P6 入口仍须 P5 也签字通过）。
+- **需用户批准/签字**：第二候选 `vits-melo-tts-zh_en` 权重下载**已获批准**（2026-12-26 质询确认）；规格基线**已获批准**（spec issue #55，2026-12-26）；P5 独立门禁人工签字**已通过**（2026-12-26，Documentation Gate 13 项，签字记录见 [lifecycle/P5/05](../lifecycle/P5/05-PHASE-ACCEPTANCE.md)；P6 入口条件满足）。
 
 ### P6 AEC 与 Barge-in
 
@@ -386,7 +386,7 @@ flowchart LR
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | P4 已通过（2026-12-26 人工签字；spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
-| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（P4 完成后开工、未与 P4 并行实施；spec issue #55 已批准发布，实施工单 #56–#68 已创建，分支 `p5/tts-provider`；待 P5 门禁签字通过后与 #55 一并关闭） |
+| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | P5 已通过（2026-12-26 人工签字；spec #55；纵向切片 #56–#68 全部完成，E4 目标机泳道 + E3 沙箱泳道 + 人工盲听口径；`p5/tts-provider` 推送，合并 `main` 走 PR；#6 与 #55 随签字关闭） |
 | P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |
 | P08 | #9 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/9](https://github.com/Oshibuki/DIIS-audio-agent/issues/9) | OPEN（未开始） |

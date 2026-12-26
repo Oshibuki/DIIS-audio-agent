@@ -1,6 +1,6 @@
 # P5 TTS Provider — Next Phase Handoff
 
-> 文档版本 0.4.0 ｜ 状态：Pending（随 P5 门禁送签；签字前不构成生效交接） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：已生效（P5 门禁 2026-12-26 人工签字通过） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [交接给 P6](#交接给-p6)
 
@@ -20,14 +20,14 @@
 
 ## 交接给 P6
 
-状态：**送签中**——`lifecycle/P5/05-PHASE-ACCEPTANCE.md` 为 Pending 送签稿，待项目负责人签字；**P6 入口要求 P4 与 P5 均签字通过**（P4 已于 2026-12-26 签字通过）。P6 工单在 P5 签字前不得开工实现类切片（规格准备可并行）。
+状态：**交接已生效**——`lifecycle/P5/05-PHASE-ACCEPTANCE.md` 已于 2026-12-26 经项目负责人签字通过（APPROVED）；**P6 入口条件（P4 与 P5 均签字通过）已满足**。P6 按自身节奏发布规格工单后即可开工实现类切片。
 
 | 项 | 内容 |
 |---|---|
 | 已完成 | P5.1–P5.4 全量：`diis-tts-ltvox-service` 独立进程（UDS 控制面 `0700`+`SO_PEERCRED`、memfd ring 数据面、`tts.open/ring/speak/end/cancel/stats/close` 全消息语义）、`ITtsEngine`/`FakeTtsEngine`/`LtVoxEngine`（上游 pin `811d669` 只读桥接、三声线、拒启强校验）、FIFO 段队列 + 未提交 revision 窗口 + `attempt_id` 中止令牌、session 级取消与 `-15` 三态单点判定、单一可重置看门狗（首包 3 s/块间 2 s）与负码逐码映射、服务出口 16k→24k/48k 确定性重采样、`src/tts/` TS 客户端与 `spawnTtsService`/`config.ts` 路径解析、`pipewire_playback_sink`（`PW_DIRECTION_OUTPUT`）+ `BackpressureSubmitter`（200 帧逻辑水位）+ `PlaybackSinkCore` generation 过滤 + `FrontierMonitor` 与 `tts_playback_harness`、`TEST-TTS-001..007` 全 PASS（E4 001/002/004/006/007 + E3 003/005）、一键 E4 脚本族与离线评估工具链（冻结 120 条语料、CER/RTF/响度归一盲包/盲听评分工具）、负责人 160 条盲听回收与 OQ-12 TTS 侧选型（`ltvox-03`，DEC-P5-010）、`EV-TTS-001..010` 证据台账 |
-| 未完成与已知问题 | **P5 门禁签字待负责人**（[05](05-PHASE-ACCEPTANCE.md)「待负责人动作」6 项：低分根因复听、答题表签署、DEC 复核、OQ-12 关闭裁决、issue #55/#6 关闭、push 审批）；盲听 23 条 ≤2 分根因保持「起草待复听」；E4-006/007 主观听感留人工复核位（用户音量 ~5% 限制，为既有用户设置，验收工具一律只读不改）；LtVox 无语速（DEC-P5-001，`rate≠1.0` 拒 `UNSUPPORTED`）、固定 3 声线不克隆不微调；E4 证据构建基线为 fix-b 区间构建（`97b0a18`..`39861ad`），合并后 tip 冒烟复跑一致（03 报告注记）；OQ-12 整体保持 Open 至 P5 验收签署（TTS/ASR 两侧结论均已给出）；RK-04/13/19 已缓解、保持 Open 披露 |
+| 未完成与已知问题 | **P5 门禁已于 2026-12-26 签字 APPROVED**（[05](05-PHASE-ACCEPTANCE.md)，issue #55/#6 关闭与 push 均经授权）；保留人工复核位：盲听 23 条 ≤2 分根因复听（现为「起草待复听」）、答题表联署、OQ-12 关闭动作（归负责人后续处置，不阻塞交接）；E4-006/007 主观听感留人工复核位（用户音量 ~5% 限制，为既有用户设置，验收工具一律只读不改）；LtVox 无语速（DEC-P5-001，`rate≠1.0` 拒 `UNSUPPORTED`）、固定 3 声线不克隆不微调；E4 证据构建基线为 fix-b 区间构建（`97b0a18`..`39861ad`），合并后 tip 冒烟复跑一致（03 报告注记）；OQ-12 整体保持 Open（TTS/ASR 两侧结论均已给出，关闭时机归负责人）；RK-04/13/19 已缓解、保持 Open 披露 |
 | 下阶段输入 | P2 冻结契约（`TtsServiceProvider`/`TtsSession`/`TtsEvent` 公开签名 P5 零改动）；`src/tts/`（`provider.ts`/`spawn.ts`/`protocol.ts`/`config.ts`）与 `native/services/tts-ltvox/`；`native/audio-worker/core/playback_driver.*` 播放底座与 `cli/tts_playback_harness.cpp`；`adr/ADR-020`（决策 7：Playback Lease 多源仲裁与 Protected Barge-in 归 P6/P7）、`docs/05` 段完成事件规则、`docs/20`/`docs/21`；`adr/ADR-004` 已冻结的 `AECProvider` 接口与插话保护规则；`evidence/tts/` 全部证据与 `scripts/acceptance/` 工具链；`lifecycle/P0/RISK-REGISTER.md`（RK-12/13/18 对 P6 有直接约束） |
-| 更新清单 | 本切片已完成：`lifecycle/P5/00–04` 收口、`05` 送签稿、`06` 交接、`docs/11`/矩阵/`docs/13` EV 回填与一致性终检、RK 缓释更新（`lifecycle/P0/RISK-REGISTER.md`）、`finalize.py` 重建索引与追踪矩阵；**签字通过后由负责人/orchestrator 追加**：状态镜像四文件同步为 P5 已通过口径、`docs/10` P5/P6 行、issue 关闭与 push |
+| 更新清单 | 本切片已完成：`lifecycle/P5/00–04` 收口、`05` 送签稿、`06` 交接、`docs/11`/矩阵/`docs/13` EV 回填与一致性终检、RK 缓释更新（`lifecycle/P0/RISK-REGISTER.md`）、`finalize.py` 重建索引与追踪矩阵；**签字通过后追加（已执行，2026-12-26）**：状态镜像四文件同步为 P5 已通过口径、`docs/10` P5 行、`docs/16` P05 行、issue #55/#6 关闭与 push |
 
 P6 实施提示（源自 P5 实现）：
 

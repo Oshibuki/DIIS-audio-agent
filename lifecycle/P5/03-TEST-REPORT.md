@@ -1,6 +1,6 @@
 # P5 TTS Provider — Test Report
 
-> 文档版本 0.3.1 ｜ 状态：In Review（待 P5 独立门禁签字，见 [05-PHASE-ACCEPTANCE.md](05-PHASE-ACCEPTANCE.md)） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：已通过（人工批准，2026-12-26） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [E3/E4 分道表](#e3e4-分道表) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [结果](#结果)
 

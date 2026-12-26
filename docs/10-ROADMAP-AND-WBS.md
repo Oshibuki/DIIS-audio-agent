@@ -1,12 +1,12 @@
 # Roadmap 与 WBS
 
-> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[总览](#总览) · [P0 项目基线与只读调查](#p0-项目基线与只读调查) · [P1 架构和接口冻结](#p1-架构和接口冻结) · [P2 Contract 与 Mock](#p2-contract-与-mock) · [P3 Linux Audio POC](#p3-linux-audio-poc) · [P4 ASR Provider](#p4-asr-provider) · [P5 TTS Provider](#p5-tts-provider) · [P6 AEC 与 Barge-in](#p6-aec-与-barge-in) · [P7 Playback 与 Delivery](#p7-playback-与-delivery) · [P8 Conversation Orchestrator](#p8-conversation-orchestrator) · [P9 Gemini Live Adapter](#p9-gemini-live-adapter) · [P10 Provider Switching](#p10-provider-switching) · [P11 Agent Gateway](#p11-agent-gateway) · [P12 性能和稳定性](#p12-性能和稳定性) · [P13 发布验收](#p13-发布验收)
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5（TTS Provider）进行中；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4、P5 已通过；P6–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -27,7 +27,7 @@ flowchart LR
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
 | P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 进行中（13 切片完成、全量回归通过，待独立门禁签字） |
+| P5 | TTS Provider | P3 | 已通过（13 切片完成、全量回归全 PASS、两轴评审修复闭合；2026-12-26 人工签字独立门禁，签字记录见 [lifecycle/P5/05](../lifecycle/P5/05-PHASE-ACCEPTANCE.md)；`p5/tts-provider` 已推送，合并 `main` 走 PR） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |

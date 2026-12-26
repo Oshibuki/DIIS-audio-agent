@@ -1,6 +1,6 @@
 # P5 TTS Provider — Phase Plan
 
-> 文档版本 0.3.3 ｜ 状态：In Review（V1..V13 执行完毕，待 P5 独立门禁签字） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：已通过（人工批准，2026-12-26） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [目标](#目标) · [非目标](#非目标) · [三泳道执行计划](#三泳道执行计划) · [任务](#任务) · [交付物](#交付物) · [风险](#风险) · [本阶段文档](#本阶段文档)
 
@@ -17,7 +17,7 @@
 | 关联 ADR | [ADR-008](../../adr/ADR-008-PROCESS-AND-IPC.md)、[ADR-011](../../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)、[ADR-016](../../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)、[ADR-020](../../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)，索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-TTS-001, TEST-TTS-002, TEST-TTS-003, TEST-TTS-004, TEST-TTS-005, TEST-TTS-006, TEST-TTS-007 |
 | 相关 Commit | V1..V12 集成分支合并链 `3955877`..`fdca642`（逐切片见 [02-IMPLEMENTATION-LOG.md](02-IMPLEMENTATION-LOG.md) 切片索引） |
-| 关联 Issue | 规格 issue #55；追踪 issue #6；实施工单 #56–#68（P5-V1..P5-V13，均为 #55 原生子 issue，2026-12-26 创建；#55 与 #6 均待 P5 独立门禁签字通过后关闭）。#56–#67 已完成并本地合入集成分支（合并链 `3955877`..`fdca642`，另经评审修复 A `f33ff45`/B `ec26ddb` 两轴收口）；#68 送签材料见 [05-PHASE-ACCEPTANCE.md](05-PHASE-ACCEPTANCE.md) |
+| 关联 Issue | 规格 issue #55；追踪 issue #6；实施工单 #56–#68（P5-V1..P5-V13，均为 #55 原生子 issue，2026-12-26 创建；P5 门禁签字通过后 #55 与 #6 一并关闭）。#56–#68 全部完成并合入集成分支（合并链 `3955877`..`fdca642`，另经评审修复 A `f33ff45`/B `ec26ddb` 两轴收口）；签字记录见 [05-PHASE-ACCEPTANCE.md](05-PHASE-ACCEPTANCE.md) |
 
 ## 目标
 
@@ -39,7 +39,7 @@
 |---|---|---|---|---|
 | A. CI / 可移植内核（无外部权重与声卡） | `diis-tts-ltvox-service` 骨架与 `tts.*` 控制面 + memfd ring 数据面（0700/`SO_PEERCRED`）、`ITtsEngine` + `FakeTtsEngine`、会话队列与状态机（`IDLE`/`GENERATING`/`COMPLETE`/`CANCELLED`/`FAILED`、未提交 revision 窗口、首包 3 s/块间 2 s 超时）、`src/tts/` TS 客户端与 `spawnTtsService`、`mock-tts` `final` 对齐与共用契约测试、播放背压与 generation 过滤纯逻辑单测 | #56–#59、#61（P5-V1..V4、V6） | E3 | 已完成（本地合入 `p5/tts-provider`；#68 全量回归复跑全绿） |
 | B. 目标机（上游 LtVox 桥接 + PipeWire 输出 + E4） | DIIS 自写 CMake 编译上游引擎源 + `esp_timer.h` shim + 自有桥接 TU、`LtVoxEngine`（声线表绑定与 `ch8_voice_select`）、服务侧 16k→24k/48k 重采样、`pipewire_playback_sink`（`PW_DIRECTION_OUTPUT`）与 native 播放驱动、`TEST-TTS-001/002/004/006/007` E4 实测、MeloTTS 下载与离线同集评估 + 盲听 MOS（OQ-12 收口） | #60、#62–#67（P5-V5、V7–V12） | E4 | 已完成（001/002/004/006/007 正式 E4 PASS，盲听 MOS 与 OQ-12 TTS 侧结论经 #67 人工收口） |
-| C. 文档与门禁 | `ADR-020`、`docs/20` TTS Provider 设计、`docs/21` 中文 TTS 音质评估规范、`docs/05` 段完成事件规则补充、`docs/11` 与 `scripts/_data.py` 判据同步、`lifecycle/P5/00/01/04`、状态镜像同步、OQ-12/RK 更新、测试报告与证据台账回填、Documentation Gate 13 项与人工签字 | 规格基线已编制；门禁收尾见 #68（P5-V13） | Documentation Gate | #68 送签材料已产出（finalize/validate TOTAL_FAIL 0、13 项逐项目检见 [05](05-PHASE-ACCEPTANCE.md)）；**待项目负责人签字，AI 不自批** |
+| C. 文档与门禁 | `ADR-020`、`docs/20` TTS Provider 设计、`docs/21` 中文 TTS 音质评估规范、`docs/05` 段完成事件规则补充、`docs/11` 与 `scripts/_data.py` 判据同步、`lifecycle/P5/00/01/04`、状态镜像同步、OQ-12/RK 更新、测试报告与证据台账回填、Documentation Gate 13 项与人工签字 | 规格基线已编制；门禁收尾见 #68（P5-V13） | Documentation Gate | #68 送签材料产出（finalize/validate TOTAL_FAIL 0、13 项逐项目检见 [05](05-PHASE-ACCEPTANCE.md)）；项目负责人已于 2026-12-26 签字 APPROVED |
 
 说明：规格基线于 2026-12-26 经 `/grill-with-docs` 多轮质询确认；实施工单由 `/to-spec` → `/to-tickets` 单层垂直切片创建为 13 张子 issue（P5-V1..P5-V13 = #56–#68，均为 #55 原生子 issue、原生 blocked-by 依赖边、`ready-for-agent`，清单经项目负责人 2026-12-26 确认），不另建平行双套任务 issue。
 
@@ -57,7 +57,7 @@
 - [x] P5.2 session 级 `cancel()` 与 `-15` 取消标志映射（`TEST-TTS-005` E3）、`explicit_stop` 仅终结整个播放会话的边界验证（#58）
 - [x] P5.4 目标机 E4 实测：`TEST-TTS-001`（首包 p50/p95 与 p95≤1.0 s 阈值冻结）、`002`、`004`、`006`、`007`（两个独立 OS 进程 LtVox 实例切换）（#63–#65）
 - [x] P5.4 音质与选型评估：MeloTTS 下载（已批准）与离线同集评估、参考 CER 与响度归一盲听 MOS（≥3.5 目标线），完成音质与 TTS 性能报告并收口 OQ-12 TTS 侧（#66、#67）
-- [x] 门禁收尾：`03/04/05/06` 回填、`docs/11` 与矩阵状态及 Evidence ID 回填（实测前保持 PLANNED）、`docs/13` 台账、状态镜像同步、`finalize.py` + `validate.py`、两轴评审与人工签字（#68；材料已产出并送签，**人工签字动作待负责人**，见 [05](05-PHASE-ACCEPTANCE.md)）
+- [x] 门禁收尾：`03/04/05/06` 回填、`docs/11` 与矩阵状态及 Evidence ID 回填（实测前保持 PLANNED）、`docs/13` 台账、状态镜像同步、`finalize.py` + `validate.py`、两轴评审与人工签字（#68 材料产出并送签；2026-12-26 项目负责人签字 APPROVED，见 [05](05-PHASE-ACCEPTANCE.md)）
 
 ## 交付物
 
@@ -79,4 +79,4 @@
 
 ## 本阶段文档
 
-[ADR-020](../../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) TTS 服务进程与播放边界裁决、[docs/20](../../docs/20-TTS-PROVIDER-DESIGN.md) TTS Provider 设计、[docs/21](../../docs/21-CHINESE-TTS-QUALITY-SPEC.md) 中文 TTS 音质评估规范、[03-TEST-REPORT.md](03-TEST-REPORT.md) TTS 测试报告（已回填，含 E3/E4 分道表与 #68 全量回归）、[05-PHASE-ACCEPTANCE.md](05-PHASE-ACCEPTANCE.md) 门禁送签稿（Pending）。
+[ADR-020](../../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) TTS 服务进程与播放边界裁决、[docs/20](../../docs/20-TTS-PROVIDER-DESIGN.md) TTS Provider 设计、[docs/21](../../docs/21-CHINESE-TTS-QUALITY-SPEC.md) 中文 TTS 音质评估规范、[03-TEST-REPORT.md](03-TEST-REPORT.md) TTS 测试报告（已回填，含 E3/E4 分道表与 #68 全量回归）、[05-PHASE-ACCEPTANCE.md](05-PHASE-ACCEPTANCE.md) 门禁签字记录（已通过，APPROVED，2026-12-26）。

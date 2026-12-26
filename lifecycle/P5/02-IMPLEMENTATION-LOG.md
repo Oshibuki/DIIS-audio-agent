@@ -1,6 +1,6 @@
 # P5 TTS Provider — Implementation Log
 
-> 文档版本 0.3.1 ｜ 状态：In Review（13 切片执行完毕，待 P5 独立门禁签字） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：已通过（人工批准，2026-12-26） ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -219,4 +219,4 @@ P5 十三切片全部执行完毕并本地合入集成分支 `p5/tts-provider`�
 
 ### 评审后环境与护栏收尾（retro，2026-12-26）
 
-评审两轴后落地的环境护栏（本地 commit，未 push）：`pretest:unit` 在缺 `diis_playback_cli`/`diis_test_control_server` 时自动先跑 `test:native`（消除 worktree 首轮假红）；`test:contract(:only)` 套件后跑 `scripts/guard-no-orphan-services.sh` 兜底 §4；`validate.py` 新增 `spec-paths-exist` 与 `spec-cli-flags-match-service`（docs/20、docs/21 冻结基线 ↔ 仓内现实双向一致），据此修正 `docs/20` §运行期权重路径的 flag 漂移（`--speaker-dir`/`--voice-id` 为草案遗留名，实现与目标机证据均用 `--voice`/`--spk-dir`/`--model-dir`，docs 对齐实况，非语义变更）；`CODING_STANDARDS.md` 增 §8「判据须可证伪」（源自 TEST-TTS-007 P0 发现）；AGENTS.md P4 段瘦身为指针；implement-spec skill 增补 worktree 绝对路径纪律与 merger 前置洁净检查；`docs/agents/issue-tracker.md` 增批量拉取口径。
+评审两轴后落地的环境护栏：`pretest:unit` 在缺 `diis_playback_cli`/`diis_test_control_server` 时自动先跑 `test:native`（消除 worktree 首轮假红）；`test:contract(:only)` 套件后跑 `scripts/guard-no-orphan-services.sh` 兜底 §4；`validate.py` 新增 `spec-paths-exist` 与 `spec-cli-flags-match-service`（docs/20、docs/21 冻结基线 ↔ 仓内现实双向一致），据此修正 `docs/20` §运行期权重路径的 flag 漂移（`--speaker-dir`/`--voice-id` 为草案遗留名，实现与目标机证据均用 `--voice`/`--spk-dir`/`--model-dir`，docs 对齐实况，非语义变更）；`CODING_STANDARDS.md` 增 §8「判据须可证伪」（源自 TEST-TTS-007 P0 发现）；AGENTS.md P4 段瘦身为指针；implement-spec skill 增补 worktree 绝对路径纪律与 merger 前置洁净检查；`docs/agents/issue-tracker.md` 增批量拉取口径。
