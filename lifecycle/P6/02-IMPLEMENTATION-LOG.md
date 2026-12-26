@@ -117,8 +117,8 @@
 ### P6-V4 验证
 
 - `npm run lint && npm run lint:python && npm run typecheck`：PASS（含新增 Python POC 脚本 ruff 检查）。
-- `npm run test:native:model-services`：**18/18 PASS**（默认 `DIIS_BUILD_AEC=OFF`、零 WebRTC 依赖；新增 `diis_aec_pw_probe_tests` 10 例 PASS）。
-- `npm run test:native:aec`：**16/16 PASS**（`DIIS_BUILD_AEC=ON`；含 `diis_aec_apm_tests` 6 例、`diis_aec_pw_probe_tests` 10 例、`diis_aec_apm_reject_tests` 11 例；构建目标 `diis_aec_poc_probe`）。
+- `npm run test:native:model-services`：**18/18 PASS**（合入前）；合入 p6/aec-bargein（#76）后 **19/19 PASS**（默认 `DIIS_BUILD_AEC=OFF`、零 WebRTC 依赖；含新增 `diis_aec_pw_probe_tests` 10 例与 `diis_barge_in_tests`）。
+- `npm run test:native:aec`：**16/16 PASS**（合入前）；合入后 **17/17 PASS**（`DIIS_BUILD_AEC=ON`；含 `diis_aec_apm_tests` 6 例、`diis_aec_pw_probe_tests` 10 例、`diis_barge_in_tests`、`diis_aec_apm_reject_tests` 11 例；构建目标 `diis_aec_poc_probe`）。
 - `scripts/acceptance/aec-poc-pw.sh --smoke`：8/8 快照 diff 断言 PASS（默认路由还原、模块/节点一致、零残留、867 配置文件零写入）。
 - `scripts/acceptance/aec-poc-pw.sh --out-dir … --ref-seconds 20 --loops 1`：8/8 快照断言 PASS；20 s 双路线同素材六维数据落 `evidence/p6/EV-BRG-POC-001-data.json` + `EV-BRG-POC-001-erle.csv`（非 TEST ID）。
 - `scripts/acceptance/aec-poc-pw.sh --out-dir … --ref-seconds 20 --loops 3`：8/8 快照断言 PASS；60 s 连续三轮 smoke（`pilot2.drift=0`，门控误打断 0/7530）。
