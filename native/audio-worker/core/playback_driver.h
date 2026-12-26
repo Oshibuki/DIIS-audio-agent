@@ -131,6 +131,19 @@ class PlaybackSinkCore {
     Starved,  // staging ring empty; caller zero-fills (underrun)
   };
 
+  // Optional write-out observer (P6-V2 AEC reference tee, docs/22
+  // §参考信号链路). Invoked by mark_written() at the device-write instant,
+  // after the ledger row is appended, with a read-only view of the full frame
+  // PCM and the exact ledger row metadata (generation/start_sample/
+  // end_sample/written_ns). The observer decides whether to copy. When no
+  // observer is installed (the default), mark_written performs no callback and
+  // next_output_frame snapshots no PCM — the existing zero-copy path.
+  // next_output_frame()/mark_written() remain single-consumer-thread calls;
+  // the observer may however be replaced from a composition/control thread.
+  using WriteObserver = void (*)(void* context, const FrameHeader& header,
+                                 const std::uint8_t* pcm, std::size_t bytes,
+                                 const PlaybackLedgerEntry& entry);
+
   PlaybackSinkCore(FrameRing& staging,
                    const std::atomic<std::uint64_t>& playback_generation);
 
@@ -180,6 +193,14 @@ class PlaybackSinkCore {
   // Move out buffered ledger rows for export (harness JSONL).
   std::vector<PlaybackLedgerEntry> drain_ledger();
 
+  // Install/remove the optional write-out observer. Installing a non-null
+  // observer enables the full-payload snapshot needed when the sink advances
+  // a split-frame pending cursor before mark_written; clearing it restores
+  // the zero-copy write path.
+  void set_write_observer(void* context, WriteObserver observer);
+  void clear_write_observer();
+  bool has_write_observer() const;
+
   // --- P6 fast-drain cutoff mode (issue #74, docs/22 §Sink 快速排空截流模式) ---
   // Arms the cutoff flag (thread-safe; called by the composition layer once
   // PlaybackController::explicit_stop() has been accepted). From that instant
@@ -224,6 +245,16 @@ class PlaybackSinkCore {
   std::uint64_t startup_zero_frames_ = 0;
   std::uint64_t tail_zero_frames_ = 0;
   std::uint64_t discarded_stale_frames_ = 0;
+
+  std::atomic<WriteObserver> write_observer_{nullptr};
+  std::atomic<void*> write_observer_context_{nullptr};
+  // Full payload of the frame popped by next_output_frame, captured only while
+  // a write observer is installed: PipeWirePlaybackSink::fill_from_core may
+  // memmove/shrink the caller's pending frame across quantum buffers before
+  // mark_written, and the observer must still receive the complete PCM.
+  std::array<std::uint8_t, kMaxPayloadBytes> popped_pcm_{};
+  bool have_popped_pcm_ = false;
+
   std::atomic<bool> cutoff_requested_{false};
   std::atomic<bool> cutoff_active_{false};
   std::uint64_t discarded_unwritten_ = 0;
