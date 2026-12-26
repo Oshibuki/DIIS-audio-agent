@@ -22,10 +22,14 @@ import { spawnTtsService, type TtsServiceProcess } from "../../src/tts/spawn.ts"
 import {
   rejectCode,
   ttsCapabilitiesContract,
+  ttsAbortSignalMatchesCancel,
   ttsCancellation,
+  ttsCancelDuringSynthesisZeroFollowUps,
   ttsCloseIdempotent,
+  ttsRevisionAbortNeverCancelsTheSession,
   ttsCloseIdempotentEveryState,
   ttsEndClosesSubmitWindow,
+  ttsEndDrainsAcceptedQueue,
   ttsFinalFalseNeverDone,
   ttsRevisionMonotonicReject,
   ttsRevisionRejectedAfterAudio,
@@ -93,6 +97,23 @@ test("TEST-CON-007 真实：cancel 幂等且零后续事件", async () => {
   await ttsCancellation(new TtsServiceProvider());
 });
 
+test("TEST-TTS-005 真实：合成中 cancel resolve 后零块零事件且无 UNAVAILABLE", async () => {
+  // ringCapacity 1 stalls the writer inside ch8_say_utf8, so the cancel provably
+  // lands mid-synthesis instead of after a fast Fake-engine stream.
+  await ttsCancelDuringSynthesisZeroFollowUps(new TtsServiceProvider({ ringCapacity: 1 }));
+});
+
+test("TEST-TTS-005 真实：段内 revision 中止不误触发 session CANCELLED", async () => {
+  await ttsRevisionAbortNeverCancelsTheSession(new TtsServiceProvider({ ringCapacity: 4 }));
+});
+
+// The shared conformance shape also covers `OpenOptions.signal`; it runs on the real
+// path only because the P2 frozen Mock never wires the signal (docs/03 §生命周期规则 1
+// binds AbortSignal to a connection, which the in-process Mock has none of).
+test("TEST-TTS-005 真实：AbortSignal 与 cancel 同路径且重复触发不抛", async () => {
+  await ttsAbortSignalMatchesCancel(new TtsServiceProvider({ ringCapacity: 1 }));
+});
+
 test("close 幂等且无事件（行为断言补充，非 TEST）", async () => {
   await ttsCloseIdempotent(new TtsServiceProvider());
 });
@@ -119,6 +140,10 @@ test("TEST-TTS-003 真实：end() 关闭提交窗口且幂等", async () => {
 
 test("DEC-P5-001 真实：speak 参数校验只 reject Promise（行为断言补充，非 TEST）", async () => {
   await ttsSpeakParameterValidation(new TtsServiceProvider());
+});
+
+test("TEST-TTS-005 真实：end() 排空已接受队列后才关闭事件流", async () => {
+  await ttsEndDrainsAcceptedQueue(new TtsServiceProvider());
 });
 
 test("close 在 IDLE/COMPLETE/CANCELLED 态幂等（行为断言补充，非 TEST）", async () => {
@@ -320,8 +345,9 @@ test("裸控制面：状态门控、ring 一致性与逐事件字节核对（行
         /reserved/,
       );
       await assert.rejects(connection.request("tts.bogus", {}), /unknown request type/);
-      await assert.rejects(connection.request("tts.cancel", {}), /later P5 slice/);
-
+      // P5-V3 (#58): `tts.cancel` replaced its UNSUPPORTED stub, so a request now
+      // acks instead of rejecting; it is exercised for real at the end of this test.
+      assert.equal((await connection.request("tts.stats", {})).cancel_count, 0);
       consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
       connection.onEvent((message) => events.push(message as Record<string, unknown>));
       await connection.request("tts.speak", {
@@ -365,6 +391,353 @@ test("裸控制面：状态门控、ring 一致性与逐事件字节核对（行
       connection.close();
     }
   });
+});
+
+/**
+ * Observe the *absence* of a wire frame: there is no event to await, so the only
+ * honest oracle is a quiet window against the platform clock (CODING_STANDARDS 第 5
+ * 条 behavior assertion; the injected fault hold is what makes the ordering itself
+ * deterministic, not this wait).
+ */
+async function quietWindow(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withFaultService<T>(args: string[], fn: (service: TtsServiceProcess) => Promise<T>): Promise<T> {
+  const service = await spawnTtsService({ args });
+  try {
+    return await fn(service);
+  } finally {
+    await service.stop();
+  }
+}
+
+/**
+ * TEST-TTS-005 (E3, #58) · `-15` triage across the real process boundary. The bridge
+ * decides once — when `synthesize` returns, under the session lock — by the session
+ * cancel flag and the attempt fence, so each interleaving has one deterministic
+ * verdict (docs/20 §取消与 -15 区分映射, DEC-P5-005):
+ *   1. cancel lands first, the `-15` comes back afterwards ⇒ CANCELLED, zero later
+ *      events, `error_count = 0`, `sink_fault_count = 0`;
+ *   2. the `-15` lands first, cancel follows immediately ⇒ FAILED with exactly one
+ *      `error{UNAVAILABLE, retryable:true}` and the cancel adds nothing;
+ *   3. no cancel at all ⇒ the same single UNAVAILABLE terminal, FAILED.
+ * `FakeTtsEngine::--fault-sink-error-after-chunks N` surfaces the non-cancel `-15`
+ * after N Sink callbacks, and `--fault-sink-error-hold-ms M` parks the engine at that
+ * fault point, which is what pins case 1 vs case 2 instead of racing them.
+ */
+test("TEST-TTS-005 真实：-15 三态各有确定终态（cancel 后 / cancel 前一刻 / 非 cancel）", async () => {
+  // Case 1 — cancel 后返 -15：park the engine at the fault point, cancel inside the
+  // park window, so the -15 provably returns after the cancel flag was published.
+  await withFaultService(
+    ["--fault-sink-error-after-chunks", "0", "--fault-sink-hold-ms", "800"],
+    async (service) => {
+      const connection = await TtsControlConnection.connect(service.socketPath);
+      const frames: Record<string, unknown>[] = [];
+      let consumer: TtsRingConsumer | null = null;
+      try {
+        await connection.request("tts.open", { session_id: "race-cancel-first", epoch: 11 });
+        const ring = await connection.request<RingOkMessage>("tts.ring", {
+          has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+        });
+        consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+        connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+        await connection.request("tts.speak", {
+          segment_id: "r1", revision: 1, text: "x".repeat(200), final: true,
+        });
+        await waitUntil(
+          () => frames.some((frame) => frame.type === "tts.audio_ready"),
+          10_000, "first tts.audio_ready",
+        );
+        const ack = await connection.request("tts.cancel", { reason: "race" });
+        assert.equal(ack.type, "tts.cancelled");
+        const framesAtAck = frames.length;
+        await quietWindow(1400);  // past the 800 ms park: the -15 has come back by now
+        assert.equal(frames.length, framesAtAck, "零后续 TtsEvent after tts.cancelled");
+        const stats = await connection.request("tts.stats", {});
+        assert.equal(stats.state, "CANCELLED");
+        assert.equal(stats.error_count, 0, "正常取消不映射 UNAVAILABLE（DEC-P5-005）");
+        assert.equal(stats.sink_fault_count, 0, "a cancelled -15 is never a Sink fault");
+        assert.equal(stats.cancel_count, 1, "re-entry never counts as another cancel");
+        assert.equal(stats.segment_done_count, 0, "the aborted attempt lost its terminal");
+        assert.equal(
+          frames.filter((frame) => frame.type === "tts.error").length, 0,
+          "no error frame ever reached the wire",
+        );
+        await assert.rejects(
+          connection.request("tts.speak", {
+            segment_id: "r2", revision: 1, text: "取消后", final: true,
+          }),
+          (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+          "CANCELLED refuses re-submission",
+        );
+        const again = await connection.request("tts.cancel", { reason: "again" });
+        assert.equal(again.type, "tts.cancelled", "cancel is idempotent on the wire");
+        // close() after a cancel is still an idempotent session close: it acks and
+        // invents no event (docs/20 §会话层状态机映射 FAILED/CANCELLED 行).
+        const close = await connection.request("tts.close", {});
+        assert.equal(close.type, "tts.closed", "close after cancel stays a session close");
+        await quietWindow(120);
+        assert.equal(frames.length, framesAtAck, "close dispatched nothing either");
+      } finally {
+        consumer?.close();
+        connection.close();
+      }
+    },
+  );
+
+  // Case 2 — cancel 前一刻返 -15：the fault wins, so FAILED is the single terminal
+  // and the following cancel must not add a second one.
+  await withFaultService(["--fault-sink-error-after-chunks", "0"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "race-fault-first", epoch: 12 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      await connection.request("tts.speak", {
+        segment_id: "f1", revision: 1, text: "x".repeat(200), final: true,
+      });
+      await waitUntil(() => frames.some((frame) => frame.type === "tts.error"), 10_000, "tts.error");
+      const errors = frames.filter((frame) => frame.type === "tts.error");
+      assert.equal(errors.length, 1, "exactly one terminal error");
+      assert.equal(errors[0]!.error_code, "UNAVAILABLE");
+      assert.equal(errors[0]!.retryable, true, "非取消 -15 → UNAVAILABLE(retryable:true)");
+      assert.equal(errors[0]!.epoch, 12, "the error carries the open epoch");
+      const framesAtError = frames.length;
+      const ack = await connection.request("tts.cancel", { reason: "late" });
+      assert.equal(ack.type, "tts.cancelled");
+      await quietWindow(250);
+      assert.equal(frames.length, framesAtError, "cancel after a fault dispatches nothing");
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.state, "FAILED", "the fault owns the terminal; cancel keeps it");
+      assert.equal(stats.error_count, 1);
+      assert.equal(stats.sink_fault_count, 1, "the non-cancel -15 counted as a Sink fault");
+      assert.equal(stats.segment_done_count, 0);
+      await assert.rejects(
+        connection.request("tts.speak", { segment_id: "f2", revision: 1, text: "故障后", final: true }),
+        (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+      );
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+
+  // Case 3 — 非 cancel 路径返 -15：no cancel at all, same single UNAVAILABLE.
+  await withFaultService(["--fault-sink-error-after-chunks", "0"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "plain-fault", epoch: 13 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      // Both snapshots are submitted in one burst; whether `p2` was still queued or
+      // already refused when the fault landed, the session outcome is identical:
+      // exactly one terminal error and no segment finalizes.
+      const submitted = await Promise.allSettled([
+        connection.request("tts.speak", { segment_id: "p1", revision: 1, text: "x".repeat(200), final: true }),
+        connection.request("tts.speak", { segment_id: "p2", revision: 1, text: "y".repeat(20), final: true }),
+      ]);
+      assert.equal(submitted.filter((entry) => entry.status === "fulfilled").length >= 1, true,
+        "the fault snapshot was accepted");
+      await waitUntil(() => frames.some((frame) => frame.type === "tts.error"), 10_000, "tts.error");
+      await quietWindow(250);
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.state, "FAILED");
+      assert.equal(stats.error_count, 1, "queued segments never run afterwards");
+      assert.equal(stats.sink_fault_count, 1);
+      assert.equal(stats.segment_done_count, 0);
+      assert.equal(stats.queued_segment_count, 0, "the pending queue was dropped");
+      const audio = frames.filter((frame) => frame.type === "tts.audio_ready");
+      assert.ok(audio.length >= 1, "audio committed before the fault stays delivered");
+      let bytes = 0;
+      for (const event of audio) bytes += consumer!.readNext()?.payloadBytes ?? 0;
+      assert.equal(bytes, audio.reduce((sum, event) => sum + Number(event.byte_length), 0),
+        "committed audio is never rolled back by the terminal error");
+      assert.equal(consumer!.dropped, 0, "no-loss plane never dropped");
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * #58 (E3) · in-flight revision abort across the process boundary: the engine parks at
+ * Sink callback 0 (`--fault-sink-hold-at-callback 0`), so the attempt is provably inside
+ * `synthesize` with **zero** committed blocks when the higher revision replaces it. The
+ * dropped fence makes the Sink refuse, the engine returns the same `-15`, and the bridge
+ * must treat it as an internal `GENERATING → GENERATING` discard — never `CANCELLED`,
+ * never an error — then run the newer snapshot (docs/20 §取消与 `-15` 三态判定单点,
+ * branch 2; TEST-TTS-003 zero-commit judgement on the wire).
+ */
+test("TEST-TTS-005 真实：在途 revision 中止复用同一个 -15 却不进 CANCELLED", async () => {
+  await withFaultService(["--fault-sink-hold-at-callback", "0", "--fault-sink-hold-ms", "900"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "abort", epoch: 21 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      await connection.request("tts.speak", {
+        segment_id: "ab", revision: 1, text: "x".repeat(400), final: true,
+      });
+      // Parked inside ch8_say_utf8 with nothing committed yet.
+      const parked = await connection.request("tts.stats", {});
+      assert.equal(parked.state, "GENERATING");
+      assert.equal(parked.audio_chunk_count, 0, "the attempt is in flight with zero commits");
+      assert.equal(Number(parked.active_attempt_id) >= 1, true, "attempt fence is live");
+      const firstAttempt = Number(parked.active_attempt_id);
+
+      await connection.request("tts.speak", {
+        segment_id: "ab", revision: 2, text: "替换后的新快照。", final: true,
+      });
+      const replaced = await connection.request("tts.stats", {});
+      assert.equal(replaced.revision_replaced_count, 1);
+      assert.equal(replaced.synthesis_abort_attempt_count, 1, "the running call was aborted");
+      assert.equal(Number(replaced.active_attempt_id), 0, "the old fence was dropped");
+
+      await waitUntil(
+        () => frames.some((f) => f.type === "tts.segment_done" && f.revision === 2),
+        15_000, "revision 2 segment_done",
+      );
+      assert.equal(frames.filter((f) => f.type === "tts.error").length, 0,
+        "an internal abort is never an error frame");
+      assert.equal(frames.filter((f) => f.type === "tts.audio_ready" && f.revision === 1).length, 0,
+        "the aborted attempt committed zero audio (TEST-TTS-003 judgement)");
+      assert.ok(frames.some((f) => f.type === "tts.audio_ready" && f.revision === 2),
+        "the newer snapshot produced audio");
+      assert.equal(frames.filter((f) => f.type === "tts.segment_done").length, 1,
+        "exactly one terminal for the segment");
+      const after = await connection.request("tts.stats", {});
+      assert.equal(after.state, "COMPLETE", "never CANCELLED and never FAILED");
+      assert.equal(after.error_count, 0);
+      assert.equal(after.sink_fault_count, 0, "the aborted -15 is not a Sink fault");
+      assert.equal(after.cancel_count, 0, "an internal abort never counts as a cancel");
+      assert.equal(after.segment_done_count, 1);
+      assert.equal(Number(after.active_attempt_id) >= firstAttempt, true, "attempt_id stays monotonic");
+      assert.equal(consumer.dropped, 0, "no-loss plane never dropped");
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * TEST-TTS-005 (E3, #58) · the same `-15` triage seen through the public
+ * `TTSSession` interface: a real Sink fault reaches the consumer as exactly one
+ * `error{UNAVAILABLE, retryable:true}` and closes the stream, while a session cancel
+ * that races the same parked fault stays silent (no error event at all).
+ */
+test("TEST-TTS-005 真实客户端：非取消 -15 上报 error，取消竞态零 error", async () => {
+  const faulted = new TtsServiceProvider({
+    args: ["--fault-sink-error-after-chunks", "0"],
+  });
+  const session = await faulted.open({
+    session_id: "client-fault",
+    epoch: 4,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  });
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await session.speak({ segment_id: "cf", revision: 1, text: "x".repeat(200), final: true });
+    await waitUntil(() => seen.some((event) => event.type === "error"), 10_000, "error event");
+    await consumed;
+    const errors = seen.filter((event) => event.type === "error");
+    assert.equal(errors.length, 1, "a terminal error is unique and ends the stream");
+    const only = errors[0]!;
+    assert.ok(only.type === "error");
+    assert.equal(only.error.code, "UNAVAILABLE");
+    assert.equal(only.error.retryable, true);
+    assert.equal(seen.filter((event) => event.type === "segment_done").length, 0);
+    await assert.rejects(
+      () => session.speak({ segment_id: "cf2", revision: 1, text: "故障后", final: true }),
+      (error) => rejectCode(error) === "INVALID_ARGUMENT",
+      "FAILED refuses re-submission",
+    );
+  } finally {
+    await session.close();
+  }
+
+  const parked = new TtsServiceProvider({
+    args: ["--fault-sink-error-after-chunks", "0", "--fault-sink-hold-ms", "800"],
+  });
+  const raced = await parked.open({
+    session_id: "client-race",
+    epoch: 5,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  });
+  const racedEvents: TtsEvent[] = [];
+  const racedConsumed = (async () => {
+    for await (const event of raced.events()) racedEvents.push(event);
+  })();
+  try {
+    await raced.speak({ segment_id: "cr", revision: 1, text: "x".repeat(400), final: true });
+    await waitUntil(
+      () => racedEvents.some((event) => event.type === "audio"), 10_000, "first audio chunk",
+    );
+    await raced.cancel("race");
+    const atCancel = racedEvents.length;
+    await quietWindow(1400);  // the parked fault has surfaced its -15 by now
+    assert.equal(racedEvents.length, atCancel, "cancel resolve 后零后续 TtsEvent");
+    assert.equal(
+      racedEvents.filter((event) => event.type === "error").length, 0,
+      "取消命中的 -15 绝不伪装成 UNAVAILABLE",
+    );
+    await racedConsumed;
+  } finally {
+    await raced.close();
+  }
+});
+
+/** TEST-TTS-005 (E3, #58) · cancel 走与 close 同一条托管回收路径。 */
+test("TEST-TTS-005 真实：cancel 回收独占子进程与临时 socket 目录", async () => {
+  const provider = new TtsServiceProvider({ ringCapacity: 1 });
+  const session = (await provider.open({
+    session_id: "cancel-reclaim",
+    epoch: 9,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  })) as TtsServiceSession;
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await session.speak({ segment_id: "cr", revision: 1, text: "x".repeat(400), final: true });
+    await waitUntil(() => seen.some((event) => event.type === "audio"), 10_000, "first audio chunk");
+    await session.cancel("reclaim");
+    await consumed;
+    assertReclaimed(session);
+    assert.equal(seen.filter((event) => event.type === "error").length, 0,
+      "cancel reclaimed the process without inventing an error");
+    await session.close();
+    assertReclaimed(session);  // close after cancel stays a no-op
+  } finally {
+    await session.close();
+  }
 });
 
 test("多 session 并发：各自独占子进程、事件互不串扰（行为断言补充，非 TEST）", async () => {
@@ -623,7 +996,13 @@ test("end() 提交窗真实链路：tts.end_ack 幂等且后续 speak 拒绝（�
         connection.request("tts.speak", { segment_id: "late", revision: 1, text: "窗口外", final: true }),
         (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
       );
-      // The snapshot accepted before end() still streams and finalizes.
+      // The snapshot accepted before end() still streams and finalizes, and only then
+      // does the drained queue emit exactly one `tts.ended` (docs/20 §tts.end, #58).
+      await waitUntil(() => events.some((event) => event.type === "tts.ended"), 10_000, "tts.ended");
+      assert.equal(events.filter((event) => event.type === "tts.ended").length, 1,
+        "tts.ended is emitted once");
+      assert.equal(events.at(-1)?.type, "tts.ended", "the terminator is the last frame");
+      assert.ok(events.some((event) => event.type === "tts.segment_done"), "terminal precedes ended");
       await waitUntil(() => events.some((event) => event.type === "tts.segment_done"), 10_000, "before done");
       let bytes = 0;
       for (const event of events) {

@@ -172,6 +172,94 @@ export async function ttsCancellation(
   await session.close();
 }
 
+/**
+ * TEST-TTS-005（E3）· 合成中 `cancel()` 的量化判据（DEC-P5-005）：resolve 之后
+ * 后续块数 = 0、后续 `TtsEvent` 数 = 0；正常取消绝不映射 `UNAVAILABLE`；重复
+ * cancel 与 cancel 后 close 幂等；CANCELLED 终态拒绝任何再提交。
+ */
+export async function ttsCancelDuringSynthesisZeroFollowUps(
+  provider: TTSProvider,
+  over: Partial<TtsOpenOptions> = {},
+): Promise<void> {
+  const open = ttsOpen(over);
+  const session = await provider.open(open);
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await session.speak({ segment_id: "race", revision: 1, text: HOLDER_TEXT, final: true });
+    await waitFor(() => audioOf(seen, "race", 1) >= 1, 10_000, "first audio chunk");
+    await session.cancel("TEST-TTS-005");
+    const eventsAtResolve = seen.length;
+    const blocksAtResolve = audioOf(seen, "race", 1);
+    assert.ok(blocksAtResolve >= 1, "cancel landed while the segment was synthesizing");
+    // Quiet window: an absent event has no signal to await, so the only honest
+    // oracle for "零后续" is that the stream stays exactly this long.
+    await delay(400);
+    assert.equal(seen.length, eventsAtResolve, "cancel resolve 后后续 TtsEvent = 0");
+    assert.equal(audioOf(seen, "race", 1), blocksAtResolve, "cancel resolve 后后续块数 = 0");
+    assert.equal(errorsOf(seen), 0, "正常取消不映射 UNAVAILABLE（DEC-P5-005）");
+    assert.equal(doneOf(seen, "race", 1), 0, "取消后不再有 segment_done");
+    await assert.rejects(
+      () => session.speak({ segment_id: "after", revision: 1, text: "取消之后的一段。", final: true }),
+      (error: unknown) => rejectCode(error) === "INVALID_ARGUMENT",
+      "CANCELLED terminal refuses re-submission",
+    );
+    await session.cancel("again");
+    await session.cancel("again");
+    assert.deepEqual(await drain(session.events()), [], "重复 cancel 幂等且事件流已关闭");
+    await consumed;
+  } finally {
+    await session.close();
+    await session.close();
+  }
+}
+
+/**
+ * TEST-TTS-005/#58（E3）· 段内 revision 中止绝不触发 session `CANCELLED`：
+ * 中止后新 revision 继续产出并唯一收尾，session 仍可接新段，两路径事件序列
+ * 各自终态唯一、无交错无重复。
+ */
+export async function ttsRevisionAbortNeverCancelsTheSession(
+  provider: TTSProvider,
+  over: Partial<TtsOpenOptions> = {},
+): Promise<void> {
+  const open = ttsOpen(over);
+  const session = await provider.open(open);
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await Promise.all([
+      session.speak({ segment_id: "holder", revision: 1, text: HOLDER_TEXT, final: true }),
+      session.speak({ segment_id: "draft", revision: 1, text: "被中止的旧稿。", final: true }),
+      session.speak({ segment_id: "draft", revision: 2, text: "中止后的新稿。", final: true }),
+    ]);
+    await waitFor(() => doneOf(seen, "draft", 2) === 1, 30_000, "draft rev=2 terminal");
+    assert.equal(audioOf(seen, "draft", 1), 0, "aborted attempt committed zero audio");
+    assert.equal(doneOf(seen, "draft", 1), 0, "aborted attempt never finalized");
+    assert.equal(errorsOf(seen), 0, "an internal abort is never an error event");
+    // The session stayed alive (GENERATING → GENERATING): a fresh segment runs.
+    await session.speak({
+      segment_id: "after-abort", revision: 1, text: "中止之后继续的一段。", final: true,
+    });
+    await waitFor(() => doneOf(seen, "after-abort", 1) === 1, 30_000, "post-abort segment runs");
+    for (const [segmentId, revision] of [["holder", 1], ["draft", 2], ["after-abort", 1]] as const) {
+      assert.equal(doneOf(seen, segmentId, revision), 1, `${segmentId} has exactly one terminal`);
+    }
+    // One session-level cancel after the aborts still lands cleanly.
+    await session.cancel("done");
+    await consumed;
+    assert.equal(errorsOf(seen), 0, "cancel after an internal abort adds no error");
+    assert.equal(seen.filter((event) => event.type === "segment_done").length, 3,
+      "each segment owns exactly one terminal, none interleaved or duplicated");
+  } finally {
+    await session.close();
+  }
+}
+
 /** close() is idempotent, resolves, and yields no events or errors. */
 export async function ttsCloseIdempotent(
   provider: TTSProvider,
@@ -456,6 +544,82 @@ export async function ttsSpeakParameterValidation(
   } finally {
     await session.close();
     await consumed;
+  }
+}
+
+/**
+ * TEST-TTS-005/#58（E3）· `end()` 排空已接受队列后才关闭事件流：`end()` 之前提交的
+ * 段落必须完整产出（含 final 段的唯一 `segment_done`），`end()` 的 Promise 在流真正
+ * 结束后才 resolve，且排空过程零 `error`、零重复终态。
+ */
+export async function ttsEndDrainsAcceptedQueue(
+  provider: TTSProvider,
+  over: Partial<TtsOpenOptions> = {},
+): Promise<void> {
+  const open = ttsOpen(over);
+  const session = await provider.open(open);
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await Promise.all([
+      session.speak({ segment_id: "drain-a", revision: 1, text: HOLDER_TEXT, final: true }),
+      session.speak({ segment_id: "drain-b", revision: 1, text: "排队在后面的一段。", final: true }),
+    ]);
+    await session.end();  // resolves only once the accepted queue has fully drained
+    await consumed;
+    assert.equal(errorsOf(seen), 0, "draining invents no error");
+    assert.equal(doneOf(seen, "drain-a", 1), 1, "the in-flight segment kept its terminal");
+    assert.equal(doneOf(seen, "drain-b", 1), 1, "the queued segment still ran after end()");
+    assert.ok(audioOf(seen, "drain-a", 1) >= 1 && audioOf(seen, "drain-b", 1) >= 1,
+      "both snapshots delivered audio");
+    assert.ok(firstIndexOf(seen, "drain-a") < firstIndexOf(seen, "drain-b"),
+      "FIFO arrival order survives end()");
+    assert.equal(seen.filter((event) => event.type === "segment_done").length, 2,
+      "exactly one terminal per drained segment");
+    assert.equal(seen.at(-1)?.type, "segment_done", "the stream closed after the last terminal");
+  } finally {
+    await session.close();
+  }
+}
+
+/**
+ * #58（E3）· `OpenOptions.signal` 与 `cancel()` 走同一条终止路径且互不重复触发副作用：
+ * 先 abort、再显式 cancel、再 close 都不得抛，且 abort 之后零后续事件（docs/20
+ * §open({signal}) 与 abort）。
+ */
+export async function ttsAbortSignalMatchesCancel(
+  provider: TTSProvider,
+  over: Partial<TtsOpenOptions> = {},
+): Promise<void> {
+  const controller = new AbortController();
+  const session = await provider.open(ttsOpen({ ...over, signal: controller.signal }));
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await session.speak({ segment_id: "sig", revision: 1, text: HOLDER_TEXT, final: true });
+    await waitFor(() => seen.some((event) => event.type === "audio"), 10_000, "first audio chunk");
+    controller.abort();
+    const atAbort = seen.length;
+    // Same signal fired twice (repeat abort) plus an explicit cancel and a close
+    // afterwards: none of them may throw (issue-55 用户故事 12).
+    controller.abort();
+    await session.cancel("aborted-twice");
+    await session.close();
+    await consumed;
+    await delay(200);  // quiet window: an absent event has no signal to await
+    assert.equal(seen.length, atAbort, "abort 之后零后续 TtsEvent");
+    assert.equal(errorsOf(seen), 0, "abort 取消同样不映射 UNAVAILABLE");
+    await assert.rejects(
+      () => session.speak({ segment_id: "sig2", revision: 1, text: "再来一段。", final: true }),
+      (error: unknown) => rejectCode(error) === "INVALID_ARGUMENT",
+      "terminated session refuses re-submission",
+    );
+  } finally {
+    await session.close();
   }
 }
 

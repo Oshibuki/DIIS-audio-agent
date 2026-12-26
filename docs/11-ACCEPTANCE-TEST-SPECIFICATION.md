@@ -4,7 +4,7 @@
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕）；P5-V2 的 `TEST-TTS-003` 已 PASS（E3 自动化，`设备测试要求` 不要求：ctest `diis_tts_tests` 30 例全过含段队列/revision 6 例 + 契约 `tts-conformance.ts` TEST-TTS-003 五例（Mock 与真实服务同一套断言）+ `tts-real-service.test.ts` 真实裸控制面 revision 窗口，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 证据记录与 `docs/13` 台账行随 #68 P5-V13 回填），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕）；P5-V2 的 `TEST-TTS-003` 已 PASS（E3 自动化，`设备测试要求` 不要求：ctest `diis_tts_tests` 30 例全过含段队列/revision 6 例 + 契约 `tts-conformance.ts` TEST-TTS-003 五例（Mock 与真实服务同一套断言）+ `tts-real-service.test.ts` 真实裸控制面 revision 窗口，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 证据记录与 `docs/13` 台账行随 #68 P5-V13 回填）；P5-V3 的 `TEST-TTS-005` 已 PASS（E3 自动化，`设备测试要求` 不要求：ctest 39 例全过含取消与 `-15` 三态 9 例 + 契约双路径三例与真实侧五例，`FakeTtsEngine` 注入停驻把「Sink 回调返回 vs `cancel()`」的交错窗口变成可控窗口，其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
 
 ## 通用约定
 
@@ -452,8 +452,8 @@
 | 量化通过条件 | cancel resolve 后后续块与 TtsEvent=0；正常取消 -15 不映射 UNAVAILABLE（DEC-P5-005） |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P5-V3 #58；ctest `diis_tts_tests` 39/39（P5-V3 新增取消与 `-15` 三态 9 例，注入停驻使交错确定）；契约 `tts-conformance.ts` 双路径三例（Mock 与真实 `diis-tts-ltvox-service` 子进程同一套断言：cancel resolve 后后续块=0 且后续 TtsEvent=0 并无 UNAVAILABLE、在途 revision 中止不误触发 CANCELLED、end() 排空已接受队列后才关闭事件流） + 真实侧五例（`-15` 三态各有确定终态：cancel 后 / cancel 前一刻 / 非 cancel；在途 revision 中止复用同一个 `-15` 却不进 CANCELLED；客户端非取消 `-15` 上报唯一 error、取消竞态零 error；cancel 回收独占子进程与 0700 临时目录；AbortSignal 与 cancel 同路径且重复触发不抛），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | 待分配（EV 记录与 `docs/13` 台账行随 #68 P5-V13 回填） |
 
 ### TEST-TTS-006 Audio Format
 

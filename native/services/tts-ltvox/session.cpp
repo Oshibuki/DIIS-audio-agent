@@ -246,10 +246,63 @@ EndResult TtsSession::end(std::string& error) {
     error = "session closed";
     return EndResult::Invalid;
   }
+  // CANCELLED/FAILED already ended the stream: `end` is an idempotent no-op there
+  // and must never drain or emit a terminator after a terminal (docs/20 table).
+  if (state_ == SessionState::CANCELLED || state_ == SessionState::FAILED) return EndResult::Ok;
   if (submit_window_closed_) return EndResult::Ok;  // idempotent (docs/20 §tts.end)
   submit_window_closed_ = true;
   end_count_.fetch_add(1, std::memory_order_relaxed);
+  // Already drained (nothing queued, no attempt inside the engine): the stream
+  // ends now, from the control thread (docs/20 §tts.end — `tts.ended` closes it).
+  if (!attempt_running_ && queue_.empty()) emit_ended_locked();
   return EndResult::Ok;
+}
+
+// Session-level termination (docs/20 §取消与 -15 区分映射, ADR-020 决策 4, DEC-P5-003).
+// Ordering is the whole point: publish the cancel flag and drop the attempt fence
+// **before** taking `mutex_`, so an in-flight `ch8_say_utf8` refuses its next Sink
+// callback and returns `-15`, and `run_segment` then reads `session_cancelled_`
+// under the lock and classifies it as a normal cancel (zero events, no `error`).
+void TtsSession::cancel() {
+  // Publish the gate first, outside `mutex_`: a worker parked inside
+  // `synthesize` (or inside a ring-full wait) must refuse its next callback even
+  // while this thread is still queued for the lock.
+  session_cancelled_.store(true, std::memory_order_release);
+  active_attempt_id_.store(0, std::memory_order_release);
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (state_ != SessionState::CANCELLED && state_ != SessionState::FAILED &&
+        state_ != SessionState::CLOSED) {
+      cancel_count_.fetch_add(1, std::memory_order_relaxed);  // re-entry is not a cancel
+    }
+    queue_.clear();
+    for (auto& entry : segments_) entry.second.queued = false;
+    // The client aborts its own queue; dropping the undispatched events here keeps
+    // "resolve 后零后续 TtsEvent" true on the wire as well (docs/20 §tts.cancel).
+    events_.clear();
+    // docs/05: the only cancel edge is GENERATING→CANCELLED. IDLE/COMPLETE take the
+    // session-close branch (docs/20 table: 无 Generation 状态迁移), and a recorded
+    // terminal (CANCELLED/FAILED) is never rewritten by a cancel.
+    if (state_ == SessionState::GENERATING) state_ = SessionState::CANCELLED;
+    else if (state_ == SessionState::IDLE || state_ == SessionState::COMPLETE)
+      state_ = SessionState::CLOSED;
+  }
+  job_cv_.notify_all();
+}
+
+void TtsSession::emit_ended_locked() {
+  if (ended_emitted_ || !submit_window_closed_) return;
+  // A terminal error or a cancel already ended the stream: `tts.ended` never
+  // follows it (docs/05 终态唯一, docs/20 §错误、超时与恢复).
+  if (state_ == SessionState::CANCELLED || state_ == SessionState::FAILED) return;
+  if (stop_ || session_cancelled_.load(std::memory_order_acquire)) return;
+  if (attempt_running_ || !queue_.empty()) return;
+  SessionEvent event;
+  event.kind = SessionEvent::Kind::Ended;
+  event.epoch = params_.epoch;
+  events_.push_back(std::move(event));
+  ended_emitted_ = true;
+  wake_event_fd();
 }
 
 void TtsSession::start_pending_job() { job_cv_.notify_all(); }
@@ -282,6 +335,8 @@ SessionStats TtsSession::stats() const {
   out.stale_or_discarded_chunk_count =
       stale_or_discarded_chunk_count_.load(std::memory_order_relaxed);
   out.end_count = end_count_.load(std::memory_order_relaxed);
+  out.cancel_count = cancel_count_.load(std::memory_order_relaxed);
+  out.sink_fault_count = sink_fault_count_.load(std::memory_order_relaxed);
   out.active_segment_id = active_segment_id_;
   out.active_revision = active_revision_;
   out.active_attempt_id = active_attempt_id_.load(std::memory_order_relaxed);
@@ -295,7 +350,11 @@ void TtsSession::close() {
   job_cv_.notify_all();
   if (worker_.joinable()) worker_.join();
   std::lock_guard<std::mutex> lock(mutex_);
-  state_ = SessionState::CLOSED;
+  // Idempotent session close (docs/20 §会话层状态机映射): a recorded terminal
+  // (CANCELLED/FAILED) survives the close so `tts.stats` still reports why the
+  // stream ended; close() itself never dispatches an event.
+  if (state_ != SessionState::CANCELLED && state_ != SessionState::FAILED)
+    state_ = SessionState::CLOSED;
   queue_.clear();
   for (auto& entry : segments_) entry.second.queued = false;
   if (event_fd_ >= 0) {
@@ -425,6 +484,8 @@ void TtsSession::run_queue() {
       job_cv_.wait(lock, [this] {
         return stop_.load() || session_cancelled_.load() || !queue_.empty();
       });
+      // Cancel/close: the stream is already terminated and the queue dropped, so
+      // nothing here may dispatch (docs/20 §tts.cancel — 零后续事件).
       if (stop_ || session_cancelled_ || queue_.empty()) return;
       const std::string segment_id = queue_.front();
       queue_.pop_front();
@@ -445,9 +506,21 @@ void TtsSession::run_queue() {
       pending_.clear();
       resampler_.reset();  // per-stream phase state, docs/20 §格式协商与重采样
       state_ = SessionState::GENERATING;  // IDLE/COMPLETE → GENERATING on dispatch
+      attempt_running_ = true;
     }
     run_segment(std::move(request));
+    {
+      // `attempt_running_` drops only here: the whole `synthesize` + flush + terminal
+      // window stays covered, so a concurrent `tts.end` can never interleave
+      // `tts.ended` between the last audio chunk and its `segment_done`.
+      std::lock_guard<std::mutex> lock(mutex_);
+      attempt_running_ = false;
+    }
     if (stop_ || session_cancelled_) return;
+    // `tts.end` while this was the last accepted snapshot: the queue is drained,
+    // so the event stream ends here (docs/20 §tts.end, issue #58).
+    std::lock_guard<std::mutex> lock(mutex_);
+    emit_ended_locked();
   }
 }
 
@@ -461,7 +534,13 @@ void TtsSession::run_segment(SegmentRequest request) {
   if (auto record = segments_.find(request.segment_id); record != segments_.end()) {
     record->second.in_flight = false;
   }
+  // `-15` branch 1 (docs/20 §取消与 -15 区分映射): the session cancel flag (or a
+  // close) is what made the Sink refuse, so this is a normal cancellation — no
+  // `error`, and the queued work is already gone.
   if (stop_ || session_cancelled_) return;  // cancel/close: zero further events (docs/05)
+  // `-15` branch 2: the attempt fence was dropped by a revision replacement while
+  // the session stayed alive. Discard the old attempt silently and let the worker
+  // continue with the newer snapshot; this must never look like a cancellation.
   if (superseded) {
     // Revision replacement: the old attempt's remaining audio and its completion
     // event are discarded silently (zero commits) and the queue continues with
@@ -513,21 +592,21 @@ void TtsSession::emit_error(const SegmentRequest& request, int rc) {
   event.error_code = mapped.code;
   event.error_message = detail;
   event.retryable = mapped.retryable;
-  error_count_.fetch_add(1, std::memory_order_relaxed);
-  emit(std::move(event));
-  std::lock_guard<std::mutex> lock(mutex_);
-  // A failed session is terminal: queued segments never run afterwards (docs/20
-  // §错误、超时与恢复 — 终态唯一, 恢复由上层重开 session).
-  queue_.clear();
-  for (auto& entry : segments_) entry.second.queued = false;
-  state_ = SessionState::FAILED;
-}
-
-void TtsSession::emit(SessionEvent event) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (stop_) return;
+    // A session cancel that lands first owns the terminal: the error never reaches
+    // the stream and is not counted (docs/05 终态唯一, docs/20 §tts.cancel).
+    if (terminating()) return;
+    error_count_.fetch_add(1, std::memory_order_relaxed);
+    // `-15` branch 3 (docs/20 §取消与 -15 区分映射, DEC-P5-005): a non-cancel `-15` is
+    // a real Sink/engine fault and is counted as such, never swallowed as a cancel.
+    if (rc == -15) sink_fault_count_.fetch_add(1, std::memory_order_relaxed);
     events_.push_back(std::move(event));
+    // A failed session is terminal: queued segments never run afterwards (docs/20
+    // §错误、超时与恢复 — 终态唯一, 恢复由上层重开 session).
+    queue_.clear();
+    for (auto& entry : segments_) entry.second.queued = false;
+    state_ = SessionState::FAILED;
   }
   wake_event_fd();
 }

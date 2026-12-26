@@ -20,7 +20,9 @@ namespace diis::tts {
 // docs/05 TTS Generation states plus session CLOSED. P5-V2 drives
 // IDLE→GENERATING→COMPLETE/FAILED with the queued-segment edges
 // (GENERATING→GENERATING on revision replacement or the next queued segment);
-// the session-level CANCELLED edge lands with issue #58.
+// `cancel()` adds the session-level GENERATING→CANCELLED edge (issue #58) and
+// takes the session-close branch (CLOSED) from every other state, because the
+// frozen graph has no cancel edge out of IDLE/COMPLETE (docs/20 §会话层状态机映射).
 enum class SessionState { IDLE, GENERATING, COMPLETE, CANCELLED, FAILED, CLOSED };
 
 enum class OpenResult { Ok, Invalid, Unsupported };
@@ -56,7 +58,9 @@ struct SegmentRequest {
 };
 
 struct SessionEvent {
-  enum class Kind { AudioReady, SegmentDone, Error };
+  // `Ended` is the control-plane `tts.ended` stream terminator (docs/20 §tts.end);
+  // it is not one of the three frozen `TtsEvent` variants the TS client exposes.
+  enum class Kind { AudioReady, SegmentDone, Error, Ended };
   Kind kind = Kind::AudioReady;
   std::string segment_id;
   std::uint64_t revision = 0;
@@ -80,6 +84,10 @@ struct SessionStats {
   std::uint64_t synthesis_abort_attempt_count = 0;
   std::uint64_t stale_or_discarded_chunk_count = 0;
   std::uint64_t end_count = 0;
+  std::uint64_t cancel_count = 0;
+  // Upstream `-15` classified as a real Sink/engine fault (session cancel flag not
+  // set, attempt fence still live) — docs/20 §诊断指标 `sink_fault_count`.
+  std::uint64_t sink_fault_count = 0;
   std::string active_segment_id;
   std::uint64_t active_revision = 0;
   std::uint64_t active_attempt_id = 0;
@@ -125,9 +133,17 @@ class TtsSession {
   // every event frame deterministically follows the response.
   SpeakResult speak(const SegmentRequest& request, std::string& error);
   void start_pending_job();
-  // Closes the submit window: a later speak() is rejected INVALID_ARGUMENT.
-  // Draining the accepted queue into `tts.ended` is issue #58 scope.
+  // Closes the submit window: a later speak() is rejected INVALID_ARGUMENT. The
+  // accepted queue keeps draining; once it is empty the worker emits `tts.ended`
+  // and closes the event stream (docs/20 §tts.end, issue #58).
   EndResult end(std::string& error);
+  // Session-level termination (docs/20 §取消与 -15 区分映射, ADR-020 决策 4): set the
+  // bridge cancel flag (an in-flight Sink then returns non-zero and the upstream
+  // `-15` is classified as a normal cancel), drop the attempt fence, clear the
+  // segment queue and discard every undispatched event. GENERATING moves to the
+  // frozen CANCELLED terminal; any other state takes the session-close branch
+  // without inventing a Generation-graph edge. Idempotent, never throws.
+  void cancel();
   std::vector<SessionEvent> drain_events();
   int event_fd() const { return event_fd_; }
   SessionState state() const;
@@ -147,12 +163,14 @@ class TtsSession {
   void run_segment(SegmentRequest request);
   bool wait_ring_space();
   bool publish_chunk(std::size_t samples);
+  // `tts.ended` once the submit window is closed and nothing is queued or running
+  // (docs/20 §tts.end). Callers hold `mutex_`; a terminal error/cancel suppresses it.
+  void emit_ended_locked();
   void flush_tail();
   // Chunks everything the engine produced, then the resampler's stream-edge
   // tail (issue #61 owns the tail math; #57 owns when a stream ends).
   void finish_stream();
   void emit_error(const SegmentRequest& request, int rc);
-  void emit(SessionEvent event);
   void wake_event_fd();
 
   // Session-level termination: close() sets stop_ now, and `tts.cancel` will set
@@ -180,6 +198,10 @@ class TtsSession {
   std::unordered_map<std::string, SegmentRecord> segments_;
   std::uint64_t last_attempt_id_ = 0;
   bool submit_window_closed_ = false;
+  // The worker is inside `run_segment` (i.e. inside `ch8_say_utf8`). Guarded by
+  // `mutex_`; the `tts.ended` terminator must not fire while an attempt runs.
+  bool attempt_running_ = false;
+  bool ended_emitted_ = false;
   SessionState state_ = SessionState::IDLE;
   std::thread worker_;
 
@@ -209,6 +231,8 @@ class TtsSession {
   std::atomic<std::uint64_t> synthesis_abort_attempt_count_{0};
   std::atomic<std::uint64_t> stale_or_discarded_chunk_count_{0};
   std::atomic<std::uint64_t> end_count_{0};
+  std::atomic<std::uint64_t> cancel_count_{0};
+  std::atomic<std::uint64_t> sink_fault_count_{0};
 };
 
 // Maps an upstream negative code to the frozen error vocabulary

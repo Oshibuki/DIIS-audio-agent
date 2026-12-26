@@ -9,9 +9,12 @@ import { MockTtsProvider } from "../../src/testing/mocks/mock-tts.ts";
 import {
   ttsCapabilitiesContract,
   ttsCancellation,
+  ttsCancelDuringSynthesisZeroFollowUps,
   ttsCloseIdempotent,
+  ttsRevisionAbortNeverCancelsTheSession,
   ttsCloseIdempotentEveryState,
   ttsEndClosesSubmitWindow,
+  ttsEndDrainsAcceptedQueue,
   ttsFinalFalseNeverDone,
   ttsRevisionMonotonicReject,
   ttsRevisionRejectedAfterAudio,
@@ -35,6 +38,14 @@ test("TEST-CON-007 Mock：final=false 从不发 segment_done", async () => {
 
 test("TEST-CON-007 Mock：cancel 幂等且零后续事件", async () => {
   await ttsCancellation(new MockTtsProvider());
+});
+
+test("TEST-TTS-005 Mock：合成中 cancel resolve 后零块零事件且无 UNAVAILABLE", async () => {
+  await ttsCancelDuringSynthesisZeroFollowUps(new MockTtsProvider());
+});
+
+test("TEST-TTS-005 Mock：段内 revision 中止不误触发 session CANCELLED", async () => {
+  await ttsRevisionAbortNeverCancelsTheSession(new MockTtsProvider());
 });
 
 test("close 幂等且无事件（行为断言补充，非 TEST）", async () => {
@@ -63,6 +74,10 @@ test("TEST-TTS-003 Mock：end() 关闭提交窗口且幂等", async () => {
 
 test("DEC-P5-001 Mock：speak 参数校验只 reject Promise（行为断言补充，非 TEST）", async () => {
   await ttsSpeakParameterValidation(new MockTtsProvider());
+});
+
+test("TEST-TTS-005 Mock：end() 排空已接受队列后才关闭事件流", async () => {
+  await ttsEndDrainsAcceptedQueue(new MockTtsProvider());
 });
 
 test("close 在 IDLE/COMPLETE/CANCELLED 态幂等（行为断言补充，非 TEST）", async () => {

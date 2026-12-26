@@ -372,6 +372,396 @@ std::size_t count_done(const std::vector<SessionEvent>& events, const std::strin
                                                 }));
 }
 
+std::size_t count_kind(const std::vector<SessionEvent>& events, SessionEvent::Kind kind) {
+  return static_cast<std::size_t>(std::count_if(
+      events.begin(), events.end(),
+      [&](const SessionEvent& event) { return event.kind == kind; }));
+}
+
+// TEST-TTS-005 (E3) · `-15` arrives **after** the session cancel flag is set: the
+// bridge must classify it as a normal cancellation (CANCELLED terminal, no `error`,
+// no queued work left). The injected fault parks inside the engine, so the ordering
+// is forced rather than timed (docs/20 §取消与 -15 区分映射 branch 1, DEC-P5-005).
+TEST(cancel_during_synthesis_classifies_minus15_as_cancellation) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkErrorAfterChunks(6);  // 6 x 200 samples => one committed 960-sample chunk
+  engine.armSinkFaultHold(-1);        // park at the fault point until the test releases
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("race", std::string(40, 'r'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.waitSinkFaultParked(5000));  // the engine is inside synthesize, live
+
+  session.cancel();
+  CHECK(session.state() == SessionState::CANCELLED);  // GENERATING -> CANCELLED edge
+  const std::uint64_t chunks_at_cancel = session.stats().audio_chunk_count;
+  CHECK_EQ(chunks_at_cancel, std::uint64_t{1});
+  engine.releaseSinkFault();  // only now the -15 comes back, after the cancel flag
+  CHECK(wait_until([&] { return engine.sinkFaultCount() == 1; }));
+  std::this_thread::sleep_for(std::chrono::milliseconds(60));
+
+  const auto stats = session.stats();
+  CHECK_EQ(stats.audio_chunk_count, chunks_at_cancel);  // zero later blocks (TEST-TTS-005)
+  CHECK(engine.sinkFaultCount() == 1);           // upstream really returned -15
+  CHECK_EQ(stats.error_count, std::uint64_t{0});  // ... and it was never an error
+  CHECK_EQ(stats.sink_fault_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{0});
+  CHECK_EQ(stats.cancel_count, std::uint64_t{1});
+  CHECK_EQ(stats.queued_segment_count, std::uint64_t{0});
+  const auto events = session.drain_events();
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{0});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::SegmentDone), std::size_t{0});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Ended), std::size_t{0});
+  CHECK(session.state() == SessionState::CANCELLED);  // terminal never rewritten
+  // CANCELLED is unrecoverable: any re-submission is refused.
+  CHECK(session.speak(segment("late", std::string(4, 'l'), true), error) == SpeakResult::Invalid);
+  CHECK_EQ(consumer.dropped(), std::uint64_t{0});
+}
+
+// TEST-TTS-005 (E3) · `-15` returned a moment **before** the cancel: the session was
+// live at the classification point, so it is a real Sink/engine fault and must be
+// reported as exactly one `error {UNAVAILABLE, retryable:true}` into FAILED; the
+// cancel that follows is a no-op and must not add a second terminal (branch 3).
+TEST(sink_fault_before_cancel_keeps_failed_terminal_unique) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkErrorAfterChunks(1);
+  engine.armSinkFaultHold(-1);
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("race", std::string(40, 'r'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.waitSinkFaultParked(5000));
+
+  engine.releaseSinkFault();  // the -15 surfaces while the session is live
+  CHECK(wait_until([&] { return session.stats().error_count >= 1; }));
+  CHECK(session.state() == SessionState::FAILED);
+  const auto events_before = session.drain_events();
+  CHECK_EQ(count_kind(events_before, SessionEvent::Kind::Error), std::size_t{1});
+  bool unavailable_retryable = false;
+  for (const auto& event : events_before) {
+    if (event.kind != SessionEvent::Kind::Error) continue;
+    unavailable_retryable = event.error_code == "UNAVAILABLE" && event.retryable;
+  }
+  CHECK(unavailable_retryable);
+
+  // cancel() right after the fault: session-close operation, no new terminal.
+  session.cancel();
+  session.cancel();
+  std::this_thread::sleep_for(std::chrono::milliseconds(40));
+  const auto after = session.drain_events();
+  CHECK_EQ(after.size(), std::size_t{0});
+  CHECK(session.state() == SessionState::FAILED);  // FAILED terminal preserved
+  CHECK_EQ(session.stats().error_count, std::uint64_t{1});
+  CHECK_EQ(session.stats().sink_fault_count, std::uint64_t{1});
+  CHECK_EQ(session.stats().segment_done_count, std::uint64_t{0});
+  CHECK(session.speak(segment("late", std::string(4, 'l'), true), error) == SpeakResult::Invalid);
+}
+
+// TEST-TTS-005 (E3) · non-cancel `-15` with no cancel at all → single
+// `error {UNAVAILABLE, retryable:true}`, FAILED, queued segments never run.
+TEST(non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkErrorAfterChunks(2);
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("f1", std::string(40, 'a'), true), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("f2", std::string(40, 'b'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().error_count >= 1; }));
+  std::this_thread::sleep_for(std::chrono::milliseconds(60));
+
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{1});      // terminal unique
+  CHECK_EQ(stats.sink_fault_count, std::uint64_t{1});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{0});
+  CHECK_EQ(stats.queued_segment_count, std::uint64_t{0});  // the queue was dropped
+  CHECK(session.state() == SessionState::FAILED);
+  CHECK(session.speak(segment("f3", std::string(4, 'c'), true), error) == SpeakResult::Invalid);
+  // `tts.ended` must never follow a terminal error (docs/20 §tts.end).
+  CHECK_EQ(count_kind(session.drain_events(), SessionEvent::Kind::Ended), std::size_t{0});
+  CHECK_EQ(consumer.dropped(), std::uint64_t{0});
+}
+
+// TEST-TTS-003/#58 (E3) · the segment-internal revision abort also surfaces `-15`
+// from the engine, but with the session alive: it must stay a silent
+// GENERATING → GENERATING discard — never a CANCELLED, never an error — and the
+// newer snapshot still finalizes exactly once.
+TEST(revision_abort_surfaces_minus15_without_cancelling_the_session) {
+  GateEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("live", std::string(20, 'o'), true, 1), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.wait_calls(1));
+  CHECK(session.speak(segment("live", std::string(20, 'n'), true, 2), error) ==
+        SpeakResult::Accepted);
+  CHECK(session.state() == SessionState::GENERATING);  // never CANCELLED
+  engine.release();
+  // GateEngine's sink calls now see a dropped fence → upstream `-15` on the old
+  // attempt; the newer snapshot must still run and finalize.
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "live", 2) == 1;
+  }));
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{0});
+  CHECK_EQ(stats.sink_fault_count, std::uint64_t{0});
+  CHECK_EQ(stats.cancel_count, std::uint64_t{0});
+  CHECK_EQ(count_done(events, "live", 1), std::size_t{0});
+  CHECK_EQ(count_audio(events, "live", 1), std::size_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{1});  // one terminal, no duplicate
+  CHECK(session.state() == SessionState::COMPLETE);
+}
+
+// #58 (E3) · the pure hold window (`--fault-sink-hold-at-callback`, no error armed)
+// pins the in-flight zero-commit state, so the revision-abort `-15` is reproducible
+// without a special engine: the old attempt returns -15 purely because its fence is
+// gone, and the newer snapshot still runs and owns the only terminal.
+TEST(sink_hold_window_pins_inflight_revision_abort) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkHoldAtCallback(0);
+  engine.armSinkFaultHold(-1);  // park until the test releases, then synthesize normally
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("ab", std::string(40, 'a'), true, 1), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.waitSinkFaultParked(5000));
+  const auto parked = session.stats();
+  CHECK_EQ(parked.audio_chunk_count, std::uint64_t{0});  // provably zero commits
+  CHECK(session.state() == SessionState::GENERATING);
+  const std::uint64_t first_attempt = parked.active_attempt_id;
+  CHECK(first_attempt >= 1);
+
+  CHECK(session.speak(segment("ab", std::string(40, 'b'), true, 2), error) == SpeakResult::Accepted);
+  const auto replaced = session.stats();
+  CHECK_EQ(replaced.revision_replaced_count, std::uint64_t{1});
+  CHECK_EQ(replaced.synthesis_abort_attempt_count, std::uint64_t{1});
+  CHECK_EQ(replaced.active_attempt_id, std::uint64_t{0});  // old fence dropped
+  engine.releaseSinkFault();  // the parked call now returns -15 through the dead fence
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_done(seen, "ab", 2) == 1;
+  }));
+  CHECK_EQ(count_audio(events, "ab", 1), std::size_t{0});  // aborted attempt committed none
+  CHECK_EQ(count_done(events, "ab", 1), std::size_t{0});
+  CHECK(count_audio(events, "ab", 2) >= 1);
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{0});
+  const auto after = session.stats();
+  CHECK_EQ(after.error_count, std::uint64_t{0});
+  CHECK_EQ(after.sink_fault_count, std::uint64_t{0});  // a fence-dead -15 is never a fault
+  CHECK_EQ(after.cancel_count, std::uint64_t{0});      // ... and never a cancellation
+  CHECK_EQ(after.segment_done_count, std::uint64_t{1});
+  CHECK(after.active_attempt_id >= first_attempt);
+  CHECK(session.state() == SessionState::COMPLETE);
+}
+
+// TEST-TTS-005 (E3) · cancel is idempotent from every state, records CANCELLED only
+// through the frozen GENERATING edge, and blocks re-submission afterwards.
+TEST(cancel_is_idempotent_and_rejects_re_submission) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  {  // IDLE: cancel is a session-close operation, no Generation edge invented.
+    TtsSession session(&engine);
+    std::string error;
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(4);
+    CHECK(session.attach_ring(std::move(ring), 4, 1, error));
+    session.cancel();
+    session.cancel();
+    CHECK(session.state() == SessionState::CLOSED);
+    CHECK_EQ(session.stats().cancel_count, std::uint64_t{1});
+    CHECK(session.speak(segment("g", std::string(4, 'x'), true), error) == SpeakResult::Invalid);
+    CHECK_EQ(session.drain_events().size(), std::size_t{0});
+    session.close();
+    CHECK(session.state() == SessionState::CLOSED);
+  }
+  {  // GENERATING: CANCELLED terminal, queue dropped, repeats are no-ops.
+    TtsSession session(&engine);
+    std::string error;
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(1);  // writer stalls => in flight
+    FrameRing consumer(ring.region, 1);
+    CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+    CHECK(session.speak(segment("g", std::string(60, 'y'), true), error) == SpeakResult::Accepted);
+    CHECK(session.speak(segment("queued", std::string(20, 'q'), true), error) ==
+          SpeakResult::Accepted);
+    session.start_pending_job();
+    CHECK(wait_until([&] { return session.stats().ring_backpressure_count > 0; }));
+    CHECK(session.state() == SessionState::GENERATING);
+    session.cancel();
+    session.cancel();
+    session.cancel();
+    CHECK(session.state() == SessionState::CANCELLED);
+    CHECK_EQ(session.stats().cancel_count, std::uint64_t{1});
+    CHECK_EQ(session.stats().queued_segment_count, std::uint64_t{0});
+    CHECK(session.speak(segment("later", std::string(4, 'z'), true), error) ==
+          SpeakResult::Invalid);
+    CHECK(session.end(error) == EndResult::Ok);  // 幂等忽略, no terminator after cancel
+    std::this_thread::sleep_for(std::chrono::milliseconds(60));
+    const auto events = session.drain_events();
+    CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{0});
+    CHECK_EQ(count_kind(events, SessionEvent::Kind::SegmentDone), std::size_t{0});
+    CHECK_EQ(count_kind(events, SessionEvent::Kind::Ended), std::size_t{0});
+    CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+    session.close();
+    CHECK(session.state() == SessionState::CANCELLED);  // close() keeps the terminal
+    session.close();
+  }
+}
+
+// #58 (E3) · close() is an idempotent session-close operation from IDLE, COMPLETE,
+// CANCELLED and FAILED, dispatches no event and invents no state-machine edge.
+TEST(close_is_idempotent_from_every_non_generating_state) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  std::string error;
+  {  // IDLE
+    TtsSession session(&engine);
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(4);
+    FrameRing consumer(ring.region, 4);
+    CHECK(session.attach_ring(std::move(ring), 4, 1, error));
+    session.close();
+    session.close();
+    CHECK(session.state() == SessionState::CLOSED);
+    CHECK_EQ(session.drain_events().size(), std::size_t{0});
+    CHECK_EQ(consumer.size(), std::uint64_t{0});
+  }
+  {  // COMPLETE: the committed terminal survives the close and stays unique.
+    TtsSession session(&engine);
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(16);
+    FrameRing consumer(ring.region, 16);
+    CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+    CHECK(session.speak(segment("c", std::string(20, 'c'), true), error) == SpeakResult::Accepted);
+    session.start_pending_job();
+    CHECK(wait_until([&] { return session.stats().segment_done_count >= 1; }));
+    CHECK(session.state() == SessionState::COMPLETE);
+    session.close();
+    session.close();
+    CHECK(session.state() == SessionState::CLOSED);
+    CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+    CHECK_EQ(session.stats().segment_done_count, std::uint64_t{1});
+  }
+  {  // CANCELLED terminal is never rewritten by a close.
+    TtsSession session(&engine);
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(1);
+    FrameRing consumer(ring.region, 1);
+    CHECK(session.attach_ring(std::move(ring), 1, 1, error));
+    CHECK(session.speak(segment("k", std::string(60, 'k'), true), error) == SpeakResult::Accepted);
+    session.start_pending_job();
+    CHECK(wait_until([&] { return session.stats().ring_backpressure_count > 0; }));
+    session.cancel();
+    session.close();
+    session.close();
+    CHECK(session.state() == SessionState::CANCELLED);
+    CHECK_EQ(session.stats().error_count, std::uint64_t{0});
+    CHECK_EQ(session.drain_events().size(), std::size_t{0});
+  }
+  {  // FAILED terminal is never rewritten by a close, and stays the only terminal.
+    FailingEngine failing(-14, 1);
+    TtsSession session(&failing);
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(8);
+    FrameRing consumer(ring.region, 8);
+    CHECK(session.attach_ring(std::move(ring), 8, 1, error));
+    CHECK(session.speak(segment("f", std::string(20, 'f'), true), error) == SpeakResult::Accepted);
+    session.start_pending_job();
+    CHECK(wait_until([&] { return session.stats().error_count >= 1; }));
+    session.close();
+    session.close();
+    CHECK(session.state() == SessionState::FAILED);
+    CHECK_EQ(session.stats().error_count, std::uint64_t{1});
+  }
+}
+
+// #58 (E3) · `tts.end` drains the accepted queue, then closes the event stream with
+// exactly one `tts.ended` — after the last terminal, with nothing interleaved.
+TEST(end_drains_the_queue_then_emits_exactly_one_ended) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(4);
+  FrameRing consumer(ring.region, 4);
+  CHECK(session.attach_ring(std::move(ring), 4, 1, error));
+  CHECK(session.speak(segment("d1", std::string(20, 'a'), true), error) == SpeakResult::Accepted);
+  CHECK(session.speak(segment("d2", std::string(20, 'b'), false), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(session.end(error) == EndResult::Ok);
+  CHECK(session.end(error) == EndResult::Ok);  // idempotent
+  CHECK_EQ(session.stats().end_count, std::uint64_t{1});
+  CHECK(session.speak(segment("d3", std::string(20, 'c'), true), error) == SpeakResult::Invalid);
+
+  std::vector<SessionEvent> events;
+  CHECK(pump(session, consumer, events, [&](const std::vector<SessionEvent>& seen) {
+    return count_kind(seen, SessionEvent::Kind::Ended) == 1;
+  }));
+  CHECK_EQ(count_done(events, "d1", 1), std::size_t{1});
+  CHECK_EQ(count_done(events, "d2", 1), std::size_t{0});   // final=false never finalizes
+  CHECK(count_audio(events, "d2", 1) >= 1);                // ... but its audio streamed
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{0});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Ended), std::size_t{1});
+  // `tts.ended` is the last frame and the stream stays shut afterwards.
+  CHECK(events.back().kind == SessionEvent::Kind::Ended);
+  std::this_thread::sleep_for(std::chrono::milliseconds(60));
+  CHECK_EQ(session.drain_events().size(), std::size_t{0});
+  CHECK_EQ(session.stats().end_count, std::uint64_t{1});
+}
+
+// #58 (E3) · `end()` on a session that already drained closes the stream at once;
+// a terminal error suppresses the terminator entirely.
+TEST(end_on_drained_session_closes_the_stream_once) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(4);
+  FrameRing consumer(ring.region, 4);
+  CHECK(session.attach_ring(std::move(ring), 4, 1, error));
+
+  CHECK(session.end(error) == EndResult::Ok);  // IDLE, nothing queued
+  auto events = session.drain_events();
+  CHECK_EQ(events.size(), std::size_t{1});
+  CHECK(!events.empty() && events.front().kind == SessionEvent::Kind::Ended);
+  CHECK_EQ(events.front().epoch, std::uint64_t{3});
+  CHECK(session.end(error) == EndResult::Ok);
+  std::this_thread::sleep_for(std::chrono::milliseconds(40));
+  CHECK_EQ(session.drain_events().size(), std::size_t{0});
+  CHECK_EQ(session.stats().end_count, std::uint64_t{1});
+  CHECK(session.speak(segment("g", std::string(4, 'x'), true), error) == SpeakResult::Invalid);
+}
+
 TEST(queued_segments_synthesize_in_arrival_order_without_interleaving) {
   FakeTtsEngine engine;
   CHECK(engine.init(TtsEngineConfig{}));

@@ -1,6 +1,7 @@
 #include "fake_engine.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 
@@ -12,8 +13,45 @@ bool FakeTtsEngine::init(const TtsEngineConfig& config) {
     return false;
   }
   config_ = config;
+  // The CLI `--fault-*` flags arrive through the engine config; a test may still
+  // re-arm them afterwards through the setters.
+  sink_error_after_chunks_ = config.fault_sink_error_after_chunks;
+  sink_hold_at_callback_ = config.fault_sink_hold_at_callback;
+  sink_fault_hold_ms_ = config.fault_sink_hold_ms;
   return true;
 }
+
+void FakeTtsEngine::parkAtSinkFault() {
+  if (sink_fault_hold_ms_ == 0) return;
+  std::unique_lock<std::mutex> lock(fault_mutex_);
+  fault_parked_ = true;
+  fault_released_ = false;
+  fault_cv_.notify_all();
+  if (sink_fault_hold_ms_ < 0) {
+    fault_cv_.wait(lock, [this] { return fault_released_; });
+  } else {
+    fault_cv_.wait_for(lock, std::chrono::milliseconds(sink_fault_hold_ms_),
+                       [this] { return fault_released_; });
+  }
+  fault_parked_ = false;
+  fault_cv_.notify_all();
+}
+
+bool FakeTtsEngine::waitSinkFaultParked(int timeout_ms) {
+  std::unique_lock<std::mutex> lock(fault_mutex_);
+  return fault_cv_.wait_for(lock, std::chrono::milliseconds(timeout_ms),
+                            [this] { return fault_parked_ || sink_fault_count_ > 0; });
+}
+
+void FakeTtsEngine::releaseSinkFault() {
+  {
+    std::lock_guard<std::mutex> lock(fault_mutex_);
+    fault_released_ = true;
+  }
+  fault_cv_.notify_all();
+}
+
+int FakeTtsEngine::sinkFaultCount() const { return sink_fault_count_; }
 
 int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int default_voice,
                               TtsPcmSink sink, void* user, TtsSynthStats* stats_out) {
@@ -27,6 +65,37 @@ int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int defau
   TtsSynthStats local;
   std::int16_t block[kEngineCallbackSamples];
   for (std::size_t done = 0; done < total;) {
+    // Injected non-cancel Sink fault (docs/20 §FakeTtsEngine 故障注入参数): the
+    // session's own gate is never consulted, so the resulting `-15` can only be a
+    // real Sink/engine failure. One-shot: the queue must keep running afterwards.
+    // 5 x 200 = 1000 samples == the first committed 960-sample chunk, so the CLI
+    // default lands the fault right after one delivered block.
+    const int fault_at = sink_error_after_chunks_ == 0
+        ? kFirstChunkFaultCallbacks  // 5 x 200 = 1000 samples => the first 960-sample chunk
+        : sink_error_after_chunks_;
+    // Park first: at an explicit `--fault-sink-hold-at-callback` index (a pure race
+    // window — the engine keeps synthesizing afterwards) or at the fault point, which
+    // is what pins a `cancel()` strictly before or strictly after the `-15`.
+    bool parked_here = false;
+    if (sink_hold_at_callback_ >= 0 &&
+        local.sink_calls == static_cast<std::size_t>(sink_hold_at_callback_)) {
+      const int parked_at = sink_hold_at_callback_;
+      sink_hold_at_callback_ = -1;
+      parkAtSinkFault();
+      parked_here = true;
+      if (fault_at < 0 || parked_at != fault_at) continue;  // window only, no fault here
+    }
+    if (fault_at >= 0 && local.sink_calls >= static_cast<std::size_t>(fault_at)) {
+      if (!parked_here) parkAtSinkFault();  // park exactly once at the fault point
+      sink_error_after_chunks_ = -1;
+      {
+        std::lock_guard<std::mutex> lock(fault_mutex_);
+        sink_fault_count_ += 1;
+      }
+      last_error_ = "injected sink failure after " + std::to_string(local.sink_calls) +
+                    " callbacks (session not cancelled)";
+      return -15;
+    }
     const std::size_t n = std::min<std::size_t>(kEngineCallbackSamples, total - done);
     for (std::size_t i = 0; i < n; ++i) {
       const std::size_t s = done + i;

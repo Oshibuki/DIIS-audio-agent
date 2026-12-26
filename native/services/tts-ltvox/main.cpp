@@ -12,6 +12,9 @@ void usage(const char* argv0) {
                "          [--style 0|1|2|3]\n"
                "          [--model-dir DIR | --acoustic F --vocoder F --lexicon F\n"
                "            (--spk-dir DIR | --spk-01 F --spk-02 F --spk-03 F)]  (engine ltvox)\n"
+               "          [--fault-sink-error-after-chunks N] [--fault-sink-hold-at-callback N]\n"
+               "          [--fault-sink-hold-ms M]  (engine fake fault injection,\n"
+               "            docs/20 §故障注入参数; E3 CI evidence only)\n"
                "The ltvox engine refuses to start on any missing/invalid blob or a /tmp path\n"
                "(docs/20 §资源与配置); no default weight paths are compiled in.\n",
                argv0);
@@ -48,6 +51,12 @@ int main(int argc, char** argv) {
       options.engine.spk02 = argv[++i];
     } else if (arg == "--spk-03" && has_next) {
       options.engine.spk03 = argv[++i];
+    } else if (arg == "--fault-sink-error-after-chunks" && has_next) {
+      options.engine.fault_sink_error_after_chunks = std::atoi(argv[++i]);
+    } else if (arg == "--fault-sink-hold-at-callback" && has_next) {
+      options.engine.fault_sink_hold_at_callback = std::atoi(argv[++i]);
+    } else if (arg == "--fault-sink-hold-ms" && has_next) {
+      options.engine.fault_sink_hold_ms = std::atoi(argv[++i]);
     } else if (arg == "--help" || arg == "-h") {
       usage(argv[0]);
       return 0;

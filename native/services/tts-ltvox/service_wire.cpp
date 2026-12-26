@@ -104,6 +104,11 @@ void send_events(int fd, const std::vector<SessionEvent>& events) {
         body["error_message"] = JsonValue::make_string(event.error_message);
         body["retryable"] = JsonValue::make_bool(event.retryable);
         break;
+      case SessionEvent::Kind::Ended:
+        // Control-plane stream terminator only: it is not one of the three frozen
+        // `TtsEvent` variants, and it carries no PCM (docs/20 §tts.end).
+        body["type"] = JsonValue::make_string("tts.ended");
+        break;
     }
     diis::ipc::send_frame(fd, diis::ipc::dump_object(body));
   }
