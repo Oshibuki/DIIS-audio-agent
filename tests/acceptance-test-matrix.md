@@ -42,7 +42,7 @@
 | TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | —（判据修订 DEC-P5-004：逻辑水位≤200 帧、dropped=0、快慢合成区分） |
 | TEST-TTS-003 | P5 | Revision | 否 | PASS | —（E3 自动化：ctest `diis_tts_tests` 30 例全过 + 契约 `tts-conformance.ts` TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 记录与台账行待 #68 回填。口径细化：仅未发 audio 前允许替换） |
 | TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
-| TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | —（判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
+| TEST-TTS-005 | P5 | Cancel | 否 | PASS | —（E3 自动化：ctest `diis_tts_tests` 39/39（P5-V3 新增取消与 `-15` 三态 9 例，注入停驻使交错确定）；契约 `tts-conformance.ts` 双路径三例（Mock 与真实 `diis-tts-ltvox-service` 子进程同一套断言：cancel resolve 后后续块=0 且后续 TtsEvent=0 并无 UNAVAILABLE、在途 revision 中止不误触发 CANCELLED、end() 排空已接受队列后才关闭事件流） + 真实侧五例（`-15` 三态各有确定终态：cancel 后 / cancel 前一刻 / 非 cancel；在途 revision 中止复用同一个 `-15` 却不进 CANCELLED；客户端非取消 `-15` 上报唯一 error、取消竞态零 error；cancel 回收独占子进程与 0700 临时目录；AbortSignal 与 cancel 同路径且重复触发不抛），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 记录与台账行待 #68 回填。判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
 | TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | —（口径明确：Provider 侧 24k/48k 协商重采样） |
 | TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | —（Q18 口径：两个独立 OS 进程 LtVox 实例） |
 | TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
