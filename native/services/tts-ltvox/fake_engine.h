@@ -19,6 +19,9 @@ class FakeTtsEngine final : public ITtsEngine {
   EngineStats stats() const override { return stats_; }
   std::string last_error() const override { return last_error_; }
   std::string name() const override { return "fake"; }
+  // A close()/destructor must never hang on an unreleased park: tear-down releases
+  // the fault hold so the session can join the worker (CODING_STANDARDS §4).
+  void on_session_terminating() noexcept override;
 
   // Fixed per-byte output budget: 10 ms @16 kHz = 160 samples.
   static constexpr std::size_t kSamplesPerByte = 160;

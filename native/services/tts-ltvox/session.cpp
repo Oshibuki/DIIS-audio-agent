@@ -137,7 +137,7 @@ SpeakResult TtsSession::speak(const SegmentRequest& request, std::string& error)
     error = "session closed";
     return SpeakResult::Invalid;
   }
-  if (state_ == SessionState::FAILED || state_ == SessionState::CANCELLED) {
+  if (is_terminal_locked()) {
     error = state_ == SessionState::FAILED ? "session failed" : "session cancelled";
     return SpeakResult::Invalid;
   }
@@ -249,7 +249,7 @@ EndResult TtsSession::end(std::string& error) {
   }
   // CANCELLED/FAILED already ended the stream: `end` is an idempotent no-op there
   // and must never drain or emit a terminator after a terminal (docs/20 table).
-  if (state_ == SessionState::CANCELLED || state_ == SessionState::FAILED) return EndResult::Ok;
+  if (is_terminal_locked()) return EndResult::Ok;
   if (submit_window_closed_) return EndResult::Ok;  // idempotent (docs/20 §tts.end)
   submit_window_closed_ = true;
   end_count_.fetch_add(1, std::memory_order_relaxed);
@@ -272,12 +272,10 @@ void TtsSession::cancel() {
   active_attempt_id_.store(0, std::memory_order_release);
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (state_ != SessionState::CANCELLED && state_ != SessionState::FAILED &&
-        state_ != SessionState::CLOSED) {
+    if (!is_terminal_locked() && state_ != SessionState::CLOSED) {
       cancel_count_.fetch_add(1, std::memory_order_relaxed);  // re-entry is not a cancel
     }
-    queue_.clear();
-    for (auto& entry : segments_) entry.second.queued = false;
+    drop_queue_locked();
     // The client aborts its own queue; dropping the undispatched events here keeps
     // "resolve 后零后续 TtsEvent" true on the wire as well (docs/20 §tts.cancel).
     events_.clear();
@@ -298,7 +296,7 @@ void TtsSession::emit_ended_locked() {
   if (ended_emitted_ || !submit_window_closed_) return;
   // A terminal error or a cancel already ended the stream: `tts.ended` never
   // follows it (docs/05 终态唯一, docs/20 §错误、超时与恢复).
-  if (state_ == SessionState::CANCELLED || state_ == SessionState::FAILED) return;
+  if (is_terminal_locked()) return;
   if (stop_ || session_cancelled_.load(std::memory_order_acquire)) return;
   if (attempt_running_ || !queue_.empty()) return;
   SessionEvent event;
@@ -324,6 +322,41 @@ SessionState TtsSession::state() const {
   return state_;
 }
 
+bool TtsSession::ended_emitted() const {
+  std::lock_guard<std::mutex> lock(mutex_);
+  return ended_emitted_;
+}
+
+void TtsSession::drop_queue_locked() {
+  queue_.clear();
+  for (auto& entry : segments_) entry.second.queued = false;
+}
+
+std::string TtsSession::format_engine_diagnostic(DiagKind kind, int rc_or_limit,
+                                                 const char* last_error) const {
+  // The engine name and raw upstream code are always safe to disclose; segment text
+  // never is (docs/20 §错误、超时与恢复 — 原始负码只写脱敏诊断与 message, issue #59).
+  char buf[224];
+  switch (kind) {
+    case DiagKind::EngineReturn:
+      std::snprintf(buf, sizeof(buf), "engine '%s' returned %d -> %s: %s",
+                    engine_->name().c_str(), rc_or_limit, map_engine_error(rc_or_limit).code,
+                    last_error != nullptr ? last_error : "");
+      break;
+    case DiagKind::FirstChunkTimeout:
+      std::snprintf(buf, sizeof(buf),
+                    "engine '%s' first-chunk timeout: no sink callback within %d ms -> TIMEOUT",
+                    engine_->name().c_str(), rc_or_limit);
+      break;
+    case DiagKind::InterChunkTimeout:
+      std::snprintf(buf, sizeof(buf),
+                    "engine '%s' inter-chunk timeout: no sink callback within %d ms -> TIMEOUT",
+                    engine_->name().c_str(), rc_or_limit);
+      break;
+  }
+  return std::string(buf);
+}
+
 SessionStats TtsSession::stats() const {
   std::lock_guard<std::mutex> lock(mutex_);
   SessionStats out;
@@ -343,6 +376,7 @@ SessionStats TtsSession::stats() const {
   out.end_count = end_count_.load(std::memory_order_relaxed);
   out.cancel_count = cancel_count_.load(std::memory_order_relaxed);
   out.sink_fault_count = sink_fault_count_.load(std::memory_order_relaxed);
+  out.ignored_message_count = ignored_message_count_.load(std::memory_order_relaxed);
   out.active_segment_id = active_segment_id_;
   out.active_revision = active_revision_;
   out.active_attempt_id = active_attempt_id_.load(std::memory_order_relaxed);
@@ -355,16 +389,19 @@ void TtsSession::close() {
   stop_ = true;
   job_cv_.notify_all();
   watchdog_cv_.notify_all();
+  // A CI engine parked inside `synthesize` waits on a flag `stop_` does not set;
+  // release it here so the join below can never wedge on teardown even if the test
+  // asserted before its own releaseSinkFault() (CODING_STANDARDS §4).
+  if (engine_ != nullptr) engine_->on_session_terminating();
   if (worker_.joinable()) worker_.join();
   if (watchdog_thread_.joinable()) watchdog_thread_.join();
   std::lock_guard<std::mutex> lock(mutex_);
   // Idempotent session close (docs/20 §会话层状态机映射): a recorded terminal
   // (CANCELLED/FAILED) survives the close so `tts.stats` still reports why the
   // stream ended; close() itself never dispatches an event.
-  if (state_ != SessionState::CANCELLED && state_ != SessionState::FAILED)
+  if (!is_terminal_locked())
     state_ = SessionState::CLOSED;
-  queue_.clear();
-  for (auto& entry : segments_) entry.second.queued = false;
+  drop_queue_locked();
   if (event_fd_ >= 0) {
     ::close(event_fd_);
     event_fd_ = -1;
@@ -616,26 +653,26 @@ void TtsSession::run_segment(SegmentRequest request) {
 
 void TtsSession::emit_error(const SegmentRequest& request, int rc) {
   const EngineError mapped = map_engine_error(rc);
-  char detail[192];
-  std::snprintf(detail, sizeof(detail), "engine '%s' returned %d: %s", engine_->name().c_str(), rc,
-               engine_->last_error().c_str());
+  // One diagnostic string feeds both the terminal event's error_message and the
+  // stderr line, so the sanitized form (engine name + raw upstream code + mapping,
+  // never segment text) can never differ between the two sinks (docs/20 §错误、
+  // 超时与恢复, issue #59).
+  const std::string diagnostic =
+      format_engine_diagnostic(DiagKind::EngineReturn, rc, engine_->last_error().c_str());
   SessionEvent event;
   event.kind = SessionEvent::Kind::Error;
   event.segment_id = request.segment_id;
   event.epoch = params_.epoch;
   event.error_code = mapped.code;
-  event.error_message = detail;
+  event.error_message = diagnostic;
   event.retryable = mapped.retryable;
   {
     std::lock_guard<std::mutex> lock(mutex_);
     // A session cancel that lands first owns the terminal: the error never reaches
     // the stream and is not counted (docs/05 终态唯一, docs/20 §tts.cancel).
     if (terminating()) return;
-    // Sanitized diagnostic line, only for terminals this call actually owns:
-    // engine name + raw upstream negative code + mapping, never segment text
-    // (docs/20 §错误、超时与恢复 — 原始负码只写脱敏诊断日志与 message 描述, issue #59).
-    std::fprintf(stderr, "diis-tts: segment '%s' engine rc=%d -> %s\n",
-                 request.segment_id.c_str(), rc, mapped.code);
+    std::fprintf(stderr, "diis-tts: segment '%s' %s\n", request.segment_id.c_str(),
+                 diagnostic.c_str());
     error_count_.fetch_add(1, std::memory_order_relaxed);
     // `-15` branch 3 (docs/20 §取消与 -15 区分映射, DEC-P5-005): a non-cancel `-15` is
     // a real Sink/engine fault and is counted as such, never swallowed as a cancel.
@@ -643,8 +680,7 @@ void TtsSession::emit_error(const SegmentRequest& request, int rc) {
     events_.push_back(std::move(event));
     // A failed session is terminal: queued segments never run afterwards (docs/20
     // §错误、超时与恢复 — 终态唯一, 恢复由上层重开 session).
-    queue_.clear();
-    for (auto& entry : segments_) entry.second.queued = false;
+    drop_queue_locked();
     state_ = SessionState::FAILED;
   }
   wake_event_fd();
@@ -715,13 +751,13 @@ void TtsSession::fire_timeout_locked() {
   // error, no late `segment_done` (docs/20 §错误、超时与恢复).
   active_attempt_id_.store(0, std::memory_order_release);
 
-  char detail[160];
-  std::snprintf(detail, sizeof(detail),
-                "engine '%s' %s timeout: no sink callback within %llu ms",
-                engine_->name().c_str(), first_window ? "first-chunk" : "inter-chunk",
-                static_cast<unsigned long long>(limit_ms));
-  std::fprintf(stderr, "diis-tts: segment '%s' %s -> TIMEOUT\n", active_segment_id_.c_str(),
-               detail);
+  // Same shared-diagnostic discipline as emit_error: one string for the stderr line
+  // and the terminal event's error_message (docs/20 §错误、超时与恢复, issue #59).
+  const std::string diagnostic = format_engine_diagnostic(
+      first_window ? DiagKind::FirstChunkTimeout : DiagKind::InterChunkTimeout,
+      static_cast<int>(limit_ms), nullptr);
+  std::fprintf(stderr, "diis-tts: segment '%s' %s\n", active_segment_id_.c_str(),
+               diagnostic.c_str());
 
   SessionEvent event;
   event.kind = SessionEvent::Kind::Error;
@@ -729,7 +765,7 @@ void TtsSession::fire_timeout_locked() {
   event.revision = active_revision_;
   event.epoch = params_.epoch;
   event.error_code = "TIMEOUT";
-  event.error_message = detail;
+  event.error_message = diagnostic;
   event.retryable = true;  // docs/20 §错误、超时与恢复: TIMEOUT retryable:true
   error_count_.fetch_add(1, std::memory_order_relaxed);
   (first_window ? first_chunk_timeout_count_ : inter_chunk_timeout_count_)
@@ -737,8 +773,7 @@ void TtsSession::fire_timeout_locked() {
   events_.push_back(std::move(event));
   // Same FAILED terminal discipline as emit_error: the queue is dropped so no
   // queued segment ever runs behind the timeout (docs/05 终态唯一).
-  queue_.clear();
-  for (auto& entry : segments_) entry.second.queued = false;
+  drop_queue_locked();
   state_ = SessionState::FAILED;
   wake_event_fd();
 }

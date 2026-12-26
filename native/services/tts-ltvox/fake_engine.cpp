@@ -57,6 +57,17 @@ void FakeTtsEngine::releaseSinkFault() {
   fault_cv_.notify_all();
 }
 
+void FakeTtsEngine::on_session_terminating() noexcept {
+  // Identical to releaseSinkFault(): a parked worker must not wedge the session
+  // join during teardown (CODING_STANDARDS §4 — an assertion failure before the
+  // test's own releaseSinkFault() used to hang ~TtsSession).
+  {
+    std::lock_guard<std::mutex> lock(fault_mutex_);
+    fault_released_ = true;
+  }
+  fault_cv_.notify_all();
+}
+
 int FakeTtsEngine::sinkFaultCount() const { return sink_fault_count_; }
 
 int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int default_voice,

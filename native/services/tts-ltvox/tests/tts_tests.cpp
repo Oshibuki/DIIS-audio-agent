@@ -1276,8 +1276,54 @@ TEST(close_during_stalled_publish_leaves_no_events_and_joins) {
       events.begin(), events.end(), [](const SessionEvent& e) {
         return e.kind == SessionEvent::Kind::SegmentDone || e.kind == SessionEvent::Kind::Error;
       }));
-  CHECK_EQ(terminals, std::size_t{0});
+      CHECK_EQ(terminals, std::size_t{0});
   CHECK(session.state() == SessionState::CLOSED);
+}
+
+// CODING_STANDARDS §4 regression (review §4.1 C++): a parked CI-engine fault that
+// the test never released must NOT wedge `~TtsSession`/`close()` on join. Before the
+// `ITtsEngine::on_session_terminating()` hook this hung the whole ctest process to
+// timeout; now close() releases the park itself, so teardown always completes.
+TEST(parked_sink_fault_close_joins_without_explicit_release) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkHoldAtCallback(0);  // park on the very first callback
+  engine.armSinkFaultHold(-1);      // park until released (never released below)
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("park", std::string(40, 'p'), true), error) == SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(engine.waitSinkFaultParked(5000));  // worker is parked inside synthesize
+  // Do NOT call engine.releaseSinkFault(): close() must self-release so the join
+  // returns. Bounding the call is the regression oracle — a hang never reaches it.
+  const auto t0 = std::chrono::steady_clock::now();
+  session.close();
+  CHECK(elapsed_ms(t0) < 3000);              // joined promptly, not at timeout
+  CHECK(session.state() == SessionState::CLOSED);
+}
+
+// docs/20 §诊断指标 (review P1-3): the service now carries a server-side
+// `ignored_message_count` in `SessionStats`. It defaults to zero and is bumped only
+// by record_ignored_message() (the wire path counts unparseable/unknown frames);
+// ordinary semantic rejects such as a bad revision do NOT touch it.
+TEST(stats_report_ignored_message_count) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK_EQ(session.stats().ignored_message_count, std::uint64_t{0});
+  session.record_ignored_message();
+  session.record_ignored_message();
+  CHECK_EQ(session.stats().ignored_message_count, std::uint64_t{2});
+  // A semantic reject on a well-formed request is not an ignored message.
+  CHECK(session.speak(segment("bad", std::string(4, 'b'), true, 0), error) == SpeakResult::Invalid);
+  CHECK_EQ(session.stats().ignored_message_count, std::uint64_t{2});
 }
 
 // The complete upstream negative-code table (docs/20 §上游返回码映射表, issue-55
