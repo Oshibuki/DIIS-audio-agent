@@ -389,11 +389,11 @@
 | 环境 | 目标设备（P5） |
 | 操作步骤 | 逐段 speak |
 | 预期结果 | 边合成边播 |
-| 量化通过条件 | 记录首包 p50/p95；p95≤1.0 s（Proposed，首轮 smoke 后正式 E4 跑分前一次性冻结，跑后禁放宽，DEC-P5-005） |
+| 量化通过条件 | 记录首包 p50/p95；p95≤1.0 s（Frozen：2026-12-26T14:22:47+08:00 正式 E4 跑分前按 DEC-P5-005 一次性窗口冻结生效，保留 Proposed 值未调整，跑后禁放宽） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V8 #63；目标机全链真引擎实播 N=30，p50=3.3 ms、p95=5.22 ms，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | [EV-TTS-003](../evidence/tts/EV-TTS-003.md) |
 
 ### TEST-TTS-002 Staging Buffer
 
@@ -467,8 +467,8 @@
 | 量化通过条件 | 时长误差≤1% |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V8 #63；24k/48k 各一例协商+重采样+实播，时长误差两路 0.0000%，无变速与无杂音判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | [EV-TTS-004](../evidence/tts/EV-TTS-004.md) |
 
 ### TEST-TTS-007 TTS 切换
 

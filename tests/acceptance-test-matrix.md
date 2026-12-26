@@ -38,12 +38,12 @@
 | TEST-ASR-007 | P4 | Release | 否 | PASS | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 | TEST-ASR-008 | P4 | Reset | 否 | PASS | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 | TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PASS | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
-| TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | —（判据收紧 DEC-P5-005：补首包 p95≤1.0 s Proposed，跑分前冻结） |
+| TEST-TTS-001 | P5 | Streaming | 是 | PASS | [EV-TTS-003](../evidence/tts/EV-TTS-003.md)（E4 目标机全链真引擎实播，#63 P5-V8；阈值 p95≤1.0 s 于跑分前 2026-12-26 14:22:47 由 Proposed 冻结生效（DEC-P5-005 一次性窗口），跑后禁放宽；N=30 样本 p50=3.3 ms、p95=5.22 ms，首包口径=客户端 speak→首个非空 audio 事件） |
 | TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | —（判据修订 DEC-P5-004：逻辑水位≤200 帧、dropped=0、快慢合成区分） |
 | TEST-TTS-003 | P5 | Revision | 否 | PASS | —（E3 自动化：ctest `diis_tts_tests` 30 例全过 + 契约 `tts-conformance.ts` TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 记录与台账行待 #68 回填。口径细化：仅未发 audio 前允许替换） |
 | TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
 | TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | —（判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
-| TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | —（口径明确：Provider 侧 24k/48k 协商重采样） |
+| TEST-TTS-006 | P5 | Audio Format | 是 | PASS | [EV-TTS-004](../evidence/tts/EV-TTS-004.md)（E4 真引擎 24k/48k 各一例协商+服务出口重采样+harness 实播，#63 P5-V8；时长误差两路 0.0000%≤1%；无变速由引擎确定性探针（sha256 逐字节一致）、包络相关 0.9994/1.0 与参考 ASR 三路一致证明；无杂音客观代理全绿，主观听感受用户音量 ~5% 限制留人工复核位） |
 | TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | —（Q18 口径：两个独立 OS 进程 LtVox 实例） |
 | TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
 | TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | — |

@@ -5,6 +5,7 @@ __pycache__/
 *.pcm
 evidence/audio/raw/*.jsonl
 evidence/asr/raw/*-events.jsonl
+evidence/tts/raw/p5-v8-e4/ledger-*.jsonl
 .venv/
 .workbuddy-ai/
 build/
