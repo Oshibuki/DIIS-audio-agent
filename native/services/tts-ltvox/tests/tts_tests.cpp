@@ -977,7 +977,25 @@ TEST(replacement_of_a_finished_zero_audio_attempt_requeues_the_snapshot) {
   CHECK(session.speak(segment("quiet", std::string(20, 'r'), true, 2), error) ==
         SpeakResult::Accepted);
   CHECK_EQ(session.stats().revision_replaced_count, std::uint64_t{1});
-  CHECK_EQ(session.stats().queued_segment_count, std::uint64_t{1});
+  // The replacement must be requeued and actually run to its own terminal.
+  // Asserting the transient queue depth here raced the worker: if it was still
+  // finishing the previous attempt it popped the snapshot immediately, if it was
+  // already waiting it stayed queued (DEC-P6-001 scheduling race). Mirror the
+  // service's wake order (`tts.speak_accepted` -> start_pending_job) and assert
+  // the stable terminal that proves the snapshot was requeued rather than lost.
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().segment_done_count >= 1; }));
+  const auto replaced = session.stats();
+  CHECK_EQ(replaced.segment_done_count, std::uint64_t{1});
+  CHECK_EQ(replaced.queued_segment_count, std::uint64_t{0});
+  CHECK_EQ(replaced.audio_chunk_count, std::uint64_t{0});  // SilentEngine commits none
+  CHECK_EQ(replaced.error_count, std::uint64_t{0});
+  CHECK(session.state() == SessionState::COMPLETE);
+  const auto replaced_events = session.drain_events();
+  CHECK_EQ(count_done(replaced_events, "quiet", 2), std::size_t{1});
+  CHECK_EQ(count_done(replaced_events, "quiet", 1), std::size_t{0});
+  CHECK_EQ(count_audio(replaced_events, "quiet", 1), std::size_t{0});
+  CHECK_EQ(consumer.dropped(), std::uint64_t{0});
 
   // Swap in an engine that actually synthesizes, so the replacement must run.
   TtsSession running(&fake);
@@ -1303,6 +1321,59 @@ TEST(parked_sink_fault_close_joins_without_explicit_release) {
   session.close();
   CHECK(elapsed_ms(t0) < 3000);              // joined promptly, not at timeout
   CHECK(session.state() == SessionState::CLOSED);
+}
+
+// DEC-P6-001 regression (park/join hang): a release signal that lands before the
+// worker reaches the park point must not be lost. Before the latch became sticky,
+// `parkAtSinkFault()` reset `fault_released_` to false on entry, so this ordering
+// parked the worker forever even though the caller had already released it.
+TEST(release_before_park_is_not_lost) {
+  FakeTtsEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  engine.armSinkHoldAtCallback(0);
+  engine.armSinkFaultHold(-1);
+  engine.releaseSinkFault();  // arrives before synthesize reaches the park point
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  FrameRing consumer(ring.region, 16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("early", std::string(12, 'e'), true), error) ==
+        SpeakResult::Accepted);
+  const auto t0 = std::chrono::steady_clock::now();
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().segment_done_count >= 1; }, 3000));
+  CHECK(elapsed_ms(t0) < 3000);
+  CHECK(session.state() == SessionState::COMPLETE);
+  CHECK_EQ(consumer.dropped(), std::uint64_t{0});
+  session.close();
+  CHECK(session.state() == SessionState::CLOSED);
+}
+
+// DEC-P6-001 regression (close/join wakeup): close() must wake the synthesis
+// worker and the watchdog through the mutex that guards their predicates. A
+// notification landing between predicate evaluation and waiting used to be lost,
+// wedging the join with zero CPU; repeated teardown keeps that window exercised.
+TEST(close_joins_promptly_across_repeated_teardowns) {
+  const auto t0 = std::chrono::steady_clock::now();
+  for (int i = 0; i < 200; ++i) {
+    FakeTtsEngine engine;
+    CHECK(engine.init(TtsEngineConfig{}));
+    TtsSession session(&engine);
+    std::string error;
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(8);
+    CHECK(session.attach_ring(std::move(ring), 8, 1, error));
+    if (i % 2 == 0) {
+      CHECK(session.speak(segment("t", std::string(400, 't'), true), error) ==
+            SpeakResult::Accepted);
+      session.start_pending_job();
+    }
+    session.close();
+    CHECK(session.state() == SessionState::CLOSED);
+  }
+  CHECK(elapsed_ms(t0) < 5000);
 }
 
 // docs/20 §诊断指标 (review P1-3): the service now carries a server-side
