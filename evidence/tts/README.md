@@ -8,4 +8,6 @@
 
 已落 1 条 E4 记录：[EV-TTS-001](EV-TTS-001.md)（P5-V5 #60，LtVox 真引擎三声线合成、上游只读与拒启校验；非 TEST-TTS 正式判据）。`TEST-TTS-001..007` 正式 E4 记录随 #63/#64/#65 切片产出。记录格式见 [模板](../../templates/EVIDENCE-RECORD-TEMPLATE.md)。
 
+P5-V11（#66，离线评估口径、非 TEST ID）入库产物：冻结评测文本集清单 [corpus/tts-eval-corpus.json](corpus/tts-eval-corpus.json)（120 条，`corpus_sha256` 全候选共用）、证据 Schema [tts-corpus-manifest.schema.json](tts-corpus-manifest.schema.json) / [tts-batch-manifest.schema.json](tts-batch-manifest.schema.json)（`evidence/tts/` 位置约定见 docs/21 §测试到证据的映射）、`raw/` 下 LtVox 三声线与 MeloTTS 批清单、MeloTTS 来源与 OOV 预检、参考 CER 各候选报告与汇总，以及汇总报告骨架 [P5-V11-EVAL-REPORT.md](P5-V11-EVAL-REPORT.md) 与盲听答题表模板 [blind-answer-sheet.md](blind-answer-sheet.md)。音频与映射表留持久盘不入库；EV 证据编号待 #67 人工盲听收口时按 docs/13 台账登记。
+
 > 纪律：二进制证据（WAV/PCM/模型）不入库；`raw/` 下 `*.pcm`/`*.wav` 由根 `.gitignore` 排除，仅提交文本（md/json/txt）。

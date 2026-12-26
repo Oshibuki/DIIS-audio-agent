@@ -1,0 +1,179 @@
+{
+  "candidates": {
+    "ltvox-01": {
+      "asr_wall_seconds": 49.6,
+      "cer": {
+        "max": 0.4,
+        "mean": 0.1328,
+        "median": 0.1111,
+        "p95": 0.3343
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.3,
+          "mean": 0.1036,
+          "median": 0.0874,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.4,
+          "mean": 0.2028,
+          "median": 0.1954,
+          "n": 30
+        },
+        "num": {
+          "max": 0.3,
+          "mean": 0.1042,
+          "median": 0.1,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.4,
+          "mean": 0.1207,
+          "median": 0.1144,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-02": {
+      "asr_wall_seconds": 49.8,
+      "cer": {
+        "max": 0.4444,
+        "mean": 0.1259,
+        "median": 0.1176,
+        "p95": 0.3079
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.1052,
+          "median": 0.0769,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.4444,
+          "mean": 0.1721,
+          "median": 0.1623,
+          "n": 30
+        },
+        "num": {
+          "max": 0.2941,
+          "mean": 0.0832,
+          "median": 0.0572,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3125,
+          "mean": 0.1432,
+          "median": 0.1396,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-03": {
+      "asr_wall_seconds": 52.0,
+      "cer": {
+        "max": 0.6667,
+        "mean": 0.1153,
+        "median": 0.0678,
+        "p95": 0.3333
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.0902,
+          "median": 0.0625,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.6667,
+          "mean": 0.1828,
+          "median": 0.1519,
+          "n": 30
+        },
+        "num": {
+          "max": 0.2778,
+          "mean": 0.0685,
+          "median": 0.0541,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.4,
+          "mean": 0.1198,
+          "median": 0.0748,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "melotts": {
+      "asr_wall_seconds": 50.2,
+      "cer": {
+        "max": 0.75,
+        "mean": 0.2752,
+        "median": 0.25,
+        "p95": 0.5714
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.5714,
+          "mean": 0.2481,
+          "median": 0.2172,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.75,
+          "mean": 0.3727,
+          "median": 0.3923,
+          "n": 30
+        },
+        "num": {
+          "max": 0.5882,
+          "mean": 0.1898,
+          "median": 0.1619,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.6875,
+          "mean": 0.2903,
+          "median": 0.2752,
+          "n": 30
+        }
+      },
+      "items": 120
+    }
+  },
+  "common": {
+    "asr": {
+      "build": "build/native-sherpa (P4 accepted binaries)",
+      "chain": "diis-asr-service --engine sherpa + diis-asr-harness --pace offline",
+      "model": "bilingual-zh-en-int8",
+      "model_dir_masked": "<ASR_MODEL_DIR>",
+      "num_threads": 2,
+      "rtf_mode": "offline"
+    },
+    "audio_unify": {
+      "ffmpeg": {
+        "sha256": "d952f7d3847942d3d280a6b5f61577b390dc8a7f743cae4e47f0410220f689b3",
+        "version": "ffmpeg version N-129219-g359c825152-20261122 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ltvox": "copy (native)",
+      "melotts": "ffmpeg -ac 1 -ar 16000 -c:a pcm_s16le",
+      "note": "CER runs on pre-loudness-normalization audio only (docs/21).",
+      "output_dir_masked": "<EVAL_ROOT>/asr16k/<candidate>/",
+      "target": "16 kHz mono s16le"
+    },
+    "corpus_sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
+    "disclaimer": "参考 CER 仅作同清单（同一 corpus_sha256）候选间相对比较与整句崩坏筛查；裁判 ASR 存在自身误差底噪，数字不作为音质 PASS/FAIL 判据、不写入验收标准（docs/21 §原则3）。",
+    "generated_on": "2026-12-26",
+    "scoring": {
+      "digits": "keep",
+      "metrics": "scripts/acceptance/asr_metrics.py (cer, (S+D+I)/N)",
+      "metrics_sha256": "d6558024eb9b0983128050235b0fe3ade05b5296c837f9afbdf63153b08d6799",
+      "normalizer": "scripts/acceptance/asr_normalize.py",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1"
+    }
+  }
+}
