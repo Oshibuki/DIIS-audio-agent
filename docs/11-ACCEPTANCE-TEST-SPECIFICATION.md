@@ -4,7 +4,7 @@
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕）；P5-V2 的 `TEST-TTS-003` 已 PASS（E3 自动化，`设备测试要求` 不要求：ctest `diis_tts_tests` 30 例全过含段队列/revision 6 例 + 契约 `tts-conformance.ts` TEST-TTS-003 五例（Mock 与真实服务同一套断言）+ `tts-real-service.test.ts` 真实裸控制面 revision 窗口，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 证据记录与 `docs/13` 台账行随 #68 P5-V13 回填），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
 
 ## 通用约定
 
@@ -422,8 +422,8 @@
 | 量化通过条件 | 旧 revision 提交数=0（未发出 audio 前才允许替换，已发 audio 后改 revision 拒绝） |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P5-V2 #57；ctest `diis_tts_tests` 30 例全过 + 契约 TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | 待分配（EV 记录与 `docs/13` 台账行随 #68 P5-V13 回填） |
 
 ### TEST-TTS-004 Submitted Frontier
 

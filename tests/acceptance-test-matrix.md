@@ -40,7 +40,7 @@
 | TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PASS | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
 | TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | —（判据收紧 DEC-P5-005：补首包 p95≤1.0 s Proposed，跑分前冻结） |
 | TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | —（判据修订 DEC-P5-004：逻辑水位≤200 帧、dropped=0、快慢合成区分） |
-| TEST-TTS-003 | P5 | Revision | 否 | PLANNED | —（口径细化：仅未发 audio 前允许替换） |
+| TEST-TTS-003 | P5 | Revision | 否 | PASS | —（E3 自动化：ctest `diis_tts_tests` 30 例全过 + 契约 `tts-conformance.ts` TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；EV 记录与台账行待 #68 回填。口径细化：仅未发 audio 前允许替换） |
 | TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
 | TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | —（判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
 | TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | —（口径明确：Provider 侧 24k/48k 协商重采样） |
