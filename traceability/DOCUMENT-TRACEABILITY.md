@@ -114,10 +114,14 @@
 | [evidence/tts/EV-TTS-004.md](../evidence/tts/EV-TTS-004.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/EV-TTS-005.md](../evidence/tts/EV-TTS-005.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/EV-TTS-006.md](../evidence/tts/EV-TTS-006.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-007.md](../evidence/tts/EV-TTS-007.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-008.md](../evidence/tts/EV-TTS-008.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/P5-V12-QUALITY-REPORT.md](../evidence/tts/P5-V12-QUALITY-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/README.md](../evidence/tts/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/blind-mos-summary.md](../evidence/tts/blind-mos-summary.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/raw/superseded-20261226/README.md](../evidence/tts/raw/superseded-20261226/README.md) | P0 起 | 执行者 | Draft |
 | [lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md](../lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md) | 每阶段 | 文档负责人 | Draft |
 | [lifecycle/P0/00-PHASE-PLAN.md](../lifecycle/P0/00-PHASE-PLAN.md) | P0 | 阶段负责人 | Planned |
 | [lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md) | P0 | 阶段负责人 | Planned |

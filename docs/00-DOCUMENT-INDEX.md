@@ -165,10 +165,17 @@
 - [EV-TTS-004.md](../evidence/tts/EV-TTS-004.md)
 - [EV-TTS-005.md](../evidence/tts/EV-TTS-005.md)
 - [EV-TTS-006.md](../evidence/tts/EV-TTS-006.md)
+- [EV-TTS-007.md](../evidence/tts/EV-TTS-007.md)
+- [EV-TTS-008.md](../evidence/tts/EV-TTS-008.md)
 - [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
+- [P5-V12-QUALITY-REPORT.md](../evidence/tts/P5-V12-QUALITY-REPORT.md)
 - [README.md](../evidence/tts/README.md)
 - [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
 - [blind-mos-summary.md](../evidence/tts/blind-mos-summary.md)
+
+### evidence/tts/raw/superseded-20261226
+
+- [README.md](../evidence/tts/raw/superseded-20261226/README.md)
 
 ### lifecycle
 
@@ -392,6 +399,7 @@
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/acceptance/tts-blind-score.py](../scripts/acceptance/tts-blind-score.py)
+- [scripts/acceptance/tts-e4-007-stats.py](../scripts/acceptance/tts-e4-007-stats.py)
 - [scripts/acceptance/tts-e4-stats.py](../scripts/acceptance/tts-e4-stats.py)
 - [scripts/acceptance/tts-eval-build-corpus.py](../scripts/acceptance/tts-eval-build-corpus.py)
 - [scripts/acceptance/tts-eval-cer.py](../scripts/acceptance/tts-eval-cer.py)

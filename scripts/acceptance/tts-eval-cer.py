@@ -18,6 +18,7 @@ acceptance criteria.
 
 Usage: npm run eval:tts:cer -- [--candidates ltvox-01,ltvox-02,ltvox-03,melotts]
                                [--limit N]
+                               [--style 0,2,3]   # LtVox style-scan lanes (#67)
 """
 import argparse
 import hashlib
@@ -155,6 +156,9 @@ def main(argv) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--candidates", default="ltvox-01,ltvox-02,ltvox-03,melotts")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--style", default="",
+                    help="comma list of LtVox style ids (e.g. 0,2,3): score the "
+                         "<voice>-style<N> scan lanes instead of main batches")
     ap.add_argument("--num-threads", type=int, default=2)
     ap.add_argument("--eval-root", default=None)
     ap.add_argument("--build-dir", default=str(REPO_ROOT / "build/native-sherpa"))
@@ -211,17 +215,32 @@ def main(argv) -> int:
         "disclaimer": "参考 CER 仅作同清单（同一 corpus_sha256）候选间相对比较与整句崩坏筛查；"
                       "裁判 ASR 存在自身误差底噪，数字不作为音质 PASS/FAIL 判据、不写入验收标准（docs/21 §原则3）。",
     }
-    summaries = {}
+    # --style N[,M…]: score the <voice>-style<N> scan lanes (manifest in RAW_DIR,
+    # WAVs under <EVAL_ROOT>/ltvox/wav/<voice>/style<N>/) instead of main batches;
+    # MeloTTS has no style lanes and is skipped in that mode.
+    styles = [s.strip() for s in args.style.split(",") if s.strip()]
+    if styles and any(not s.isdigit() for s in styles):
+        raise SystemExit("--style values must be integers (e.g. 0,2,3)")
+    lanes = []
     for cand in [c for c in args.candidates.split(",") if c]:
-        batch_path = BATCHES[cand]
+        if styles:
+            if not cand.startswith("ltvox"):
+                continue
+            for st in styles:
+                lanes.append((f"{cand}-style{st}", RAW_DIR / f"{cand}-style{st}-batch.json",
+                              root / "ltvox" / "wav" / cand / f"style{st}"))
+        else:
+            src = (root / "ltvox" / "wav" / cand) if cand.startswith("ltvox") \
+                else (root / "melotts" / "wav")
+            lanes.append((cand, BATCHES[cand], src))
+    summaries = {}
+    for lane, batch_path, src_dir in lanes:
         if not batch_path.is_file():
             raise SystemExit(f"batch manifest missing: {batch_path}")
         batch = json.loads(batch_path.read_text(encoding="utf-8"))
         if batch["corpus_sha256"] != corpus["corpus_sha256"]:
-            raise SystemExit(f"{cand} batch references a different corpus sha256")
-        src_dir = (root / "ltvox" / "wav" / cand) if cand.startswith("ltvox") \
-            else (root / "melotts" / "wav")
-        dst_dir = root / "asr16k" / cand
+            raise SystemExit(f"{lane} batch references a different corpus sha256")
+        dst_dir = root / "asr16k" / lane
         items = [it for it in batch["items"] if it["status"] == "ok"]
         if args.limit:
             items = items[: args.limit]
@@ -229,12 +248,12 @@ def main(argv) -> int:
         manifest_items = []
         for it in items:
             src = src_dir / f"{it['id']}.wav"
-            unify(cand, src, dst_dir)
+            unify(lane, src, dst_dir)
             manifest_items.append({
                 "id": it["id"], "audio_ref": f"{it['id']}.wav",
                 "ref_text": refs[it["id"]], "status": "ok",
             })
-        mf_path = work / f"manifest-{cand}.json"
+        mf_path = work / f"manifest-{lane}.json"
         mf_path.write_text(json.dumps({"subset": "zh-base", "synthetic": True,
                                        "source": {"name": "p5-v11 cer", "license": "n/a",
                                                   "retrieved_at": time.strftime("%Y-%m-%d")},
@@ -242,7 +261,7 @@ def main(argv) -> int:
                                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         t0 = time.monotonic()
         clips = run_harness(service, harness, work, model_dir, dst_dir, mf_path,
-                            work / f"events-{cand}.jsonl", work / f"harness-{cand}.log",
+                            work / f"events-{lane}.jsonl", work / f"harness-{lane}.log",
                             args.num_threads)
         dur = time.monotonic() - t0
         by_id = {c["id"]: c for c in clips}
@@ -271,7 +290,7 @@ def main(argv) -> int:
                                  "max": max(rs)}
         report = dict(common)
         report.update({
-            "candidate": cand,
+            "candidate": lane,
             "items_evaluated": len(details),
             "cer": {"mean": round(statistics.fmean(rates), 4),
                     "median": round(statistics.median(rates), 4),
@@ -282,18 +301,19 @@ def main(argv) -> int:
             "asr_wall_seconds": round(dur, 1),
             "details": details,
         })
-        (RAW_DIR / f"cer-{cand}.json").write_text(
+        (RAW_DIR / f"cer-{lane}.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8")
-        summaries[cand] = {"cer": report["cer"], "cer_by_subset": per_subset,
+        summaries[lane] = {"cer": report["cer"], "cer_by_subset": per_subset,
                            "items": len(details), "asr_wall_seconds": round(dur, 1)}
-        print(f"{cand}: mean={report['cer']['mean']} median={report['cer']['median']} "
+        print(f"{lane}: mean={report['cer']['mean']} median={report['cer']['median']} "
               f"p95={report['cer']['p95']} worst5={[w['id'] for w in worst]} ({dur:.0f}s)")
 
-    (RAW_DIR / "cer-summary.json").write_text(
+    summary_name = "cer-style-summary.json" if styles else "cer-summary.json"
+    (RAW_DIR / summary_name).write_text(
         json.dumps({"common": common, "candidates": summaries},
                    ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print("wrote", RAW_DIR / "cer-summary.json")
+    print("wrote", RAW_DIR / summary_name)
     return 0
 
 

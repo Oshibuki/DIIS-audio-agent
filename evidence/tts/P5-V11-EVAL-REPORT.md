@@ -58,7 +58,7 @@ docs/21 §合成参数矩阵要求「另对 `0`/`2`/`3` 做全量离线首包/RT
 | ltvox-03 style3 | 120/120 | 483.15 | 4.91 | 0.01016 | `ltvox-03-style3-batch.json` |
 
 - **口径与边界（如实）**：扫描为离线文件模式（`rtf_mode=offline`），耗时列即 docs/21 矩阵的离线首包/RTF 参考维度——四 style 全量 120/120 零失败、平均离线 RTF 0.0099–0.0110 同量级（引擎在全部 style 下 ≫1× 实时），即 **style 间不存在可测的性能/成功率差异，推荐 style 的取舍得由主观可懂度（CER/MOS）而非成本决定**；style 间逐条音频时长差反映引擎风格本身的语速变化（如 style2 音频整体更长）。
-- **style 间 CER 对比未随本轮产出**：本轮工单范围定义为「复用 ltvox-batch 工具链全量扫描 + 清单 schema 校验」；docs/21 矩阵的 CER 维度需对 1080 条新 WAV 跑 ASR 裁判链（P4 服务，非设备），留待 #67 主观裁决时一并补（盲听包已按主 style=1 备料，见下节），此为已披露缺口而非隐去结果。
+- **style 间 CER 对比未随本轮产出**（本轮工单范围定义为「复用 ltvox-batch 工具链全量扫描 + 清单 schema 校验」，盲听包按主 style=1 备料）：docs/21 矩阵的 CER 维度已于 **#67/P5-V12 定稿轮补跑完成**（1080 条全量，`--style` 泳道，`raw/cer-ltvox-<nn>-style<N>.json`×9），数字与结论见 [P5-V12-QUALITY-REPORT.md](P5-V12-QUALITY-REPORT.md) §表4；当时记为已披露缺口而非隐去结果，现已闭合。
 
 ### 服务出口 24k/48k 参数矩阵（评审修复轮 P2-11 补跑）
 
@@ -150,13 +150,13 @@ docs/21 §合成参数矩阵要求「另对 `0`/`2`/`3` 做全量离线首包/RT
 - 采样率保留各候选原生值（LtVox 16 kHz、MeloTTS 44.1 kHz，docs/21 选项 A）；归一后 WAV 不用于 CER。
 - 非纯线性增益样本：ltvox-01 1，ltvox-02 0，ltvox-03 0，melotts 0。
 
-## 盲听 MOS（留 #67）
+## 盲听 MOS（#67 已回收）
 
-- NOT RUN：人工听评（含项目负责人本人）与 MOS 汇总属 #67；本包仅提供盲听素材、答题表与统计口径（主候选选定声线/style 可懂度 MOS ≥ 3.5 为可接受线，须披露各声线最低分与 ≤2 分样本清单）。**AI 不编造人工评分。**
+- 本节当时为 NOT RUN（本包仅提供盲听素材、答题表与统计口径；**AI 不编造人工评分**）。#67/P5-V12 已回收负责人本人盲听 160 条：MOS ltvox-01 3.55 / ltvox-02 3.77 / ltvox-03 4.40 / melotts 3.90，全部数字、≤2 清单与根因起草见 [blind-mos-summary.md](blind-mos-summary.md) 与定稿 [P5-V12-QUALITY-REPORT.md](P5-V12-QUALITY-REPORT.md) §表5（`EV-TTS-008`）。
 
-## OQ-12 TTS 侧（留 #67）
+## OQ-12 TTS 侧（#67 已收口）
 
-- NOT RUN：主 TTS 推荐结论（声线/style/场景）、是否引入第二实时 TTS 实现的建议，待人工盲听结果后由 #67 收口；本切片不预写选型结论。
+- 本节当时为 NOT RUN（本切片不预写选型结论）。#67/P5-V12 已按负责人裁决收口：**主推荐声线 ltvox-03（style=1）、MeloTTS 定位 P10 备用切换候选**（DEC-P5-010），定稿见 [P5-V12-QUALITY-REPORT.md](P5-V12-QUALITY-REPORT.md) §表7 与 docs/13 OQ-12 行。
 - 已披露限制：`rate` 仅支持 1.0（DEC-P5-001 / REQ-TTS-001 语速偏差）；LtVox 声线固定 3 个。
 
 ## 复现方式
