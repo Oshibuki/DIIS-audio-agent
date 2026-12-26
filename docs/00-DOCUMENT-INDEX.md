@@ -1,6 +1,6 @@
 # 文档索引
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[全部文档](#全部文档)
 
@@ -147,6 +147,7 @@
 ### evidence/p6
 
 - [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
+- [EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md)
 
 ### evidence/performance
 
@@ -399,6 +400,11 @@
 - [schemas/event-envelope.schema.json](../schemas/event-envelope.schema.json)
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
+- [scripts/acceptance/aec_poc_analyze.py](../scripts/acceptance/aec_poc_analyze.py)
+- [scripts/acceptance/aec_poc_prepare.py](../scripts/acceptance/aec_poc_prepare.py)
+- [scripts/acceptance/aec_poc_proc.py](../scripts/acceptance/aec_poc_proc.py)
+- [scripts/acceptance/aec_poc_signal.py](../scripts/acceptance/aec_poc_signal.py)
+- [scripts/acceptance/aec_poc_snapshot.py](../scripts/acceptance/aec_poc_snapshot.py)
 - [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
 - [scripts/acceptance/asr_e4_report.py](../scripts/acceptance/asr_e4_report.py)
 - [scripts/acceptance/asr_e4_tests.py](../scripts/acceptance/asr_e4_tests.py)
