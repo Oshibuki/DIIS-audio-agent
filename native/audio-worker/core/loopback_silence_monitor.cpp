@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cmath>
 
+// External-loopback instrument per DEC-P6-005 revision 2 and
+// evidence/p6/brg-e4-freeze.json: Hann-windowed Goertzel at the registered
+// 4 kHz playback probe, silence threshold -54.0 dBFS / 50 ms hold, tone-present
+// -52.0 dBFS (the tone-present check lives in the caller/harness).
 namespace diis::audio {
 namespace {
 

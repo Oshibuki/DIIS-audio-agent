@@ -38,16 +38,45 @@ bool BargeInEngine::onPhysicalSilence(std::uint64_t now_ns) {
   return changed;
 }
 
-void BargeInEngine::resetAec(const std::string& reason, std::uint64_t now_ns) {
+bool BargeInEngine::resetAvailable(std::uint64_t now_ns) const {
+  std::size_t recent = 0;
+  for (std::size_t i = 0; i < reset_history_count_; ++i) {
+    if (now_ns >= reset_history_[i] &&
+        now_ns - reset_history_[i] < kResetWindowNs) {
+      ++recent;
+    }
+  }
+  return recent < kMaxResetsPerMinute;
+}
+
+bool BargeInEngine::tryResetAec(const std::string& reason,
+                                std::uint64_t now_ns) {
+  if (!resetAvailable(now_ns)) {
+    ++aec_reset_rate_limited_;
+    return false;
+  }
+  reset_history_[reset_history_next_] = now_ns;
+  reset_history_next_ = (reset_history_next_ + 1) % kMaxResetsPerMinute;
+  if (reset_history_count_ < kMaxResetsPerMinute) ++reset_history_count_;
+  ++aec_resets_;
   provider_.reset(reason);
   gap_.on_aec_reset();
   const auto playback_gen = static_cast<std::int64_t>(tap_.reference_generation());
   reference_generation_ = std::max(reference_generation_, playback_gen) + 1;
   reference_ready_ = false;
   near_end_duration_ms_ = 0;
+  // A reset itself raises the rule-4 gap; its first reference clears that gap
+  // without issuing a second reset (see processCapture).
+  gap_recovery_pending_ = false;
+  reset_reference_hold_ = true;
   // docs/05 AEC machine: reset -> ADAPTING; Barge-in machine responds to the
   // non-converged precondition (CANDIDATE -> ARMED -> DISARMED, ARMED -> DISARMED).
   state_machine_.onAecState(AecHealth::Adapting, false, true, now_ns);
+  return true;
+}
+
+void BargeInEngine::resetAec(const std::string& reason, std::uint64_t now_ns) {
+  tryResetAec(reason, now_ns);
 }
 
 void BargeInEngine::setPlaybackIdle(bool idle) { gap_.set_playback_idle(idle); }
@@ -84,9 +113,32 @@ BargeInFrameResult BargeInEngine::processCapture(const AecAudioFrame& capture,
       reference_ready_ = true;
     }
   }
+  if (reference_ready_) reference_ready_ever_ = true;
 
-  // 2) Gap sampling clock + AEC process.
+  // 2) Gap sampling clock + reference-gap recovery.
   gap_.on_capture(capture.header, capture.header.generation);
+  const bool detector_gap_now = gap_.reference_gap();
+  if (reset_reference_hold_ && !detector_gap_active_ && !detector_gap_now) {
+    // A reset raised the rule-4 gap but a reference frame cleared it before
+    // the next capture frame; nothing to guard.
+    reset_reference_hold_ = false;
+  }
+  if (detector_gap_active_ && !detector_gap_now && reference_ready_ever_) {
+    // docs/22/23: a raised reference gap clears -> AEC filter state is stale;
+    // recovery runs through reset(reverse_generation+1), rate limited to 3/min.
+    if (reset_reference_hold_) {
+      reset_reference_hold_ = false;  // first reference after our own reset
+    } else if (!gap_recovery_pending_) {
+      gap_recovery_pending_ = true;
+      if (!resetAvailable(now_ns)) ++aec_reset_rate_limited_;
+    }
+  }
+  if (gap_recovery_pending_ && resetAvailable(now_ns)) {
+    if (tryResetAec("reference_gap_recovery", now_ns)) {
+      gap_recovery_pending_ = false;
+      reset_reference_hold_ = true;
+    }
+  }
   AecProcessResult processed = provider_.process(capture);
 
   // 3) Capture-side energy detection on the cleaned stream + conservative
@@ -100,12 +152,16 @@ BargeInFrameResult BargeInEngine::processCapture(const AecAudioFrame& capture,
   } else {
     near_end_duration_ms_ = 0;
   }
-  const bool reference_gap = gap_.reference_gap() || !reference_ready_;
+  const bool reference_gap =
+      gap_.reference_gap() || !reference_ready_ || gap_recovery_pending_;
   AecObservation observation;
   observation.health = processed.observation.health;
   observation.near_end = near_end;
   observation.reference_gap = reference_gap;
-  observation.reverse_generation = reference_generation_;
+  // F1: keep the provider's evidence generation (schema:64). The engine's
+  // current reference generation goes into ctx below, so stale provider
+  // evidence fails closed with REVERSE_GENERATION_MISMATCH.
+  observation.reverse_generation = processed.observation.reverse_generation;
   observation.near_end_duration_ms = near_end_duration_ms_;
   last_observation_ = observation;
   out.observation = observation;
@@ -158,6 +214,7 @@ BargeInFrameResult BargeInEngine::processCapture(const AecAudioFrame& capture,
   }
   state_machine_.tick(now_ns);
   out.state_after = state_machine_.state();
+  detector_gap_active_ = gap_.reference_gap();
   ++frames_processed_;
   return out;
 }
@@ -177,6 +234,8 @@ BargeInEngineSnapshot BargeInEngine::snapshot() const {
   snap.candidate_timeout_warnings = state_machine_.timeout_warnings();
   snap.rejected_transitions = state_machine_.rejected_attempts();
   snap.reference_frames_forwarded = reference_frames_forwarded_;
+  snap.aec_resets = aec_resets_;
+  snap.aec_reset_rate_limited = aec_reset_rate_limited_;
   snap.transition_count = state_machine_.transition_count();
   snap.last_auto_stop_ns = last_auto_stop_ns_;
   snap.last_physical_silence_ns = last_physical_silence_ns_;

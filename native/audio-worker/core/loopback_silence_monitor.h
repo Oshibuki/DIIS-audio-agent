@@ -12,11 +12,14 @@ namespace diis::audio {
 //
 // The target machine's physical Sink sits at a low user volume (read-only
 // observation, never changed) and the HDA capture stream carries a broadband
-// ambient floor. Tonal playback at a known probe frequency (2 kHz, integer
+// ambient floor. Tonal playback at a known probe frequency (4 kHz, integer
 // cycles per 10 ms frame) is cleanly separable from that floor, so the
 // external-loopback "RMS" metric is the Hann-windowed Goertzel amplitude at
-// the registered playback probe frequency expressed in dBFS. Threshold and
-// hold are frozen from the pre-run smoke (DEC-P6) and passed in by the caller.
+// the registered playback probe frequency expressed in dBFS. Threshold, hold
+// and tone-present level are frozen by DEC-P6-005 revision 2 in
+// evidence/p6/brg-e4-freeze.json (4 kHz probe, threshold -54.0 dBFS, 5-frame /
+// 50 ms hold, tone-present -52.0 dBFS); the earlier 2 kHz / -55 dBFS
+// calibration is superseded and not scored.
 
 // Tone-band level of one interleaved s16le frame in dBFS (full scale 32768)
 // at `probe_hz`. Returns -120.0 for empty/invalid input or zero amplitude.
@@ -25,7 +28,9 @@ double tone_band_dbfs(const std::uint8_t* pcm, std::size_t bytes,
                       double probe_hz);
 
 struct LoopbackSilenceConfig {
-  double threshold_dbfs = -55.0;
+  // DEC-P6-005 revision 2 (evidence/p6/brg-e4-freeze.json):
+  // external_loopback_threshold_dbfs = -54.0, silence_hold_ms = 50.
+  double threshold_dbfs = -54.0;
   // Consecutive below-threshold 10 ms frames required (default 5 = 50 ms hold).
   std::uint32_t hold_frames = 5;
 };

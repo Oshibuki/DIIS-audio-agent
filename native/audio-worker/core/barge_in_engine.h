@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -48,6 +50,8 @@ struct BargeInEngineSnapshot {
   std::uint64_t candidate_timeout_warnings = 0;
   std::uint64_t rejected_transitions = 0;
   std::uint64_t reference_frames_forwarded = 0;
+  std::uint64_t aec_resets = 0;
+  std::uint64_t aec_reset_rate_limited = 0;
   std::uint64_t transition_count = 0;
   std::uint64_t last_auto_stop_ns = 0;
   std::uint64_t last_physical_silence_ns = 0;
@@ -70,10 +74,18 @@ struct BargeInEngineSnapshot {
 //     fuses it with the provider's near-end verdict (conservative: disagreement
 //     or provider UNKNOWN is UNKNOWN);
 //  3. produces all five AecObservation fields — `health` (provider),
-//     `near_end` (fused), `reference_gap` (gap detector or reference not ready),
-//     `reverse_generation` (current reference generation), and
-//     `near_end_duration_ms` (contiguous NEAR_END frames * frame_duration_ms);
-//  4. calls decideBargeIn(obs, ctx) and advances the docs/05 state machine:
+//     `near_end` (fused), `reference_gap` (gap detector, reference not ready,
+//     or a pending rate-limited gap-recovery reset), `reverse_generation`
+//     (the provider's own evidence generation, never overwritten with the
+//     engine's current generation), and `near_end_duration_ms` (contiguous
+//     NEAR_END frames * frame_duration_ms);
+//  4. when a raised reference gap clears, performs the docs/22/23 recovery
+//     reset (`provider.reset` + generation+1, <=3 resets/min); a rate-limited
+//     recovery keeps evidence suppressed until the window allows the reset;
+//  5. calls decideBargeIn(obs, ctx) with `ctx.reference_generation` = the
+//     engine's current reference generation (so stale provider evidence fails
+//     closed with REVERSE_GENERATION_MISMATCH) and advances the docs/05 state
+//     machine:
 //     DISARMED -> ARMED (playing + AEC converged + reference ready + no gap),
 //     ARMED -> CANDIDATE (near_end), CANDIDATE -> STOPPING (gate_ok), and
 //     STOPPING -> SILENT (physical_silence). Protection failures (AEC
@@ -103,6 +115,8 @@ class BargeInEngine {
   bool onPhysicalSilence(std::uint64_t now_ns);
   // AEC reset (device_change / reference gap recovery): provider.reset() and
   // reference_generation += 1 so pre-reset evidence is stale (TEST-BRG-006).
+  // Rate limited per docs/05 (max 3 resets per minute); a refused reset leaves
+  // the provider untouched and is counted in snapshot().aec_reset_rate_limited.
   void resetAec(const std::string& reason, std::uint64_t now_ns);
   // Forward expected idle windows to the gap detector (EOS / startup zeros).
   void setPlaybackIdle(bool idle);
@@ -144,11 +158,25 @@ class BargeInEngine {
   BargeInStateMachine state_machine_;
   StopAction stop_action_;
 
+  bool resetAvailable(std::uint64_t now_ns) const;
+  bool tryResetAec(const std::string& reason, std::uint64_t now_ns);
+
   bool playing_ = false;
   bool auto_stop_issued_ = false;
   bool reference_ready_ = false;
+  bool reference_ready_ever_ = false;
+  bool detector_gap_active_ = false;
+  bool gap_recovery_pending_ = false;
+  bool reset_reference_hold_ = false;
   std::int64_t reference_generation_ = 0;
   std::int64_t near_end_duration_ms_ = 0;
+  static constexpr std::size_t kMaxResetsPerMinute = 3;
+  static constexpr std::uint64_t kResetWindowNs = 60'000'000'000ULL;
+  std::array<std::uint64_t, kMaxResetsPerMinute> reset_history_{};
+  std::size_t reset_history_count_ = 0;
+  std::size_t reset_history_next_ = 0;
+  std::uint64_t aec_resets_ = 0;
+  std::uint64_t aec_reset_rate_limited_ = 0;
   // Preallocated seam frame reused for every reference pop (no per-frame
   // payload allocation on the AEC loop).
   AecAudioFrame reference_scratch_;

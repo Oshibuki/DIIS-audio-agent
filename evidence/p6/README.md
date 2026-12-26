@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in 证据索引
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.1.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[台账](#台账) · [原始产物纪律](#原始产物纪律)
 
@@ -11,6 +11,7 @@
 
 | Evidence ID | 等级 | 关联 | 摘要 |
 |---|---|---|---|
+| [EV-BRG-POC-001](EV-BRG-POC-001.md) | 受控数字回环（非物理声学边界，非 TEST ID）/适配器 E3 | P6-V4 #73（非 TEST ID） | 双路线同素材六维对照，OQ-07 终裁数据（null-sink 数字回环口径，不等同 docs/23 E4 外放 + 外部回采） |
 | [EV-BRG-BUILD-001](EV-BRG-BUILD-001.md) | E4（构建/ON 冒烟）+ E3（合成信号单测） | P6-V3 #72（非 TEST ID） | WebRTC APM 路线 A 源码构建、许可证/版本登记、`DIIS_BUILD_AEC` 开关与进程内适配器 |
 | [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md) | E3（CI/开发机自动化；不含 E4 数字） | P6-V8 #77（非 TEST ID） | barge-in harness CLI、外部回采静音检测器、E4 驱动/分析脚本与运行隔离纪律 |
 | [EV-BRG-003](EV-BRG-003.md) | **BLOCKED**（E4 待测） | TEST-BRG-003 | 默认 Sink 用户音量被外部下调至 0.01，外部回采探测不可分；两次尝试作废不记分；待 V10 #79 时间窗重跑 |

@@ -1,6 +1,6 @@
 # EV-BRG-POC-001 P6-V4 AEC 路线 B 适配器与双路线同素材对照 POC（#73，非 TEST ID）
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[范围与证据等级](#范围与证据等级) · [运行期加载卸载与快照断言](#运行期加载卸载与快照断言) · [同素材双路线六维对照](#同素材双路线六维对照) · [长时纯回声 smoke 与采集稳定性](#长时纯回声-smoke-与采集稳定性) · [OQ-07 结论与落选路线地位](#oq-07-结论与落选路线地位) · [诚实边界与 NOT COVERED](#诚实边界与-not-covered) · [复现与原始数据](#复现与原始数据)
 
@@ -13,9 +13,9 @@
 | 部分 | 等级 | 性质 |
 |---|---|---|
 | 路线 B 适配器（冻结 `AECProvider`、`(estimated)` health、能量单源 near_end、代次/reset 作废、生命周期接缝） | **E3** | `diis_aec_pw_probe_tests` 10 例确定性单测（Fake `PwEchoCancelControl`，无设备/无 PipeWire 依赖） |
-| 路线 B 运行期加载/卸载 + 快照 diff 断言 | **E4**（目标机 PipeWire 1.6.4 实机） | 真实 `pactl load-module module-echo-cancel` / `unload-module`，Profile V 前后快照 |
-| 双路线同素材六维对照（ERLE/回声残留、收敛、CPU、内存、可观测性、集成成本） | **E4**（目标机受控 null-sink 回环，非物理声学路径） | 真实 WebRTC APM 与真实 PipeWire `libpipewire-module-echo-cancel.so` 处理；同一素材、同一回环采集链路、同一外部 ERLE 脚本 |
-| 长时纯回声 smoke（60 s 连续 3 轮有效；10 min 尝试受采集断点影响不采用） | **E4**（目标机受控 null-sink 回环 smoke） | 双路线同素材长时纯回声 smoke，仅验证无自动误打断与连续性；不作 001 判定 |
+| 路线 B 运行期加载/卸载 + 快照 diff 断言 | **受控数字回环**（目标机 PipeWire 1.6.4 实机加载/卸载；非物理声学边界，非 TEST ID） | 真实 `pactl load-module module-echo-cancel` / `unload-module`，Profile V 前后快照 |
+| 双路线同素材六维对照（ERLE/回声残留、收敛、CPU、内存、可观测性、集成成本） | **受控数字回环（非物理声学边界，非 TEST ID）/适配器 E3** | 真实 WebRTC APM 与真实 PipeWire `libpipewire-module-echo-cancel.so` 处理；同一素材、同一回环采集链路、同一外部 ERLE 脚本；不等同 docs/23:16 的 E4（目标设备外放 + 外部回采） |
+| 长时纯回声 smoke（60 s 连续 3 轮有效；10 min 尝试受采集断点影响不采用） | **受控数字回环（非物理声学边界，非 TEST ID）** | 双路线同素材长时纯回声 smoke，仅验证无自动误打断与连续性；不作 001 判定 |
 
 环境（实测）：PipeWire 1.6.4 + WirePlumber 0.5.14 + pipewire-pulse 15.0.0（`pactl info`）；默认 Sink `alsa_output.pci-0000_03_00.6.analog-stereo`，默认 Source `alsa_input.pci-0000_03_00.6.analog-stereo`；系统模块 `/usr/lib/x86_64-linux-gnu/pipewire-0.3/libpipewire-module-echo-cancel.so` 存在但未配置随启动加载；已预装/已源码构建 `libwebrtc-audio-processing` v1.3 持久盘 prefix（见 `EV-BRG-BUILD-001`）。
 
