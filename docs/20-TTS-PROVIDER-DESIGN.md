@@ -10,7 +10,7 @@
 
 本文定义 P5 的 TTS 服务进程边界、IPC 契约、引擎接缝、会话状态机与播放消费链路，是 P5 实现与验收的依据。设计裁决见 [ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)；对外类型契约仍以 P1/P2 冻结的 [diis-v0.3.schema.ts](../schemas/diis-v0.3.schema.ts) 与 `provider-events.schema.json` 为唯一权威，本文不新增或修改任何公开类型与冻结 Schema。
 
-当前阶段状态：P5 规格基线（2026-12-26 经 `/grill-with-docs` 多轮质询确认），实现尚未开始，`TEST-TTS-001..007` 全部为 `PLANNED`。开工前规格门禁为「本文 + [docs/21](21-CHINESE-TTS-QUALITY-SPEC.md) + [ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) 经项目负责人确认批准」；阶段出口门禁为独立人工签字（[lifecycle/P5/05](../lifecycle/P5/05-PHASE-ACCEPTANCE.md) APPROVED + Documentation Gate 13 项），与 P4 可独立签字，但 P6 入口要求 P4 与 P5 均签字通过。
+当前阶段状态：P5 规格基线已获批准（2026-12-26 `/to-spec` 确认，spec issue **#55** `[P5] TTS Provider 实施规格（spec）` 已发布，标签 `ready-for-agent`；设计裁决见 [ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)），实现尚未开始，`TEST-TTS-001..007` 全部为 `PLANNED`。开工前规格门禁已完成；阶段出口门禁为独立人工签字（[lifecycle/P5/05](../lifecycle/P5/05-PHASE-ACCEPTANCE.md) APPROVED + Documentation Gate 13 项），与 P4 可独立签字，但 P6 入口要求 P4 与 P5 均签字通过。
 
 **非目标**（P5 明确不做）：
 
@@ -141,13 +141,13 @@ stateDiagram-v2
   GENERATING --> CANCELLED: cancel (session 级)
   GENERATING --> FAILED: error (超时 / 非取消 -15 / 引擎或进程故障)
   COMPLETE --> GENERATING: speak (下一段)
-  IDLE --> CANCELLED: cancel / close
-  COMPLETE --> CANCELLED: cancel / close
 ```
+
+> 图内迁移边与 [docs/05](05-STATE-MACHINES.md) TTS Generation 完全一致。非 `GENERATING` 状态下的 `cancel()`/`close()` 属于会话关闭操作（关闭事件流并回收服务子进程，此后不再产生任何 `TtsEvent` 且 `speak` reject），不在 `docs/05` Generation 状态机中新增迁移边；仅 `GENERATING` 状态下的 `cancel` 按冻结图迁移到 `CANCELLED`。
 
 | 状态 | `speak` | `end` | `cancel` | `close` | 超时与错误 |
 |---|---|---|---|---|---|
-| `IDLE` | 接受并入队，进 `GENERATING`（若此前 `end` 已调则 reject） | 置输入结束标志；队列空则事件流直接结束（发 `tts.ended`），此后拒绝一切新 `speak` | 进 `CANCELLED` 终止态，零后续事件 | 关闭并回收进程 | 无 |
+| `IDLE` | 接受并入队，进 `GENERATING`（若此前 `end` 已调则 reject） | 置输入结束标志；队列空则事件流直接结束（发 `tts.ended`），此后拒绝一切新 `speak` | 会话关闭：关闭事件流并回收子进程，此后零 `TtsEvent`、`speak` reject（无 Generation 状态迁移） | 关闭并回收进程 | 无 |
 | `GENERATING` | 不同 `segment_id`：FIFO 入队不抢占；同 `segment_id` 更高 `revision`：仅在该 segment 未发出任何 `audio` 时替换（在途则段内中止旧调用，`GENERATING → GENERATING`） | 拒新 `speak`，继续合成剩余队列，全部完成后结束事件流 | 中止在途、清队列、进 `CANCELLED`，客户端零后续事件 | 立即终止并回收 | 当前合成 attempt 首包 >3 s 或块间 >2 s → `TIMEOUT` `error` → `FAILED` |
 | `COMPLETE` | 新 `segment_id` 允许（`COMPLETE → GENERATING`）；已 `final=true` 完成的旧 `segment_id` 再 `speak` reject `INVALID_ARGUMENT` | 同 `IDLE` 排空语义 | 会话关闭（同 `IDLE` 的 `cancel` 语义，终止后续一切事件） | 关闭并回收进程 | 无 |
 | `CANCELLED` | 一律 reject `INVALID_ARGUMENT`（`docs/05` 禁 `CANCELLED→GENERATING`） | 幂等忽略 | 幂等 | 关闭回收 | 不再产生任何 `TtsEvent` |
@@ -169,7 +169,7 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 | `error` | `type:"error"`、`error`、`epoch` | 整个 session 最多一个终态 `error`；发出后关闭事件迭代器，后续零事件 |
 
 - **epoch 隔离**：`session_id` 与 `epoch` 来自 `open(OpenOptions)`；所有上抛事件的 `epoch` 恒等于 `open` 传入的 `epoch`。收到控制面消息携带的其他 `epoch` 一律丢弃并计入 `stale_epoch_count`。
-- **revision 校验与声线标签**：`revision` 从 1 开始，同一 `segment_id` 的新 `speak` 必须严格大于该 segment 已见的最大 `revision`（同 `revision` 重复 `speak` 视为参数错误 reject `INVALID_ARGUMENT`，保持简单确定；重试同一 revision 由调用方递增 revision 完成，见 `docs/05`「仅未提交任何音频的段可重试」）。声线标签拒绝正则：`/\[(?:0?1|0?2|0?3)\]/`（若上游仅识别精确的 `[01]`/`[02]`/`[03]`，按 `/\[(01|02|03)\]/` 精确匹配拦截即可，另拦截 `[0-9]{2}` 形式的方括号数字标签以防绕过）。
+- **revision 校验与声线标签**：`revision` 从 1 开始，同一 `segment_id` 的新 `speak` 必须严格大于该 segment 已见的最大 `revision`（同 `revision` 重复 `speak` 视为参数错误 reject `INVALID_ARGUMENT`，保持简单确定；重试同一 revision 由调用方递增 revision 完成，见 `docs/05`「仅未提交任何音频的段可重试」）。声线标签采用唯一拒绝正则 `/\[(?:01|02|03)\]/`（上游 `ch8_say_utf8` 仅识别精确的 `[01]`/`[02]`/`[03]` 三个标签，见 `live8.h`；其余方括号内容不属于上游声线标签，按普通文本处理）。
 - **上游部分音频后报错**：上游注释指出「后续子句失败前可能已发出部分音频」。若某 `attempt_id` 已发出过 `audio` 后引擎返回负码：
   - 属于正常取消（session cancel）→ 不发 error，进 `CANCELLED`。
   - 属于 revision 替换中止 → 丢弃旧 revision 后续，不发 error、不发 `segment_done`，立即开始新 revision（已发出给事件流的旧 revision `audio` 块已在消费者手中，不回滚声称未播，符合 `docs/05` Cancel 说明；调用方编排层负责不要对已播放内容声称未播，而 P5 Provider 保证不提交旧 revision 的**剩余**音频与完成事件——这里与 003 判据「旧 revision 提交数=0」的对应关系明确如下：003 的测试场景前置为「段未提交」，在该窗口内替换后旧 revision 的块提交数严格为 0；对已开始发 `audio` 的场景协议直接 reject 新 revision，因此**任何时刻都不存在已发 `audio` 的 segment 发生 revision 切换**）。
@@ -205,7 +205,10 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 ## 错误、超时与恢复
 
 
-- **超时阈值**（`docs/05` 硬上限，属状态机超时而非性能门禁）：当前正在合成的文本快照，从开始执行到收到引擎第一块 PCM 的时间 >3 s → `TIMEOUT`；相邻两块 PCM 回调间隔 >2 s（含尾部等待合成结束间隔，或定义为「非尾块合成阶段块间等待」）→ `TIMEOUT`。触发后发唯一 `error {code:"TIMEOUT", retryable:true}`、中止引擎调用、session 进 `FAILED` 终态。`TEST-TTS-001` 的首包 p95 ≤1.0 s 是性能验收门禁，远低于 3 s 状态机硬超时。
+- **超时阈值**（`docs/05` 硬上限，属状态机超时而非性能门禁；统一定义无分支）：
+  - **首包超时**：当前 `attempt_id` 开始执行 `synthesize` 起，到第一次 PCM Sink 回调到达为止超过 3 s → `TIMEOUT`。
+  - **块间超时**：首块回调到达后启用一个可重置 2 s 看门狗，每次 Sink 回调返回后重置该定时器；当定时器触发时若 `synthesize`/`ch8_say_utf8` 调用尚未正常返回（既无下一次回调也未置合成完成标志），即判定块间超时 → `TIMEOUT`。`synthesize` 正常返回时立即取消看门狗并走正常收尾（尾块后的调用返回统一由这最后一个 2 s 看门狗覆盖，不设单独分支）。
+  - 触发任一超时后发唯一 `error {code:"TIMEOUT", retryable:true}`、通过桥接中止标志令 Sink 返回非零终止引擎调用、session 进 `FAILED` 终态。`TEST-TTS-001` 的首包 p95 ≤1.0 s 是性能验收门禁，远低于 3 s 状态机硬超时。
 - **上游返回码映射表**：
 
 | 上游返回 | 场景 | `ErrorCode` 映射 | `retryable` | 状态 |

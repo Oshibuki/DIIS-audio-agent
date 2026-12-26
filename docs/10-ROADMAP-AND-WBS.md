@@ -27,7 +27,7 @@ flowchart LR
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
 | P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 进行中（ADR 决策已定，规格文档待审阅批准） |
+| P5 | TTS Provider | P3 | 进行中（规格已批准，spec issue #55） |
 | P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |
@@ -122,16 +122,16 @@ flowchart LR
 | 项 | 内容 |
 |---|---|
 | Goal | 流式合成可替换 |
-| Inputs | P0 对 Chotu 的审计 |
+| Inputs | P0 对 Chotu 的审计；上游 LtVox `811d669`（Apache-2.0，固定权重）；P2 冻结 TTS 契约；入口裁决见 [lifecycle/P5/01](../lifecycle/P5/01-INPUT-AND-DEPENDENCIES.md)；spec issue #55 |
 | Dependencies | P3 |
-| Tasks (WBS) | P5.1 TTS Adapter（Chotu 仅经外部适配，不改其仓库）；P5.2 流式输出与重采样；P5.3 音色配置；P5.4 音质与首包评估 |
-| Deliverables | TTS Adapter；流式音频输出；音色配置；格式转换；TTS Test Report |
-| Risks | 许可证；首包过慢 |
-| Acceptance Criteria | TEST-TTS-001..007 PASS |
-| Automated Tests | 契约测试 |
-| Device Tests | 听测与首包实测 |
-| Exit Criteria | 验收条件全部满足且 Documentation Gate 通过 |
-| Handoff | [P5 Handoff](../lifecycle/P5/06-NEXT-PHASE-HANDOFF.md) |
+| Tasks (WBS) | P5.1 TTS Adapter（`diis-tts-ltvox-service` 独立进程、上游只读引用自有桥接，不改 kit 仓库）；P5.2 流式输出与重采样；P5.3 声线配置（3 固定声线 + style，语速 `rate` 仅 `1.0` 记偏差 DEC-P5-001）；P5.4 音质与首包评估（含第二真实候选 MeloTTS 离线同集对比） |
+| Deliverables | TTS Adapter；流式音频输出；声线配置；格式转换；TTS Test Report；TTS Provider 设计与音质评估规范（[docs/20](20-TTS-PROVIDER-DESIGN.md)、[docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)） |
+| Risks | 许可证（AISHELL-3 非商业研究限制）；首包过慢；上游非重入（RK-13）；P3 无 PipeWire 输出消费者（由 P5 补齐） |
+| Acceptance Criteria | TEST-TTS-001..007 PASS（判据按 DEC-P5-004/DEC-P5-005 收紧，独立门禁签字） |
+| Automated Tests | 契约测试（`FakeTtsEngine` + `MockTtsProvider` 共用断言，`DIIS_BUILD_LTVOX_TTS` 默认 OFF；003/005 为 E3） |
+| Device Tests | 听测与首包实测（001/002/004/006/007 须目标机 E4；MeloTTS 离线对比与盲听 MOS 按 `docs/21`） |
+| Exit Criteria | 验收条件全部满足且 Documentation Gate 十三项通过并经独立人工签字（P6 入口要求 P4 与 P5 均签字通过） |
+| Handoff | [P5 Handoff](../lifecycle/P5/06-NEXT-PHASE-HANDOFF.md)（待 P5 验收后生效） |
 
 ## P6 AEC 与 Barge-in
 

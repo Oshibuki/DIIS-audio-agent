@@ -17,6 +17,7 @@
 | 关联 ADR | [ADR-008](../../adr/ADR-008-PROCESS-AND-IPC.md)、[ADR-011](../../adr/ADR-011-AUDIO-WORKER-LANGUAGE-AND-CHOTU-BOUNDARY.md)、[ADR-016](../../adr/ADR-016-AGENT-GATEWAY-ACP-PROFILES.md)、[ADR-020](../../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)，索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-TTS-001, TEST-TTS-002, TEST-TTS-003, TEST-TTS-004, TEST-TTS-005, TEST-TTS-006, TEST-TTS-007 |
 | 相关 Commit | N/A（规格基线进行中） |
+| 关联 Issue | 规格 issue #55；追踪 issue #6（均待 P5 独立门禁签字通过后关闭） |
 
 ## 目标
 
@@ -38,7 +39,7 @@
 |---|---|---|---|---|
 | A. CI / 可移植内核（无外部权重与声卡） | `diis-tts-ltvox-service` 骨架与 `tts.*` 控制面 + memfd ring 数据面（0700/`SO_PEERCRED`）、`ITtsEngine` + `FakeTtsEngine`、会话队列与状态机（`IDLE`/`GENERATING`/`COMPLETE`/`CANCELLED`/`FAILED`、未提交 revision 窗口、首包 3 s/块间 2 s 超时）、`src/tts/` TS 客户端与 `spawnTtsService`、`mock-tts` `final` 对齐与共用契约测试、播放背压与 generation 过滤纯逻辑单测 | 待 `/to-tickets` 分配 | E3 | 未开始 |
 | B. 目标机（上游 LtVox 桥接 + PipeWire 输出 + E4） | DIIS 自写 CMake 编译上游引擎源 + `esp_timer.h` shim + 自有桥接 TU、`LtVoxEngine`（声线表绑定与 `ch8_voice_select`）、服务侧 16k→24k/48k 重采样、`pipewire_playback_sink`（`PW_DIRECTION_OUTPUT`）与 native 播放驱动、`TEST-TTS-001/002/004/006/007` E4 实测、MeloTTS 下载与离线同集评估 + 盲听 MOS（OQ-12 收口） | 待 `/to-tickets` 分配 | E4 | 未开始 |
-| C. 文档与门禁 | `ADR-020`、`docs/20` TTS Provider 设计、`docs/21` 中文 TTS 音质评估规范、`docs/05` 段完成事件规则补充、`docs/11` 与 `scripts/_data.py` 判据同步、`lifecycle/P5/00/01/04`、状态镜像同步、OQ-12/RK 更新、测试报告与证据台账回填、Documentation Gate 13 项与人工签字 | 规格基线已编制，收尾待实施完成 | Documentation Gate | 规格基线已编制（待规格审阅批准） |
+| C. 文档与门禁 | `ADR-020`、`docs/20` TTS Provider 设计、`docs/21` 中文 TTS 音质评估规范、`docs/05` 段完成事件规则补充、`docs/11` 与 `scripts/_data.py` 判据同步、`lifecycle/P5/00/01/04`、状态镜像同步、OQ-12/RK 更新、测试报告与证据台账回填、Documentation Gate 13 项与人工签字 | 规格基线已编制，收尾待实施完成 | Documentation Gate | 规格基线已批准（spec #55） |
 
 说明：规格基线于 2026-12-26 经 `/grill-with-docs` 多轮质询确认；工单由 `/to-spec` → `/to-tickets` 单层垂直切片创建（清单在 `/to-tickets` 阶段由项目负责人确认），不另建平行双套任务 issue。
 

@@ -37,7 +37,7 @@
 | 事项 | 裁决（2026-12-26，`/grill-with-docs` 确认） |
 |---|---|
 | 分支与排期 | 从已合入 P4 的 `main`（`e1e95e7`）切 `p5/tts-provider`；按用户此前裁决「P5 在 P4 完成后另行开工、不再并行」，当前 P5 单独开工（P4 已签字合入）。分支推远端与 PR 合入须单独批准 |
-| 「先出规格并独立门禁签字」含义 | 「独立门禁签字」指 **P5 阶段出口门禁**（`05` APPROVED + Documentation Gate 13 项人工签字），与 P4 独立但二者都签过才开 P6；开工前规格门禁为设计文档（`docs/20`、`docs/21`、`ADR-020`）与 spec issue 经项目负责人确认批准 |
+| 「先出规格并独立门禁签字」含义 | 「独立门禁签字」指 **P5 阶段出口门禁**（`05` APPROVED + Documentation Gate 13 项人工签字），与 P4 独立但二者都签过才开 P6；开工前规格门禁为设计文档（`docs/20`、`docs/21`、`ADR-020`）与 spec issue 经项目负责人确认批准（已于 2026-12-26 完成并发布 spec issue #55） |
 | 主候选权重与微调 | LtVox 上游 `811d669` 固定权重，**不微调、不重训、不克隆音色**；Genshin 语料不用于 P5 训练（后续训练另报方案）；`rate` 仅 `1.0`（DEC-P5-001） |
 | 进程与桥接边界 | 每 session 独占 `diis-tts-ltvox-service` OS 子进程（`open()` 托管 spawn 与回收）；上游源码不 vendor 进 git，经 `LTVOX_UPSTREAM_DIR` 指定并校验 commit pin，DIIS 自写 CMake 只编上游引擎源 + 自有桥接 TU，不复制 kit、不改上游与 kit 仓库；`DIIS_BUILD_LTVOX_TTS` 默认 OFF |
 | 播放通路补齐 | 新增独立 `pipewire_playback_sink`（`PW_DIRECTION_OUTPUT`）与 native 播放驱动；P5 侧 2.0 s 逻辑水位背压（`dropped`=0）、`playback_generation` 过滤做取消/切换，不用不可逆的 `explicit_stop` 做切换（DEC-P5-004 / ADR-020 决策 7） |
@@ -61,4 +61,4 @@
 
 ## 审查结果
 
-PASS（入口技术条件与 ADR 设计裁决审查通过，2026-12-26：P3/P4 均已签字，上游与权重输入核实齐备，ADR-020 设计裁决已定；`docs/20`/`docs/21` 规格文档整体审阅批准与 spec issue 确认尚待项目负责人执行，完成后再推进 `/to-tickets` 实施工单）。
+PASS（2026-12-26：入口技术条件与 ADR 设计裁决审查通过，规格基线已获项目负责人批准并发布为 spec issue #55（标签 `ready-for-agent`），可进入 `/to-tickets` 垂直切片工单拆分（工单清单确认后创建））。
