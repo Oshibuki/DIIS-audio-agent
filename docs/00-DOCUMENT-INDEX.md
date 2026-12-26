@@ -160,7 +160,10 @@
 ### evidence/tts
 
 - [EV-TTS-001.md](../evidence/tts/EV-TTS-001.md)
+- [EV-TTS-002.md](../evidence/tts/EV-TTS-002.md)
+- [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
 - [README.md](../evidence/tts/README.md)
+- [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
 
 ### lifecycle
 
@@ -383,6 +386,15 @@
 - [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
+- [scripts/acceptance/tts-eval-build-corpus.py](../scripts/acceptance/tts-eval-build-corpus.py)
+- [scripts/acceptance/tts-eval-cer.py](../scripts/acceptance/tts-eval-cer.py)
+- [scripts/acceptance/tts-eval-loudnorm-blindpack.py](../scripts/acceptance/tts-eval-loudnorm-blindpack.py)
+- [scripts/acceptance/tts-eval-ltvox-batch.py](../scripts/acceptance/tts-eval-ltvox-batch.py)
+- [scripts/acceptance/tts-eval-melotts-batch.py](../scripts/acceptance/tts-eval-melotts-batch.py)
+- [scripts/acceptance/tts-eval-report.py](../scripts/acceptance/tts-eval-report.py)
+- [scripts/acceptance/tts-eval-verify.py](../scripts/acceptance/tts-eval-verify.py)
+- [scripts/acceptance/tts_playback_feed.py](../scripts/acceptance/tts_playback_feed.py)
+- [scripts/acceptance/tts_playback_verify.py](../scripts/acceptance/tts_playback_verify.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)
 - [scripts/validate.py](../scripts/validate.py)

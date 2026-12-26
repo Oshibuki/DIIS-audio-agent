@@ -5,6 +5,7 @@ add_library(diis_audio_core STATIC
   core/audio_clock.cpp
   core/audio_source.cpp
   core/playback_controller.cpp
+  core/playback_driver.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
@@ -43,11 +44,21 @@ add_test(NAME diis_playback_tests COMMAND diis_playback_tests)
 add_executable(diis_playback_cli cli/playback_cli.cpp)
 target_link_libraries(diis_playback_cli PRIVATE diis_audio_core)
 
+# Issue #62 (P5-V7): backpressure/generation driver core — PipeWire-free so CI
+# can exercise waterline gating, generation filtering and stop semantics.
+add_executable(diis_playback_driver_tests tests/playback_driver_tests.cpp)
+target_include_directories(diis_playback_driver_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_playback_driver_tests PRIVATE diis_audio_core)
+add_test(NAME diis_playback_driver_tests COMMAND diis_playback_driver_tests)
+
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
 
-  add_library(diis_pipewire_backend STATIC core/pipewire_device_backend.cpp)
+  add_library(diis_pipewire_backend STATIC
+    core/pipewire_device_backend.cpp
+    core/pipewire_playback_sink.cpp
+  )
   target_include_directories(diis_pipewire_backend PUBLIC core)
   target_compile_features(diis_pipewire_backend PUBLIC cxx_std_20)
   target_link_libraries(diis_pipewire_backend PUBLIC diis_audio_core PkgConfig::PIPEWIRE)
@@ -55,5 +66,18 @@ if(DIIS_BUILD_PIPEWIRE_BACKEND)
   add_executable(diis_pipewire_capture_cli cli/pipewire_capture_cli.cpp)
   target_link_libraries(diis_pipewire_capture_cli PRIVATE diis_pipewire_backend)
 
-  message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend + capture CLI enabled")
+  # diis-tts-playback-harness (docs/20 §播放验收链路): stdin PCM chunks ->
+  # service-exit upsampler -> 48k/2ch 10 ms frames -> waterline submitter ->
+  # PlaybackController/FrameRing -> PipeWirePlaybackSink.  The upsampler TU is
+  # compiled read-only from services/tts-ltvox (no link dependency on the
+  # MODEL_SERVICES gate; the file has no other dependencies).
+  add_executable(diis_tts_playback_harness
+    cli/tts_playback_harness.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/../services/tts-ltvox/resampler.cpp
+  )
+  target_include_directories(diis_tts_playback_harness PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}/../services/tts-ltvox)
+  target_link_libraries(diis_tts_playback_harness PRIVATE diis_pipewire_backend)
+
+  message(STATUS "DIIS_BUILD_PIPEWIRE_BACKEND=ON: PipeWire backend + capture CLI + playback sink/harness enabled")
 endif()
