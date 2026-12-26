@@ -35,11 +35,15 @@ bool parent_dir_private(const std::string& socket_path, std::string& error) {
 std::unique_ptr<ITtsEngine> make_engine(const std::string& kind, std::string& error) {
   if (kind == "fake") return std::make_unique<FakeTtsEngine>();
   if (kind == "ltvox") {
-    // The LtVoxEngine TU is owned by the real-engine slice; the build gate
-    // (DIIS_BUILD_LTVOX_TTS + LTVOX_UPSTREAM_DIR pin check) already exists.
-    error = "engine 'ltvox' not built (real engine lands with a later P5 slice; "
-            "rebuild with -DDIIS_BUILD_LTVOX_TTS=ON -DLTVOX_UPSTREAM_DIR=<pinned checkout>)";
+    // The LtVoxEngine TU and its build gate (DIIS_BUILD_LTVOX_TTS +
+    // LTVOX_UPSTREAM_DIR pin check) belong to the real-engine slice (#60).
+#ifdef DIIS_TTS_HAS_LTVOX
+    return make_ltvox_engine();
+#else
+    error = "engine 'ltvox' not built (rebuild with -DDIIS_BUILD_LTVOX_TTS=ON "
+            "-DLTVOX_UPSTREAM_DIR=<pinned checkout>)";
     return nullptr;
+#endif
   }
   error = "unknown engine kind: " + kind;
   return nullptr;
