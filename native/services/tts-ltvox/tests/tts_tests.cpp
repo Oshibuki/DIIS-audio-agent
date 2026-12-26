@@ -63,6 +63,12 @@ bool wait_until(const std::function<bool()>& cond, int timeout_ms = 5000) {
   return true;
 }
 
+std::int64_t elapsed_ms(const std::chrono::steady_clock::time_point& from) {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                               from)
+      .count();
+}
+
 OpenParams open_params(std::uint64_t epoch = 3) {
   OpenParams params;
   params.session_id = "s-test";
@@ -1274,18 +1280,240 @@ TEST(close_during_stalled_publish_leaves_no_events_and_joins) {
   CHECK(session.state() == SessionState::CLOSED);
 }
 
+// The complete upstream negative-code table (docs/20 §上游返回码映射表, issue-55
+// §其他错误映射; issue #59). Every code of the -1..-15 range is listed; unassigned
+// codes fall back to the service-side default `UNAVAILABLE` with `retryable:false`
+// and never invent a new ErrorCode. `-15` carries the non-cancel branch only —
+// the cancel and revision-abort branches are terminal-free (covered by the #58
+// `-15` triage tests above).
+struct CodeRow {
+  int rc;
+  const char* code;
+  bool retryable;
+};
+
+constexpr CodeRow kNegativeCodeTable[] = {
+    {-1, "INVALID_ARGUMENT", false}, {-2, "INVALID_ARGUMENT", false},
+    {-3, "UNAVAILABLE", false},      {-4, "INVALID_ARGUMENT", false},
+    {-5, "INVALID_ARGUMENT", false}, {-6, "UNAVAILABLE", false},
+    {-7, "UNAVAILABLE", false},      {-8, "INVALID_ARGUMENT", false},
+    {-9, "UNAVAILABLE", false},      {-10, "UNAVAILABLE", false},
+    {-11, "UNAVAILABLE", false},     {-12, "UNAVAILABLE", false},
+    {-13, "UNAVAILABLE", false},     {-14, "UNAVAILABLE", false},
+    {-15, "UNAVAILABLE", true},      {-16, "UNAVAILABLE", false},
+};
+
 TEST(error_code_mapping_table) {
-  CHECK(std::strcmp(diis::tts::map_engine_error(-15).code, "UNAVAILABLE") == 0);
-  CHECK(diis::tts::map_engine_error(-15).retryable);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-14).code, "UNAVAILABLE") == 0);
-  CHECK(!diis::tts::map_engine_error(-14).retryable);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-1).code, "INVALID_ARGUMENT") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-2).code, "INVALID_ARGUMENT") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-4).code, "INVALID_ARGUMENT") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-5).code, "INVALID_ARGUMENT") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-8).code, "INVALID_ARGUMENT") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-3).code, "UNAVAILABLE") == 0);
-  CHECK(std::strcmp(diis::tts::map_engine_error(-11).code, "UNAVAILABLE") == 0);
+  for (const auto& row : kNegativeCodeTable) {
+    const diis::tts::EngineError mapped = diis::tts::map_engine_error(row.rc);
+    CHECK(std::strcmp(mapped.code, row.code) == 0);
+    CHECK(mapped.retryable == row.retryable);
+  }
+}
+
+// Issue #59: the same table proven through the runtime event stream, per code —
+// the session shows exactly one terminal `error`, the mapped `ErrorCode`, the
+// mapped `retryable`, and the raw upstream negative code recorded in the message
+// description (never the segment text), then refuses re-submission from FAILED.
+TEST(runtime_negative_code_mapping_per_code) {
+  for (const auto& row : kNegativeCodeTable) {
+    FailingEngine engine(row.rc, 1);  // one 200-sample callback: no committed chunk
+    CHECK(engine.init(TtsEngineConfig{}));
+    TtsSession session(&engine);
+    std::string error;
+    CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+    SharedRing ring = diis::audio::create_shared_ring(8);
+    CHECK(session.attach_ring(std::move(ring), 8, 1, error));
+    const std::string text = "码值-" + std::to_string(-row.rc) + "句子";
+    CHECK(session.speak(segment("rt", text, true), error) == SpeakResult::Accepted);
+    session.start_pending_job();
+    CHECK(wait_until([&] { return session.stats().error_count >= 1; }));
+    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+    const auto stats = session.stats();
+    CHECK_EQ(stats.error_count, std::uint64_t{1});
+    CHECK_EQ(stats.segment_done_count, std::uint64_t{0});
+    auto events = session.drain_events();
+    std::size_t terminals = 0;
+    bool saw_expected_error = false;
+    for (const auto& event : events) {
+      if (event.kind == SessionEvent::Kind::Error ||
+          event.kind == SessionEvent::Kind::SegmentDone)
+        terminals += 1;
+      if (event.kind != SessionEvent::Kind::Error) continue;
+      saw_expected_error = event.error_code == row.code && event.retryable == row.retryable &&
+                           event.error_message.find(std::to_string(row.rc)) != std::string::npos &&
+                           event.error_message.find(text) == std::string::npos;
+    }
+    CHECK_EQ(terminals, std::size_t{1});
+    CHECK(saw_expected_error);
+    CHECK(session.state() == SessionState::FAILED);
+    CHECK(session.speak(segment("late", std::string(3, 'x'), true), error) ==
+          SpeakResult::Invalid);
+  }
+}
+
+// FakeTtsEngine with no callbacks: the pure first-chunk window case (the engine
+// never emits PCM inside the call).
+TEST(first_chunk_watchdog_timeout_is_single_failed_terminal) {
+  FakeTtsEngine engine;
+  TtsEngineConfig config;
+  config.fault_first_chunk_delay_ms = 3500;  // > docs/05 首包 3 s
+  CHECK(engine.init(config));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  const auto started = std::chrono::steady_clock::now();
+  CHECK(session.speak(segment("wd1", std::string(20, 'd'), true), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().error_count >= 1; }, 6000));
+  const std::int64_t fired_ms = elapsed_ms(started);
+  // The terminal lands on the frozen 3 s window, before the 3.5 s stall ends:
+  // the watchdog does not merely notice the failure when the engine returns.
+  CHECK(fired_ms >= 2900 && fired_ms <= 3450);
+  std::this_thread::sleep_for(std::chrono::milliseconds(900));  // stall over: late callbacks
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{1});               // unique terminal
+  CHECK_EQ(stats.first_chunk_timeout_count, std::uint64_t{1});
+  CHECK_EQ(stats.inter_chunk_timeout_count, std::uint64_t{0});
+  CHECK_EQ(stats.audio_chunk_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{0});
+  CHECK_EQ(stats.sink_fault_count, std::uint64_t{0});  // the timed-out -15 is not a sink fault
+  CHECK_EQ(stats.queued_segment_count, std::uint64_t{0});
+  const auto events = session.drain_events();
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{1});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::AudioReady), std::size_t{0});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::SegmentDone), std::size_t{0});
+  bool timeout_shape = false;
+  for (const auto& event : events) {
+    if (event.kind != SessionEvent::Kind::Error) continue;
+    timeout_shape = event.error_code == "TIMEOUT" && event.retryable &&
+                    event.segment_id == "wd1" && event.epoch == open_params().epoch;
+  }
+  CHECK(timeout_shape);
+  CHECK(session.state() == SessionState::FAILED);
+  CHECK(session.speak(segment("late", std::string(4, 'l'), true), error) == SpeakResult::Invalid);
+}
+
+// docs/20 §块间超时 is measured between Sink callback returns: callbacks that
+// keep arriving (every 400 ms < 2 s here) must reset the single watchdog even
+// though the whole call outlives the raw 2 s window several times over.
+TEST(inter_chunk_watchdog_stays_reset_while_callbacks_keep_arriving) {
+  FakeTtsEngine engine;
+  TtsEngineConfig config;
+  config.fault_inter_chunk_delay_ms = 400;  // every gap < docs/05 块间 2 s
+  CHECK(engine.init(config));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(64);
+  CHECK(session.attach_ring(std::move(ring), 64, 1, error));
+  const auto started = std::chrono::steady_clock::now();
+  CHECK(session.speak(segment("wd2", std::string(8, 'c'), true), error) ==
+        SpeakResult::Accepted);  // 1280 samples = 7 callbacks ≈ 2.8 s
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().segment_done_count >= 1; }, 9000));
+  const std::int64_t done_ms = elapsed_ms(started);
+  CHECK(done_ms >= 2200);  // beyond the raw inter-chunk window: resets did the work
+  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{0});
+  CHECK_EQ(stats.first_chunk_timeout_count, std::uint64_t{0});
+  CHECK_EQ(stats.inter_chunk_timeout_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{1});
+  CHECK(session.state() == SessionState::COMPLETE);
+}
+
+// Engine that streams one committed chunk and then stalls **after the last
+// callback returned**, before the call would return. docs/20: the tail-block
+// wait is covered by the very same inter-chunk watchdog (no separate branch),
+// and a timeout there must discard the eventual normal completion silently.
+class TailStallEngine final : public ITtsEngine {
+ public:
+  bool init(const TtsEngineConfig&) override { return true; }
+  int synthesize(const std::string&, int, int, TtsPcmSink sink, void* user,
+                 diis::tts::TtsSynthStats*) override {
+    std::int16_t block[kEngineCallbackSamples] = {};
+    for (int i = 0; i < 5; ++i) {  // 5 x 200 = one committed 960-sample chunk
+      if (sink(user, block, kEngineCallbackSamples) != 0) return -15;
+    }
+    last_return_.store(std::chrono::steady_clock::now(), std::memory_order_release);
+    std::this_thread::sleep_for(std::chrono::milliseconds(2500));  // tail stall > 2 s
+    returned_.store(true, std::memory_order_release);  // the call is back only now
+    return 0;
+  }
+  diis::tts::EngineStats stats() const override { return {}; }
+  std::string last_error() const override { return "tail-stall"; }
+  std::string name() const override { return "tail"; }
+  bool returned() const { return returned_.load(std::memory_order_acquire); }
+  std::chrono::steady_clock::time_point last_return() const {
+    return last_return_.load(std::memory_order_acquire);
+  }
+
+ private:
+  std::atomic<bool> returned_{false};
+  std::atomic<std::chrono::steady_clock::time_point> last_return_{};
+};
+
+TEST(tail_block_wait_is_covered_by_the_same_watchdog) {
+  TailStallEngine engine;
+  CHECK(engine.init(TtsEngineConfig{}));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("wd3", std::string(20, 't'), true), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().error_count >= 1; }, 6000));
+  const std::int64_t since_return =
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                            engine.last_return())
+          .count();
+  CHECK(engine.returned() == false);  // timed out while still inside synthesize
+  CHECK(since_return >= 1900 && since_return <= 2400);  // the 2 s inter-chunk window
+  std::this_thread::sleep_for(std::chrono::milliseconds(600));  // the call returns rc=0
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{1});
+  CHECK_EQ(stats.inter_chunk_timeout_count, std::uint64_t{1});
+  CHECK_EQ(stats.first_chunk_timeout_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{0});  // no late segment_done
+  CHECK_EQ(stats.audio_chunk_count, std::uint64_t{1});   // frozen at the pre-timeout commits
+  const auto events = session.drain_events();
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::Error), std::size_t{1});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::SegmentDone), std::size_t{0});
+  CHECK_EQ(count_kind(events, SessionEvent::Kind::AudioReady), std::size_t{1});
+  CHECK(session.state() == SessionState::FAILED);
+}
+
+// The watchdog "engine-side abort" is the V3 cancel-path mechanism: drop the
+// attempt fence so every later Sink callback refuses (surfacing -15 from the
+// engine) and the residual stream is discarded with zero events.
+TEST(watchdog_abort_uses_the_fence_like_cancel) {
+  FakeTtsEngine engine;
+  TtsEngineConfig config;
+  config.fault_first_chunk_delay_ms = 3300;
+  CHECK(engine.init(config));
+  TtsSession session(&engine);
+  std::string error;
+  CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
+  SharedRing ring = diis::audio::create_shared_ring(16);
+  CHECK(session.attach_ring(std::move(ring), 16, 1, error));
+  CHECK(session.speak(segment("wd4", std::string(30, 'f'), true), error) ==
+        SpeakResult::Accepted);
+  session.start_pending_job();
+  CHECK(wait_until([&] { return session.stats().error_count >= 1; }, 6000));
+  CHECK_EQ(session.stats().active_attempt_id, std::uint64_t{0});  // fence dropped
+  CHECK(wait_until([&] { return session.stats().stale_or_discarded_chunk_count >= 1; }, 5000));
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  const auto stats = session.stats();
+  CHECK_EQ(stats.error_count, std::uint64_t{1});  // the late -15 never maps to a second error
+  CHECK_EQ(stats.sink_fault_count, std::uint64_t{0});
+  CHECK_EQ(stats.audio_chunk_count, std::uint64_t{0});
+  CHECK_EQ(stats.segment_done_count, std::uint64_t{0});
 }
 
 TEST(voice_number_mapping) {

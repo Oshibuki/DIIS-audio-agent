@@ -127,6 +127,7 @@ bool TtsSession::attach_ring(diis::audio::SharedRing&& ring, std::size_t capacit
   ring_generation_ = generation;
   ring_attached_ = true;
   worker_ = std::thread([this] { run_queue(); });
+  start_watchdog();
   return true;
 }
 
@@ -280,6 +281,9 @@ void TtsSession::cancel() {
     // The client aborts its own queue; dropping the undispatched events here keeps
     // "resolve 后零后续 TtsEvent" true on the wire as well (docs/20 §tts.cancel).
     events_.clear();
+    // The CANCELLED terminal owns the session: the watchdog must not race a
+    // TIMEOUT onto the stream afterwards (docs/05 终态唯一).
+    cancel_watchdog_locked();
     // docs/05: the only cancel edge is GENERATING→CANCELLED. IDLE/COMPLETE take the
     // session-close branch (docs/20 table: 无 Generation 状态迁移), and a recorded
     // terminal (CANCELLED/FAILED) is never rewritten by a cancel.
@@ -328,6 +332,8 @@ SessionStats TtsSession::stats() const {
   out.bytes_published = bytes_published_.load(std::memory_order_relaxed);
   out.segment_done_count = segment_done_count_.load(std::memory_order_relaxed);
   out.error_count = error_count_.load(std::memory_order_relaxed);
+  out.first_chunk_timeout_count = first_chunk_timeout_count_.load(std::memory_order_relaxed);
+  out.inter_chunk_timeout_count = inter_chunk_timeout_count_.load(std::memory_order_relaxed);
   out.ring_backpressure_count = ring_backpressure_count_.load(std::memory_order_relaxed);
   out.revision_replaced_count = revision_replaced_count_.load(std::memory_order_relaxed);
   out.synthesis_abort_attempt_count =
@@ -348,7 +354,9 @@ SessionStats TtsSession::stats() const {
 void TtsSession::close() {
   stop_ = true;
   job_cv_.notify_all();
+  watchdog_cv_.notify_all();
   if (worker_.joinable()) worker_.join();
+  if (watchdog_thread_.joinable()) watchdog_thread_.join();
   std::lock_guard<std::mutex> lock(mutex_);
   // Idempotent session close (docs/20 §会话层状态机映射): a recorded terminal
   // (CANCELLED/FAILED) survives the close so `tts.stats` still reports why the
@@ -368,11 +376,18 @@ int TtsSession::sink_trampoline(void* user, const std::int16_t* pcm, std::size_t
 }
 
 bool TtsSession::on_pcm(const std::int16_t* pcm, std::size_t samples) {
-  // A superseded attempt returns non-zero so the engine surfaces the upstream
-  // -15 and the worker moves on (docs/20 §取消与 -15 区分).
+  // A superseded attempt (revision replacement or watchdog timeout — both drop the
+  // fence) returns non-zero so the engine surfaces the upstream -15 and the worker
+  // moves on (docs/20 §取消与 -15 区分).
   if (terminating() || !attempt_live()) {
     stale_or_discarded_chunk_count_.fetch_add(1, std::memory_order_relaxed);
     return false;
+  }
+  // First PCM callback arrival closes the 3 s first-chunk window (docs/20 §首包
+  // 超时 is measured to the callback *arriving*, not returning).
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    reset_watchdog_locked();
   }
   // Engine-native 16k mono always crosses the output resampler before chunking
   // (16k negotiation is a bit-exact pass-through, issue #61).
@@ -380,6 +395,13 @@ bool TtsSession::on_pcm(const std::int16_t* pcm, std::size_t samples) {
   pending_.insert(pending_.end(), out.begin(), out.end());
   while (pending_.size() >= kChunkSamples) {
     if (!publish_chunk(kChunkSamples)) return false;
+  }
+  // Sink callback delivered: push the single watchdog deadline out to now+2 s
+  // (docs/05 块间窗口, docs/20 §错误、超时与恢复 — the reset itself is the proof
+  // that continuously arriving callbacks keep the watchdog quiet).
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    reset_watchdog_locked();
   }
   return true;
 }
@@ -526,10 +548,22 @@ void TtsSession::run_queue() {
 
 void TtsSession::run_segment(SegmentRequest request) {
   TtsSynthStats synth {};
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    arm_watchdog_locked();
+  }
+  synth_in_flight_.store(true, std::memory_order_release);
   const int rc = engine_->synthesize(request.text, params_.style, voice_number(params_.voice_id),
                                      &TtsSession::sink_trampoline, this, &synth);
+  // Cancel the watchdog the moment the call returns, ahead of taking the session
+  // mutex: from here the tail-block wait is no longer the engine's to lose (issue #59).
+  synth_in_flight_.store(false, std::memory_order_release);
 
   std::unique_lock<std::mutex> lock(mutex_);
+  // `synthesize` has returned: cancel the watchdog first, then classify. The
+  // deadline was last pushed by the final Sink callback, so the tail-block wait
+  // was covered by this same watchdog with no separate branch (issue #59).
+  cancel_watchdog_locked();
   const bool superseded = !attempt_live();
   if (auto record = segments_.find(request.segment_id); record != segments_.end()) {
     record->second.in_flight = false;
@@ -597,6 +631,11 @@ void TtsSession::emit_error(const SegmentRequest& request, int rc) {
     // A session cancel that lands first owns the terminal: the error never reaches
     // the stream and is not counted (docs/05 终态唯一, docs/20 §tts.cancel).
     if (terminating()) return;
+    // Sanitized diagnostic line, only for terminals this call actually owns:
+    // engine name + raw upstream negative code + mapping, never segment text
+    // (docs/20 §错误、超时与恢复 — 原始负码只写脱敏诊断日志与 message 描述, issue #59).
+    std::fprintf(stderr, "diis-tts: segment '%s' engine rc=%d -> %s\n",
+                 request.segment_id.c_str(), rc, mapped.code);
     error_count_.fetch_add(1, std::memory_order_relaxed);
     // `-15` branch 3 (docs/20 §取消与 -15 区分映射, DEC-P5-005): a non-cancel `-15` is
     // a real Sink/engine fault and is counted as such, never swallowed as a cancel.
@@ -608,6 +647,99 @@ void TtsSession::emit_error(const SegmentRequest& request, int rc) {
     for (auto& entry : segments_) entry.second.queued = false;
     state_ = SessionState::FAILED;
   }
+  wake_event_fd();
+}
+
+// ---- synth watchdog (docs/05 首包 3 s / 块间 2 s; issue #59) ------------------
+
+void TtsSession::start_watchdog() { watchdog_thread_ = std::thread([this] { run_watchdog(); }); }
+
+void TtsSession::arm_watchdog_locked() {
+  watchdog_armed_ = true;
+  watchdog_first_window_ = true;
+  watchdog_deadline_ns_ = monotonic_now_ns() + kFirstChunkTimeoutMs * 1000000ULL;
+  watchdog_cv_.notify_all();
+}
+
+void TtsSession::reset_watchdog_locked() {
+  if (!watchdog_armed_) return;  // terminal (fire/cancel/return) already owns the attempt
+  watchdog_first_window_ = false;
+  watchdog_deadline_ns_ = monotonic_now_ns() + kInterChunkTimeoutMs * 1000000ULL;
+  watchdog_cv_.notify_all();
+}
+
+void TtsSession::cancel_watchdog_locked() {
+  if (!watchdog_armed_) return;
+  watchdog_armed_ = false;
+  watchdog_cv_.notify_all();
+}
+
+void TtsSession::run_watchdog() {
+  std::unique_lock<std::mutex> lock(mutex_);
+  for (;;) {
+    if (stop_) return;
+    if (!watchdog_armed_) {
+      watchdog_cv_.wait(lock, [this] { return stop_ || watchdog_armed_; });
+      continue;
+    }
+    const std::uint64_t deadline = watchdog_deadline_ns_;
+    const std::uint64_t now = monotonic_now_ns();
+    if (now < deadline) {
+      watchdog_cv_.wait_for(lock, std::chrono::nanoseconds(deadline - now), [this, deadline] {
+        return stop_ || !watchdog_armed_ || watchdog_deadline_ns_ != deadline;
+      });
+      continue;  // re-evaluate: the deadline may have moved (reset) or been cancelled
+    }
+    // Expired with the same deadline: only a live, still-running engine call can
+    // be timed out. `synthesize` returning, a cancel/close, or a revision
+    // replacement that dropped the fence all own the outcome, and the watchdog
+    // just stands down (docs/05 终态唯一).
+    if (!synth_in_flight_.load(std::memory_order_acquire) || terminating() ||
+        !attempt_running_ || !attempt_live()) {
+      watchdog_armed_ = false;
+      continue;
+    }
+    fire_timeout_locked();
+  }
+}
+
+void TtsSession::fire_timeout_locked() {
+  const bool first_window = watchdog_first_window_;
+  watchdog_armed_ = false;
+  const std::uint64_t limit_ms =
+      first_window ? kFirstChunkTimeoutMs : kInterChunkTimeoutMs;
+
+  // Engine-side abort identical to the V3 cancel path: dropping the attempt fence
+  // makes every later Sink callback return non-zero, so the engine surfaces -15
+  // and `run_segment` discards the call via the superseded branch — no second
+  // error, no late `segment_done` (docs/20 §错误、超时与恢复).
+  active_attempt_id_.store(0, std::memory_order_release);
+
+  char detail[160];
+  std::snprintf(detail, sizeof(detail),
+                "engine '%s' %s timeout: no sink callback within %llu ms",
+                engine_->name().c_str(), first_window ? "first-chunk" : "inter-chunk",
+                static_cast<unsigned long long>(limit_ms));
+  std::fprintf(stderr, "diis-tts: segment '%s' %s -> TIMEOUT\n", active_segment_id_.c_str(),
+               detail);
+
+  SessionEvent event;
+  event.kind = SessionEvent::Kind::Error;
+  event.segment_id = active_segment_id_;
+  event.revision = active_revision_;
+  event.epoch = params_.epoch;
+  event.error_code = "TIMEOUT";
+  event.error_message = detail;
+  event.retryable = true;  // docs/20 §错误、超时与恢复: TIMEOUT retryable:true
+  error_count_.fetch_add(1, std::memory_order_relaxed);
+  (first_window ? first_chunk_timeout_count_ : inter_chunk_timeout_count_)
+      .fetch_add(1, std::memory_order_relaxed);
+  events_.push_back(std::move(event));
+  // Same FAILED terminal discipline as emit_error: the queue is dropped so no
+  // queued segment ever runs behind the timeout (docs/05 终态唯一).
+  queue_.clear();
+  for (auto& entry : segments_) entry.second.queued = false;
+  state_ = SessionState::FAILED;
   wake_event_fd();
 }
 

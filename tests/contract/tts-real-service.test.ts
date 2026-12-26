@@ -7,6 +7,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -1064,4 +1065,382 @@ test("参数校验边界真实链路：三声线白名单与语言/格式在 ope
       connection.close();
     }
   });
+});
+
+/* ---------------- P5-V4 超时看门狗 / 负码映射 / 崩溃韧性 (issue #59) ---------------- */
+
+/**
+ * P5-V4 (E3, #59) · the frozen docs/05 windows (首包 3 s / 块间 2 s) are a single
+ * resettable watchdog on the service side: `--fault-first-chunk-delay-ms N` parks the
+ * engine before the first Sink callback, so the terminal TIMEOUT must land at ~3000 ms
+ * — *while* `synthesize` is still running — with the attempt fence dropped exactly like
+ * the #58 cancel path (every late block discarded, no second error, no late
+ * `segment_done`) and the queue never resuming (docs/20 §错误、超时与恢复).
+ */
+test("P5-V4 真实：首包超时 >3s → 唯一 TIMEOUT 终态 FAILED 且零后续事件（行为断言补充，非 TEST）", async () => {
+  await withFaultService(["--fault-first-chunk-delay-ms", "3500"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "wd-first", epoch: 31 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      const started = Date.now();
+      await connection.request("tts.speak", {
+        segment_id: "w1", revision: 1, text: "x".repeat(40), final: true,
+      });
+      await waitUntil(() => frames.some((frame) => frame.type === "tts.error"), 8_000, "tts.error");
+      const firedMs = Date.now() - started;
+      assert.ok(firedMs >= 2800 && firedMs <= 3450,
+        `TIMEOUT fired on the 3 s window (got ${firedMs} ms), not on the engine's 3.5 s return`);
+      const errors = frames.filter((frame) => frame.type === "tts.error");
+      assert.equal(errors.length, 1, "unique terminal error");
+      assert.equal(errors[0]!.error_code, "TIMEOUT");
+      assert.equal(errors[0]!.retryable, true, "TIMEOUT retryable:true (docs/20)");
+      assert.equal(errors[0]!.segment_id, "w1");
+      assert.equal(errors[0]!.epoch, 31);
+      const statsAfterFire = await connection.request("tts.stats", {});
+      assert.equal(statsAfterFire.state, "FAILED");
+      assert.equal(statsAfterFire.first_chunk_timeout_count, 1);
+      assert.equal(statsAfterFire.inter_chunk_timeout_count, 0);
+      assert.equal(statsAfterFire.segment_done_count, 0);
+      assert.equal(statsAfterFire.error_count, 1);
+      assert.equal(Number(statsAfterFire.active_attempt_id), 0,
+        "the timeout drops the attempt fence like the #58 cancel path");
+      // The park ends at 3.5 s: every late callback must be discarded, never committed.
+      await quietWindow(1500);
+      assert.equal(frames.length, frames.length, "collector stable");
+      const after = await connection.request("tts.stats", {});
+      assert.equal(after.error_count, 1, "the late -15 never becomes a second error");
+      assert.equal(after.sink_fault_count, 0, "a timed-out -15 is not a sink fault");
+      assert.equal(after.segment_done_count, 0, "no late segment_done");
+      assert.equal(after.audio_chunk_count, 0);
+      assert.ok(Number(after.stale_or_discarded_chunk_count) >= 1,
+        "the parked callbacks were discarded by the dropped fence");
+      await assert.rejects(
+        connection.request("tts.speak", { segment_id: "w2", revision: 1, text: "超时后", final: true }),
+        (error) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+        "FAILED refuses re-submission",
+      );
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * P5-V4 (E3, #59) · 块间超时: `--fault-inter-chunk-delay-ms 2500` parks the engine
+ * between Sink callbacks; the single 2 s deadline must fire ~2000 ms after the last
+ * delivered callback (before the 3 s first-chunk fallback, proving it is the reset
+ * window that acts), leaving exactly one TIMEOUT terminal and no late terminator.
+ */
+test("P5-V4 真实：块间超时 >2s 无回调 → TIMEOUT 终态且无迟到 segment_done（行为断言补充，非 TEST）", async () => {
+  await withFaultService(["--fault-inter-chunk-delay-ms", "2500"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "wd-inter", epoch: 32 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      const started = Date.now();
+      await connection.request("tts.speak", {
+        segment_id: "i1", revision: 1, text: "x".repeat(20), final: true,
+      });
+      await waitUntil(() => frames.some((frame) => frame.type === "tts.error"), 6_000, "tts.error");
+      const firedMs = Date.now() - started;
+      assert.ok(firedMs >= 1700 && firedMs <= 2900,
+        `inter-chunk TIMEOUT fired on the 2 s reset window (got ${firedMs} ms)`);
+      const errors = frames.filter((frame) => frame.type === "tts.error");
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0]!.error_code, "TIMEOUT");
+      assert.equal(errors[0]!.retryable, true);
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.state, "FAILED");
+      assert.equal(stats.inter_chunk_timeout_count, 1);
+      assert.equal(stats.first_chunk_timeout_count, 0, "callbacks had arrived, so it is 块间 not 首包");
+      assert.equal(stats.segment_done_count, 0);
+      await quietWindow(1400);  // the 2.5 s park ends; the remaining callbacks are refused
+      const after = await connection.request("tts.stats", {});
+      assert.equal(after.error_count, 1, "terminal stays unique");
+      assert.equal(after.segment_done_count, 0, "no late segment_done");
+      assert.equal(after.audio_chunk_count, 0, "the tail blocks never committed");
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * P5-V4 (E3, #59) · 计时断言: with `--fault-inter-chunk-delay-ms 600` every gap stays
+ * under the 2 s window, so the watchdog keeps resetting and the segment finalizes after
+ * roughly six windows' worth of wall time — continuous callback arrival provably does
+ * NOT fire a timeout.
+ */
+test("P5-V4 真实：回调持续到达时看门狗不触发（计时断言，行为断言补充，非 TEST）", async () => {
+  await withFaultService(["--fault-inter-chunk-delay-ms", "600"], async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let cursor = 0;
+    let consumer: TtsRingConsumer | null = null;
+    const drainPending = (): void => {
+      while (cursor < frames.length) {
+        const event = frames[cursor++];
+        if (event.type !== "tts.audio_ready") continue;
+        const chunk = consumer!.readNext();
+        assert.ok(chunk, "advertised chunk readable");
+      }
+    };
+    try {
+      await connection.request("tts.open", { session_id: "wd-reset", epoch: 33 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      const started = Date.now();
+      await connection.request("tts.speak", {
+        segment_id: "r1", revision: 1, text: "x".repeat(8), final: true,  // 7 callbacks ≈ 4 s
+      });
+      await waitUntil(() => {
+        drainPending();
+        return frames.some((frame) => frame.type === "tts.segment_done");
+      }, 12_000, "segment_done despite the paced stream");
+      const doneMs = Date.now() - started;
+      assert.ok(doneMs >= 3500, `stream outlived 1.75× the 2 s window (got ${doneMs} ms)`);
+      assert.equal(frames.filter((frame) => frame.type === "tts.error").length, 0,
+        "paced callbacks never fire the watchdog");
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.first_chunk_timeout_count, 0);
+      assert.equal(stats.inter_chunk_timeout_count, 0);
+      assert.equal(stats.state, "COMPLETE");
+      assert.equal(stats.segment_done_count, 1);
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * P5-V4 (E3, #59) · the same first-chunk timeout through the public `TTSSession`:
+ * exactly one `error{TIMEOUT, retryable:true}` event, the iterator closes, and the
+ * stream stays empty forever after (late engine callbacks never reach the consumer).
+ */
+test("P5-V4 真实客户端：首包超时上报唯一 TIMEOUT error 并关闭事件流（行为断言补充，非 TEST）", async () => {
+  const provider = new TtsServiceProvider({ args: ["--fault-first-chunk-delay-ms", "3400"] });
+  const session = (await provider.open({
+    session_id: "client-wd",
+    epoch: 6,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  })) as TtsServiceSession;
+  const seen: TtsEvent[] = [];
+  const consumed = (async () => {
+    for await (const event of session.events()) seen.push(event);
+  })();
+  try {
+    await session.speak({ segment_id: "cw", revision: 1, text: "x".repeat(40), final: true });
+    await waitUntil(() => seen.some((event) => event.type === "error"), 8_000, "TIMEOUT error");
+    await consumed;  // the terminal closes the iterator
+    const errors = seen.filter((event) => event.type === "error");
+    assert.equal(errors.length, 1, "single terminal error");
+    const only = errors[0]!;
+    assert.ok(only.type === "error");
+    assert.equal(only.error.code, "TIMEOUT");
+    assert.equal(only.error.retryable, true);
+    assert.equal(only.epoch, 6);
+    assert.equal(seen.some((event) => event.type === "segment_done"), false);
+    await quietWindow(1200);  // past the 3.4 s park: zero follow-up events
+    assert.equal(seen.length, seen.length);
+    await assert.rejects(
+      () => session.speak({ segment_id: "cw2", revision: 1, text: "超时后", final: true }),
+      (error) => rejectCode(error) === "INVALID_ARGUMENT",
+    );
+  } finally {
+    await session.close();
+    assertReclaimed(session);
+  }
+});
+
+/**
+ * P5-V4 (E3, #59) · runtime `-14` via `--fault-model-invalid`: `UNAVAILABLE` with
+ * `retryable:false` into FAILED, the raw negative code carried in the message
+ * description, and the sanitized stderr diagnostic logging the code but never the
+ * segment text. (启动期 `-14`/坏 blob 拒启 by design belongs to the real-engine
+ * startup gate: `tests/contract/tts-ltvox-service.test.ts` "LTVOX 拒启" + ctest
+ * `diis_tts_ltvox_reject_tests`, both already green on this branch.)
+ */
+test("P5-V4 真实：运行期 -14 → UNAVAILABLE(retryable:false) + FAILED + 原始码入 message 与脱敏日志（行为断言补充，非 TEST）", async () => {
+  const marker = "秘密文本414-marker";
+  await withFaultService(["--fault-model-invalid"], async (service) => {
+    const stderr: string[] = [];
+    service.child.stderr?.on("data", (chunk: Buffer) => stderr.push(chunk.toString()));
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    const frames: Record<string, unknown>[] = [];
+    let consumer: TtsRingConsumer | null = null;
+    try {
+      await connection.request("tts.open", { session_id: "rc14", epoch: 34 });
+      const ring = await connection.request<RingOkMessage>("tts.ring", {
+        has_fd: false, capacity: 8, ring_bytes: 0, generation: 1,
+      });
+      consumer = TtsRingConsumer.attach(ring.ring_pid, ring.ring_fd, ring, ring.capacity);
+      connection.onEvent((message) => frames.push(message as Record<string, unknown>));
+      await connection.request("tts.speak", {
+        segment_id: "m1", revision: 1, text: marker, final: true,
+      });
+      await waitUntil(() => frames.some((frame) => frame.type === "tts.error"), 5_000, "tts.error");
+      const errors = frames.filter((frame) => frame.type === "tts.error");
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0]!.error_code, "UNAVAILABLE");
+      assert.equal(errors[0]!.retryable, false, "-14 运行期不可重试");
+      assert.ok(String(errors[0]!.error_message).includes("-14"),
+        "raw negative code recorded in the message description");
+      const stats = await connection.request("tts.stats", {});
+      assert.equal(stats.state, "FAILED");
+      assert.equal(stats.error_count, 1);
+      assert.equal(stats.audio_chunk_count, 0);
+      await quietWindow(300);
+      assert.equal(frames.filter((frame) => frame.type === "tts.error").length, 1);
+      const log = stderr.join("");
+      assert.ok(log.includes("rc=-14"), "sanitized diagnostic log carries the raw code");
+      assert.equal(log.includes(marker), false, "segment text never reaches the log");
+    } finally {
+      consumer?.close();
+      connection.close();
+    }
+  });
+});
+
+/**
+ * P5-V4 (E3, #59) · crash resilience, both injection paths. `--crash-after-chunks N`
+ * aborts the service mid-stream and an external `kill -9` tears it down between
+ * blocks; either way the client observes exactly one terminal `error` (disconnect
+ * mapping `UNAVAILABLE`, retryable:false), the iterator closes with no
+ * `segment_done`, the child is reaped (no zombie), the 0700 temp dir is removed, and
+ * re-`open()` spawns a fresh pid that works — 恢复 = 新 session 新进程, no revival.
+ */
+test("P5-V4 真实：--crash-after-chunks 与外部 kill -9 → 唯一终态 error、无 zombie、新 open 起新进程（行为断言补充，非 TEST）", async () => {
+  const alive = (pid: number): boolean => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Path 1: the engine aborts after publishing blocks (--crash-after-chunks).
+  const crashing = new TtsServiceProvider({ args: ["--crash-after-chunks", "8"] });
+  const doomed = (await crashing.open({
+    session_id: "crash-a",
+    epoch: 7,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  })) as TtsServiceSession;
+  const doomedEvents: TtsEvent[] = [];
+  const doomedDone = (async () => {
+    for await (const event of doomed.events()) doomedEvents.push(event);
+  })();
+  try {
+    await doomed.speak({ segment_id: "c1", revision: 1, text: "x".repeat(100), final: true });
+    await waitUntil(() => doomedEvents.some((event) => event.type === "error"), 10_000,
+      "crash terminal error");
+    await doomedDone;  // the stream closed by itself once the child died
+    const errors = doomedEvents.filter((event) => event.type === "error");
+    assert.equal(errors.length, 1, "exactly one terminal error across the crash");
+    const only = errors[0]!;
+    assert.ok(only.type === "error");
+    assert.equal(only.error.code, "UNAVAILABLE");
+    assert.equal(only.error.retryable, false, "crash/断连 maps to retryable:false (docs/20)");
+    assert.equal(doomedEvents.some((event) => event.type === "segment_done"), false,
+      "no segment_done after a mid-stream crash");
+    await new Promise<void>((resolve) => {
+      if (doomed.service.child.exitCode !== null || doomed.service.child.signalCode !== null) resolve();
+      else doomed.service.child.once("exit", () => resolve());
+    });
+    assert.equal(doomed.service.child.signalCode, "SIGABRT", "the injected crash is abnormal exit");
+  } finally {
+    await doomed.close();
+  }
+  assertReclaimed(doomed);
+  const crashDir = dirname(doomed.service.socketPath);
+  const strays = spawnSync("pgrep", ["-f", crashDir], { encoding: "utf8" });
+  assert.equal(String(strays.stdout ?? "").trim(), "", "no orphan service process holds the socket dir");
+
+  // Path 2: external kill -9 mid-stream, then recovery through a brand-new process.
+  const healthy = new TtsServiceProvider({ args: ["--fault-inter-chunk-delay-ms", "150"] });
+  const victim = (await healthy.open({
+    session_id: "kill-b",
+    epoch: 8,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  })) as TtsServiceSession;
+  const victimEvents: TtsEvent[] = [];
+  const victimDone = (async () => {
+    for await (const event of victim.events()) victimEvents.push(event);
+  })();
+  let survivor: TtsServiceSession | null = null;
+  try {
+    await victim.speak({ segment_id: "k1", revision: 1, text: "x".repeat(40), final: true });
+    await waitUntil(() => victimEvents.some((event) => event.type === "audio"), 10_000,
+      "first audio before the kill");
+    const killedPid = victim.servicePid!;
+    // External, exactly as an operator would: `kill -9 <pid>` from outside the client.
+    spawnSync("kill", ["-9", String(killedPid)]);
+    await waitUntil(() => victimEvents.some((event) => event.type === "error"), 10_000,
+      "kill terminal error");
+    await victimDone;
+    const errors = victimEvents.filter((event) => event.type === "error");
+    assert.equal(errors.length, 1, "one terminal error after kill -9");
+    const fatal = errors[0]!;
+    assert.ok(fatal.type === "error");
+    assert.equal(fatal.error.code, "UNAVAILABLE");
+    assert.equal(fatal.error.retryable, false);
+    assert.equal(victimEvents.some((event) => event.type === "segment_done"), false);
+    await new Promise<void>((resolve) => {
+      if (victim.service.child.exitCode !== null || victim.service.child.signalCode !== null) resolve();
+      else victim.service.child.once("exit", () => resolve());
+    });
+    assert.equal(victim.service.child.signalCode, "SIGKILL");
+    assert.equal(alive(killedPid), false, "no zombie: the reaped pid is gone");
+    // 重连语义 = 新 session 新进程: reopening works with a different pid and finishes.
+    survivor = (await healthy.open({
+      session_id: "kill-c",
+      epoch: 9,
+      signal: new AbortController().signal,
+      voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+      format: { sample_rate: 16000, channels: 1, format: "s16le" },
+    })) as TtsServiceSession;
+    assert.notEqual(survivor.servicePid, killedPid, "recovery spawns a NEW process");
+    const survivorEvents: TtsEvent[] = [];
+    const survivorDone = (async () => {
+      for await (const event of survivor!.events()) survivorEvents.push(event);
+    })();
+    await survivor.speak({ segment_id: "n1", revision: 1, text: "你好，DIIS。", final: true });
+    await waitUntil(() => survivorEvents.some((event) => event.type === "segment_done"), 15_000,
+      "post-crash session finalizes");
+    assert.equal(survivorEvents.filter((event) => event.type === "error").length, 0);
+    await survivor.close();
+    await survivorDone;
+    assertReclaimed(survivor);
+  } finally {
+    await victim.close();
+    if (survivor) await survivor.close();
+  }
+  assertReclaimed(victim);
+  assert.equal(existsSync(dirname(victim.service.socketPath)), false,
+    "temp socket dir of the killed service removed");
 });

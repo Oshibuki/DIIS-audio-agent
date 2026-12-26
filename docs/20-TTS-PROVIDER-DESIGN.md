@@ -123,12 +123,12 @@ class ITtsEngine {
 
 - **`FakeTtsEngine`（`--engine fake`，默认 CI 路径）**：确定性假引擎，输入文本长度映射为固定时长的合成 PCM（如每汉字/字符映射 40 ms 正弦或固定波形，采样率恒 16 kHz，按 200 样本块回调），用于验证流式分块、revision 替换、取消、超时与背压，**不用于生成任何音质/CER/首包 E4 结论**。
   - 故障注入参数（按触发点命名，每个配行为测试，遵循 `CODING_STANDARDS` 第 5 条）：
-    - `--fault-first-chunk-delay-ms N`：首块前额外延迟 N ms（验证首包超时与 `001` 计时）。
-    - `--fault-inter-chunk-delay-ms N`：块间额外延迟 N ms（验证块间超时）。
+    - `--fault-first-chunk-delay-ms N`：首块前额外延迟 N ms（验证首包超时与 `001` 计时）。行为测试：ctest `first_chunk_watchdog_timeout_is_single_failed_terminal`、`watchdog_abort_uses_the_fence_like_cancel`，契约「P5-V4 真实：首包超时 >3s → 唯一 TIMEOUT 终态 FAILED 且零后续事件」与「P5-V4 真实客户端：首包超时上报唯一 TIMEOUT error 并关闭事件流」。
+    - `--fault-inter-chunk-delay-ms N`：块间额外延迟 N ms（验证块间超时；每次 Sink 回调返回后也覆盖尾块到调用返回的等待，N < 2000 时为「回调持续到达不触发」的计时对照组）。行为测试：ctest `inter_chunk_watchdog_stays_reset_while_callbacks_keep_arriving`、`tail_block_wait_is_covered_by_the_same_watchdog`，契约「P5-V4 真实：块间超时 >2s 无回调 → TIMEOUT 终态且无迟到 segment_done」与「P5-V4 真实：回调持续到达时看门狗不触发（计时断言）」。
     - `--fault-sink-error-after-chunks N`：第 N 次 Sink 回调后让引擎自行返回 `-15`（不去问会话 Sink，会话取消标志与 `attempt_id` 栅栏均未动），测试 `-15` 非取消映射 `UNAVAILABLE`（仅 CI 注入路径直接模拟引擎返回 `-15` 而 session 取消标志未置位）。`N=0` 是「首个已提交输出块之后」的简写（= 5 次 200 样本回调）。行为测试：ctest `non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue`、契约「TEST-TTS-005 真实：-15 三态各有确定终态」与「TEST-TTS-005 真实客户端：非取消 -15 上报 error，取消竞态零 error」。
     - `--fault-sink-hold-at-callback N` + `--fault-sink-hold-ms M`：让引擎在第 N 次 Sink 回调处先停驻 M ms 再继续（未与上一条联用时不返回任何错误码，即**纯竞态窗口**）。与 `--fault-sink-error-after-chunks` 同点联用时，停驻发生在返回 `-15` 之前，于是 `cancel()` 落在该 `-15` 之前还是之后由 M 决定而非由时序运气决定；单独使用（N=0，M>0）则可把「attempt 已在 `ch8_say_utf8` 内但尚未提交任何块」这一在途窗口钉住，用于验证 revision 中止复用同一个 `-15` 却不进 `CANCELLED`。行为测试：ctest `cancel_during_synthesis_classifies_minus15_as_cancellation`、`sink_fault_before_cancel_keeps_failed_terminal_unique`、`sink_hold_window_pins_inflight_revision_abort`，契约「TEST-TTS-005 真实：-15 三态各有确定终态」「TEST-TTS-005 真实：在途 revision 中止复用同一个 -15 却不进 CANCELLED」「TEST-TTS-005 真实客户端：非取消 -15 上报 error，取消竞态零 error」。
-    - `--fault-model-invalid`：模拟引擎返回 `-14`（验证 `UNAVAILABLE`/拒启）。
-    - `--crash-after-chunks N`：吐出第 N 块后 `abort()`/退出，模拟进程崩溃（验证客户端断连终态处理与孤儿回收）。
+    - `--fault-model-invalid`：模拟引擎返回 `-14`（验证 `UNAVAILABLE`/拒启；启动期缺失/坏 blob 拒启由「LTVOX 拒启」契约与 `diis_tts_ltvox_reject_tests` 覆盖）。行为测试：ctest `error_code_mapping_table`、`runtime_negative_code_mapping_per_code`，契约「P5-V4 真实：运行期 -14 → UNAVAILABLE(retryable:false) + FAILED + 原始码入 message 与脱敏日志」。（启动期 `-14`/坏 blob 拒启已有测试：`tests/contract/tts-ltvox-service.test.ts` 拒启用例与 ctest `diis_tts_ltvox_reject_tests`，本切片引用不重跑。）
+    - `--crash-after-chunks N`：吐出第 N 块后 `abort()`/退出，模拟进程崩溃（验证客户端断连终态处理与孤儿回收）。行为测试：契约「P5-V4 真实：--crash-after-chunks 与外部 kill -9 → 唯一终态 error、无 zombie、新 open 起新进程」。
 
 ## 会话层状态机映射
 
@@ -212,7 +212,7 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 - **超时阈值**（`docs/05` 硬上限，属状态机超时而非性能门禁；统一定义无分支）：
   - **首包超时**：当前 `attempt_id` 开始执行 `synthesize` 起，到第一次 PCM Sink 回调到达为止超过 3 s → `TIMEOUT`。
   - **块间超时**：首块回调到达后启用一个可重置 2 s 看门狗，每次 Sink 回调返回后重置该定时器；当定时器触发时若 `synthesize`/`ch8_say_utf8` 调用尚未正常返回（既无下一次回调也未置合成完成标志），即判定块间超时 → `TIMEOUT`。`synthesize` 正常返回时立即取消看门狗并走正常收尾（尾块后的调用返回统一由这最后一个 2 s 看门狗覆盖，不设单独分支）。
-  - 触发任一超时后发唯一 `error {code:"TIMEOUT", retryable:true}`、通过桥接中止标志令 Sink 返回非零终止引擎调用、session 进 `FAILED` 终态。`TEST-TTS-001` 的首包 p95 ≤1.0 s 是性能验收门禁，远低于 3 s 状态机硬超时。
+  - 触发任一超时后发唯一 `error {code:"TIMEOUT", retryable:true}`、通过桥接中止标志令 Sink 返回非零终止引擎调用、session 进 `FAILED` 终态。实现口径（#59）：首包/块间共用服务会话层的一个可重置 deadline（进入 `synthesize` 置 3 s、Sink 回调到达/返回推至 2 s、调用返回即取消，尾块后的等待由同一 deadline 覆盖，无第二计时器无「或」分支）；触发的中止动作与取消路径同源——置废当前 `attempt_id` 栅栏，令残余 Sink 回调全部按「栅栏已废」拒绝，`synthesize` 返回的 `-15` 走 #58 的静默丢弃分支，因此超时终态唯一、零后续事件、无迟到 `segment_done`；触发计数写入 `tts.stats` 的 `first_chunk_timeout_count`/`inter_chunk_timeout_count`。`TEST-TTS-001` 的首包 p95 ≤1.0 s 是性能验收门禁，远低于 3 s 状态机硬超时。
 - **上游返回码映射表**：
 
 | 上游返回 | 场景 | `ErrorCode` 映射 | `retryable` | 状态 |
@@ -222,7 +222,7 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
 | `-14`（无效模型）、启动加载 blob 失败 | 模型损坏/不匹配 | `UNAVAILABLE`（启动阶段直接拒启，不产生 session 事件；运行中返回 `-14` 则发 `error`） | `false` | 拒启 / `FAILED` |
 | `-1` 参数、`-2` 非法 UTF-8、`-4` 需切分（超长）、`-5` 不支持或空文本 | 文本本身问题 | `INVALID_ARGUMENT` | `false` | 见下 |
 | `-8` 无效声线标签 | 不应发生（上游标签已在 TS 拦截） | `INVALID_ARGUMENT` | `false` | 见下 |
-| `-3` 词库错误、`-6` 输出缓冲不足、`-11..-13` 推理错误 | 词库/引擎内部异常 | `UNAVAILABLE` | `false`（`-3` 不可重试）/ `true`（视子码记录于 message） | `FAILED` |
+| `-3` 词库错误、`-6` 输出缓冲不足、`-11..-13` 推理错误（及其余未列举负码） | 词库/引擎内部异常 | `UNAVAILABLE` | `false`（原始负码数值只写 `message` 描述与脱敏诊断日志，不新增 `ErrorCode`、不按子码放宽重试，issue-55 §其他错误映射） | `FAILED` |
 
 - **取消与 `-15` 三态判定单点（#58 实现口径）**：桥接只在**一个时刻**裁决——`synthesize`/`ch8_say_utf8` 返回后、`run_segment` 持有 session 互斥锁的那一刻，按下列优先级判：
   1. `session_cancelled_`（或 `stop_`）置位 ⇒ 正常取消：不发 `error`、不再产出任何 `TtsEvent`，session 终态 `CANCELLED`；`cancel_count` 计一次（幂等重入不重复计数），`sink_fault_count` 不增。
