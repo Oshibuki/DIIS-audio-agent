@@ -1,6 +1,6 @@
 # DIIS 0.3 开发路线与行动纲要
 
-> 文档版本 0.3.4 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.5 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[1. 总体定位与不可违背基线](#1-总体定位与不可违背基线) · [2. ADR 决策基线总表](#2-adr-决策基线总表) · [3. 目标运行拓扑与代码目录基线](#3-目标运行拓扑与代码目录基线) · [4. 阶段依赖、关键路径与并行窗口](#4-阶段依赖关键路径与并行窗口) · [5. 分阶段行动纲要（P0–P13）](#5-分阶段行动纲要p0p13) · [6. 跨阶段外部资源与授权清单](#6-跨阶段外部资源与授权清单) · [7. 工程治理、证据链与 Git / GitHub Issues 规则](#7-工程治理证据链与-git--github-issues-规则) · [8. 风险与回退预案汇总](#8-风险与回退预案汇总) · [9. 确认后的立即行动顺序（本轮最终确认后执行）](#9-确认后的立即行动顺序本轮最终确认后执行) · [附录：GitHub Issue 映射](#附录github-issue-映射)
 
@@ -205,10 +205,11 @@ flowchart LR
 - **交付物与验收**：`TEST-ASR-001..009` PASS；CER 如实记录（含挑战集较差结果也不得粉饰）；OQ-12 的 ASR 对比数据入报告。
 - **需用户批准/签字**：模型权重/依赖下载批准；P4 Documentation Gate 人工签字。
 
-### P5 TTS Provider（规格已批准，实施准备中）
+### P5 TTS Provider（实施中：工单 #56–#68 已发布）
 
-- **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）；自身规格（`docs/20`、`docs/21`、ADR-020）与 spec issue 经项目负责人确认批准。当前状态：2026-12-26 完成 `/grill-with-docs` 质询并切出 `p5/tts-provider` 分支，规格基线已获批准并发布 spec issue [#55](https://github.com/Oshibuki/DIIS-audio-agent/issues/55)（标签 `ready-for-agent`；裁决与偏差见 [lifecycle/P5/04](../lifecycle/P5/04-DEVIATIONS-AND-DECISIONS.md)）。
+- **入口条件**：P3 门禁签字通过；LtVox 引擎与权重路径经 P0 盘点确认可用（无需修改 Chotu 仓库）；自身规格（`docs/20`、`docs/21`、ADR-020）与 spec issue 经项目负责人确认批准。当前状态：2026-12-26 完成 `/grill-with-docs` 质询并切出 `p5/tts-provider` 分支，规格基线已获批准并发布 spec issue [#55](https://github.com/Oshibuki/DIIS-audio-agent/issues/55)（标签 `ready-for-agent`；裁决与偏差见 [lifecycle/P5/04](../lifecycle/P5/04-DEVIATIONS-AND-DECISIONS.md)），13 张垂直切片实施工单 #56–#68 已创建。
 - **设计与规范入口**：[ADR-020](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)、[docs/20](20-TTS-PROVIDER-DESIGN.md)（TTS Provider 设计）、[docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)（中文 TTS 音质评估规范）。
+- **实施工单**：13 张垂直切片 #56–#68（均为 spec issue #55 原生子 issue、原生 blocked-by、`ready-for-agent`）：#56 P5-V1 骨架/Fake 引擎/流式闭环 → #57 P5-V2 段队列/revision/参数校验 → #58 P5-V3 取消与 `-15` → #59 P5-V4 超时/负码/崩溃韧性；#60 P5-V5 LtVox 桥接与真引擎 → #61 P5-V6 重采样与格式协商 → #62 P5-V7 PipeWire 输出与背压/播放驱动 → #63 P5-V8（001/006 E4）、#64 P5-V9（002/004 E4）、#65 P5-V10（007 E4）；#66 P5-V11 评估工具链与盲听包 → #67 P5-V12 人工盲听与音质报告；#68 P5-V13 全量回归与门禁送签（依赖 #59/#63/#64/#65/#67）。
 - **关键行动**：
   1. P5.1 在 `native/services/tts-ltvox/` 实现独立进程 `diis-tts-ltvox-service`（每 session 独占 OS 子进程，UDS 控制面 + memfd ring 数据面，复用 ADR-019 IPC 模式；上游经 `LTVOX_UPSTREAM_DIR` 只读引用 pin `811d669`、DIIS 自写 CMake 与自有桥接 TU，不驱动 Chotu 的 `resident_loop`、不改其仓库文件、不复制无 LICENSE 的 kit 源码）。`DIIS_BUILD_LTVOX_TTS` 默认 OFF（CI 跑 `FakeTtsEngine`）。
   2. P5.2–P5.3 实现服务侧 16 kHz→24k/48k 单声道重采样（Provider `output_formats` 协商）、3 固定声线 `voice_id` + `style` 配置（`rate` 仅 `1.0`，偏差 DEC-P5-001）、未提交窗口 revision 替换（全量快照，DEC-P5-003）与 session 级 `cancel()`（桥接取消标志区分 `-15` 正常取消与 `UNAVAILABLE`）。
@@ -385,7 +386,7 @@ flowchart LR
 | P02 | #3 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/3](https://github.com/Oshibuki/DIIS-audio-agent/issues/3) | 已批准通过（2026-12-25 人工签字；本地 commit 并 push 后关闭） |
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | P4 已通过（2026-12-26 人工签字；spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
-| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（P4 完成后开工、未与 P4 并行实施；spec issue #55 已批准发布，分支 `p5/tts-provider`；待 P5 门禁签字通过后与 #55 一并关闭） |
+| P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | OPEN（P4 完成后开工、未与 P4 并行实施；spec issue #55 已批准发布，实施工单 #56–#68 已创建，分支 `p5/tts-provider`；待 P5 门禁签字通过后与 #55 一并关闭） |
 | P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |
 | P08 | #9 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/9](https://github.com/Oshibuki/DIIS-audio-agent/issues/9) | OPEN（未开始） |

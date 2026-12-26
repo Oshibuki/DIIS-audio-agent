@@ -1,6 +1,6 @@
 # P5 TTS Provider — Input And Dependencies
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [输入](#输入) · [入口裁决与授权记录](#入口裁决与授权记录) · [依赖](#依赖) · [Entry Criteria](#entry-criteria) · [审查结果](#审查结果)
 
@@ -44,7 +44,7 @@
 | 第二真实候选与 007 口径 | 下载 `vits-melo-tts-zh_en`（约 159.5 MiB，MIT）仅做离线同集音质/RTF/参考 CER/盲听对比收口 OQ-12 TTS 侧，不进实时链路与 007；`TEST-TTS-007` 按 Q18 用**两个独立 OS 进程 LtVox 实例**过 E4（DEC-P5-006） |
 | 判据收紧 | 不新增 Test ID：修订 `001`（补 p95 ≤1.0 s Proposed）、`002`（2.0 s 逻辑水位 + `dropped`=0 + 快慢合成区分）、`003`（未提交窗口细化）、`005`（零后续 `TtsEvent` + `-15` 映射），同步 `scripts/_data.py` 与 `docs/11`；`Proposed` 阈值在首轮 smoke 后、正式 E4 跑分前一次性冻结，跑后绝不放宽（DEC-P5-005） |
 | 盲听 MOS 目标线 | 主推荐声线/风格清晰可懂度 MOS ≥3.5 为可接受目标线（详见 `docs/21`）；作为音质报告与 OQ-12 裁决指标，不新增 Test ID |
-| 工单与 Git 授权 | `/to-spec` 新建 P5 spec issue（关联追踪 issue `#6`）→ `/to-tickets` 单层垂直切片（清单先经用户确认）；本地 commit 授权在 `p5/tts-provider` 分支按切片执行；每次 push、开 PR、合并单独请示；`#6` 与 spec issue 均待 P5 门禁签字通过后关闭 |
+| 工单与 Git 授权 | `/to-spec` 新建 P5 spec issue（关联追踪 issue `#6`）→ `/to-tickets` 单层垂直切片（清单经用户确认后已于 2026-12-26 创建 13 张工单 #56–#68，均为 #55 原生子 issue、原生 blocked-by、`ready-for-agent`）；本地 commit 授权在 `p5/tts-provider` 分支按切片执行；每次 push、开 PR、合并单独请示；`#6` 与 spec issue 均待 P5 门禁签字通过后关闭 |
 | 系统配置与外部仓库 | 全程不 sudo、不改系统 PipeWire 配置、不触碰 Source 61 / 他人 null-sink（73）；Chotu kit 与 LtVox 上游目录严格只读（不构建、不写入、不 clean/reset） |
 
 ## 依赖
@@ -61,4 +61,4 @@
 
 ## 审查结果
 
-PASS（2026-12-26：入口技术条件与 ADR 设计裁决审查通过，规格基线已获项目负责人批准并发布为 spec issue #55（标签 `ready-for-agent`），可进入 `/to-tickets` 垂直切片工单拆分（工单清单确认后创建））。
+PASS（2026-12-26：入口技术条件与 ADR 设计裁决审查通过，规格基线已获项目负责人批准并发布为 spec issue #55（标签 `ready-for-agent`），并经 `/to-tickets` 确认创建 13 张垂直切片实施工单 #56–#68（2026-12-26，P5-V1..P5-V13））。
