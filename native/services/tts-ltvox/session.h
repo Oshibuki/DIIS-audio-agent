@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "engine.h"
+#include "resampler.h"
 #include "shared_ring.h"
 
 namespace diis::tts {
@@ -94,8 +95,9 @@ class TtsSession {
   void close();
 
  private:
-  // 960 output samples per chunk = 60 ms @16 kHz; payload 1920 B stays far
-  // below kMaxPayloadBytes (docs/20 §分块粒度与序号).
+  // 960 output samples per chunk at the negotiated rate (60/40/20 ms at
+  // 16/24/48 kHz, all 10 ms multiples); payload 1920 B stays far below
+  // kMaxPayloadBytes (docs/20 §分块粒度与序号).
   static constexpr std::size_t kChunkSamples = 960;
 
   static int sink_trampoline(void* user, const std::int16_t* pcm, std::size_t samples);
@@ -128,6 +130,9 @@ class TtsSession {
   std::uint64_t ring_generation_ = 0;
   bool ring_attached_ = false;
   std::deque<std::int16_t> pending_;
+  // Engine-exit resampler: bit-exact pass-through at 16k, deterministic
+  // windowed-sinc polyphase at 24k/48k (issue #61; see resampler.h).
+  OutputResampler resampler_;
   std::string active_segment_id_;
   std::uint64_t active_revision_ = 0;
   std::uint64_t chunk_index_ = 0;

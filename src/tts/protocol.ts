@@ -40,6 +40,10 @@ export interface RingOkMessage extends TtsControlMessage, RingLayoutMessage {
 export class TtsControlError extends Error {
   readonly code: string;
   readonly message: string;
+  /** Control-plane rejections (UNSUPPORTED/INVALID_ARGUMENT/STALE_EPOCH) are
+   * deterministic negotiation failures: retrying the same request cannot work
+   * (docs/03 §错误语义, issue-61 open-reject口径). */
+  readonly retryable = false;
   constructor(code: string, message: string) {
     super(`${code}: ${message}`);
     this.code = code;
