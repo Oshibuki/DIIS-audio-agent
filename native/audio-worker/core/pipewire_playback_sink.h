@@ -52,6 +52,15 @@ class PipeWirePlaybackSink {
   bool target_present() const;
   std::uint64_t process_cycles() const;
 
+  // P6 issue #74 fast-drain cutoff trigger seam: call once
+  // PlaybackController::explicit_stop() has been accepted. The process
+  // callback then stops pulling from the staging ring, discards resident
+  // frames (stale vs discarded_unwritten), zero-fills the device buffer as
+  // drain_zero, books drain_complete_ns and deactivates the stream. Leaving
+  // this uncalled preserves the P5 default drain behavior.
+  void trigger_cutoff();
+  bool cutoff_active() const;
+
   struct Impl;  // accessed by the PipeWire callbacks (same idiom as capture backend)
 
  private:
