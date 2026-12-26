@@ -1,6 +1,6 @@
 # 文档追踪
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -108,6 +108,7 @@
 | [evidence/p0/05-RISK-ASSESSMENT-REPORT.md](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/p0/06-PROJECT-BASELINE.md](../evidence/p0/06-PROJECT-BASELINE.md) | P0 起 | 执行者 | Draft |
 | [evidence/p6/EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/performance/README.md](../evidence/performance/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/provider-switching/README.md](../evidence/provider-switching/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/release/README.md](../evidence/release/README.md) | P0 起 | 执行者 | Draft |
