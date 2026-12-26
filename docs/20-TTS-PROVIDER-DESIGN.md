@@ -254,7 +254,7 @@ TS 侧把服务事件与 ring PCM 组装为冻结的 `TtsEvent`：
   - `--spk-dir <dir>` 或显式 `--spk-01/--spk-02/--spk-03`（`01.spk`/`02.spk`/`03.spk`；声线偏置表布局若由上游 `acoustic` 结构直接引用则按其结构装载）
   - `--vocoder <path>`（`vocoder16.bin`）
   - `--lexicon <path>`（`speech16.lex`）
-  - `--speaker-dir`/`--voice-id`/`--style`/`--engine`（`ltvox`|`fake`）/`--socket`/`--help`。
+  - `--voice <01|02|03>`/`--style <0-3>`/`--engine`（`ltvox`|`fake`）/`--socket`/`--model-dir <dir>`（上游模型根目录，批量推导 acoustic/vocoder/lexicon/spk-*，与显式单路径同走启动校验）/`--help`。
   - 所有模型/词库文件启动时校验存在、非空、magic 匹配（`LV16U002`/`N16V32V1`/`CH8LEX01` 等，按上游 `acoustic8.h`/`text8.h` 常量）且**解析真实路径后不得位于 `/tmp` 或 `/var/tmp` 下**；任一不满足即打印错误到 stderr 并以非零退出码拒启（Q17/ADR-014 模型路径缺失拒启精神）。文件大小与 SHA-256 记入 `docs/21` 或自检报告（P0 已盘点，本阶段复核即可）。
 
 - **可移植配置**：TS options 支持 `acousticPath` 等路径，经 P2 路径解析器展开相对路径、`~`、`${HOME}`、`${DIIS_ROOT}`；环境变量前缀 `DIIS_TTS_*`（如 `DIIS_TTS_SERVICE_BIN`、`DIIS_TTS_ACOUSTIC`、`DIIS_TTS_VOCODER`、`DIIS_TTS_LEXICON`、`DIIS_TTS_VOICE`），不硬编码 `/home/<用户名>`。

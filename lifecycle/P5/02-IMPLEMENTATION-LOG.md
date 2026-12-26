@@ -216,3 +216,7 @@ P5 十三切片全部执行完毕并本地合入集成分支 `p5/tts-provider`�
 2. **EV 引用回填**：新建 E3 证据记录 [EV-TTS-009](../../evidence/tts/EV-TTS-009.md)（TEST-TTS-005）与 [EV-TTS-010](../../evidence/tts/EV-TTS-010.md)（TEST-TTS-003），登记 `docs/13` 台账行并替换 `docs/11`、`tests/acceptance-test-matrix.md`、`lifecycle/P5/03` 各处「随 #68 回填」占位；两条均标注 E3 级不冒充 E4。E4 链 001/002/004/006/007 → EV-TTS-003..007 已齐。
 3. **文档收口**：`00` 泳道/任务勾选/元数据更新；`03` 状态 Planned→In Review、新增 E3/E4 分道表与证据构建基线一致性注记（FixB 遗留：E4 数字产自 97b0a18..39861ad 区间 fix-b 构建，评审修复不改时序语义）；`04` DEC-P5-001..010 齐目核对；`05` 以 **Pending 送签** 产出（不填 APPROVED）；`06` 按 P6 入口条件填写交接。`docs/13` RK-04/13/19 缓释更新落 `lifecycle/P0/RISK-REGISTER.md`（P4-V11 #53 先例同位置），OQ-12 保持 Open、进展段已指向定稿报告；状态镜像四文件维持「P5 进行中」口径（P5 未签字，不改写为完成态）。
 4. **红线遵守**：未关闭任何 GitHub issue（#55/#6/#67/#68 均保持现状待负责人）、未 push、盲听 23 条根因保持「起草待复听」、答题表保留签署位。
+
+### 评审后环境与护栏收尾（retro，2026-12-26）
+
+评审两轴后落地的环境护栏（本地 commit，未 push）：`pretest:unit` 在缺 `diis_playback_cli`/`diis_test_control_server` 时自动先跑 `test:native`（消除 worktree 首轮假红）；`test:contract(:only)` 套件后跑 `scripts/guard-no-orphan-services.sh` 兜底 §4；`validate.py` 新增 `spec-paths-exist` 与 `spec-cli-flags-match-service`（docs/20、docs/21 冻结基线 ↔ 仓内现实双向一致），据此修正 `docs/20` §运行期权重路径的 flag 漂移（`--speaker-dir`/`--voice-id` 为草案遗留名，实现与目标机证据均用 `--voice`/`--spk-dir`/`--model-dir`，docs 对齐实况，非语义变更）；`CODING_STANDARDS.md` 增 §8「判据须可证伪」（源自 TEST-TTS-007 P0 发现）；AGENTS.md P4 段瘦身为指针；implement-spec skill 增补 worktree 绝对路径纪律与 merger 前置洁净检查；`docs/agents/issue-tracker.md` 增批量拉取口径。

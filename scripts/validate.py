@@ -165,4 +165,30 @@ _stale_gate=[f for f in md if not f.startswith(('lifecycle/P0/','lifecycle/P1/')
              and re.search(r'Documentation Gate (?:8|9|10|11|12) 项',open(f,encoding='utf-8').read())]
 check('gate-item-count-sync',_gate_n>0 and _gate_n==_pg_n==_decl_n and not _stale_gate,
       f'docs15={_gate_n} phasegates={_pg_n} decl={_decl_n} stale={_stale_gate[:5]}')
+# P5 retro：docs/20、docs/21 属冻结规格基线。文中反引号路径与 `--flag` 必须与仓内
+# 现实双向一致（`--stat` 列而未实现、`session.ts` 引用不存在、`--speaker-dir`/`--voice-id`
+# 与 `--voice`/`--model-dir` 漂移均为实例）；箭头 `-->` 先剔除防 `--error--` 误报。
+_spec_docs=('docs/20-TTS-PROVIDER-DESIGN.md','docs/21-CHINESE-TTS-QUALITY-SPEC.md')
+_spec_ext=('.ts','.js','.mjs','.py','.sh','.cpp','.h','.hpp','.c','.json','.jsonl','.md','.cmake','.txt','.yaml','.yml')
+_spec_roots=('src/','native/','scripts/','evidence/','tests/','docs/','schemas/','examples/','templates/','adr/','lifecycle/','traceability/')
+_spec_missing=[]
+_spec_docflags=set()
+for _d in _spec_docs:
+    _s=re.sub(r'```.*?```','',open(_d,encoding='utf-8').read(),flags=re.S)
+    for _t in re.findall(r'`([^`\n]+)`',_s):
+        _t=_t.strip()
+        _spec_docflags|=set(re.findall(r'--[a-z0-9]+(?:-[a-z0-9]+)*',re.sub(r'--[\w-]*-->|<--[\w-]*--','',_t)))
+        if ' ' in _t or any(_c in _t for _c in '{*<>$'): continue
+        if not _t.startswith(_spec_roots) or not _t.endswith(_spec_ext): continue
+        if not os.path.isfile(_t): _spec_missing.append((_d,_t))
+check('spec-paths-exist',not _spec_missing,str(_spec_missing[:8]))
+_spec_codeflags=set()
+for _f in glob.glob('native/services/tts-ltvox/*.cpp')+glob.glob('native/services/tts-ltvox/*.h'):
+    _spec_codeflags|=set(re.findall(r'"(--[a-z0-9]+(?:-[a-z0-9]+)*)"',open(_f,encoding='utf-8').read()))
+# 豁免表：代码有而 docs/20 未登记的 flag，逐条写明理由；新增条目属评审面。
+_SPEC_FLAG_ALLOW=set()
+_flag_doc_miss=sorted(_spec_docflags-_spec_codeflags)
+_flag_code_miss=sorted(_spec_codeflags-_spec_docflags-_SPEC_FLAG_ALLOW)
+check('spec-cli-flags-match-service',not _flag_doc_miss and not _flag_code_miss,
+      f'doc_not_in_code={_flag_doc_miss} code_not_in_doc={_flag_code_miss}')
 print('TOTAL_FAIL',len(fails)); sys.exit(1 if fails else 0)
