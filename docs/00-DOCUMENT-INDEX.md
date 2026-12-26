@@ -161,6 +161,8 @@
 
 - [EV-TTS-001.md](../evidence/tts/EV-TTS-001.md)
 - [EV-TTS-002.md](../evidence/tts/EV-TTS-002.md)
+- [EV-TTS-003.md](../evidence/tts/EV-TTS-003.md)
+- [EV-TTS-004.md](../evidence/tts/EV-TTS-004.md)
 - [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
 - [README.md](../evidence/tts/README.md)
 - [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
@@ -386,6 +388,7 @@
 - [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
+- [scripts/acceptance/tts-e4-stats.py](../scripts/acceptance/tts-e4-stats.py)
 - [scripts/acceptance/tts-eval-build-corpus.py](../scripts/acceptance/tts-eval-build-corpus.py)
 - [scripts/acceptance/tts-eval-cer.py](../scripts/acceptance/tts-eval-cer.py)
 - [scripts/acceptance/tts-eval-loudnorm-blindpack.py](../scripts/acceptance/tts-eval-loudnorm-blindpack.py)
