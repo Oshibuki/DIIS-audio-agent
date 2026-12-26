@@ -30,8 +30,9 @@ bool FakeTtsEngine::init(const TtsEngineConfig& config) {
 void FakeTtsEngine::parkAtSinkFault() {
   if (sink_fault_hold_ms_ == 0) return;
   std::unique_lock<std::mutex> lock(fault_mutex_);
+  // `fault_released_` is a sticky latch: a release/teardown signal that arrives
+  // before the worker reaches this point must not be reset here (DEC-P6-001).
   fault_parked_ = true;
-  fault_released_ = false;
   fault_cv_.notify_all();
   if (sink_fault_hold_ms_ < 0) {
     fault_cv_.wait(lock, [this] { return fault_released_; });
@@ -60,15 +61,16 @@ void FakeTtsEngine::releaseSinkFault() {
 void FakeTtsEngine::on_session_terminating() noexcept {
   // Identical to releaseSinkFault(): a parked worker must not wedge the session
   // join during teardown (CODING_STANDARDS §4 — an assertion failure before the
-  // test's own releaseSinkFault() used to hang ~TtsSession).
-  {
-    std::lock_guard<std::mutex> lock(fault_mutex_);
-    fault_released_ = true;
-  }
-  fault_cv_.notify_all();
+  // test's own releaseSinkFault() used to hang ~TtsSession). The latch is
+  // sticky across park points (DEC-P6-001), so an early teardown signal is not
+  // lost when the worker reaches the park afterwards.
+  releaseSinkFault();
 }
 
-int FakeTtsEngine::sinkFaultCount() const { return sink_fault_count_; }
+int FakeTtsEngine::sinkFaultCount() const {
+  std::lock_guard<std::mutex> lock(fault_mutex_);
+  return sink_fault_count_;
+}
 
 int FakeTtsEngine::synthesize(const std::string& utf8_text, int style, int default_voice,
                               TtsPcmSink sink, void* user, TtsSynthStats* stats_out) {
