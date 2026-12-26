@@ -12,7 +12,7 @@ import { chmodSync, existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import type { ProviderCapabilities, TtsEvent } from "../../schemas/diis-v0.3.schema.ts";
+import type { AudioFormat, ProviderCapabilities, TtsEvent, TtsVoice } from "../../schemas/diis-v0.3.schema.ts";
 import { ProviderRegistryImpl } from "../../src/core/registry.ts";
 import { TtsControlConnection } from "../../src/tts/connection.ts";
 import { TtsRingConsumer } from "../../src/tts/frame-ring.ts";
@@ -23,6 +23,7 @@ import { spawnTtsService, type TtsServiceProcess } from "../../src/tts/spawn.ts"
 import {
   rejectCode,
   ttsCapabilitiesContract,
+  ttsOpenNegotiationReject,
   ttsAbortSignalMatchesCancel,
   ttsCancellation,
   ttsCancelDuringSynthesisZeroFollowUps,
@@ -84,6 +85,10 @@ function assertReclaimed(session: TtsServiceSession): void {
 
 test("TEST-CON-001 真实：capabilities/health 契约字段一致", async () => {
   await ttsCapabilitiesContract(new TtsServiceProvider());
+});
+
+test("TEST-CON-001 真实：language/format 协商非声明值 open 即拒 UNSUPPORTED（review P1-4）", async () => {
+  await ttsOpenNegotiationReject(new TtsServiceProvider());
 });
 
 test("TEST-CON-001 真实：final=true 单段 audio→恰一次 segment_done", async () => {
@@ -207,39 +212,45 @@ test("核心不变量 1：真实链路控制面 JSON 不含 PCM", async () => {
   const consumed = (async () => {
     for await (const event of session.events()) events.push(event);
   })();
-  await session.speak({ segment_id: "pcm", revision: 1, text: DEMO_TEXT, final: true });
-  await waitUntil(() => events.some((event) => event.type === "segment_done"), 10_000, "segment_done");
-  await session.close();
-  await consumed;
+  // CODING_STANDARDS §4 (review §4.1): a `speak`/`waitUntil` timeout or any byte-count
+  // assert failure must not leave the per-session child + 0700 temp dir behind, so all
+  // teardown runs in `finally`, not after the assertions.
+  try {
+    await session.speak({ segment_id: "pcm", revision: 1, text: DEMO_TEXT, final: true });
+    await waitUntil(() => events.some((event) => event.type === "segment_done"), 10_000, "segment_done");
 
-  const ready = trace.filter(
-    ({ direction, message }) =>
-      direction === "in" && (message as { type?: string }).type === "tts.audio_ready",
-  );
-  assert.ok(ready.length >= 1, "audio_ready events observed on the wire");
-  let advertised = 0;
-  for (const entry of ready) {
-    const frame = entry.message as Record<string, unknown>;
-    assert.equal(typeof frame.byte_length, "number", "audio_ready carries byte_length");
-    assert.equal("data" in frame, false, "no data key");
-    assert.equal("pcm" in frame, false, "no pcm key");
-    advertised += frame.byte_length as number;
-  }
-  const delivered = events
-    .filter((event) => event.type === "audio")
-    .reduce((sum, event) => sum + (event.type === "audio" ? event.data.byteLength : 0), 0);
-  assert.equal(advertised, delivered, "advertised bytes equal ring-delivered bytes");
-
-  for (const entry of trace) {
-    const json = JSON.stringify(entry.message);
-    assert.equal(json.includes('"data":'), false);
-    assert.equal(json.includes('"pcm":'), false);
-    assert.ok(Buffer.byteLength(json) < 4096, "control frame stays small");
-    assert.equal(
-      Buffer.from(json, "utf8").includes(Buffer.from([0xff])),
-      false,
-      "PCM byte never enters JSON",
+    const ready = trace.filter(
+      ({ direction, message }) =>
+        direction === "in" && (message as { type?: string }).type === "tts.audio_ready",
     );
+    assert.ok(ready.length >= 1, "audio_ready events observed on the wire");
+    let advertised = 0;
+    for (const entry of ready) {
+      const frame = entry.message as Record<string, unknown>;
+      assert.equal(typeof frame.byte_length, "number", "audio_ready carries byte_length");
+      assert.equal("data" in frame, false, "no data key");
+      assert.equal("pcm" in frame, false, "no pcm key");
+      advertised += frame.byte_length as number;
+    }
+    const delivered = events
+      .filter((event) => event.type === "audio")
+      .reduce((sum, event) => sum + (event.type === "audio" ? event.data.byteLength : 0), 0);
+    assert.equal(advertised, delivered, "advertised bytes equal ring-delivered bytes");
+
+    for (const entry of trace) {
+      const json = JSON.stringify(entry.message);
+      assert.equal(json.includes('"data":'), false);
+      assert.equal(json.includes('"pcm":'), false);
+      assert.ok(Buffer.byteLength(json) < 4096, "control frame stays small");
+      assert.equal(
+        Buffer.from(json, "utf8").includes(Buffer.from([0xff])),
+        false,
+        "PCM byte never enters JSON",
+      );
+    }
+  } finally {
+    await session.close();
+    await consumed;
   }
 });
 
@@ -253,6 +264,10 @@ test("握手与消息纪律：hello 字段、非法请求拒绝（行为断言�
     voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
     format: { sample_rate: 16000, channels: 1, format: "s16le" },
   });
+  // This case inspects the control-plane trace *including* the `tts.close` frame, so
+  // close() must run before the assertions; it is the very first statement after open,
+  // so there is no assertion in front of it to strand the child (no §4.1 gap here —
+  // review §4.1 mis-attributed it; the genuine gaps were the speak/waitUntil cases).
   await session.close();
   const hello = trace.find(
     ({ direction, message }) => direction === "out" && (message as { type?: string }).type === undefined,
@@ -282,14 +297,95 @@ test("open() 托管独占子进程：SIGTERM→1s→SIGKILL 回收与临时目�
   const consumed = (async () => {
     for await (const event of session.events()) events.push(event);
   })();
-  await session.speak({ segment_id: "r1", revision: 1, text: DEMO_TEXT, final: true });
-  await waitUntil(() => events.some((event) => event.type === "segment_done"), 10_000, "segment_done");
-  assert.ok(session.servicePid !== undefined, "session owns a spawned pid");
-  const socketDir = dirname(session.service.socketPath);
-  assert.equal(statSync(socketDir).mode & 0o077, 0, "spawned socket dir is 0700");
-  await session.close();
-  await consumed;
+  // CODING_STANDARDS §4 (review §4.1): reclaim happens in `finally`, so a failed pid /
+  // 0700 assert still tears the child down instead of leaving it to process exit.
+  try {
+    await session.speak({ segment_id: "r1", revision: 1, text: DEMO_TEXT, final: true });
+    await waitUntil(() => events.some((event) => event.type === "segment_done"), 10_000, "segment_done");
+    assert.ok(session.servicePid !== undefined, "session owns a spawned pid");
+    const socketDir = dirname(session.service.socketPath);
+    assert.equal(statSync(socketDir).mode & 0o077, 0, "spawned socket dir is 0700");
+  } finally {
+    await session.close();
+    await consumed;
+  }
   assertReclaimed(session);
+});
+
+// CODING_STANDARDS §4 (review §4.1 TS): an assertion that fails after open() but
+// before the happy-path close() must STILL tear the per-session child and 0700 temp
+// dir down, because cleanup lives in `finally`. This drives the failure deliberately
+// and then proves reclaim — the exact hazard the pre-fix `核心不变量` shape leaked.
+test("断言失败触发 finally 清理，无残留服务进程（行为断言补充，非 TEST）", async () => {
+  const provider = new TtsServiceProvider();
+  const session = (await provider.open({
+    session_id: "leak",
+    epoch: 3,
+    signal: new AbortController().signal,
+    voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 },
+    format: { sample_rate: 16000, channels: 1, format: "s16le" },
+  })) as TtsServiceSession;
+  let threw = false;
+  try {
+    await session.speak({ segment_id: "s", revision: 1, text: DEMO_TEXT, final: true });
+    assert.fail("deliberate failure after the child is live");
+  } catch (error) {
+    threw = true;
+    assert.ok(
+      error instanceof Error && error.message.includes("deliberate failure"),
+      "the failure came from the deliberate assert, not from teardown",
+    );
+  } finally {
+    await session.close();
+  }
+  assert.equal(threw, true, "the deliberate assertion failure propagated");
+  assertReclaimed(session);
+});
+
+// docs/20 §诊断指标 (review P1-3): the service now reports a server-side
+// `ignored_message_count` on `tts.stats`. Unknown/illegal control frames raise it;
+// a well-formed request rejected on semantics (revision 0) is NOT an ignored message.
+test("服务端 tts.stats 暴露 ignored_message_count（未知帧计入，P1-3 行为断言补充，非 TEST）", async () => {
+  await withService(async (service) => {
+    const connection = await TtsControlConnection.connect(service.socketPath);
+    try {
+      await connection.request("tts.open", { session_id: "ign", epoch: 0 });
+      await connection.request("tts.ring", { has_fd: false, capacity: 8, ring_bytes: 0, generation: 1 });
+      assert.equal((await connection.request("tts.stats", {})).ignored_message_count, 0,
+        "counter present and zero before bad frames");
+      await assert.rejects(() => connection.request("tts.bogus", {}), /unknown request type/);
+      await assert.rejects(() => connection.request("tts.also_bogus", {}), /unknown request type/);
+      assert.equal((await connection.request("tts.stats", {})).ignored_message_count, 2,
+        "two unknown request types counted");
+      await assert.rejects(
+        () => connection.request("tts.speak", { segment_id: "g", revision: 0, text: "x", final: true }),
+        (error: unknown) => error instanceof TtsControlError && error.code === "INVALID_ARGUMENT",
+      );
+      assert.equal((await connection.request("tts.stats", {})).ignored_message_count, 2,
+        "a semantic reject on a well-formed request is not an ignored message");
+    } finally {
+      connection.close();
+    }
+  });
+});
+
+// spec §speak()/open() 错误纪律 (review P1-6): open() rejections carry the frozen
+// DiisError.code so callers can tell an abort (CANCELLED) from a launch failure
+// (UNAVAILABLE) without string-matching.
+test("open 失败带 DiisError.code：abort→CANCELLED、缺二进制→UNAVAILABLE（P1-6 行为断言补充，非 TEST）", async () => {
+  const base = { epoch: 1, voice: { voice_id: "ltvox-01", language: "zh-CN", rate: 1 } as TtsVoice, format: { sample_rate: 16000, channels: 1, format: "s16le" } as AudioFormat };
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    () => new TtsServiceProvider().open({ ...base, session_id: "a", signal: controller.signal }),
+    (error: unknown) => rejectCode(error) === "CANCELLED",
+    "an aborted open rejects with code CANCELLED",
+  );
+  await assert.rejects(
+    () => new TtsServiceProvider({ bin: "/no/such/diis-tts-ltvox-service" }).open({ ...base, session_id: "b", signal: new AbortController().signal }),
+    (error: unknown) => rejectCode(error) === "UNAVAILABLE",
+    "a missing service binary rejects with code UNAVAILABLE",
+  );
 });
 
 test("socket 权限：0700 生效且非 0700 父目录拒启", async () => {
@@ -1313,7 +1409,11 @@ test("P5-V4 真实：运行期 -14 → UNAVAILABLE(retryable:false) + FAILED + �
       await quietWindow(300);
       assert.equal(frames.filter((frame) => frame.type === "tts.error").length, 1);
       const log = stderr.join("");
-      assert.ok(log.includes("rc=-14"), "sanitized diagnostic log carries the raw code");
+      // review §2.7 unified the stderr line and the event message onto one
+      // `format_engine_diagnostic` string, so the raw upstream code now reads
+      // "returned -14" rather than the retired "rc=-14" prefix — still disclosed,
+      // never the segment text (docs/20 §错误、超时与恢复).
+      assert.ok(log.includes("returned -14"), "sanitized diagnostic log carries the raw code");
       assert.equal(log.includes(marker), false, "segment text never reaches the log");
     } finally {
       consumer?.close();

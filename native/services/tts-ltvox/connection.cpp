@@ -30,7 +30,7 @@ struct Connection {
   Connection(int socket_fd, ITtsEngine* engine) : fd(socket_fd), session(engine) {}
 };
 
-bool handle_ring(Connection& conn, const JsonObject& request) {
+void handle_ring(Connection& conn, const JsonObject& request) {
   std::uint64_t capacity = 256;
   std::uint64_t ring_bytes = 0;
   std::uint64_t generation = 1;
@@ -40,16 +40,16 @@ bool handle_ring(Connection& conn, const JsonObject& request) {
       !get_u64(request, "generation", generation, false, 1) ||
       !get_bool(request, "has_fd", has_fd)) {
     reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.ring fields");
-    return true;
+    return;
   }
   if (capacity == 0 || (capacity & (capacity - 1)) != 0 || capacity > 65536) {
     reject(conn.fd, request, "INVALID_ARGUMENT", "capacity must be a power of two <= 65536");
-    return true;
+    return;
   }
   const std::size_t expected_bytes = diis::audio::FrameRing::required_bytes(capacity);
   if (ring_bytes != 0 && ring_bytes != expected_bytes) {
     reject(conn.fd, request, "INVALID_ARGUMENT", "ring_bytes does not match layout");
-    return true;
+    return;
   }
 
   std::uint64_t ring_pid = 0;
@@ -59,7 +59,7 @@ bool handle_ring(Connection& conn, const JsonObject& request) {
     const int received = diis::ipc::recv_fd(conn.fd);
     if (received < 0) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "SCM_RIGHTS fd missing");
-      return true;
+      return;
     }
     ring = diis::audio::attach_shared_ring(received, capacity);
   } else {
@@ -74,7 +74,7 @@ bool handle_ring(Connection& conn, const JsonObject& request) {
   std::string error;
   if (!conn.session.attach_ring(std::move(ring), capacity, generation, error)) {
     reject(conn.fd, request, "INVALID_ARGUMENT", error);
-    return true;
+    return;
   }
 
   JsonObject body;
@@ -87,14 +87,21 @@ bool handle_ring(Connection& conn, const JsonObject& request) {
   body["channels"] = JsonValue::make_number(static_cast<double>(conn.session.params().channels));
   write_ring_layout(current_ring_layout(), body);
   respond(conn.fd, "tts.ring_ok", request, std::move(body));
-  return true;
+  return;
 }
 
-bool handle_request(Connection& conn, const JsonObject& request, bool& should_close) {
+// Every branch either responds (tts.*_ok/_accepted/_rejected/_ack) or sets
+// should_close; the boolean used to be the only return channel, but closing is
+// driven exclusively by should_close + the poll loop, so the return value is void
+// (docs/20 §控制面协议).
+void handle_request(Connection& conn, const JsonObject& request, bool& should_close) {
   std::string type;
   if (!get_string(request, "type", type)) {
+    // A frame with no interpretable `type` is an ignored message, not a handled
+    // request (docs/20 §诊断指标 `ignored_message_count`).
+    conn.session.record_ignored_message();
     reject(conn.fd, request, "INVALID_ARGUMENT", "type required");
-    return true;
+    return;
   }
 
   if (type == "tts.open") {
@@ -110,17 +117,17 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
         !get_int(request, "channels", params.channels, false, 1) ||
         !get_string(request, "format", params.format, false)) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.open fields");
-      return true;
+      return;
     }
     std::string error;
     const OpenResult result = conn.session.open(params, error);
     if (result == OpenResult::Unsupported) {
       reject(conn.fd, request, "UNSUPPORTED", error);
-      return true;
+      return;
     }
     if (result != OpenResult::Ok) {
       reject(conn.fd, request, "INVALID_ARGUMENT", error);
-      return true;
+      return;
     }
     const auto& bound = conn.session.params();
     JsonObject body;
@@ -132,10 +139,13 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["channels"] = JsonValue::make_number(static_cast<double>(bound.channels));
     body["format"] = JsonValue::make_string(bound.format);
     respond(conn.fd, "tts.opened", request, std::move(body));
-    return true;
+    return;
   }
 
-  if (type == "tts.ring") return handle_ring(conn, request);
+  if (type == "tts.ring") {
+    handle_ring(conn, request);
+    return;
+  }
 
   if (type == "tts.speak") {
     SegmentRequest segment;
@@ -145,7 +155,7 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
         !get_bool(request, "final", segment.is_final) ||
         !get_u64(request, "attempt_id", segment.attempt_id, false, 0)) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.speak fields");
-      return true;
+      return;
     }
     std::string error;
     // Every reject here is a parameter/contract violation (docs/20 §tts.speak).
@@ -153,7 +163,7 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     // strict increase, otherwise the service allocates the next id.
     if (conn.session.speak(segment, error) != SpeakResult::Accepted) {
       reject(conn.fd, request, "INVALID_ARGUMENT", error);
-      return true;
+      return;
     }
     JsonObject body;
     body["segment_id"] = JsonValue::make_string(segment.segment_id);
@@ -162,7 +172,7 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     // Worker wakes only after the accepted frame is on the wire, so every
     // audio_ready/segment_done event follows its response (docs/20 §speak).
     conn.session.start_pending_job();
-    return true;
+    return;
   }
 
   if (type == "tts.stats") {
@@ -191,6 +201,8 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["cancel_count"] = JsonValue::make_number(static_cast<double>(stats.cancel_count));
     body["sink_fault_count"] =
         JsonValue::make_number(static_cast<double>(stats.sink_fault_count));
+    body["ignored_message_count"] =
+        JsonValue::make_number(static_cast<double>(stats.ignored_message_count));
     body["queued_segment_count"] =
         JsonValue::make_number(static_cast<double>(stats.queued_segment_count));
     body["active_segment_id"] = JsonValue::make_string(stats.active_segment_id);
@@ -203,14 +215,14 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     body["channels"] = JsonValue::make_number(static_cast<double>(conn.session.params().channels));
     body["format"] = JsonValue::make_string(conn.session.params().format);
     respond(conn.fd, "tts.stats", request, std::move(body));
-    return true;
+    return;
   }
 
   if (type == "tts.close") {
     conn.session.close();
     respond(conn.fd, "tts.closed", request, JsonObject{});
     should_close = true;
-    return true;
+    return;
   }
 
   if (type == "tts.end") {
@@ -220,15 +232,19 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     const EndResult result = conn.session.end(error);
     if (result != EndResult::Ok) {
       reject(conn.fd, request, "INVALID_ARGUMENT", error);
-      return true;
+      return;
     }
     JsonObject body;
-    body["status"] = JsonValue::make_string("draining");
+    // `draining` when the accepted queue still has work, `ended` when end() drained
+    // an already-empty session and emitted `tts.ended` synchronously (3.2: the ack
+    // must not claim "draining" for a stream that is already closed).
+    body["status"] =
+        JsonValue::make_string(conn.session.ended_emitted() ? "ended" : "draining");
     respond(conn.fd, "tts.end_ack", request, std::move(body));
     // An already-drained session emitted `tts.ended` inside end(); wake the loop so
     // the terminator reaches the client without waiting for another event.
     conn.session.start_pending_job();
-    return true;
+    return;
   }
 
   // Session-level abort (issue #58): cancel flag + attempt fence decide the `-15`
@@ -238,15 +254,17 @@ bool handle_request(Connection& conn, const JsonObject& request, bool& should_cl
     std::string reason;
     if (!get_string(request, "reason", reason, false)) {
       reject(conn.fd, request, "INVALID_ARGUMENT", "invalid tts.cancel fields");
-      return true;
+      return;
     }
     conn.session.cancel();
     respond(conn.fd, "tts.cancelled", request, JsonObject{});
-    return true;
+    return;
   }
 
+  // An unrecognised request type is likewise an ignored message (docs/20 §诊断指标).
+  conn.session.record_ignored_message();
   reject(conn.fd, request, "UNSUPPORTED", "unknown request type: " + type);
-  return true;
+  return;
 }
 
 }  // namespace
@@ -282,6 +300,8 @@ void serve_connection(int fd, ITtsEngine* engine) {
     JsonObject request;
     std::string error;
     if (!diis::ipc::parse_object(payload, request, error)) {
+      // A frame that never parses is an ignored message before it can be a request.
+      conn.session.record_ignored_message();
       JsonObject body;
       body["code"] = JsonValue::make_string("INVALID_ARGUMENT");
       body["message"] = JsonValue::make_string("malformed JSON: " + error);
@@ -289,7 +309,7 @@ void serve_connection(int fd, ITtsEngine* engine) {
       diis::ipc::send_frame(fd, diis::ipc::dump_object(body));
       continue;
     }
-    if (!handle_request(conn, request, should_close)) break;
+    handle_request(conn, request, should_close);
   }
   conn.session.close();
 }

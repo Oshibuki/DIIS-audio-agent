@@ -54,7 +54,7 @@ flowchart LR
 - **每 session 独占进程**：`TtsServiceProvider.open()` 每次通过内部 `spawnTtsService` 拉起一个独立的 `diis-tts-ltvox-service` 子进程（二进制命名对齐 [docs/03](03-DIIS-0.3-INTERFACE-SPECIFICATION.md)），并完成 `hello` 握手与 `tts.ring` memfd 挂载后返回 `TTSSession`。不同 session 之间绝不共享进程，因此上游全局 `acoustic`/`vocoder` 指针与共享 arena 不可能跨 session 冲突（RK-13）。
 - **生命周期回收**：`session.close()` 正常回收子进程（先 `tts.close` 请求、再 SIGTERM，1 s 未退出则 SIGKILL）并删除 0700 临时目录；`session.cancel()` 先本地停止派发事件并发出取消信号、随后立即终止子进程回收资源。`open()` 中途任何一步失败都执行同等清理。所有测试必须在 `finally` 中释放 session（[CODING_STANDARDS](../CODING_STANDARDS.md) 第 4 条）。
 - **目录与权限**：socket 父目录由 `spawnTtsService` 用 `mkdtemp` 创建（权限 `0700`），或调用方显式传入 `socketPath`（父目录必须 `0700`，服务端启动时 `stat` 校验，不符即拒启）。UDS 连接校验 `SO_PEERCRED`。
-- **TS 进程内分层**：`src/tts/` 包含 `provider.ts`（`TtsServiceProvider`）、`session.ts`（队列/状态机/事件流映射）、`connection.ts`（控制面请求响应与异步事件）、`frame-ring.ts`（复用 P3/P4 环布局读取 PCM）、`spawn.ts`（`spawnTtsService` 与默认 `npm run test:native:tts` 构建提示）、`protocol.ts`、`index.ts`（导出 `TtsServiceProvider` 与 `registerTtsServiceProvider(registry, options)`，测试与生产共用同一注册路径）。
+- **TS 进程内分层**：`src/tts/` 包含 `provider.ts`（`TtsServiceProvider` 与 `TtsServiceSession`——会话/状态机/事件流映射均在此文件，无独立 `session.ts`）、`config.ts`（服务二进制与模型路径的 P2 可移植解析与 `DIIS_TTS_*` 覆盖）、`connection.ts`（控制面请求响应与异步事件）、`frame-ring.ts`（复用 P3/P4 环布局读取 PCM）、`spawn.ts`（`spawnTtsService` 与默认 `npm run test:native:tts` 构建提示）、`protocol.ts`、`index.ts`（导出 `TtsServiceProvider` 与 `registerTtsServiceProvider(registry, options)`，测试与生产共用同一注册路径）。
 - **构建开关**：`DIIS_BUILD_LTVOX_TTS` 默认 OFF；CI 使用 `DIIS_BUILD_MODEL_SERVICES=ON`（或专用 `DIIS_BUILD_TTS_SERVICE` 开关，接入现有 `npm run test:native:model-services`）编译 `diis-tts-ltvox-service` 配 `FakeTtsEngine`，不依赖上游源码、权重或 PipeWire。开启 `DIIS_BUILD_LTVOX_TTS=ON` 时才编译 `LtVoxEngine` 与上游引擎源文件。
 
 ## 控制面协议
@@ -67,7 +67,7 @@ flowchart LR
 | `tts.open` | `session_id`、`epoch` | `voice_id`（`ltvox-01`）、`style`（1 natural）、`language`（`zh-CN`）、`sample_rate`（16000）、`channels`（1）、`format`（`s16le`） | `tts.opened {session_id, epoch, voice_id, style, sample_rate, channels, format}` | 非 IDLE；`rate` 非 1（客户端侧拦截）；未知 `voice_id`；格式不在支持表（`UNSUPPORTED`） |
 | `tts.ring` | — | `capacity`（256）、`generation`（1）、`ring_bytes`（0）、`has_fd`（false） | `tts.ring_ok {ring_bytes, capacity, ring_pid, ring_fd, generation, sample_rate, channels, ctrl_size, slot_bytes, ...}`（字段布局与 `asr.ring_ok` 对称，含 `FrameHeader` 偏移） | `capacity` 非 2 的幂或 >65536、布局不符、重复挂载 |
 | `tts.speak` | `segment_id`、`revision`、`text`、`final` | `attempt_id`（由客户端生成或递增） | `tts.speak_accepted {segment_id, revision}`（已入队或立即替换未提交旧 revision） | 状态为 FAILED/CANCELLED/CLOSED（`INVALID_ARGUMENT`）；`revision` 非正整数或倒退；`final` 非布尔；含声线标签 |
-| `tts.end` | — | — | `tts.end_ack {status:"draining"}`，排空完成后异步下发 `tts.ended` 并关闭事件流 | 已 `end`（幂等回 `tts.end_ack`） |
+| `tts.end` | — | — | `tts.end_ack {status}`：已排空会话同步发 `tts.ended` 时回 `"ended"`，否则回 `"draining"`（`tts.ended` 仍异步下发后关闭事件流） | 已 `end`（幂等回 `tts.end_ack`） |
 | `tts.cancel` | — | `reason` | `tts.cancelled {}`（置 session 取消标志、清队列、中止在途 `ch8_say_utf8`） | 幂等：已取消/关闭也回 `tts.cancelled` |
 | `tts.stats` | — | — | `tts.stats {...}`（见「诊断指标」） | 无 |
 | `tts.close` | — | — | `tts.closed {}`，随后服务端关闭连接 | 无 |
@@ -159,7 +159,7 @@ stateDiagram-v2
 
 - **单 worker 串行与在途句柄**：服务端一个合成 worker 线程按 FIFO 从 segment 队列取任务；每次启动一个 `ch8_say_utf8` 调用时分配单调递增的内部 `attempt_id`。`tts.audio_ready` 携带的块只有在服务写出前核对「`attempt_id == 当前最新有效 attempt_id` 且 `!session_cancelled`」才允许写入 ring 与发通知。revision 替换与 `end` 排空互斥在同一互斥锁/事件循环内完成。
 - **`speak()` Promise 与 reject 映射**：TS 侧 `speak` 在本地校验通过（参数合法、状态非 CANCELLED/FAILED/CLOSED、未对已 `final=true` 段或已发 `audio` 段发起新 revision）且收到 `tts.speak_accepted` 后 resolve；校验失败或收到 `tts.rejected` 时 reject 带 `code` 的 Error（`DiisError` 对应字段），**不发 `TtsEvent.error`**。
-- **`end()` 用法约定**：`end()` 返回的 Promise 在 `tts.ended` 收到后 resolve；调用方必须在等待 `end()` 之前或同时持续消费 `session.events()`（标准模式：`const p = consume(session.events()); await session.end(); await p;`），文档与示例均给出此模式，避免队列满或事件积压导致死锁。`end()` 排空时对于从未收到 `final=true` 的 `final=false` 段，其最后一次 `speak` 的音频照常播完发出但不补发 `segment_done`。
+- **`end()` 用法约定**：`end()` 返回的 Promise 在 `tts.ended` 收到后 resolve；调用方必须在等待 `end()` 之前或同时持续消费 `session.events()`（标准模式：`const p = consume(session.events()); await session.end(); await p;`），文档与示例均给出此模式，避免队列满或事件积压导致死锁。**边界**：若调用方在 `await end()` 之前/期间停止消费 `events()`，服务端可能因数据面背压（worker 阻塞在满环等待）既不下发 `tts.ended` 也不断连，此时 `end()` 不保证 resolve——该 Promise 的前进依赖事件流被持续排空，停止消费属于调用方违反本消费契约。`end()` 排空时对于从未收到 `final=true` 的 `final=false` 段，其最后一次 `speak` 的音频照常播完发出但不补发 `segment_done`。
 
 ## 事件映射与身份
 

@@ -1,0 +1,1289 @@
+{
+  "blind_codes_sorted_sha256": "b14df5db2523fa97bacbf15e82ffc2f3f8136ec6464d44215b8d8d0f0fcc9877",
+  "mapping_sha256": "9f95b33362963b670f49c1def6377a29b22ee803cace5d6bb628182581a67f67",
+  "samples": {
+    "23xdsk": {
+      "index": 1,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:19:04+0800"
+    },
+    "282b7s": {
+      "index": 2,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:19:11+0800"
+    },
+    "2dn6b6": {
+      "index": 3,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:19:16+0800"
+    },
+    "2yf2fq": {
+      "index": 4,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:19:20+0800"
+    },
+    "389uta": {
+      "index": 5,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:19:24+0800"
+    },
+    "39spyd": {
+      "index": 6,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:19:28+0800"
+    },
+    "3bqnby": {
+      "index": 7,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:19:33+0800"
+    },
+    "3mszmd": {
+      "index": 8,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:19:36+0800"
+    },
+    "3z82cp": {
+      "index": 9,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:19:40+0800"
+    },
+    "44psa3": {
+      "index": 10,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:19:46+0800"
+    },
+    "47vxrt": {
+      "index": 11,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:19:51+0800"
+    },
+    "4bw46w": {
+      "index": 12,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:19:55+0800"
+    },
+    "4fz8kn": {
+      "index": 13,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:20:02+0800"
+    },
+    "4ghyc6": {
+      "index": 14,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:20:15+0800"
+    },
+    "4mk8pd": {
+      "index": 15,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:20:19+0800"
+    },
+    "4twbx5": {
+      "index": 16,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:20:24+0800"
+    },
+    "5a26gp": {
+      "index": 17,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:20:31+0800"
+    },
+    "5b9qmd": {
+      "index": 18,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:20:37+0800"
+    },
+    "5egn7f": {
+      "index": 19,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:20:42+0800"
+    },
+    "5er8u8": {
+      "index": 20,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:20:46+0800"
+    },
+    "5p44fr": {
+      "index": 21,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:20:53+0800"
+    },
+    "5vskr8": {
+      "index": 22,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:20:58+0800"
+    },
+    "62dnct": {
+      "index": 23,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:21:04+0800"
+    },
+    "64qp4c": {
+      "index": 24,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:21:08+0800"
+    },
+    "69ffse": {
+      "index": 25,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:21:13+0800"
+    },
+    "6b26cm": {
+      "index": 26,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:21:18+0800"
+    },
+    "6fd5wg": {
+      "index": 27,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:21:22+0800"
+    },
+    "6fyh3j": {
+      "index": 28,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:21:27+0800"
+    },
+    "6vuwdh": {
+      "index": 29,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:21:31+0800"
+    },
+    "7g9v76": {
+      "index": 30,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:21:35+0800"
+    },
+    "7krqu6": {
+      "index": 31,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:21:39+0800"
+    },
+    "99j7vf": {
+      "index": 32,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:21:44+0800"
+    },
+    "9ce35f": {
+      "index": 33,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:21:50+0800"
+    },
+    "9guyv2": {
+      "index": 34,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:21:55+0800"
+    },
+    "9n86m6": {
+      "index": 35,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:22:01+0800"
+    },
+    "9rxp9j": {
+      "index": 36,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:22:08+0800"
+    },
+    "9t3k6x": {
+      "index": 37,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:22:13+0800"
+    },
+    "9vvgqk": {
+      "index": 38,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:22:20+0800"
+    },
+    "9x2846": {
+      "index": 39,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:22:24+0800"
+    },
+    "abczcc": {
+      "index": 40,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:22:29+0800"
+    },
+    "ad6f8s": {
+      "index": 41,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:22:32+0800"
+    },
+    "ae8pdq": {
+      "index": 42,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:22:42+0800"
+    },
+    "as9fmc": {
+      "index": 43,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:22:47+0800"
+    },
+    "avkbpp": {
+      "index": 44,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:22:51+0800"
+    },
+    "b8k7mz": {
+      "index": 45,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:22:56+0800"
+    },
+    "bavbaq": {
+      "index": 46,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:23:01+0800"
+    },
+    "bewmaz": {
+      "index": 47,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:23:04+0800"
+    },
+    "cucz2u": {
+      "index": 48,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:23:10+0800"
+    },
+    "cuqu9s": {
+      "index": 49,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:15+0800"
+    },
+    "d7ghzw": {
+      "index": 50,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:23:18+0800"
+    },
+    "d8xjhb": {
+      "index": 51,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:22+0800"
+    },
+    "da64g8": {
+      "index": 52,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:23:28+0800"
+    },
+    "dnwx69": {
+      "index": 53,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:34+0800"
+    },
+    "dsrqge": {
+      "index": 54,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:38+0800"
+    },
+    "e93nf4": {
+      "index": 55,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:23:44+0800"
+    },
+    "eadazv": {
+      "index": 56,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:51+0800"
+    },
+    "ee8kww": {
+      "index": 57,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:23:57+0800"
+    },
+    "ehmyyz": {
+      "index": 58,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:25:06+0800"
+    },
+    "en3rh4": {
+      "index": 59,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:25:10+0800"
+    },
+    "epk8sr": {
+      "index": 60,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:25:14+0800"
+    },
+    "esezgk": {
+      "index": 61,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:25:20+0800"
+    },
+    "f2w67n": {
+      "index": 62,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:25:25+0800"
+    },
+    "fcq34r": {
+      "index": 63,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:25:29+0800"
+    },
+    "fp4jcr": {
+      "index": 64,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:25:33+0800"
+    },
+    "fudyfz": {
+      "index": 65,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:25:38+0800"
+    },
+    "fvgrrm": {
+      "index": 66,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:25:43+0800"
+    },
+    "g4vr95": {
+      "index": 67,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:25:50+0800"
+    },
+    "g6z7cz": {
+      "index": 68,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:25:54+0800"
+    },
+    "gfm9yq": {
+      "index": 69,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:25:57+0800"
+    },
+    "h573u6": {
+      "index": 70,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:26:01+0800"
+    },
+    "h8cv4q": {
+      "index": 71,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:26:06+0800"
+    },
+    "hktr97": {
+      "index": 72,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:26:12+0800"
+    },
+    "hx6kzb": {
+      "index": 73,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:26:17+0800"
+    },
+    "j3rvbb": {
+      "index": 74,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:26:20+0800"
+    },
+    "jbdga4": {
+      "index": 75,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:26:32+0800"
+    },
+    "jgsz89": {
+      "index": 76,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:26:37+0800"
+    },
+    "jjre7y": {
+      "index": 77,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:26:45+0800"
+    },
+    "kgybxc": {
+      "index": 78,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:26:58+0800"
+    },
+    "kqk8xz": {
+      "index": 79,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:01+0800"
+    },
+    "kvx4wx": {
+      "index": 80,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:27:05+0800"
+    },
+    "m49faj": {
+      "index": 81,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:27:12+0800"
+    },
+    "m6kqhm": {
+      "index": 82,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:17+0800"
+    },
+    "mrbbz8": {
+      "index": 83,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:22+0800"
+    },
+    "mtt625": {
+      "index": 84,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:27:25+0800"
+    },
+    "n2b2kj": {
+      "index": 85,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:34+0800"
+    },
+    "n2ftxs": {
+      "index": 86,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:38+0800"
+    },
+    "n9zph4": {
+      "index": 87,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:27:41+0800"
+    },
+    "nth3p5": {
+      "index": 88,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:46+0800"
+    },
+    "p28xy8": {
+      "index": 89,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:27:51+0800"
+    },
+    "p28ztz": {
+      "index": 90,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:27:57+0800"
+    },
+    "p3gae6": {
+      "index": 91,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:28:01+0800"
+    },
+    "p6pa3y": {
+      "index": 92,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:28:06+0800"
+    },
+    "pgn6yj": {
+      "index": 93,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:28:11+0800"
+    },
+    "pq6w6g": {
+      "index": 94,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:28:16+0800"
+    },
+    "pswtc7": {
+      "index": 95,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:28:21+0800"
+    },
+    "pt5xxb": {
+      "index": 96,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:28:25+0800"
+    },
+    "qbs2rt": {
+      "index": 97,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:31:39+0800"
+    },
+    "qguxj5": {
+      "index": 98,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:31:45+0800"
+    },
+    "qjd3w8": {
+      "index": 99,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:31:50+0800"
+    },
+    "qksca2": {
+      "index": 100,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:49:38+0800"
+    },
+    "qnrx48": {
+      "index": 101,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:49:44+0800"
+    },
+    "qseqqm": {
+      "index": 102,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:49:48+0800"
+    },
+    "rbdxsq": {
+      "index": 103,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:49:53+0800"
+    },
+    "rgbvgt": {
+      "index": 104,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:49:58+0800"
+    },
+    "rkz65k": {
+      "index": 105,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:50:01+0800"
+    },
+    "rndc2e": {
+      "index": 106,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:50:06+0800"
+    },
+    "rpagcb": {
+      "index": 107,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:50:09+0800"
+    },
+    "rpet2x": {
+      "index": 108,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:50:15+0800"
+    },
+    "rq4gpm": {
+      "index": 109,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 1,
+      "updated_at": "2026-12-26T16:50:17+0800"
+    },
+    "rzha9v": {
+      "index": 110,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:50:22+0800"
+    },
+    "sddgjd": {
+      "index": 111,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:50:28+0800"
+    },
+    "seufa8": {
+      "index": 112,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:50:33+0800"
+    },
+    "sfqku6": {
+      "index": 113,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:50:39+0800"
+    },
+    "sq3mz5": {
+      "index": 114,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:50:46+0800"
+    },
+    "suw5br": {
+      "index": 115,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:50:53+0800"
+    },
+    "svek98": {
+      "index": 116,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:50:58+0800"
+    },
+    "svtwww": {
+      "index": 117,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:03+0800"
+    },
+    "t7ftym": {
+      "index": 118,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:08+0800"
+    },
+    "t7u935": {
+      "index": 119,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:11+0800"
+    },
+    "tbjfhv": {
+      "index": 120,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:14+0800"
+    },
+    "tczkj9": {
+      "index": 121,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:20+0800"
+    },
+    "tgqnbj": {
+      "index": 122,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:23+0800"
+    },
+    "tjgez4": {
+      "index": 123,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:27+0800"
+    },
+    "trjtzy": {
+      "index": 124,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:51:35+0800"
+    },
+    "u3g7rw": {
+      "index": 125,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:40+0800"
+    },
+    "u6u7gx": {
+      "index": 126,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:44+0800"
+    },
+    "u7ypz7": {
+      "index": 127,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:51:49+0800"
+    },
+    "ujfnc3": {
+      "index": 128,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:51:53+0800"
+    },
+    "uq8zaj": {
+      "index": 129,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:51:56+0800"
+    },
+    "uqsqrt": {
+      "index": 130,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:03+0800"
+    },
+    "ux8myt": {
+      "index": 131,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:08+0800"
+    },
+    "uywr43": {
+      "index": 132,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:52:14+0800"
+    },
+    "v3pq3d": {
+      "index": 133,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:21+0800"
+    },
+    "v3uc3q": {
+      "index": 134,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:24+0800"
+    },
+    "v5vrsm": {
+      "index": 135,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:28+0800"
+    },
+    "vk58cb": {
+      "index": 136,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:31+0800"
+    },
+    "vp7ez4": {
+      "index": 137,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:35+0800"
+    },
+    "vqtwpf": {
+      "index": 138,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:52:41+0800"
+    },
+    "vsjdyj": {
+      "index": 139,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:49+0800"
+    },
+    "w9u4m3": {
+      "index": 140,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:52+0800"
+    },
+    "was7sm": {
+      "index": 141,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:52:56+0800"
+    },
+    "wbw5pc": {
+      "index": 142,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:03+0800"
+    },
+    "wdugx6": {
+      "index": 143,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:07+0800"
+    },
+    "wfuq3m": {
+      "index": 144,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:10+0800"
+    },
+    "wjazwn": {
+      "index": 145,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:15+0800"
+    },
+    "wmdxhd": {
+      "index": 146,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:53:20+0800"
+    },
+    "xuhz55": {
+      "index": 147,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:53:26+0800"
+    },
+    "y2prmk": {
+      "index": 148,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:53:31+0800"
+    },
+    "y3337n": {
+      "index": 149,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:36+0800"
+    },
+    "y8v5kf": {
+      "index": 150,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:39+0800"
+    },
+    "y9eybw": {
+      "index": 151,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:44+0800"
+    },
+    "yjpyhu": {
+      "index": 152,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:47+0800"
+    },
+    "yyr4k7": {
+      "index": 153,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:53:51+0800"
+    },
+    "yzgq8y": {
+      "index": 154,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 2,
+      "updated_at": "2026-12-26T16:53:57+0800"
+    },
+    "z8asw8": {
+      "index": 155,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:54:01+0800"
+    },
+    "zbx4fp": {
+      "index": 156,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:54:05+0800"
+    },
+    "zcnx24": {
+      "index": 157,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 3,
+      "updated_at": "2026-12-26T16:54:11+0800"
+    },
+    "zew3km": {
+      "index": 158,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 4,
+      "updated_at": "2026-12-26T16:54:22+0800"
+    },
+    "zmzq3d": {
+      "index": 159,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:54:26+0800"
+    },
+    "zsgyd8": {
+      "index": 160,
+      "naturalness": null,
+      "note": "",
+      "plays": 0,
+      "score": 5,
+      "updated_at": "2026-12-26T16:54:33+0800"
+    }
+  },
+  "scored_by": "项目负责人本人（tts-blind-score.py 交互录入）",
+  "source": "<EVAL_ROOT>/blind/scores/scores.json",
+  "version": 1
+}
