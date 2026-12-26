@@ -15,6 +15,12 @@ This is the offline evaluation lane (rtf_mode=offline). It deliberately does
 NOT carry any TEST-TTS-* acceptance verdict (real-time first-packet metrics
 belong to the E4 slices #63-#65).
 
+Style lanes (docs/21 §合成参数矩阵, P2-11): style=1 is the PRIMARY lane and keeps
+the layout committed under P5-V11 (`ltvox/wav/<voice_id>/<id>.wav`,
+manifest `ltvox-<nn>-batch.json`). Any other style runs in a dedicated
+`style<N>` lane (`ltvox/wav/<voice_id>/style<N>/<id>.wav`, manifest
+`ltvox-<nn>-style<N>-batch.json`) so scans never overwrite primary evidence.
+
 Usage (from the repo root, via npm):
   npm run eval:tts:ltvox -- [--voices ltvox-01,ltvox-02,ltvox-03] [--style 1]
                             [--limit N] [--resume] [--eval-root DIR]
@@ -192,6 +198,10 @@ def main(argv) -> int:
     root = eval_root(args.eval_root)
     raw_dir = root / "ltvox" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
+    # Primary style keeps the committed P5-V11 layout; other styles get their
+    # own lane (P2-11 full style 0-3 scan must not touch style1 evidence).
+    lane = "" if args.style == 1 else f"style{args.style}"
+    lane_suffix = f"-{lane}" if lane else ""
     weights = record_weights(upstream)
     binary_sha = sha256_file(selfcheck)
     items_src = corpus["items"][: args.limit] if args.limit else corpus["items"]
@@ -214,7 +224,7 @@ def main(argv) -> int:
     done = 0
     for voice_id in voice_list:
         voice_no = VOICES[voice_id]
-        manifest_path = out_repo / f"ltvox-{voice_id.split('-')[1]}-batch.json"
+        manifest_path = out_repo / f"ltvox-{voice_id.split('-')[1]}{lane_suffix}-batch.json"
         previous = {}
         if args.resume and manifest_path.is_file():
             prev = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -223,7 +233,9 @@ def main(argv) -> int:
         items = []
         for src in items_src:
             done += 1
-            wav_path = root / "ltvox" / "wav" / voice_id / f"{src['id']}.wav"
+            wav_dir = (root / "ltvox" / "wav" / voice_id / lane
+                       if lane else root / "ltvox" / "wav" / voice_id)
+            wav_path = wav_dir / f"{src['id']}.wav"
             old = previous.get(src["id"])
             if (old and old.get("status") == "ok" and wav_path.is_file()
                     and sha256_file(wav_path) == old["sha256"]):
@@ -243,7 +255,8 @@ def main(argv) -> int:
                 samples, wav_sha = raw_to_wav(raw, wav_path)
                 entry.update({
                     "status": "ok",
-                    "wav_ref": f"<EVAL_ROOT>/ltvox/wav/{voice_id}/{src['id']}.wav",
+                    "wav_ref": (f"<EVAL_ROOT>/ltvox/wav/{voice_id}"
+                                + (f"/{lane}" if lane else "") + f"/{src['id']}.wav"),
                     "sha256": wav_sha,
                     "bytes": wav_path.stat().st_size,
                     "samples": samples,
@@ -284,6 +297,7 @@ def main(argv) -> int:
             "weights": weights,
             "params": {
                 "voice_id": voice_id, "voice_no": voice_no, "style": args.style,
+                "lane": lane or "style1-primary",
                 "sample_rate": SAMPLE_RATE, "channels": 1, "format": "s16le",
                 "license": "Apache-2.0 (LtVox upstream, read-only reference)",
             },

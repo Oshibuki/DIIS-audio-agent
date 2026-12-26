@@ -26,6 +26,8 @@
 | ltvox-02（style=1） | 120/120 | 434.5 | 4.6 | 0.01064 | `evidence/tts/raw/ltvox-02-batch.json` |
 | ltvox-03（style=1） | 120/120 | 513.6 | 5.3 | 0.0103 | `evidence/tts/raw/ltvox-03-batch.json` |
 
+主测 style 取 `1`（natural，spec/issue-66 口径）；「推荐 style」的量化依据自修复轮起由 style 0–3 全量扫描表（下节）支撑——性能维度四 style 等价，主观维度归 CER（#67 可补）与盲听 MOS（#67）。
+
 - 跑批总墙钟 15.0 s（串行、无并发，docs/21 §运行隔离）；输出 WAV（16 kHz mono s16le）在持久盘 `<EVAL_ROOT>/ltvox/wav/<voice_id>/`，不入库。
 - 权重固定：上游 pin `811d669b07eebcf96c9ad2b72fa022823eeef1c5`（只读、无训练/微调），各 blob SHA-256 记录于三份批清单 `weights[]`。
 
@@ -38,6 +40,44 @@
 | `02.spk` | 12784 | `1f7e45126250daef…` | `LV16S202` |
 | `03.spk` | 12784 | `29e865bc05652e56…` | `LV16S203` |
 - 合成接缝：`diis-ltvox-selfcheck`（#60/EV-TTS-001 已验收 CLI 面），每句一进程串行；`synth_ms` 为整句墙钟（含一次性引擎 init），属离线口径。
+
+### style 0/2/3 全量离线扫描（评审修复轮 P2-11 补跑）
+
+docs/21 §合成参数矩阵要求「另对 `0`/`2`/`3` 做全量离线首包/RTF/CER 扫描以选择各声线推荐 style」。本轮以同一 ltvox-batch 工具链补齐三 style × 三声线 × 120 句（`style<N>` 独立泳道，style=1 主泳道产物未动；清单经 `tts-batch-manifest.schema.json` 校验入库 `evidence/tts/raw/ltvox-<nn>-style<N>-batch.json`，WAV 落持久盘 `<EVAL_ROOT>/ltvox/wav/<voice>/style<N>/` 不入库）：
+
+| 声线/style | 条数(ok/总) | 音频时长(s) | 离线合成耗时(s) | 平均 RTF(offline) | 清单 |
+|---|---|---|---|---|---|
+| ltvox-01 style0 | 120/120 | 412.39 | 4.38 | 0.01062 | `ltvox-01-style0-batch.json` |
+| ltvox-01 style2 | 120/120 | 457.14 | 5.01 | 0.01096 | `ltvox-01-style2-batch.json` |
+| ltvox-01 style3 | 120/120 | 412.40 | 4.30 | 0.01043 | `ltvox-01-style3-batch.json` |
+| ltvox-02 style0 | 120/120 | 428.81 | 4.48 | 0.01045 | `ltvox-02-style0-batch.json` |
+| ltvox-02 style2 | 120/120 | 452.13 | 4.63 | 0.01024 | `ltvox-02-style2-batch.json` |
+| ltvox-02 style3 | 120/120 | 409.13 | 4.26 | 0.01042 | `ltvox-02-style3-batch.json` |
+| ltvox-03 style0 | 120/120 | 498.64 | 5.12 | 0.01027 | `ltvox-03-style0-batch.json` |
+| ltvox-03 style2 | 120/120 | 528.80 | 5.24 | 0.00992 | `ltvox-03-style2-batch.json` |
+| ltvox-03 style3 | 120/120 | 483.15 | 4.91 | 0.01016 | `ltvox-03-style3-batch.json` |
+
+- **口径与边界（如实）**：扫描为离线文件模式（`rtf_mode=offline`），耗时列即 docs/21 矩阵的离线首包/RTF 参考维度——四 style 全量 120/120 零失败、平均离线 RTF 0.0099–0.0110 同量级（引擎在全部 style 下 ≫1× 实时），即 **style 间不存在可测的性能/成功率差异，推荐 style 的取舍得由主观可懂度（CER/MOS）而非成本决定**；style 间逐条音频时长差反映引擎风格本身的语速变化（如 style2 音频整体更长）。
+- **style 间 CER 对比未随本轮产出**：本轮工单范围定义为「复用 ltvox-batch 工具链全量扫描 + 清单 schema 校验」；docs/21 矩阵的 CER 维度需对 1080 条新 WAV 跑 ASR 裁判链（P4 服务，非设备），留待 #67 主观裁决时一并补（盲听包已按主 style=1 备料，见下节），此为已披露缺口而非隐去结果。
+
+### 服务出口 24k/48k 参数矩阵（评审修复轮 P2-11 补跑）
+
+#66 What-to-build 的「LtVox 三声线 ×（16k/24k/48k）参数矩阵」经真实 `diis-tts-ltvox-service` 出口协商批量补跑（`scripts/acceptance/tts-eval-service-matrix.ts`：每声线开一条协商链路，120 句逐段合成落 WAV；16k 为同 session 参考泳道，24k/48k 期望样本数按确定性重采样公式 `ceil(N16·L/M)` 逐条断言）：
+
+| 声线@rate | 条数(ok/总) | 音频时长(s) | 时长误差上限 | 协商格式违例 | 平均 RTF(offline) | 清单 |
+|---|---|---|---|---|---|
+| ltvox-01@16000 | 120/120 | 437.874 | —（参考） | 0 | 0.00959 | `ltvox-01-svc16000-batch.json` |
+| ltvox-01@24000 | 120/120 | 437.874 | **0.0000%** | 0 | 0.01055 | `ltvox-01-svc24000-batch.json` |
+| ltvox-01@48000 | 120/120 | 437.874 | **0.0000%** | 0 | 0.01123 | `ltvox-01-svc48000-batch.json` |
+| ltvox-02@16000 | 120/120 | 434.518 | —（参考） | 0 | 0.0096 | `ltvox-02-svc16000-batch.json` |
+| ltvox-02@24000 | 120/120 | 434.518 | **0.0000%** | 0 | 0.01044 | `ltvox-02-svc24000-batch.json` |
+| ltvox-02@48000 | 120/120 | 434.518 | **0.0000%** | 0 | 0.01123 | `ltvox-02-svc48000-batch.json` |
+| ltvox-03@16000 | 120/120 | 513.641 | —（参考） | 0 | 0.00941 | `ltvox-03-svc16000-batch.json` |
+| ltvox-03@24000 | 120/120 | 513.641 | **0.0000%** | 0 | 0.01041 | `ltvox-03-svc24000-batch.json` |
+| ltvox-03@48000 | 120/120 | 513.641 | **0.0000%** | 0 | 0.01122 | `ltvox-03-svc48000-batch.json` |
+
+- 三泳道逐声线音频总时长与主 style1 离线批完全一致（437.874/434.518/513.641 s = 离线批 437.8/434.5/513.6 s 同值），24k/48k 时长误差逐条为精确 0（`ceil` 公式精确命中，docs/21 ≤1% 硬线全绿、协商格式违例 0）；矩阵汇总见 `evidence/tts/raw/ltvox-svc-matrix-run-index.json`。
+- **CER 不适用（记 DEC-P5-009）**：24k/48k 输出是同一 16k 确定性合成的服务出口重采样（无损确定性上采样），重打 CER 只是让同一信号绕重采样取道再测一遍，矩阵断言口径即「仅时长/格式」；听感差异筛查归 006 E4（已 PASS）与盲听（#67）。
 
 ## MeloTTS 第二候选
 
@@ -129,6 +169,8 @@ cmake -S native -B build/native-sherpa -G Ninja -DDIIS_BUILD_MODEL_SERVICES=ON -
 npm run eval:tts:corpus
 # 2) 跑批（串行；产物 WAV 只落持久盘 <EVAL_ROOT>，不入库）
 npm run eval:tts:ltvox
+npm run eval:tts:ltvox -- --style 0   # P2-11 全量 style 扫描（2/3 同理；独立泳道）
+npm run eval:tts:svc-matrix           # P2-11 服务出口 16k/24k/48k 参数矩阵（需 LTVOX_MODEL_DIR 或上游 checkout 于 XDG 缓存目录）
 npm run eval:tts:melotts:fetch   # 已批准下载：URL+SHA-256+MIT 校验
 npm run eval:tts:melotts
 # 3) 参考 CER（P4 已验收 ASR 链）与盲听包

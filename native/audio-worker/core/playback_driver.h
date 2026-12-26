@@ -54,9 +54,11 @@ class BackpressureSubmitter {
   // Wait-release signal for the producer side. Deliberately does not touch
   // PlaybackController state: `explicit_stop()` stays reserved for terminating
   // a whole playback session (StopAccepted is irreversible; segment switches
-  // use generation filtering only).
+  // use generation filtering only). The stop signal is terminal for this
+  // submitter instance — a fresh session constructs a fresh submitter (the
+  // irreversible-stop semantics match the controller; there is deliberately
+  // no clear/reset).
   void signal_stop();
-  void clear_stop();
   bool stop_requested() const;
 
   std::uint64_t submitted_frames() const;
@@ -93,13 +95,22 @@ class BackpressureSubmitter {
 };
 
 // One row of the output ledger: the exact per-frame record written to
-// `pw_stream` (docs/20 §007 重叠样本度量, issue-55 §E4 逐帧账本).
+// `pw_stream` (docs/20 §007 重叠样本度量, issue-55 §E4 逐帧账本; docs/21
+// 切换重叠样本数). Rows are booked at the device-write instant, not at
+// submit or pop time (P5 fix P0-1): `start_sample`/`end_sample` are
+// consecutive on the sink's write cursor (only frames actually handed to
+// the device occupy positions), `written_ns` is the sink's steady clock at
+// the moment the frame's last byte was written into the PipeWire buffer,
+// and `timestamp_ns` keeps the submitter's submit-side stamp for
+// cross-checking the two clocks. Old-generation frames that are popped and
+// discarded produce NO row: their samples never reached the device.
 struct PlaybackLedgerEntry {
   std::uint64_t generation = 0;
   std::uint64_t sequence = 0;
   std::uint64_t start_sample = 0;
-  std::uint64_t end_sample = 0;  // exclusive
-  std::uint64_t timestamp_ns = 0;
+  std::uint64_t end_sample = 0;  // exclusive, on the write cursor
+  std::uint64_t written_ns = 0;  // steady clock at device write-out
+  std::uint64_t timestamp_ns = 0;  // submitter-side steady clock at submit
   std::size_t bytes = 0;
 };
 
@@ -126,9 +137,21 @@ class PlaybackSinkCore {
   // Pops until a frame whose header.generation equals the current
   // `playback_generation` arrives (stale frames are dropped and counted in
   // `discarded_stale_frames`, never reaching the device or the ledger) or the
-  // ring runs dry. An emitted frame is recorded in the ledger and counted on
-  // the consumed frontier.
+  // ring runs dry. The frame is only handed to the caller here; the ledger
+  // row and the consumed-frontier counters are booked by `mark_written` once
+  // the bytes have actually been written into the device buffer.
   Outcome next_output_frame(ConsumedFrame& out);
+
+  // Book the write-out of a frame returned by `next_output_frame` at the
+  // instant its last byte lands in the `pw_stream` buffer: advances the
+  // device write cursor by the frame's samples, appends the output-ledger
+  // row (generation/sequence/write-cursor sample range + `written_ns` +
+  // submit-side timestamp) and counts it on the consumed frontier. Callers
+  // that pop a frame and then never write it (mid-teardown abandonment) must
+  // not call this; the ledger then honestly reflects only what the device
+  // received (issue #65 P0-1 fix: the overlap judgement is computed from
+  // these write-clock rows, not from submit-side sample intervals).
+  void mark_written(const ConsumedFrame& frame, std::uint64_t written_ns);
 
   // Book a zero-fill the caller wrote because the ring was empty. Counted in
   // 10 ms frame units (rounded up) and classified honestly:
@@ -164,6 +187,7 @@ class PlaybackSinkCore {
   mutable std::mutex mu_;
   std::vector<PlaybackLedgerEntry> ledger_;
   std::uint64_t ledger_overflow_ = 0;
+  std::uint64_t written_cursor_samples_ = 0;  // device write cursor
   std::atomic<bool> end_of_stream_{false};
   std::uint64_t output_frames_ = 0;
   std::uint64_t output_samples_ = 0;

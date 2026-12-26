@@ -392,7 +392,7 @@
 | 量化通过条件 | 记录首包 p50/p95；p95≤1.0 s（Frozen：2026-12-26T14:22:47+08:00 正式 E4 跑分前按 DEC-P5-005 一次性窗口冻结生效，保留 Proposed 值未调整，跑后禁放宽） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PASS（E4，P5-V8 #63；目标机全链真引擎实播 N=30，p50=3.3 ms、p95=5.22 ms，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| 结果状态 | PASS（E4，P5-V8 #63，评审修复轮 P1-8 同冻结阈值重跑；目标机全链真引擎实播 N=30，p50=3.33 ms、p95=4.96 ms，docs/21 表 2 必含列已补齐（`service_first_chunk_ms`/在线 RTF/PSS 峰值/RSS HWM/采样时长与条数），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
 | Evidence ID | [EV-TTS-003](../evidence/tts/EV-TTS-003.md) |
 
 ### TEST-TTS-002 Staging Buffer
@@ -479,10 +479,10 @@
 | 环境 | 目标设备（P5） |
 | 操作步骤 | 段边界切换 |
 | 预期结果 | 无重叠播放 |
-| 量化通过条件 | 重叠样本=0 |
+| 量化通过条件 | 重叠样本=0（新旧代**设备写出墙钟窗口**交集折算 48 kHz 样本数；harness `pw_stream` 逐帧写出时刻账本 `wts_ns`+写游标区间核对，P0-1 修正口径，非提交侧区间；逐行新代首写出后旧代写出样本亦须=0） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PASS（E4，P5-V10 #65；双独立 OS 进程 LtVox session 段边界切换，`pw_stream` 逐帧账本新旧区间重叠样本=0（含切换中 cancel 与 kill -9 注入两轮），旧代零输出经 discarded 计数恒等核对，未使用 `explicit_stop`；无进程/临时目录泄漏） |
+| 结果状态 | PASS（E4，P5-V10 #65，评审修复轮 P0-1 重跑；双独立 OS 进程 LtVox session 段边界切换，`pw_stream` 逐帧写出时刻账本判新旧代写出墙钟窗口重叠样本=0 且逐行新代首写出后旧代写出样本=0（含切换中 cancel 与 kill -9 注入两轮，86 项 checks 全真），旧代零输出经 `submitted=账本+discarded` 恒等与写出游标稠密核对，未使用 `explicit_stop`；无进程/临时目录泄漏） |
 | Evidence ID | [EV-TTS-007](../evidence/tts/EV-TTS-007.md) |
 
 ## Barge-in

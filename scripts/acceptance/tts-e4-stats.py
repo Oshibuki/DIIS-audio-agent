@@ -173,6 +173,15 @@ def stats_001(args) -> int:
     dj = Path(args.driver_json)
     d = load_json(dj)
     samples = [s["first_audio_ms"] for s in d["samples"] if s.get("first_audio_ms") is not None]
+    # docs/21 §报告口径 table-2 columns (P1-8): service_first_chunk_ms + online
+    # RTF come from the driver's derived per-segment fields; PSS peak / RSS HWM
+    # / sampling span+count from the driver's /proc sampler block.
+    svc_first = [
+        s["service_first_chunk_ms"] for s in d["samples"]
+        if s.get("service_first_chunk_ms") is not None
+    ]
+    rtfs = [s["rtf_online"] for s in d["samples"] if s.get("rtf_online") is not None]
+    mem = d.get("memory_sampling") or {}
     freeze = None
     freeze_path = Path(args.freeze_json) if args.freeze_json else None
     if freeze_path and freeze_path.is_file():
@@ -197,19 +206,47 @@ def stats_001(args) -> int:
         "harness_frontier_violations==0": hs.get("frontier_violations") == 0,
         "harness_clean_exit": str(d.get("playback", {}).get("harness_exit", "")).startswith("exited:0"),
         "driver_rc==0": int(args.driver_rc or 0) == 0,
+        "docs21_required_columns_present": (
+            len(svc_first) == len(samples)
+            and len(rtfs) == len(samples)
+            and int(mem.get("sample_count") or 0) > 0
+            and float(mem.get("sample_span_s") or 0) > 0
+            and bool(mem.get("pss_peak_kb", {}).get("service"))
+            and bool(mem.get("rss_hwm_kb", {}).get("service"))
+        ),
     }
     verdict = "PASS" if all(checks.values()) else "FAIL"
     out = {
         "test_id": "TEST-TTS-001",
         "env_level": "E4",
-        "metric": "first_audio_ms (speak call -> first non-empty TtsEvent.audio, real client)",
+        "metric": "first_audio_ms (speak call -> first non-empty TtsEvent.audio, real client) "
+                  "+ docs/21 table-2 companion columns (P1-8)",
         "percentile_method": "linear interpolation on sorted samples (numpy default)",
         "n": len(samples),
         "p50_ms": round(p50, 2),
         "p95_ms": round(p95, 2),
+        "voice_id": d.get("voice_id"),
+        "subset": d.get("corpus", {}).get("subset"),
         "min_ms": round(min(samples), 2) if samples else None,
         "max_ms": round(max(samples), 2) if samples else None,
         "sorted_ms": samples and [round(x, 2) for x in sorted(samples)] or [],
+        "service_first_chunk_ms": {
+            "definition": "first_audio_ms − tts.speak→tts.speak_accepted RTT (client-side decomposition "
+                          "of the docs/21 service-side span; excludes control-plane RT, includes ring→client "
+                          "delivery ≈ sub-ms; auxiliary diagnostic, not the 001 gate)",
+            "n": len(svc_first),
+            "p50": round(percentile(svc_first, 50), 2) if svc_first else None,
+            "p95": round(percentile(svc_first, 95), 2) if svc_first else None,
+        },
+        "rtf_online": {
+            "definition": "synth_span / audio_duration; synth_span = segment_done − speak − accepted RTT "
+                          "(docs/21 在线 RTF, rtf_mode=online_synth, no artificial playback wait)",
+            "n": len(rtfs),
+            "mean": round(sum(rtfs) / len(rtfs), 4) if rtfs else None,
+            "p50": round(percentile(rtfs, 50), 4) if rtfs else None,
+            "p95": round(percentile(rtfs, 95), 4) if rtfs else None,
+        },
+        "memory_sampling": mem,
         "threshold": {
             "p95_max_ms": threshold_ms,
             "status": "Frozen (Proposed->生效 pre-run)" if freeze else "unfrozen",
@@ -222,11 +259,17 @@ def stats_001(args) -> int:
         "run_started_at": d.get("run_started_at"),
         "computed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "notes": "E4 全链真引擎（LtVox pinned upstream + 真 src/tts 客户端 + harness 实播物理默认 Sink）；"
-                 "沙箱/E3/Fake 数字未混入。",
+                 "沙箱/E3/Fake 数字未混入。docs/21 首包与性能表列全（P1-8 补跑轮）：first_audio_ms、"
+                 "service_first_chunk_ms、在线 RTF、服务进程 PSS 峰值/RSS HWM（/proc/smaps_rollup 周期采样）"
+                 "与采样时长/条数。",
     }
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"TEST-TTS-001: n={out['n']} p50={out['p50_ms']}ms p95={out['p95_ms']}ms "
-          f"threshold<={threshold_ms}ms -> {verdict}")
+          f"threshold<={threshold_ms}ms "
+          f"svc_first_p95={out['service_first_chunk_ms']['p95']}ms "
+          f"rtf_p95={out['rtf_online']['p95']} "
+          f"pss_peak={mem.get('pss_peak_kb', {}).get('service')}kB "
+          f"-> {verdict}")
     return 0 if verdict == "PASS" else 1
 
 

@@ -30,6 +30,7 @@
     "lint:python": ".venv/bin/ruff check scripts tests/python",
     "eval:tts:corpus": ".venv/bin/python scripts/acceptance/tts-eval-build-corpus.py --check",
     "eval:tts:ltvox": ".venv/bin/python scripts/acceptance/tts-eval-ltvox-batch.py",
+    "eval:tts:svc-matrix": "node --experimental-strip-types scripts/acceptance/tts-eval-service-matrix.ts",
     "eval:tts:melotts:fetch": "bash scripts/acceptance/tts-eval-melotts-fetch.sh",
     "eval:tts:melotts": ".venv/bin/python scripts/acceptance/tts-eval-melotts-batch.py",
     "eval:tts:cer": ".venv/bin/python scripts/acceptance/tts-eval-cer.py",

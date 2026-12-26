@@ -25,32 +25,20 @@ mkdir -p "$OUT"
 
 e4_preflight "$OUT" >/dev/null
 cp "$OUT/preflight.txt" "$OUT/preflight-007.txt"
-md="$(e4_model_dir)"
-SINK="$(pactl get-default-sink)"   # runtime query; node.name, never a numeric id
-echo "target sink node.name: $SINK"
 e4_snapshot_route "$OUT" route-before-007
 e4_install_route_trap "$OUT" route-before-007
 
 pgrep -af "diis-tts-ltvox-service" > "$OUT/pids-before-007.txt" 2>/dev/null || echo "(no service procs)" > "$OUT/pids-before-007.txt"
 
-DRIVER_RC=0
-node --experimental-strip-types scripts/acceptance/tts-e4-007-driver.ts \
-  --out-dir "$OUT" \
-  --service-bin "$SERVICE_BIN" --harness-bin "$HARNESS_BIN" \
-  --model-dir "$md" --node "$SINK" \
-  --voice-a ltvox-01 --voice-b ltvox-02 \
-  ${EXTRA[@]+"${EXTRA[@]}"} | tee "$OUT/EV-TTS-007-driver.stdout.log" || DRIVER_RC=1
-[ "${PIPESTATUS[0]}" = "0" ] || DRIVER_RC="${PIPESTATUS[0]}"
-
-pgrep -af "diis-tts-ltvox-service" > "$OUT/pids-after-007.txt" 2>/dev/null || echo "(no service procs)" > "$OUT/pids-after-007.txt"
 # Explanatory record for the RK-13 constraint: the engine's mutable state
 # symbols live in the service binary's per-process data segment (process-local
 # globals; multi-instance in one process would share them), which is why every
 # session owns one OS process.
-nm build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service 2>/dev/null \
+nm "$SERVICE_BIN" 2>/dev/null \
   | awk '$2 ~ /^[bBdD]$/ {print}' | head -40 > "$OUT/service-globals-007-nm.txt" || true
 
-.venv/bin/python scripts/acceptance/tts-e4-007-stats.py --test 007 \
-  --driver-json "$OUT/EV-TTS-007-driver.json" --out "$OUT/EV-TTS-007-verdict.json" \
-  --driver-rc "$DRIVER_RC"
+e4_run_driver "$OUT" EV-TTS-007 007 scripts/acceptance/tts-e4-007-driver.ts \
+  -- --voice-a ltvox-01 --voice-b ltvox-02 ${EXTRA[@]+"${EXTRA[@]}"}
+
+pgrep -af "diis-tts-ltvox-service" > "$OUT/pids-after-007.txt" 2>/dev/null || echo "(no service procs)" > "$OUT/pids-after-007.txt"
 echo "TEST-TTS-007 run complete; artifacts under $OUT"

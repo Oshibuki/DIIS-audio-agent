@@ -1,4 +1,4 @@
 E4-007 driver start node=alsa_output.pci-0000_03_00.6.analog-stereo out=evidence/tts/raw/p5-v10-e4
-phase natural: stale_frames=180 stale_chunks=621 bumps=1 exit=exited:0 driver_err=none
+phase natural: stale_frames=200 stale_chunks=622 bumps=1 exit=exited:0 driver_err=none
 phase cancel: stale_frames=180 stale_chunks=621 bumps=1 exit=exited:0 driver_err=none
 phase kill9: stale_frames=180 stale_chunks=621 bumps=1 exit=exited:0 driver_err=none

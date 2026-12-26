@@ -21,8 +21,9 @@ struct PipeWirePlaybackSinkConfig {
 // direction semantics) feeding from the staging FrameRing through a
 // PlaybackSinkCore: on_process pops 10 ms frames, applies the monotonic
 // generation filter, writes current-generation payloads into the stream
-// buffer, zero-fills on an empty ring (underrun) and keeps the per-frame
-// output ledger. Built only under DIIS_BUILD_PIPEWIRE_BACKEND=ON; it composes
+// buffer, zero-fills on an empty ring (underrun) and books the per-frame
+// output ledger at the write-out instant. Built under
+// DIIS_BUILD_PIPEWIRE_BACKEND=ON; it composes
 // the frozen P3 classes without modifying them.
 //
 // Profile V discipline (ADR-017): the sink connects to the caller-resolved

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://diis.invalid/schemas/0.3/tts/tts-batch-manifest.schema.json",
   "title": "DIIS TTS offline evaluation batch manifest (docs/21, P5-V11 #66)",
-  "description": "One manifest per synthesis batch (LtVox voice batch or MeloTTS offline batch). Audio stays on persistent disk outside the repo; only this manifest (masked paths) is committed. rtf_mode is fixed to offline: these are file-mode batches, never real-time first-packet measurements (docs/21 §合成参数矩阵).",
+  "description": "One manifest per synthesis batch (LtVox voice batch, MeloTTS offline batch, or the LtVox service-exit 24k/48k parameter matrix lane, P2-11). Audio stays on persistent disk outside the repo; only this manifest (masked paths) is committed. rtf_mode is fixed to offline: these are file-mode batches, never real-time first-packet measurements (docs/21 §合成参数矩阵).",
   "$comment": "Path masking: wav_ref and weights[].path_ref use placeholders (<EVAL_ROOT>, <UPSTREAM_DIR>, <MELO_MODEL_DIR>) so no user-home literal ever enters git (validate.py no-hardcoded-user-home-paths).",
   "type": "object",
   "additionalProperties": false,
@@ -98,7 +98,10 @@
           "duration_ms": { "type": "integer", "minimum": 0 },
           "synth_ms": { "type": "number", "minimum": 0 },
           "rc": { "type": "integer" },
-          "error": { "type": "string" }
+          "error": { "type": "string" },
+          "first_audio_ms": { "type": ["number", "null"] },
+          "expected_samples": { "type": "integer", "minimum": 0 },
+          "duration_error": { "type": ["number", "null"] }
         }
       }
     },
@@ -112,7 +115,9 @@
         "failed": { "type": "integer", "minimum": 0 },
         "audio_seconds": { "type": "number", "minimum": 0 },
         "synth_seconds": { "type": "number", "minimum": 0 },
-        "mean_rtf": { "type": ["number", "null"] }
+        "mean_rtf": { "type": ["number", "null"] },
+        "duration_error_max": { "type": ["number", "null"] },
+        "format_violations": { "type": "integer", "minimum": 0 }
       }
     },
     "notes": { "type": "string" }

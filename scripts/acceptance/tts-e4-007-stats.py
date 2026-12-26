@@ -2,11 +2,21 @@
 """TEST-TTS-007 (E4, issue #65 / P5-V10) verdict: dual-instance segment-boundary
 switch through one PipeWire output.
 
-Machine judgement is anchored on the harness per-frame pw_stream output ledger
-(docs/20 §007 重叠样本度量 / issue-55 §E4):
+Machine judgement is anchored on the harness per-frame pw_stream output ledger,
+booked at the DEVICE WRITE-OUT instant (issue-55 §E4 / docs/20 §007 重叠样本度量
+/ docs/21 切换重叠样本数; P0-1 fix round):
 
-  overlap_samples = Σ over (old-gen row, new-gen row) of interval intersection
-                    of [start,end) on the device output timeline  ==  0
+  overlap_samples = wall-clock intersection of the old-gen and new-gen
+                    write-out windows  [first wts_ns, last wts_ns]  of each
+                    generation, converted to device samples at 48 kHz  ==  0
+
+Each ledger row carries `wts_ns` (the sink's steady clock when the frame's
+last byte entered the pw_stream buffer) plus `start`/`end` on the *write*
+cursor (frames only popped-and-discarded as stale never occupy positions).
+A leaked old-generation write after the switch would put old-gen rows inside
+the new-gen write window and is caught by BOTH the window intersection and
+the per-row stale-written check — unlike the pre-fix ledger, whose submit-
+side sample intervals made overlap zero by construction.
 
 plus the old-generation zero-output cross-check (every submitted frame is
 either emitted on the ledger, counted discarded_stale, or absent because the
@@ -36,16 +46,35 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+# Physical device rate of the harness pw_stream (S16LE/2ch/48k, docs/20).
+DEVICE_RATE = 48000
+
+
+def window(rows: list[dict]) -> tuple[int, int] | None:
+    """Write-clock span [first wts_ns, last wts_ns] of one generation."""
+    if not rows:
+        return None
+    w = [r["wts_ns"] for r in rows]
+    return min(w), max(w)
+
+
 def overlap_samples(rows_old: list[dict], rows_new: list[dict]) -> int:
-    """Σ pairwise sample-interval intersections between the two generations."""
-    total = 0
-    for a in rows_old:
-        for b in rows_new:
-            lo = max(a["start"], b["start"])
-            hi = min(a["end"], b["end"])
-            if hi > lo:
-                total += hi - lo
-    return total
+    """Old/new write-out wall-clock window intersection in device samples."""
+    wo, wn = window(rows_old), window(rows_new)
+    if wo is None or wn is None:
+        return 0
+    lo = max(wo[0], wn[0])
+    hi = min(wo[1], wn[1])
+    return max(0, hi - lo) * DEVICE_RATE // 10**9
+
+
+def stale_written_samples(rows_old: list[dict], rows_new: list[dict]) -> int:
+    """Samples of the old generation written at/after the first new-gen write
+    (per-row physical evidence of overlap, independent of the window test)."""
+    wn = window(rows_new)
+    if wn is None:
+        return sum(r["end"] - r["start"] for r in rows_old)
+    return sum(r["end"] - r["start"] for r in rows_old if r["wts_ns"] >= wn[0])
 
 
 def check_phase(phase: dict, out_dir: Path) -> dict:
@@ -60,12 +89,14 @@ def check_phase(phase: dict, out_dir: Path) -> dict:
     led = read_jsonl(out_dir / str(phase.get("ledger_file", "")))
     rows_old = [r for r in led if r["gen"] == 1]
     rows_new = [r for r in led if r["gen"] == 2]
-    ov = overlap_samples(rows_old, rows_new)
+    has_wts = all("wts_ns" in r for r in led)
+    ov = overlap_samples(rows_old, rows_new) if has_wts else -1
+    stale_written = stale_written_samples(rows_old, rows_new) if has_wts else -1
 
-    # ledger cursor: the submitter sample cursor is monotonic; a gap only ever
-    # appears where stale frames were popped-and-dropped (discarded frames
-    # advance the cursor without emitting a ledger row). Total gap samples must
-    # therefore equal discarded_stale_frames x 480 exactly.
+    # Write-cursor geometry: rows are booked in write order, so the device
+    # write cursor is dense (discarded stale frames occupy NO positions and
+    # zero-fill has no row). Any regression or gap would mean the ledger is
+    # no longer the honest write-out record.
     regress = 0
     gap_total = 0
     for prev, cur in zip(led, led[1:]):
@@ -73,7 +104,7 @@ def check_phase(phase: dict, out_dir: Path) -> dict:
             regress += 1
         gap_total += max(0, cur["start"] - prev["end"])
     ledger_total = sum(r["end"] - r["start"] for r in led)
-    # old-gen contiguity: no gen-1 emission after the first gen-2 row appeared
+    # old-gen contiguity: no gen-1 row after the first gen-2 row appeared
     first_new = next((i for i, r in enumerate(led) if r["gen"] == 2), None)
     stale_after_switch = (
         sum(1 for i, r in enumerate(led) if r["gen"] == 1 and first_new is not None and i > first_new)
@@ -94,7 +125,9 @@ def check_phase(phase: dict, out_dir: Path) -> dict:
     a_done = sum(1 for s in a_segs if s.get("segment_done_t_ms") is not None)
 
     checks.update({
+        f"{name}:ledger_rows_have_write_clock": has_wts,
         f"{name}:overlap_samples==0": ov == 0,
+        f"{name}:stale_written_samples_after_switch==0": stale_written == 0,
         f"{name}:generation_bumped_once": hs.get("generation_bumps") == 1,
         f"{name}:old_gen_zero_output_after_switch": stale_after_switch == 0 and bool(rows_new),
         f"{name}:stale_frames_discarded": (hs.get("discarded_stale_frames") or 0) >= 1,
@@ -105,8 +138,7 @@ def check_phase(phase: dict, out_dir: Path) -> dict:
         f"{name}:ledger_rows==output_frames": len(led) == hs.get("output_frames"),
         f"{name}:ledger_total==output_samples": ledger_total == hs.get("output_samples"),
         f"{name}:ledger_cursor_monotonic": regress == 0,
-        f"{name}:ledger_gap==discarded_x_480": gap_total
-        == int(hs.get("discarded_stale_frames", -1)) * 480,
+        f"{name}:ledger_dense_write_cursor": gap_total == 0,
         f"{name}:ledger_gens_only_old_new": len(rows_old) + len(rows_new) == len(led),
         f"{name}:ledger_no_overflow": hs.get("ledger_overflow") == 0,
         f"{name}:ring_dropped==0": hs.get("ring_dropped") == 0,
@@ -164,6 +196,16 @@ def check_phase(phase: dict, out_dir: Path) -> dict:
 
     detail.update({
         "overlap_samples": ov,
+        "stale_written_samples_after_switch": stale_written,
+        "write_window_ns": {
+            "gen1": window(rows_old),
+            "gen2": window(rows_new),
+            "gap_gen1_last_to_gen2_first": (
+                window(rows_new)[0] - window(rows_old)[1]
+                if window(rows_old) and window(rows_new)
+                else None
+            ),
+        },
         "ledger_rows": len(led),
         "ledger_gap_samples": gap_total,
         "gen1_rows": len(rows_old),
@@ -223,8 +265,9 @@ def main() -> int:
         "test_id": "TEST-TTS-007",
         "env_level": "E4",
         "metric": "dual independent-OS-process LtVox sessions switching at a segment "
-                  "boundary on one pw_stream; old/new output-interval sample overlap from "
-                  "the per-frame ledger (issue-55 §007 重叠样本度量)",
+                  "boundary on one pw_stream; overlap = wall-clock intersection of the "
+                  "old/new write-out windows from the per-frame device-write-clock ledger "
+                  "(issue-55 §007 重叠样本度量, P0-1 fix round)",
         "criteria": "重叠样本=0;切换后旧 generation 帧零输出(discarded 计数核对);两 session 各自独占 OS "
                     "进程(独立 scratch/ring memfd/RSS);cancel 与 kill -9 注入下无孤儿进程、临时目录零残留、"
                     "客户端事件流终态唯一(引用 V3 语义);切换不使用 explicit_stop",
@@ -239,7 +282,8 @@ def main() -> int:
         "run_started_at": d.get("run_started_at"),
         "computed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "notes": "E3/Fake 数字未混入；真引擎、真双进程服务、真 PipeWire 输出。判定基于 harness 逐帧 "
-                 "pw_stream 输出账本与终态统计计数器，非人工估算。",
+                 "pw_stream 写出时刻账本（wts_ns 设备写出墙钟 + 写游标样本区间）与终态统计计数器，"
+                 "非人工估算，亦不再由提交侧区间构造保证。",
     }
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"TEST-TTS-007: overlap_total={overlap_total} phases={len(per_phase)} "

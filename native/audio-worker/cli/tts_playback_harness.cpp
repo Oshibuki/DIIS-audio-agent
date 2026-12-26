@@ -29,7 +29,8 @@
 // Outputs: --stats JSON (peak staged frames / ring dropped / underruns /
 // backpressure events / submitted-consumed frontiers + violations / stale
 // discards / ledger overflow), --ledger JSONL (per-frame pw_stream output
-// ledger: generation, sequence, sample span, timestamp), and the same stats
+// ledger: generation, sequence, write-cursor sample span, submit-side
+// timestamp, write-out steady-clock stamp), and the same stats
 // JSON on stdout.
 #include <atomic>
 #include <chrono>
@@ -400,7 +401,8 @@ int main(int argc, char** argv) {
     for (const auto& e : core.drain_ledger()) {
       ledger_out << "{\"gen\":" << e.generation << ",\"seq\":" << e.sequence
                  << ",\"start\":" << e.start_sample << ",\"end\":" << e.end_sample
-                 << ",\"ts_ns\":" << e.timestamp_ns << ",\"bytes\":" << e.bytes << "}\n";
+                 << ",\"ts_ns\":" << e.timestamp_ns << ",\"wts_ns\":" << e.written_ns
+                 << ",\"bytes\":" << e.bytes << "}\n";
     }
     ledger_out.flush();
   };
