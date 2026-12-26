@@ -1,0 +1,723 @@
+{
+  "test": "TEST-TTS-007",
+  "env_level": "E4",
+  "run_started_at": "2026-12-26T07:47:52.544Z",
+  "engine": "ltvox (real, pinned upstream; fake/E3 excluded)",
+  "process_model": "one dedicated diis-tts-ltvox-service OS process per session (docs/20 §进程与拓扑, RK-13)",
+  "switch_mechanism": "generation bump at segment boundary on the shared harness (no explicit_stop)",
+  "playback_target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+  "negotiated_format": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "format": "s16le"
+  },
+  "supply_pace_x_realtime": 1.5,
+  "switch_after_first_chunk_ms": 4000,
+  "phases": [
+    {
+      "phase": "natural",
+      "injection": "none",
+      "voices": {
+        "a": "ltvox-01",
+        "b": "ltvox-02"
+      },
+      "isolation": {
+        "pid_a": 986192,
+        "pid_b": 986198,
+        "distinct_pids": true,
+        "both_alive_at_switch": true,
+        "socket_dir_a": "diis-tts-KeJKhR",
+        "socket_dir_b": "diis-tts-0DWehl",
+        "distinct_socket_dirs": true,
+        "socket_dirs_exist": true,
+        "vm_rss_kb_a": 8608,
+        "vm_rss_kb_b": 8528,
+        "memfd_inodes_a": [
+          "00:01:600959"
+        ],
+        "memfd_inodes_b": [
+          "00:01:606563"
+        ],
+        "ring_memfd_disjoint": true,
+        "service_pids_seen_by_pgrep": 2,
+        "spawned_service_processes": 2
+      },
+      "switch": {
+        "injected": "none",
+        "t_switch_ms": 4032.85,
+        "a_segments_at_switch": 12,
+        "a_audio_bytes_at_switch": 1372800,
+        "a_queued_chunks_at_switch": 623,
+        "a_audio_chunks_at_switch": 720,
+        "inject_t_ms": 0
+      },
+      "leaked": {
+        "pid_a_gone": true,
+        "pid_b_gone": true,
+        "socket_dir_a_gone": true,
+        "socket_dir_b_gone": true,
+        "stray_service_pids": 0
+      },
+      "harness_stats": {
+        "scenario": "e4-007-natural",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "9.76359",
+        "exit": "eof",
+        "chunks": 771,
+        "stale_chunks": 621,
+        "generation_bumps": 1,
+        "submitted_frames": 898,
+        "submitted_samples": 430800,
+        "tail_frames_submitted": 1,
+        "submit_retries": 64,
+        "peak_staged_frames": 200,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 71,
+        "wait_timeouts": 64,
+        "invalid_submits": 0,
+        "output_frames": 718,
+        "output_samples": 344400,
+        "underrun_frames": 244,
+        "startup_zero_frames": 27,
+        "tail_zero_frames": 26,
+        "discarded_stale_frames": 180,
+        "frontier_samples": 1878,
+        "frontier_violations": 0,
+        "last_submitted_samples": 430800,
+        "last_consumed_samples": 344400,
+        "process_cycles": 39,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_a": "events-natural-a.jsonl",
+      "events_b": "events-natural-b.jsonl",
+      "ledger_file": "ledger-natural.jsonl",
+      "segments_a": [
+        {
+          "segment_id": "e4007-a-001",
+          "text_id": "tts-base-001",
+          "speak_t_ms": 66.20192200000001,
+          "first_audio_ms": 4.1,
+          "audio_chunks": 34,
+          "audio_bytes": 65200,
+          "segment_done_t_ms": 85.61
+        },
+        {
+          "segment_id": "e4007-a-002",
+          "text_id": "tts-base-002",
+          "speak_t_ms": 66.48775300000001,
+          "first_audio_ms": 21.15,
+          "audio_chunks": 25,
+          "audio_bytes": 47600,
+          "segment_done_t_ms": 98.91
+        },
+        {
+          "segment_id": "e4007-a-003",
+          "text_id": "tts-base-003",
+          "speak_t_ms": 66.60339800000001,
+          "first_audio_ms": 34.85,
+          "audio_chunks": 43,
+          "audio_bytes": 81200,
+          "segment_done_t_ms": 121.43
+        },
+        {
+          "segment_id": "e4007-a-004",
+          "text_id": "tts-base-004",
+          "speak_t_ms": 66.649444,
+          "first_audio_ms": 57.71,
+          "audio_chunks": 57,
+          "audio_bytes": 108400,
+          "segment_done_t_ms": 151.91
+        },
+        {
+          "segment_id": "e4007-a-005",
+          "text_id": "tts-base-005",
+          "speak_t_ms": 66.68172399999999,
+          "first_audio_ms": 88.15,
+          "audio_chunks": 53,
+          "audio_bytes": 100800,
+          "segment_done_t_ms": 180.53
+        },
+        {
+          "segment_id": "e4007-a-006",
+          "text_id": "tts-base-006",
+          "speak_t_ms": 66.70611899999999,
+          "first_audio_ms": 117.16,
+          "audio_chunks": 58,
+          "audio_bytes": 110800,
+          "segment_done_t_ms": 211.9
+        },
+        {
+          "segment_id": "e4007-a-007",
+          "text_id": "tts-base-007",
+          "speak_t_ms": 66.734772,
+          "first_audio_ms": 148.58,
+          "audio_chunks": 70,
+          "audio_bytes": 134000,
+          "segment_done_t_ms": 249.36
+        },
+        {
+          "segment_id": "e4007-a-008",
+          "text_id": "tts-base-008",
+          "speak_t_ms": 66.754148,
+          "first_audio_ms": 187.96,
+          "audio_chunks": 120,
+          "audio_bytes": 229200,
+          "segment_done_t_ms": 313.99
+        },
+        {
+          "segment_id": "e4007-a-009",
+          "text_id": "tts-base-009",
+          "speak_t_ms": 66.77085899999999,
+          "first_audio_ms": 250.17,
+          "audio_chunks": 62,
+          "audio_bytes": 117200,
+          "segment_done_t_ms": 346.71
+        },
+        {
+          "segment_id": "e4007-a-010",
+          "text_id": "tts-base-010",
+          "speak_t_ms": 66.79831,
+          "first_audio_ms": 282.82,
+          "audio_chunks": 59,
+          "audio_bytes": 112800,
+          "segment_done_t_ms": 378.01
+        },
+        {
+          "segment_id": "e4007-a-011",
+          "text_id": "tts-base-011",
+          "speak_t_ms": 66.823788,
+          "first_audio_ms": 313.77,
+          "audio_chunks": 45,
+          "audio_bytes": 85200,
+          "segment_done_t_ms": 401.76
+        },
+        {
+          "segment_id": "e4007-a-012",
+          "text_id": "tts-base-012",
+          "speak_t_ms": 66.83868600000001,
+          "first_audio_ms": 339.08,
+          "audio_chunks": 94,
+          "audio_bytes": 180400,
+          "segment_done_t_ms": 452.25
+        }
+      ],
+      "segments_b": [
+        {
+          "segment_id": "e4007-b-001",
+          "text_id": "tts-base-013",
+          "speak_t_ms": 4000.2584970000003,
+          "first_audio_ms": 4.89,
+          "audio_chunks": 51,
+          "audio_bytes": 97600,
+          "segment_done_t_ms": 4035.91
+        }
+      ],
+      "error_events_a": [],
+      "error_events_b": [],
+      "events_a_after_terminal": null,
+      "events_b_total": 52,
+      "pump_supplied_audio_s": 46.143,
+      "pump_chunks_written": 771,
+      "client_stats_a": {
+        "received_audio_chunks": 720,
+        "received_audio_bytes": 1372800,
+        "emitted_segment_done": 12,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "client_stats_b": {
+        "received_audio_chunks": 51,
+        "received_audio_bytes": 97600,
+        "emitted_segment_done": 1,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      }
+    },
+    {
+      "phase": "cancel",
+      "injection": "cancel",
+      "voices": {
+        "a": "ltvox-01",
+        "b": "ltvox-02"
+      },
+      "isolation": {
+        "pid_a": 986292,
+        "pid_b": 986294,
+        "distinct_pids": true,
+        "both_alive_at_switch": true,
+        "socket_dir_a": "diis-tts-7hnsVl",
+        "socket_dir_b": "diis-tts-crQJfL",
+        "distinct_socket_dirs": true,
+        "socket_dirs_exist": true,
+        "vm_rss_kb_a": 8560,
+        "vm_rss_kb_b": 8504,
+        "memfd_inodes_a": [
+          "00:01:596795"
+        ],
+        "memfd_inodes_b": [
+          "00:01:608503"
+        ],
+        "ring_memfd_disjoint": true,
+        "service_pids_seen_by_pgrep": 2,
+        "spawned_service_processes": 2
+      },
+      "switch": {
+        "injected": "cancel",
+        "t_switch_ms": 4030.94,
+        "a_segments_at_switch": 12,
+        "a_audio_bytes_at_switch": 1372800,
+        "a_queued_chunks_at_switch": 623,
+        "a_audio_chunks_at_switch": 720,
+        "inject_t_ms": 4030.97
+      },
+      "leaked": {
+        "pid_a_gone": true,
+        "pid_b_gone": true,
+        "socket_dir_a_gone": true,
+        "socket_dir_b_gone": true,
+        "stray_service_pids": 0
+      },
+      "harness_stats": {
+        "scenario": "e4-007-cancel",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "9.76828",
+        "exit": "eof",
+        "chunks": 771,
+        "stale_chunks": 621,
+        "generation_bumps": 1,
+        "submitted_frames": 898,
+        "submitted_samples": 430800,
+        "tail_frames_submitted": 1,
+        "submit_retries": 65,
+        "peak_staged_frames": 200,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 72,
+        "wait_timeouts": 65,
+        "invalid_submits": 0,
+        "output_frames": 718,
+        "output_samples": 344400,
+        "underrun_frames": 244,
+        "startup_zero_frames": 27,
+        "tail_zero_frames": 26,
+        "discarded_stale_frames": 180,
+        "frontier_samples": 1878,
+        "frontier_violations": 0,
+        "last_submitted_samples": 430800,
+        "last_consumed_samples": 344400,
+        "process_cycles": 39,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_a": "events-cancel-a.jsonl",
+      "events_b": "events-cancel-b.jsonl",
+      "ledger_file": "ledger-cancel.jsonl",
+      "segments_a": [
+        {
+          "segment_id": "e4007-a-001",
+          "text_id": "tts-base-001",
+          "speak_t_ms": 65.82092699999885,
+          "first_audio_ms": 2.65,
+          "audio_chunks": 34,
+          "audio_bytes": 65200,
+          "segment_done_t_ms": 84.54
+        },
+        {
+          "segment_id": "e4007-a-002",
+          "text_id": "tts-base-002",
+          "speak_t_ms": 65.92468999999983,
+          "first_audio_ms": 20.61,
+          "audio_chunks": 25,
+          "audio_bytes": 47600,
+          "segment_done_t_ms": 98.41
+        },
+        {
+          "segment_id": "e4007-a-003",
+          "text_id": "tts-base-003",
+          "speak_t_ms": 65.9424829999989,
+          "first_audio_ms": 35.21,
+          "audio_chunks": 43,
+          "audio_bytes": 81200,
+          "segment_done_t_ms": 121.59
+        },
+        {
+          "segment_id": "e4007-a-004",
+          "text_id": "tts-base-004",
+          "speak_t_ms": 65.95397400000002,
+          "first_audio_ms": 58.46,
+          "audio_chunks": 57,
+          "audio_bytes": 108400,
+          "segment_done_t_ms": 154.35
+        },
+        {
+          "segment_id": "e4007-a-005",
+          "text_id": "tts-base-005",
+          "speak_t_ms": 65.96803999999975,
+          "first_audio_ms": 91.1,
+          "audio_chunks": 53,
+          "audio_bytes": 100800,
+          "segment_done_t_ms": 182.82
+        },
+        {
+          "segment_id": "e4007-a-006",
+          "text_id": "tts-base-006",
+          "speak_t_ms": 65.97610499999973,
+          "first_audio_ms": 120.13,
+          "audio_chunks": 58,
+          "audio_bytes": 110800,
+          "segment_done_t_ms": 218.37
+        },
+        {
+          "segment_id": "e4007-a-007",
+          "text_id": "tts-base-007",
+          "speak_t_ms": 65.98528199999964,
+          "first_audio_ms": 156.98,
+          "audio_chunks": 70,
+          "audio_bytes": 134000,
+          "segment_done_t_ms": 259.4
+        },
+        {
+          "segment_id": "e4007-a-008",
+          "text_id": "tts-base-008",
+          "speak_t_ms": 65.99210499999936,
+          "first_audio_ms": 198.22,
+          "audio_chunks": 120,
+          "audio_bytes": 229200,
+          "segment_done_t_ms": 324.04
+        },
+        {
+          "segment_id": "e4007-a-009",
+          "text_id": "tts-base-009",
+          "speak_t_ms": 66.00107199999911,
+          "first_audio_ms": 260.99,
+          "audio_chunks": 62,
+          "audio_bytes": 117200,
+          "segment_done_t_ms": 358.18
+        },
+        {
+          "segment_id": "e4007-a-010",
+          "text_id": "tts-base-010",
+          "speak_t_ms": 66.00798399999985,
+          "first_audio_ms": 295.18,
+          "audio_chunks": 59,
+          "audio_bytes": 112800,
+          "segment_done_t_ms": 389.47
+        },
+        {
+          "segment_id": "e4007-a-011",
+          "text_id": "tts-base-011",
+          "speak_t_ms": 66.01547799999935,
+          "first_audio_ms": 326.06,
+          "audio_chunks": 45,
+          "audio_bytes": 85200,
+          "segment_done_t_ms": 413.27
+        },
+        {
+          "segment_id": "e4007-a-012",
+          "text_id": "tts-base-012",
+          "speak_t_ms": 66.02239100000043,
+          "first_audio_ms": 351.44,
+          "audio_chunks": 94,
+          "audio_bytes": 180400,
+          "segment_done_t_ms": 464.64
+        }
+      ],
+      "segments_b": [
+        {
+          "segment_id": "e4007-b-001",
+          "text_id": "tts-base-013",
+          "speak_t_ms": 3998.8392669999994,
+          "first_audio_ms": 5.15,
+          "audio_chunks": 51,
+          "audio_bytes": 97600,
+          "segment_done_t_ms": 4032.52
+        }
+      ],
+      "error_events_a": [],
+      "error_events_b": [],
+      "events_a_after_terminal": 0,
+      "events_b_total": 52,
+      "pump_supplied_audio_s": 46.143,
+      "pump_chunks_written": 771,
+      "client_stats_a": {
+        "received_audio_chunks": 720,
+        "received_audio_bytes": 1372800,
+        "emitted_segment_done": 12,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "client_stats_b": {
+        "received_audio_chunks": 51,
+        "received_audio_bytes": 97600,
+        "emitted_segment_done": 1,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      }
+    },
+    {
+      "phase": "kill9",
+      "injection": "kill9",
+      "voices": {
+        "a": "ltvox-01",
+        "b": "ltvox-02"
+      },
+      "isolation": {
+        "pid_a": 986385,
+        "pid_b": 986387,
+        "distinct_pids": true,
+        "both_alive_at_switch": true,
+        "socket_dir_a": "diis-tts-YmPd3p",
+        "socket_dir_b": "diis-tts-rF1J3y",
+        "distinct_socket_dirs": true,
+        "socket_dirs_exist": true,
+        "vm_rss_kb_a": 8484,
+        "vm_rss_kb_b": 8456,
+        "memfd_inodes_a": [
+          "00:01:599773"
+        ],
+        "memfd_inodes_b": [
+          "00:01:607530"
+        ],
+        "ring_memfd_disjoint": true,
+        "service_pids_seen_by_pgrep": 2,
+        "spawned_service_processes": 2
+      },
+      "switch": {
+        "injected": "kill9",
+        "t_switch_ms": 4034.92,
+        "a_segments_at_switch": 12,
+        "a_audio_bytes_at_switch": 1372800,
+        "a_queued_chunks_at_switch": 623,
+        "a_audio_chunks_at_switch": 720,
+        "inject_t_ms": 4034.94
+      },
+      "leaked": {
+        "pid_a_gone": true,
+        "pid_b_gone": true,
+        "socket_dir_a_gone": true,
+        "socket_dir_b_gone": true,
+        "stray_service_pids": 0
+      },
+      "harness_stats": {
+        "scenario": "e4-007-kill9",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "9.76715",
+        "exit": "eof",
+        "chunks": 771,
+        "stale_chunks": 621,
+        "generation_bumps": 1,
+        "submitted_frames": 898,
+        "submitted_samples": 430800,
+        "tail_frames_submitted": 1,
+        "submit_retries": 66,
+        "peak_staged_frames": 200,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 73,
+        "wait_timeouts": 66,
+        "invalid_submits": 0,
+        "output_frames": 718,
+        "output_samples": 344400,
+        "underrun_frames": 244,
+        "startup_zero_frames": 27,
+        "tail_zero_frames": 26,
+        "discarded_stale_frames": 180,
+        "frontier_samples": 1878,
+        "frontier_violations": 0,
+        "last_submitted_samples": 430800,
+        "last_consumed_samples": 344400,
+        "process_cycles": 39,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_a": "events-kill9-a.jsonl",
+      "events_b": "events-kill9-b.jsonl",
+      "ledger_file": "ledger-kill9.jsonl",
+      "segments_a": [
+        {
+          "segment_id": "e4007-a-001",
+          "text_id": "tts-base-001",
+          "speak_t_ms": 66.79984000000331,
+          "first_audio_ms": 3.52,
+          "audio_chunks": 34,
+          "audio_bytes": 65200,
+          "segment_done_t_ms": 86.88
+        },
+        {
+          "segment_id": "e4007-a-002",
+          "text_id": "tts-base-002",
+          "speak_t_ms": 66.93848700000308,
+          "first_audio_ms": 21.98,
+          "audio_chunks": 25,
+          "audio_bytes": 47600,
+          "segment_done_t_ms": 100.19
+        },
+        {
+          "segment_id": "e4007-a-003",
+          "text_id": "tts-base-003",
+          "speak_t_ms": 66.97049700000207,
+          "first_audio_ms": 35.69,
+          "audio_chunks": 43,
+          "audio_bytes": 81200,
+          "segment_done_t_ms": 122.74
+        },
+        {
+          "segment_id": "e4007-a-004",
+          "text_id": "tts-base-004",
+          "speak_t_ms": 66.99722700000348,
+          "first_audio_ms": 58.62,
+          "audio_chunks": 57,
+          "audio_bytes": 108400,
+          "segment_done_t_ms": 153.01
+        },
+        {
+          "segment_id": "e4007-a-005",
+          "text_id": "tts-base-005",
+          "speak_t_ms": 67.02130100000068,
+          "first_audio_ms": 88.73,
+          "audio_chunks": 53,
+          "audio_bytes": 100800,
+          "segment_done_t_ms": 181.71
+        },
+        {
+          "segment_id": "e4007-a-006",
+          "text_id": "tts-base-006",
+          "speak_t_ms": 67.04122800000187,
+          "first_audio_ms": 118.15,
+          "audio_chunks": 58,
+          "audio_bytes": 110800,
+          "segment_done_t_ms": 212.84
+        },
+        {
+          "segment_id": "e4007-a-007",
+          "text_id": "tts-base-007",
+          "speak_t_ms": 67.06234800000311,
+          "first_audio_ms": 149.24,
+          "audio_chunks": 70,
+          "audio_bytes": 134000,
+          "segment_done_t_ms": 250.82
+        },
+        {
+          "segment_id": "e4007-a-008",
+          "text_id": "tts-base-008",
+          "speak_t_ms": 67.07977000000028,
+          "first_audio_ms": 188.48,
+          "audio_chunks": 120,
+          "audio_bytes": 229200,
+          "segment_done_t_ms": 314.64
+        },
+        {
+          "segment_id": "e4007-a-009",
+          "text_id": "tts-base-009",
+          "speak_t_ms": 67.10344400000031,
+          "first_audio_ms": 250.8,
+          "audio_chunks": 62,
+          "audio_bytes": 117200,
+          "segment_done_t_ms": 348.42
+        },
+        {
+          "segment_id": "e4007-a-010",
+          "text_id": "tts-base-010",
+          "speak_t_ms": 67.11954400000104,
+          "first_audio_ms": 284.09,
+          "audio_chunks": 59,
+          "audio_bytes": 112800,
+          "segment_done_t_ms": 380.68
+        },
+        {
+          "segment_id": "e4007-a-011",
+          "text_id": "tts-base-011",
+          "speak_t_ms": 67.13352000000305,
+          "first_audio_ms": 316.46,
+          "audio_chunks": 45,
+          "audio_bytes": 85200,
+          "segment_done_t_ms": 405.67
+        },
+        {
+          "segment_id": "e4007-a-012",
+          "text_id": "tts-base-012",
+          "speak_t_ms": 67.15261600000304,
+          "first_audio_ms": 342.61,
+          "audio_chunks": 94,
+          "audio_bytes": 180400,
+          "segment_done_t_ms": 455.82
+        }
+      ],
+      "segments_b": [
+        {
+          "segment_id": "e4007-b-001",
+          "text_id": "tts-base-013",
+          "speak_t_ms": 4000.0509090000014,
+          "first_audio_ms": 6.02,
+          "audio_chunks": 51,
+          "audio_bytes": 97600,
+          "segment_done_t_ms": 4036.64
+        }
+      ],
+      "error_events_a": [
+        {
+          "code": "UNAVAILABLE",
+          "retryable": false
+        }
+      ],
+      "error_events_b": [],
+      "events_a_after_terminal": 0,
+      "events_b_total": 52,
+      "pump_supplied_audio_s": 46.143,
+      "pump_chunks_written": 771,
+      "client_stats_a": {
+        "received_audio_chunks": 720,
+        "received_audio_bytes": 1372800,
+        "emitted_segment_done": 12,
+        "received_error_events": 1,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "client_stats_b": {
+        "received_audio_chunks": 51,
+        "received_audio_bytes": 97600,
+        "emitted_segment_done": 1,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      }
+    }
+  ],
+  "final_orphan_service_pids": []
+}
