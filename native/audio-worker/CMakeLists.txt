@@ -7,6 +7,7 @@ add_library(diis_audio_core STATIC
   core/playback_controller.cpp
   core/playback_driver.cpp
   core/playback_drain_gate.cpp
+  core/playback_control.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
@@ -45,6 +46,12 @@ add_test(NAME diis_playback_tests COMMAND diis_playback_tests)
 add_executable(diis_playback_cli cli/playback_cli.cpp)
 target_link_libraries(diis_playback_cli PRIVATE diis_audio_core)
 
+# Issue #75 (P6-V6): minimal StopReceipt control-plane UDS server (query +
+# explicit stop event delivery). PipeWire-free demo/session driver; real
+# audio-worker composition arrives with the P6 harness.
+add_executable(diis_playback_control_server cli/playback_control_server.cpp)
+target_link_libraries(diis_playback_control_server PRIVATE diis_audio_core diis_ipc)
+
 # Issue #62 (P5-V7): backpressure/generation driver core — PipeWire-free so CI
 # can exercise waterline gating, generation filtering and stop semantics.
 add_executable(diis_playback_driver_tests tests/playback_driver_tests.cpp)
@@ -59,6 +66,13 @@ add_executable(diis_playback_cutoff_tests tests/playback_cutoff_tests.cpp)
 target_include_directories(diis_playback_cutoff_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_playback_cutoff_tests PRIVATE diis_audio_core)
 add_test(NAME diis_playback_cutoff_tests COMMAND diis_playback_cutoff_tests)
+
+# Issue #75 (P6-V6): minimal StopReceipt fields/idempotence/monotonicity,
+# separate physical-silence record and control-plane status degradation.
+add_executable(diis_playback_receipt_tests tests/playback_receipt_tests.cpp)
+target_include_directories(diis_playback_receipt_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_playback_receipt_tests PRIVATE diis_audio_core)
+add_test(NAME diis_playback_receipt_tests COMMAND diis_playback_receipt_tests)
 
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   find_package(PkgConfig REQUIRED)

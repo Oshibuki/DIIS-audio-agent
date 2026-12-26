@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Implementation Log
 
-> 文档版本 0.3.1 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录)
 
@@ -25,6 +25,7 @@
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
 | 2026-12-26 | P6-V5 sink 快速排空截流模式与 `discarded_unwritten` 账本（#74） | `native/audio-worker/core/playback_driver.{h,cpp}`（追加截流模式/账本列，既有类行为不变）、`native/audio-worker/core/playback_drain_gate.{h,cpp}`（新建）、`native/audio-worker/core/pipewire_playback_sink.{h,cpp}`（仅追加截流触发接缝）、`native/audio-worker/tests/playback_cutoff_tests.cpp`（新建）、`native/audio-worker/CMakeLists.txt` | stop 接受后 sink 停止从 staging ring 取帧，驻留帧按 generation 分类弃置（旧代→`discarded_stale_frames`，活跃代→`discarded_unwritten`）且不产生已写出账本行；排空期零填充记独立 `drain_zero_frames`（不与 `startup_zero`/`underrun`/`tail_zero` 混计），排空完成记 `drain_complete_ns` 并停流；恒等式 `submitted = written + discarded_stale + discarded_unwritten` 精确成立；截流开关可配，未触发时保持 P5 默认行为；P3 冻结件零改动 | ctest `diis_playback_cutoff_tests` 7 例 + `diis_playback_driver_tests` 11 例全过（E3）；合成时钟断言 stop→静音 ≤ 一个 1024 样本设备量子（21,333,333 ns，仅 E3 模型，不声称 E4/TEST-BRG-008）；`DIIS_BUILD_PIPEWIRE_BACKEND=ON` 编译通过；`npm run check` 通过 | 本切片提交 |
+| 2026-12-26 | P6-V6 最小 `StopReceipt`、控制面与 Web 控制台（#75） | `native/audio-worker/core/playback_control.{h,cpp}`（新建）、`native/audio-worker/cli/playback_control_server.cpp`（新建）、`native/audio-worker/tests/playback_receipt_tests.cpp`（新建）、`native/audio-worker/CMakeLists.txt`、`src/playback/{types.ts,control-client.ts,web-console.ts,console.html,console-cli.ts,index.ts,README.md}`（新建）、`src/testing/mocks/mock-playback-control.ts`（新建）、`tests/contract/playback-control.test.ts`（新建）、`tests/unit/playback-console.test.ts`（新建）、`package.json`（新增 `console:web` / `test:contract:playback` 脚本） | stop 接受瞬间产生冻结三字段 `StopReceipt{playback_tx_id, accepted_ns, submitted_frontier}`（`submitted_frontier` 取设备写游标/账本末行 `end_sample`，幂等重发返回首次回执且 `accepted_ns` 单调）；新增 0600 UDS 控制面（查询状态快照 + `playback.explicit_stop` 回执/`playback.stop_accepted` 事件信封 + `playback.record_physical_silence` 独立事件）与 TS 客户端（Mock 路径契约）；物理静音作为独立事实记录 `observed_ns` 并引用 V5 截流/账本计数（`drain_complete_ns`/`discarded_unwritten`/`drain_zero_frames`/恒等式），不改写 `accepted_ns`；ADR-013 Web 控制台仅绑定 `127.0.0.1`、0600 token 鉴权，页面展示 AEC 健康度/near-end/门控原因/Stop 回执/物理静音独立卡片并在无 AEC/无播放时降级；冻结 schema 与 P3/P5 冻结件零改动 | ctest `diis_playback_receipt_tests` 4 例 + `tests/contract/playback-control.test.ts` 5 例 + `tests/unit/playback-console.test.ts` 4 例；真实 native 控制面 + 控制台 + 无头 Chrome 页面实测（AEC CONVERGED/NEAR_END/OK、stop 回执三字段、物理静音独立、无 AEC/无播放降级）；E3/demo 服务器不冒充 E4（TEST-BRG-007/008 仍 PLANNED 待 #77） | 本地 commit（见下方） |
 
 ### P6-V5 偏差与决策
 
@@ -34,3 +35,13 @@
 4. **截流开关与触发**：`PlaybackDrainGateConfig{enabled=true, device_quantum_samples=1024}`；`trigger()` 仅在 `PlaybackController::explicit_stop()` 已接受（`StopAccepted`）且开关打开时武装截流标志（原子），幂等保留首次 `accepted_ns`。`PipeWirePlaybackSink::trigger_cutoff()` 为唯一触发接缝，未调用即默认行为；在 process 回调（单一 ring 消费者）激活截流并排空，完成时记录 `drain_complete_ns` 并停流。
 5. **E3 口径边界**：合成时钟断言仅验证模型侧「stop→零填充排空 ≤ 一个设备量子」，按 CODING_STANDARDS §8 不冒充 E4 物理静音测量；TEST-BRG-008 仍为目标机外部回采 E4 证据，本切片不改 `docs/11`/矩阵状态。
 6. **P3 冻结件零改动**：`playback_controller.*`、`frame_ring.*`、`pipewire_device_backend.*` 在 `p6/v5` diff 中零变更；未改 `schemas/` 与 `tts_tests.cpp`。
+
+### P6-V6 偏差与决策
+
+1. **控制面落点**：仓库原先无 `AudioWorkerClient`，仅有 `src/audio/control-client.ts` 的一次性 hello 协商。按 docs/22 预留落点新建 `src/playback/`（客户端/控制台/类型），复用 ADR-008 长度前缀 JSON 帧与 hello 握手，新增独立高优先级 playback 控制面消息（`playback.status` / `playback.explicit_stop` / `playback.record_physical_silence`）；native 侧新增 `PlaybackControl`（`diis_audio_core`，PipeWire-free）与 `diis_playback_control_server`（0600 UDS）。
+2. **Web 控制台落点**：docs/22 已列 `src/playback/` + 本地静态页，无需另建 `apps/`/`web/`；静态页为 `src/playback/console.html`（无外部脚本/样式，TS 侧无构建门），启动器 `console:web` 入口。启动/验证方式见 `src/playback/README.md`。
+3. **`submitted_frontier` 口径**：按 docs/22 取 stop 接受瞬间设备写游标前沿（`PlaybackSinkCore::output_samples()`，等于账本最后一行 `end_sample`）；已在途但未写出的驻留帧不计入前沿并随后续 `discarded_unwritten` 如实记账。`accepted_ns` 与 `observed_ns`（物理静音）同一单调时钟但分别记录，绝不合成一个数；事件信封按冻结 `conversation-events.schema.json` 的 `playback.stop_accepted`/`playback.physical_silence` payload 发出。
+4. **独立物理静音引用**：`PlaybackPhysicalSilence` 引用 V5 的 `drain_complete_ns`/`discarded_unwritten`/`drain_zero_frames` 与 `submitted_frames`/`written_frames`/`discarded_stale_frames` 并计算账本恒等式；native 服务仅在收到 `playback.record_physical_silence` 命令时记录观测事实，绝不由 stop 自动合成物理静音。独立 `diis_playback_control_server` 为 E3/demo 会话驱动（模拟帧经真实 P3/P5 组件写出），不声称 E4 物理静音；真实 audio-worker 组合由 P6 harness（#77）接入。
+5. **停止触发来源**：控制面/Web API 固定记录 `non_voice_confirmation`（ADR-013 接口影响；CLI 仍为等价入口 `diis_playback_cli`/`playback.explicit_stop`）。幂等重发返回首次回执、保留首次 source 且不重复发事件。
+6. **降级展示**：无 AEC（`health=UNAVAILABLE`）显示 `explicit_stop_only` 横幅；无播放（`playing=false`/`has_session=false`）显示无播放横幅并禁用停止按钮；物理静音未确认时显示「尚未确认（P6 仅由外部回采确认）」。
+7. **零改动声明**：`schemas/diis-v0.3.schema.ts`（含 `StopReceipt` 签名）、P3 `PlaybackController`/`FrameRing`/`PipeWireDeviceBackend`、P5 既有类与 `native/services/tts-ltvox/tests/tts_tests.cpp` 在本切片 diff 中零变更；未改 docs/11/矩阵状态（TEST-BRG-007/008 由 #77 目标机 E4 证据回填）。
