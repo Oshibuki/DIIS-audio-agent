@@ -6,6 +6,7 @@ add_library(diis_audio_core STATIC
   core/audio_source.cpp
   core/playback_controller.cpp
   core/playback_driver.cpp
+  core/playback_drain_gate.cpp
 )
 target_include_directories(diis_audio_core PUBLIC core)
 target_link_libraries(diis_audio_core PUBLIC diis_frame_ring)
@@ -50,6 +51,14 @@ add_executable(diis_playback_driver_tests tests/playback_driver_tests.cpp)
 target_include_directories(diis_playback_driver_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_playback_driver_tests PRIVATE diis_audio_core)
 add_test(NAME diis_playback_driver_tests COMMAND diis_playback_driver_tests)
+
+# Issue #74 (P6-V5): sink fast-drain cutoff mode — PipeWire-free ledger
+# identity (submitted = written + stale + unwritten), drain zero-fill
+# classification and synthetic-clock silence latency bound.
+add_executable(diis_playback_cutoff_tests tests/playback_cutoff_tests.cpp)
+target_include_directories(diis_playback_cutoff_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_playback_cutoff_tests PRIVATE diis_audio_core)
+add_test(NAME diis_playback_cutoff_tests COMMAND diis_playback_cutoff_tests)
 
 if(DIIS_BUILD_PIPEWIRE_BACKEND)
   find_package(PkgConfig REQUIRED)

@@ -133,6 +133,12 @@ PlaybackSinkCore::PlaybackSinkCore(
 }
 
 PlaybackSinkCore::Outcome PlaybackSinkCore::next_output_frame(ConsumedFrame& out) {
+  // Fast-drain cutoff: stop taking frames from the staging ring as soon as
+  // the trigger is armed. Resident frames are classified by activate_cutoff().
+  if (cutoff_requested_.load(std::memory_order_acquire) ||
+      cutoff_active_.load(std::memory_order_acquire)) {
+    return Outcome::Starved;
+  }
   FrameHeader header{};
   std::size_t len = 0;
   const std::uint64_t active = playback_generation_.load(std::memory_order_acquire);
@@ -143,6 +149,14 @@ PlaybackSinkCore::Outcome PlaybackSinkCore::next_output_frame(ConsumedFrame& out
       std::lock_guard<std::mutex> lock(mu_);
       ++discarded_stale_frames_;
       continue;
+    }
+    if (cutoff_requested_.load(std::memory_order_acquire) ||
+        cutoff_active_.load(std::memory_order_acquire)) {
+      // Cutoff armed while this frame was being popped: it leaves the ring
+      // unwritten, so it joins discarded_unwritten (never the ledger).
+      std::lock_guard<std::mutex> lock(mu_);
+      ++discarded_unwritten_;
+      return Outcome::Starved;
     }
     header.payload_bytes = static_cast<std::uint32_t>(len);
     out.len = len;
@@ -245,6 +259,84 @@ std::vector<PlaybackLedgerEntry> PlaybackSinkCore::drain_ledger() {
   std::vector<PlaybackLedgerEntry> out;
   out.swap(ledger_);
   return out;
+}
+
+void PlaybackSinkCore::request_cutoff() noexcept {
+  cutoff_requested_.store(true, std::memory_order_release);
+}
+
+bool PlaybackSinkCore::cutoff_requested() const {
+  return cutoff_requested_.load(std::memory_order_acquire);
+}
+
+void PlaybackSinkCore::activate_cutoff() {
+  std::lock_guard<std::mutex> lock(mu_);
+  if (cutoff_active_.load(std::memory_order_acquire)) return;
+  cutoff_requested_.store(true, std::memory_order_release);
+  const std::uint64_t active = playback_generation_.load(std::memory_order_acquire);
+  FrameHeader header{};
+  std::array<std::uint8_t, kMaxPayloadBytes> scratch{};
+  std::size_t len = 0;
+  std::uint64_t stale = 0;
+  std::uint64_t unwritten = 0;
+  while (staging_.pop(header, scratch.data(), scratch.size(), len)) {
+    // Same generation filter as normal output, applied at the cutoff instant:
+    // old-generation frames never reach the device and stay counted in the
+    // stale bucket; active-generation frames are abandoned unwritten.
+    if (header.generation != active) {
+      ++stale;
+    } else {
+      ++unwritten;
+    }
+  }
+  discarded_stale_frames_ += stale;
+  discarded_unwritten_ += unwritten;
+  cutoff_active_.store(true, std::memory_order_release);
+}
+
+bool PlaybackSinkCore::cutoff_active() const {
+  return cutoff_active_.load(std::memory_order_acquire);
+}
+
+void PlaybackSinkCore::record_drain_zero(std::size_t zeroed_bytes) {
+  if (zeroed_bytes == 0) return;
+  const std::size_t frames =
+      (zeroed_bytes + kFramePayloadBytes - 1) / kFramePayloadBytes;
+  std::lock_guard<std::mutex> lock(mu_);
+  drain_zero_frames_ += frames;  // cutoff drain silence, own bucket
+}
+
+void PlaybackSinkCore::record_discarded_unwritten(std::size_t frames) {
+  if (frames == 0) return;
+  std::lock_guard<std::mutex> lock(mu_);
+  discarded_unwritten_ += frames;
+}
+
+void PlaybackSinkCore::mark_drain_complete(std::uint64_t complete_ns) {
+  std::lock_guard<std::mutex> lock(mu_);
+  if (drain_complete_) return;
+  drain_complete_ = true;
+  drain_complete_ns_ = complete_ns;
+}
+
+std::uint64_t PlaybackSinkCore::discarded_unwritten() const {
+  std::lock_guard<std::mutex> lock(mu_);
+  return discarded_unwritten_;
+}
+
+std::uint64_t PlaybackSinkCore::drain_zero_frames() const {
+  std::lock_guard<std::mutex> lock(mu_);
+  return drain_zero_frames_;
+}
+
+std::uint64_t PlaybackSinkCore::drain_complete_ns() const {
+  std::lock_guard<std::mutex> lock(mu_);
+  return drain_complete_ns_;
+}
+
+bool PlaybackSinkCore::drain_complete() const {
+  std::lock_guard<std::mutex> lock(mu_);
+  return drain_complete_;
 }
 
 void FrontierMonitor::sample(std::uint64_t submitted_samples,
