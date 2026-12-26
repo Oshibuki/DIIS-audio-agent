@@ -1,0 +1,11 @@
+✔ LTVOX E4：capabilities 如实（无克隆/微调/语速，16k mono s16le） (1.18667ms)
+✔ LTVOX E4：三声线各一段中文 → 非零 16k mono s16le PCM + segment_done (156.451056ms)
+✔ LTVOX 拒启：模型缺失/坏 magic → 服务启动即失败（不降级） (14.040481ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.761234

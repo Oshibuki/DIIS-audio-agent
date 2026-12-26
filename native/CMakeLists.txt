@@ -30,6 +30,7 @@ option(DIIS_BUILD_MODEL_SERVICES "Build model service binaries (P4/P5)" OFF)
 option(DIIS_BUILD_SHERPA_ASR "Build sherpa-onnx streaming engine (target device only)" OFF)
 option(DIIS_BUILD_SHERPA_SELFCHECK "Build standalone sherpa-onnx self-check binary (target device only, P4-V6)" OFF)
 option(DIIS_BUILD_LTVOX_TTS "Build LtVox real TTS engine from the pinned upstream checkout (target device only)" OFF)
+option(DIIS_BUILD_LTVOX_SELFCHECK "Build standalone LtVox upstream self-check binary (target device only, P5-V5)" OFF)
 
 if(DIIS_BUILD_AUDIO_WORKER OR DIIS_BUILD_MODEL_SERVICES)
   add_subdirectory(common/ipc)

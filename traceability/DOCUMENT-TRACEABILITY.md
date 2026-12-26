@@ -108,6 +108,7 @@
 | [evidence/provider-switching/README.md](../evidence/provider-switching/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/release/README.md](../evidence/release/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/source-audit/README.md](../evidence/source-audit/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-001.md](../evidence/tts/EV-TTS-001.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/README.md](../evidence/tts/README.md) | P0 起 | 执行者 | Draft |
 | [lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md](../lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md) | 每阶段 | 文档负责人 | Draft |
 | [lifecycle/P0/00-PHASE-PLAN.md](../lifecycle/P0/00-PHASE-PLAN.md) | P0 | 阶段负责人 | Planned |

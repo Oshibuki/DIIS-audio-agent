@@ -159,6 +159,7 @@
 
 ### evidence/tts
 
+- [EV-TTS-001.md](../evidence/tts/EV-TTS-001.md)
 - [README.md](../evidence/tts/README.md)
 
 ### lifecycle
@@ -365,6 +366,7 @@
 - [examples/mock-realtime-provider.ts](../examples/mock-realtime-provider.ts)
 - [examples/mock-tts-provider.ts](../examples/mock-tts-provider.ts)
 - [examples/provider-switching-example.ts](../examples/provider-switching-example.ts)
+- [examples/tts-demo.ts](../examples/tts-demo.ts)
 - [schemas/agent-events.schema.json](../schemas/agent-events.schema.json)
 - [schemas/asr](../schemas/asr)
 - [schemas/audio-frame.schema.json](../schemas/audio-frame.schema.json)

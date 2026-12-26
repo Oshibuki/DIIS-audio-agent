@@ -25,6 +25,7 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 | 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
 |---|---|---|---|---|---|
 | 2026-12-26 | P5-V1 TTS 服务骨架、Fake 引擎与单段流式 PCM 闭环（#56） | `native/services/tts-ltvox/`、`src/tts/`、`tests/contract/tts-*.ts`、`examples/tts-demo.ts`、`scripts/demo/tts-e2e.sh`、`package.json`、`native/CMakeLists.txt` | 纵向切片打通 spawn→握手→tts.open/tts.ring→单段 tts.speak→audio_ready/segment_done→memfd PCM 消费→close 回收全链路；`DIIS_BUILD_LTVOX_TTS` 默认 OFF，Fake 引擎 CI 零上游依赖 | ctest `diis_tts_tests` 13 例；`tests/contract` 全套 71 pass/3 skip，Mock 与真实子进程共用 `tts-conformance.ts` 同一套断言（E3）；`npm run demo:tts` 可用；`npm run check` TOTAL_FAIL 0 | 7c78679 |
+| 2026-12-26 | P5-V5 LtVox 上游桥接移植、真引擎三声线合成与模型加载拒启校验（#60） | `native/services/tts-ltvox/`（`ltvox_bridge.*`、`ltvox_engine.*`、`ltvox_host_shim/esp_timer.h`、`ltvox_upstream.cmake`、`selfcheck/`、`CMakeLists.txt`、`main.cpp`、`engine.h` 增 `make_ltvox_engine()` 声明）、`native/CMakeLists.txt`（`DIIS_BUILD_LTVOX_SELFCHECK`）、`tests/contract/tts-ltvox-service.test.ts`（新建 opt-in）、`package.json`（`test:ltvox:target`）、`evidence/tts/`、`docs/13` | DIIS 自写 CMake 只读编译上游 pin `811d669`（Apache-2.0）`main/engine/` 最小源集（live8/stream8/text8 + `CH8_RING`/`CH8_DMA_FRAMES=1`/便携 `CH8_C3_TILES`），桥接 TU 定义 `ch8_speaker01..03` 并加载校验全部 blob（magic/尺寸/引擎 loader 全量校验、`/tmp` 与 `/var/tmp` 拒启、无权重硬编码路径），`LtVoxEngine : ITtsEngine` 先 `ch8_voice_select` 再 `ch8_say_utf8` 经 Sink 逐 200 样本出 16k mono s16le，`ch8_voice_bytes()=94,624 B` 启动打印 | ctest `diis_tts_ltvox_reject_tests`（无 .git / 非 pin HEAD / engine dirty 三例拒配 + 阳性对照）在 OFF/ON 两种构建均 100% passed；`diis-ltvox-selfcheck` 三声线 rc=0 非零 PCM（82,200/82,800/92,800 样本）；service+真实客户端三声线 E4（EV-TTS-001，含恰一次 `segment_done`、零 error、模型缺失/坏 magic/`/tmp` 三类拒启 exit 2）；默认构建 `npm run check` TOTAL_FAIL 0、契约全套 77 项 71 pass/6 skip | a26542c |
 
 ### P5-V1 偏差与决策
 
@@ -34,4 +35,16 @@ P5 进行中：V1（#56）已完成并本地合入 `p5/tts-provider`（E3 口径
 4. **数据面无丢失实现**：服务写环前检查 `write_pos-read_pos<capacity`，满则 1 ms 轮询暂停（检查停止位可中断）并计 `ring_backpressure_count`，绝不覆盖未读槽（ctest 断言 `dropped()==0` 且逐帧字节有序完整）；`read_pos` 仅由 TS 客户端推进。
 5. **Mock 唯一语义修正落点**：`mock-tts.ts` 仅将无条件 `segment_done` push 包进 `if (s.final)`；迟到旧 epoch 注入（验证 fencing，非终态唯一）保持无条件，与 issue-55 §Mock 对齐口径一致。既有 `con-001/con-007/fault-injection` 均传 `final:true`，零 re-pin。
 6. **`voice.rate!==1.0` 客户端侧 `UNSUPPORTED`**（DEC-P5-001 口径）；`[01]/[02]/[03]` 声线标签双侧拦截（TS 正则 reject `INVALID_ARGUMENT`，服务兜底同样拒绝）。
-7. **`DIIS_BUILD_LTVOX_TTS=ON` 本切片行为**：完成 `LTVOX_UPSTREAM_DIR`（cache 变量或环境变量）+ pin `811d669b07eebcf96c9ad2b72fa022823eeef1c5` + `models/u16`/`speech16.lex` + `main/engine/` 干净的 CMake 强校验后仍只构建 Fake 骨架（`--engine ltvox` 运行期给出可操作拒启信息），LtVoxEngine TU 由真引擎工单落地；开关 ON 且无 `LTVOX_UPSTREAM_DIR` 时 configure FATAL_ERROR（工单 Acceptance 第 8 条）。
+7. **`DIIS_BUILD_LTVOX_TTS=ON` 本切片行为**：完成 `LTVOX_UPSTREAM_DIR`（cache 变量或环境变量）+ pin `811d669b07eebcf96c9ad2b72fa022823eeef1c5` + `models/u16`/`speech16.lex` + `main/engine/` 干净的 CMake 强校验后仍只构建 Fake 骨架（`--engine ltvox` 运行期给出可操作拒启信息），LtVoxEngine TU 由真引擎工单落地；开关 ON 且无 `LTVOX_UPSTREAM_DIR` 时 configure FATAL_ERROR（工单 Acceptance 第 8 条）。本条记录的「只建 Fake」状态自 P5-V5（#60）起失效：ON 构建现在编译真引擎并接入 `--engine ltvox`。
+
+### P5-V5 偏差与决策
+
+1. **`engine.h` 最小增补**：新增 `make_ltvox_engine()` 工厂声明（+`<memory>` include）。`service.cpp::make_engine` 的 `#ifdef DIIS_TTS_HAS_LTVOX` 接缝按文件所有权由 #57 的 V2 提交落地（与 ImplP5V2 核对确认字节级形状后，本切片 E4 运行时临时应用、验证后已还原——本分支不触碰 `service.cpp`；#57 合入后 ON 构建自动接通）。
+2. **便携编译配置核实**：上游 `core/voice16.h` 无条件引用 `affine4`，而它只在 `core/quad32.inc` 中定义、且仅 `CH8_C3_TILES` 门控 include——故除工单点名的 `CH8_RING`+`CH8_DMA_FRAMES=1` 外必须带 `CH8_C3_TILES`；与 ESP32-C3 指令/私有布局绑定的 `CH8_C3_NORM/DOT/PACK/STAGED/FLOW/WIDE` 一律不定义（`net32.inc` 含 `mulhsu` 内联汇编、`pair16.inc` 含固件符号 asm 引用，均在对应门下），实测该最小集即可编出 live8/stream8/text8 且链接期未定义符号仅 `ch8_speaker01..03`（无其他固件符号需要桥接，arena 由 `ch8_voice_bytes()` 工作区覆盖）。
+3. **`esp_timer.h` shim 按工单交付**：`ltvox_host_shim/esp_timer.h` + bridge TU 内 `esp_timer_get_time()`（steady_clock 微秒）。最小配置（无 `CH8_C3_STAGED`）实际不引用它，保留以满足上游条件分支的主机可移植性并为后续开关组合留路。
+4. **`ch8_speaker01..03` 定义为非 const `alignas(16)` 数组**（各 12,784 B，启动一次性写满；上游以 `extern "C" const` 视图引用——write-once-then-read 惯例，避免对 const 定义做非常规写入）。
+5. **init 拒启口径强于「文件存在」**：magic/尺寸校验之外，直接实例化上游 `AcousticModel::load`（对三个声线表逐一）与 `VocModel::load` 做全量结构校验，lexicon 另按 `text8.cpp` 口径校验 `CH8LEX01` + offset 8 自描述尺寸；任一失败 `init=false` → 服务非零退出（不留运行期 `-14` 竞态）。
+6. **工作区**：`ch8_voice_bytes()` 实测 94,624 B，`posix_memalign(16)` 一次性分配并在 init 打印字节数（spec §线程与资源）；scratch/plan/arena 复用同一缓冲，与上游 `ch8_say_utf8` 的原地布局约束一致。
+7. **上游零写入纪律**：CMake/ctest 侧所有 git 调用清空 `GIT_*` 环境并设 `GIT_OPTIONAL_LOCKS=0`。教训实录：首版 reject-test 在 pre-commit hook 环境（导出 `GIT_DIR`/`GIT_INDEX_FILE`）下运行时，fixture 的 `git init/add/commit` 被重定向到 DIIS 仓库，产出一条名为 `fixture` 的误提交；当场清理（`git reset` 回基点，工作树无损，孤儿对象不入历史），并以 `GIT_DIR=$PWD/.git ctest` 场景回归验证隔离修复。构建前后上游 `git status` 快照逐字节一致（EV-TTS-001）。
+8. **新建 `tests/contract/tts-ltvox-service.test.ts` 为新增文件**，不改动 #57 拥有的既有 `tts-*` 契约资产；CI 默认 SKIP（`DIIS_LTVOX_TTS_TEST=1` opt-in，仿 sherpa 先例），头注声明不宣告 TEST-TTS-* 正式 PASS。
+9. **evidence 未新增 schema**：`evidence/tts/raw/ltvox-three-voices.json` 沿用 evidence/asr 的「文本 JSON + md 记录」先例，`validate.py` 对该域无 schema 强制；二进制 PCM 由根 `.gitignore`（`*.pcm`）排除。
