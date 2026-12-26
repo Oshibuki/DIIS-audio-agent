@@ -21,21 +21,11 @@ done
 mkdir -p "$OUT"
 
 e4_preflight "$OUT" >/dev/null
-md="$(e4_model_dir)"
-SINK="$(pactl get-default-sink)"   # runtime query; node.name, never a numeric id
-echo "target sink node.name: $SINK"
+cp "$OUT/preflight.txt" "$OUT/preflight-001.txt"
 e4_snapshot_route "$OUT" route-before
 e4_install_route_trap "$OUT"
 
-DRIVER_RC=0
-node --experimental-strip-types scripts/acceptance/tts-e4-driver.ts \
-  --test 001 --out-dir "$OUT" \
-  --service-bin "$SERVICE_BIN" --harness-bin "$HARNESS_BIN" \
-  --model-dir "$md" --node "$SINK" --n "$N" \
-  ${EXTRA[@]+"${EXTRA[@]}"} | tee "$OUT/EV-TTS-003-driver.stdout.log" || DRIVER_RC=1
-[ "${PIPESTATUS[0]}" = "0" ] || DRIVER_RC="${PIPESTATUS[0]}"
-
-.venv/bin/python scripts/acceptance/tts-e4-stats.py --test 001 \
-  --driver-json "$OUT/EV-TTS-003-driver.json" --out "$OUT/EV-TTS-003-verdict.json" \
-  --freeze-json "$OUT/threshold-freeze.json" --driver-rc "$DRIVER_RC"
+e4_run_driver "$OUT" EV-TTS-003 001 scripts/acceptance/tts-e4-driver.ts \
+  --freeze-json "$OUT/threshold-freeze.json" \
+  -- --test 001 --n "$N" ${EXTRA[@]+"${EXTRA[@]}"}
 echo "TEST-TTS-001 run complete; artifacts under $OUT"

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # P5-V8/V9 (issues #63/#64) shared E4 preflight/self-check library, sourced by
-# tts-e4-001.sh / tts-e4-002.sh / tts-e4-004.sh / tts-e4-006.sh.
+# tts-e4-001.sh / tts-e4-002.sh / tts-e4-004.sh / tts-e4-006.sh / tts-e4-007.sh.
 # Encodes the docs/21 §运行隔离 checklist and
 # ADR-017 Profile V route discipline (snapshot + trap restore, runtime-queried
 # node.name only, never touch Sink 60 persisted config / Source 61 / foreign
-# null-sink 73, no sudo). No /home literals: upstream paths resolve via $HOME
-# globs or env overrides (validate.py scripts-scan rule).
+# null-sink 73, no sudo). No /home literals and no machine-specific directory
+# globs (P1-7): the LtVox upstream/model trees resolve ONLY from
+# LTVOX_UPSTREAM_DIR / LTVOX_MODEL_DIR, falling back to the spec's persistent
+# cache layout ${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3 (issue-55
+# §资源获取); a missing tree fails with explicit placement guidance.
 set -euo pipefail
 
 E4_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -16,17 +19,38 @@ SERVICE_BIN="$DIIS_E4_BUILD/services/tts-ltvox/diis-tts-ltvox-service"
 HARNESS_BIN="$DIIS_E4_BUILD/audio-worker/diis_tts_playback_harness"
 LTVOX_PIN=811d669b07eebcf96c9ad2b72fa022823eeef1c5
 
+# Persistent cache layout promised by issue-55 §资源获取 / docs/20 §资源与配置:
+# a copy of the upstream tree under ${XDG_CACHE_HOME:-$HOME/.cache}/diis/
+# ltvox-esp32c3 is the only implicit fallback (no machine-specific globs).
+e4_cache_dir() { printf '%s' "${XDG_CACHE_HOME:-${HOME}/.cache}/diis/ltvox-esp32c3"; }
+
+e4_guidance() {
+  cat >&2 <<'E4GUIDE'
+LtVox tree not found. Either (a) export the env overrides, e.g.
+  export LTVOX_UPSTREAM_DIR=/path/to/ltvox-esp32c3    # upstream checkout at the pinned HEAD
+  export LTVOX_MODEL_DIR=/path/to/ltvox-esp32c3/models # dir holding u16/acoustic.shared + speech16.lex
+or (b) place the upstream checkout in the persistent cache directory
+  ${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3
+(one-time copy from the build workspace; the engine tree stays read-only).
+E4GUIDE
+}
+
 e4_model_dir() {
   if [ -n "${LTVOX_MODEL_DIR:-}" ]; then
     printf '%s' "$LTVOX_MODEL_DIR"
     return
   fi
-  local hits=( "${HOME}"/WorkBuddy/spaces/*/ltvox-personal-voice/source/ltvox-esp32c3 )
-  if [ -d "${hits[0]:-}/models" ]; then
-    printf '%s/models' "${hits[0]}"
+  local cache; cache="$(e4_cache_dir)"
+  if [ -d "${cache}/models" ]; then
+    printf '%s/models' "$cache"
     return
   fi
-  echo "LtVox model dir not found; set LTVOX_MODEL_DIR (or LTVOX_UPSTREAM_DIR)" >&2
+  if [ -n "${LTVOX_UPSTREAM_DIR:-}" ] && [ -d "${LTVOX_UPSTREAM_DIR}/models" ]; then
+    printf '%s/models' "$LTVOX_UPSTREAM_DIR"
+    return
+  fi
+  e4_guidance
+  echo "LtVox model dir not found (set LTVOX_MODEL_DIR or LTVOX_UPSTREAM_DIR, see above)" >&2
   return 3
 }
 
@@ -35,9 +59,9 @@ e4_upstream_dir() {
     printf '%s' "$LTVOX_UPSTREAM_DIR"
     return
   fi
-  local hits=( "${HOME}"/WorkBuddy/spaces/*/ltvox-personal-voice/source/ltvox-esp32c3 )
-  [ -d "${hits[0]:-}/.git" ] || return 3
-  printf '%s' "${hits[0]}"
+  local cache; cache="$(e4_cache_dir)"
+  [ -d "${cache}/.git" ] || { e4_guidance; return 3; }
+  printf '%s' "$cache"
 }
 
 e4_preflight() {  # e4_preflight <raw-dir>
@@ -88,6 +112,38 @@ e4_preflight() {  # e4_preflight <raw-dir>
   vol="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)"
   [ -n "$vol" ] && echo "default sink volume (read-only observe): $vol" >> "$raw/preflight.txt"
   echo "preflight OK"
+}
+
+# Unified E4 driver invocation (Standards 2.2): runs the TS driver through
+# node with the common wiring (--out-dir/--service-bin/--harness-bin/
+# --model-dir/--node), tees combined stdout+stderr into
+# <raw>/<prefix>-driver.stdout.log, captures the DRIVER exit code from
+# PIPESTATUS (never swallowed by tee), then invokes the matching stats script
+# on <raw>/<prefix>-driver.json -> <raw>/<prefix>-verdict.json.
+# Usage: e4_run_driver <raw-dir> <prefix> <test-id> <driver-path> [stats-extra...] -- [driver-extra...]
+e4_run_driver() {
+  local raw="$1" prefix="$2" test_id="$3" driver="$4"; shift 4
+  local stats_extra=()
+  while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do stats_extra+=("$1"); shift; done
+  [ "${1:-}" = "--" ] && shift
+  local md sink
+  md="$(e4_model_dir)" || return 2
+  sink="$(pactl get-default-sink)"   # runtime query; node.name, never a numeric id
+  echo "target sink node.name: $sink"
+  local stats_script="$E4_ROOT/scripts/acceptance/tts-e4-stats.py"
+  [ "$test_id" = "007" ] && stats_script="$E4_ROOT/scripts/acceptance/tts-e4-007-stats.py"
+  local py=".venv/bin/python"
+  [ -x "$py" ] || py="python3"
+  local DRIVER_RC=0
+  node --experimental-strip-types "$driver" \
+    --out-dir "$raw" --service-bin "$SERVICE_BIN" --harness-bin "$HARNESS_BIN" \
+    --model-dir "$md" --node "$sink" ${1+"$@"} \
+    2>&1 | tee "$raw/${prefix}-driver.stdout.log" \
+    && DRIVER_RC=0 || DRIVER_RC="${PIPESTATUS[0]}"
+  "$py" "$stats_script" --test "$test_id" \
+    --driver-json "$raw/${prefix}-driver.json" --out "$raw/${prefix}-verdict.json" \
+    --driver-rc "$DRIVER_RC" ${stats_extra[@]+"${stats_extra[@]}"}
+  return $?
 }
 
 e4_snapshot_route() {  # e4_snapshot_route <raw-dir> <prefix>

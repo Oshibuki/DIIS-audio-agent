@@ -2,6 +2,7 @@
   "checks": {
     "all_samples_complete": true,
     "client_ring_dropped==0": true,
+    "docs21_required_columns_present": true,
     "driver_rc==0": true,
     "freeze_recorded_before_run": true,
     "harness_clean_exit": true,
@@ -13,50 +14,82 @@
     "threshold_not_widened": true,
     "zero_error_events": true
   },
-  "computed_at": "2026-12-26T14:25:08+08:00",
+  "computed_at": "2026-12-26T17:19:25+08:00",
   "env_level": "E4",
   "failed_checks": [],
-  "max_ms": 5.58,
-  "metric": "first_audio_ms (speak call -> first non-empty TtsEvent.audio, real client)",
+  "max_ms": 6.36,
+  "memory_sampling": {
+    "interval_ms": 100,
+    "method": "/proc/<pid>/smaps_rollup Pss peak + /proc/<pid>/status VmHWM (RSS high-water), read-only, no sudo",
+    "pids": {
+      "harness": 1043926,
+      "service": 1043927
+    },
+    "pss_peak_kb": {
+      "harness": 5168,
+      "service": 5187
+    },
+    "rss_hwm_kb": {
+      "harness": 11700,
+      "service": 8412
+    },
+    "sample_count": 1120,
+    "sample_span_s": 112.08
+  },
+  "metric": "first_audio_ms (speak call -> first non-empty TtsEvent.audio, real client) + docs/21 table-2 companion columns (P1-8)",
   "min_ms": 2.25,
   "n": 30,
-  "notes": "E4 全链真引擎（LtVox pinned upstream + 真 src/tts 客户端 + harness 实播物理默认 Sink）；沙箱/E3/Fake 数字未混入。",
-  "p50_ms": 3.3,
-  "p95_ms": 5.22,
+  "notes": "E4 全链真引擎（LtVox pinned upstream + 真 src/tts 客户端 + harness 实播物理默认 Sink）；沙箱/E3/Fake 数字未混入。docs/21 首包与性能表列全（P1-8 补跑轮）：first_audio_ms、service_first_chunk_ms、在线 RTF、服务进程 PSS 峰值/RSS HWM（/proc/smaps_rollup 周期采样）与采样时长/条数。",
+  "p50_ms": 3.33,
+  "p95_ms": 4.96,
   "percentile_method": "linear interpolation on sorted samples (numpy default)",
-  "run_started_at": "2026-12-26T06:23:15.819Z",
+  "rtf_online": {
+    "definition": "synth_span / audio_duration; synth_span = segment_done − speak − accepted RTT (docs/21 在线 RTF, rtf_mode=online_synth, no artificial playback wait)",
+    "mean": 0.0092,
+    "n": 30,
+    "p50": 0.0091,
+    "p95": 0.0096
+  },
+  "run_started_at": "2026-12-26T09:17:33.633Z",
+  "service_first_chunk_ms": {
+    "definition": "first_audio_ms − tts.speak→tts.speak_accepted RTT (client-side decomposition of the docs/21 service-side span; excludes control-plane RT, includes ring→client delivery ≈ sub-ms; auxiliary diagnostic, not the 001 gate)",
+    "n": 30,
+    "p50": 3.21,
+    "p95": 4.85
+  },
   "sorted_ms": [
     2.25,
-    2.45,
-    2.6,
-    2.74,
-    2.94,
-    3.04,
+    2.4,
+    2.56,
+    2.76,
+    2.92,
+    2.99,
+    3.07,
+    3.09,
+    3.09,
+    3.1,
+    3.1,
     3.18,
-    3.18,
-    3.18,
-    3.19,
-    3.21,
-    3.24,
-    3.24,
     3.26,
     3.27,
-    3.34,
-    3.41,
-    3.54,
+    3.28,
+    3.37,
+    3.44,
+    3.46,
+    3.52,
     3.64,
-    3.76,
-    3.81,
-    3.85,
-    3.99,
-    4.04,
-    4.11,
+    3.91,
+    3.96,
+    3.98,
+    4.12,
+    4.19,
+    4.26,
+    4.65,
     4.87,
-    4.98,
-    5.15,
-    5.27,
-    5.58
+    5.03,
+    6.36
   ],
+  "subset": "base",
   "test_id": "TEST-TTS-001",
   "threshold": {
     "freeze": {
@@ -80,5 +113,6 @@
     "p95_max_ms": 1000.0,
     "status": "Frozen (Proposed->生效 pre-run)"
   },
-  "verdict": "PASS"
+  "verdict": "PASS",
+  "voice_id": "ltvox-01"
 }

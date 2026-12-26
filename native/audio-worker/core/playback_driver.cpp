@@ -101,11 +101,6 @@ void BackpressureSubmitter::signal_stop() {
   cv_.notify_all();
 }
 
-void BackpressureSubmitter::clear_stop() {
-  std::lock_guard<std::mutex> lock(mu_);
-  stop_requested_ = false;
-}
-
 bool BackpressureSubmitter::stop_requested() const {
   return stop_requested_.load(std::memory_order_acquire);
 }
@@ -152,24 +147,36 @@ PlaybackSinkCore::Outcome PlaybackSinkCore::next_output_frame(ConsumedFrame& out
     header.payload_bytes = static_cast<std::uint32_t>(len);
     out.len = len;
     out.header = header;
-    std::lock_guard<std::mutex> lock(mu_);
-    ++output_frames_;
-    output_samples_ += len / (kChannels * kBytesPerSample);
-    if (ledger_.size() >= kPlaybackWaterlineFrames * 2) {
-      ledger_.erase(ledger_.begin());
-      ++ledger_overflow_;
-    }
-    ledger_.push_back(PlaybackLedgerEntry{
-        .generation = header.generation,
-        .sequence = header.sequence,
-        .start_sample = header.start_sample,
-        .end_sample = header.end_sample,
-        .timestamp_ns = header.monotonic_timestamp_ns,
-        .bytes = len,
-    });
     return Outcome::Emitted;
   }
   return Outcome::Starved;
+}
+
+void PlaybackSinkCore::mark_written(const ConsumedFrame& frame,
+                                    std::uint64_t written_ns) {
+  // The frame may reach the device across several process cycles (a 1920-byte
+  // frame is not aligned to the sink quantum); the caller's pending.len
+  // shrinks during the split, so the full frame length is taken from the
+  // pop-time header stamp.
+  const std::size_t len = frame.header.payload_bytes;
+  std::lock_guard<std::mutex> lock(mu_);
+  ++output_frames_;
+  const std::uint64_t samples = len / (kChannels * kBytesPerSample);
+  output_samples_ += samples;
+  if (ledger_.size() >= kPlaybackWaterlineFrames * 2) {
+    ledger_.erase(ledger_.begin());
+    ++ledger_overflow_;
+  }
+  ledger_.push_back(PlaybackLedgerEntry{
+      .generation = frame.header.generation,
+      .sequence = frame.header.sequence,
+      .start_sample = written_cursor_samples_,
+      .end_sample = written_cursor_samples_ + samples,
+      .written_ns = written_ns,
+      .timestamp_ns = frame.header.monotonic_timestamp_ns,
+      .bytes = len,
+  });
+  written_cursor_samples_ += samples;
 }
 
 void PlaybackSinkCore::set_end_of_stream() {

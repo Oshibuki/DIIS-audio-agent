@@ -240,10 +240,111 @@ interface SegmentRecord {
   text_id: string;
   text_chars: number;
   speak_t_ms: number;
+  /** RTT speak() -> tts.speak_accepted (service accept round trip, docs/21
+   * service_first_chunk_ms decomposition helper, P1-8). */
+  ack_rtt_ms: number | null;
   first_audio_ms: number | null;
   audio_chunks: number;
   audio_bytes: number;
   segment_done_t_ms: number | null;
+}
+
+// ---------- memory sampling (docs/21 首包与性能表: PSS peak + RSS HWM) ----------
+
+function readProcKb(path: string, re: RegExp): number | null {
+  try {
+    const m = readFileSync(path, "utf8").match(re);
+    return m ? Number(m[1]) : null;
+  } catch {
+    return null;  // process gone or kernel without smaps_rollup
+  }
+}
+
+/** Periodic read-only /proc sampler: Pss from smaps_rollup (peak) and VmHWM
+ * from status (kernel RSS high-water mark) per target pid. Replaces the old
+ * single-snapshot RSS gap (EV-TTS-003 lacked PSS/RSS HWM per docs/21 §报告口径
+ * table 2, P1-8). */
+class MemSampler {
+  #timer: NodeJS.Timeout | null = null;
+  #targets: Array<{ label: string; pid: number }> = [];
+  #t0 = 0;
+  #t1 = 0;
+  intervalMs = 100;
+  samples = 0;
+  pssPeakKb: Record<string, number | null> = {};
+  rssHwmKb: Record<string, number | null> = {};
+
+  start(targets: Array<{ label: string; pid: number }>): void {
+    this.#targets = targets.filter((t) => t.pid > 0);
+    for (const t of this.#targets) {
+      this.pssPeakKb[t.label] = null;
+      this.rssHwmKb[t.label] = null;
+    }
+    this.#t0 = performance.now();
+    this.tick();
+    this.#timer = setInterval(() => this.tick(), this.intervalMs);
+    this.#timer.unref?.();
+  }
+
+  private tick(): void {
+    let saw = false;
+    for (const t of this.#targets) {
+      const pss = readProcKb(`/proc/${t.pid}/smaps_rollup`, /^Pss:\s+(\d+) kB$/m);
+      const hwm = readProcKb(`/proc/${t.pid}/status`, /^VmHWM:\s+(\d+) kB$/m);
+      if (pss !== null) {
+        this.pssPeakKb[t.label] = Math.max(this.pssPeakKb[t.label] ?? 0, pss);
+        saw = true;
+      }
+      if (hwm !== null) this.rssHwmKb[t.label] = Math.max(this.rssHwmKb[t.label] ?? 0, hwm);
+    }
+    if (saw) {
+      this.samples += 1;
+      this.#t1 = performance.now();
+    }
+  }
+
+  stop(): void {
+    if (this.#timer) {
+      clearInterval(this.#timer);
+      this.#timer = null;
+    }
+    this.tick();  // last read before teardown claims the numbers
+  }
+
+  summary(): Record<string, unknown> {
+    return {
+      method: "/proc/<pid>/smaps_rollup Pss peak + /proc/<pid>/status VmHWM (RSS high-water), read-only, no sudo",
+      interval_ms: this.intervalMs,
+      sample_count: this.samples,
+      sample_span_s: Number(((this.#t1 - this.#t0) / 1000).toFixed(2)),
+      pids: Object.fromEntries(this.#targets.map((t) => [t.label, t.pid])),
+      pss_peak_kb: this.pssPeakKb,
+      rss_hwm_kb: this.rssHwmKb,
+    };
+  }
+}
+
+/** Derived docs/21 columns for one 001 sample row. */
+function derive001Sample(r: SegmentRecord): Record<string, unknown> {
+  const audioDurationMs = Number(((r.audio_bytes / 2 / 16000) * 1000).toFixed(1));
+  const serviceFirstChunkMs = r.first_audio_ms !== null && r.ack_rtt_ms !== null
+    ? Number((r.first_audio_ms - r.ack_rtt_ms).toFixed(2))
+    : null;
+  // online synthesis span: speak accepted -> segment_done minus the accepted
+  // control RTT (no artificial playback wait: segment_done lands with the
+  // last ring write, ahead of the 1x drain).
+  const synthSpanMs = r.segment_done_t_ms !== null
+    ? Number((r.segment_done_t_ms - r.speak_t_ms - (r.ack_rtt_ms ?? 0)).toFixed(2))
+    : null;
+  return {
+    ...r,
+    audio_duration_ms: audioDurationMs,
+    service_first_chunk_ms: serviceFirstChunkMs,
+    synth_span_ms: synthSpanMs,
+    rtf_online: synthSpanMs !== null && audioDurationMs > 0
+      ? Number((synthSpanMs / audioDurationMs).toFixed(4))
+      : null,
+  };
 }
 
 /** One E4 leg: real provider (spawns the ltvox service) + one harness process. */
@@ -401,6 +502,7 @@ class Leg {
       text_id: textId,
       text_chars: chars,
       speak_t_ms: 0,
+      ack_rtt_ms: null,
       first_audio_ms: null,
       audio_chunks: 0,
       audio_bytes: 0,
@@ -409,6 +511,9 @@ class Leg {
     this.records.set(segmentId, rec);
     rec.speak_t_ms = performance.now() - this.run0;
     await this.session.speak({ segment_id: segmentId, revision: 1, text, final: true });
+    // Resolves on tts.speak_accepted (service accept point, docs/21
+    // service_first_chunk_ms decomposition).
+    rec.ack_rtt_ms = Number((performance.now() - this.run0 - rec.speak_t_ms).toFixed(2));
     await this.waitFor(
       () => rec.segment_done_t_ms !== null || this.errorEvents.length > 0,
       fuseMs,
@@ -425,6 +530,7 @@ class Leg {
       text_id: textId,
       text_chars: chars,
       speak_t_ms: 0,
+      ack_rtt_ms: null,
       first_audio_ms: null,
       audio_chunks: 0,
       audio_bytes: 0,
@@ -502,6 +608,11 @@ async function runTest001(a: Args): Promise<number> {
   const startedAt = new Date().toISOString();
   const leg = await Leg.create(a, "e4-tts001", 16000, "tts001", 2400);
   leg.startConsumer(16000);
+  const mem = new MemSampler();
+  mem.start([
+    { label: "service", pid: leg.session.servicePid ?? 0 },
+    { label: "harness", pid: leg.harness.child.pid ?? 0 },
+  ]);
   let failures = 0;
   for (let i = 0; i < items.length; i += 1) {
     const it = items[i];
@@ -519,7 +630,8 @@ async function runTest001(a: Args): Promise<number> {
     }
   }
   const tail = await leg.finish(120_000, 30);
-  const records = [...leg.records.values()];
+  mem.stop();
+  const records = [...leg.records.values()].map(derive001Sample);
   const incomplete = records.filter((r) => r.first_audio_ms === null).length;
   writeSummaryJson(`${a.outDir}/EV-TTS-003-driver.json`, {
     test: "TEST-TTS-001",
@@ -550,6 +662,7 @@ async function runTest001(a: Args): Promise<number> {
     client_stats: leg.session.clientStats,
     ring_dropped: leg.session.ringDropped,
     service_pid: leg.session.servicePid,
+    memory_sampling: mem.summary(),
   });
   return failures === 0 && incomplete === 0 && leg.errorEvents.length === 0 ? 0 : 1;
 }

@@ -463,6 +463,29 @@ class Phase {
     };
   }
 
+  /** Idempotent teardown for EVERY exit path (CODING_STANDARDS §4: subprocess
+   * and temp-dir cleanup must not sit behind an assertion): closes both
+   * sessions (which reaps the service process and its 0700 scratch dir) and
+   * stops the harness child. On the normal path finish()/close() have already
+   * run, so this is a no-op there. */
+  async cleanup(): Promise<void> {
+    await Promise.resolve(this.streamA?.session.close().catch(() => {}));
+    await Promise.resolve(this.streamB?.session.close().catch(() => {}));
+    if (this.harness.child.exitCode === null && this.harness.child.signalCode === null) {
+      this.harness.child.kill("SIGTERM");
+      const { promise, resolve } = Promise.withResolvers<void>();
+      const timer = setTimeout(() => {
+        this.harness.child.kill("SIGKILL");
+        resolve();
+      }, 5000);
+      void once(this.harness.child, "exit").then(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+      await promise;
+    }
+  }
+
   async finish(opts: { endA: boolean }): Promise<Record<string, unknown>> {
     const a = this.a;
     if (opts.endA) {
@@ -538,7 +561,11 @@ async function runPhase(
   items: CorpusItem[],
   injection: "none" | "cancel" | "kill9",
 ): Promise<Record<string, unknown>> {
+  // Teardown lives in the finally: a mid-phase throw (including the kill -9
+  // stage between the SIGKILL and phase.finish) must never strand the two
+  // service processes or the harness child.
   const phase = new Phase(a, label);
+  try {
   phase.run0 = performance.now();
   const pidsBefore = new Set(servicePids());
   await phase.openStreams(a.voiceA, a.voiceB, `e4-007-${label}`);
@@ -647,6 +674,9 @@ async function runPhase(
     leaked,
     ...tail,
   };
+  } finally {
+    await phase.cleanup();
+  }
 }
 
 async function main(): Promise<number> {

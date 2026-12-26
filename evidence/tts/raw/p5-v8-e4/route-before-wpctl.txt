@@ -8,9 +8,8 @@ PipeWire 'pipewire-0' [1.6.4, chjlxxc@chjlxxc-PC, cookie:3634121302]
         72. pipewire                            [1.6.4, chjlxxc@chjlxxc-PC, pid:2999]
         80. xdg-desktop-portal                  [1.6.4, chjlxxc@chjlxxc-PC, pid:3871]
         83. Steam                               [1.6.4, chjlxxc@chjlxxc-PC, pid:777796]
-        95. ALSA plug-in [sodam]                [1.6.4, chjlxxc@chjlxxc-PC, pid:804808]
+        89. wpctl                               [1.6.4, chjlxxc@chjlxxc-PC, pid:1043906]
         96. Steam Voice Settings                [1.6.4, chjlxxc@chjlxxc-PC, pid:777796]
-        98. wpctl                               [1.6.4, chjlxxc@chjlxxc-PC, pid:938714]
        109. Microsoft Edge input                [1.6.4, chjlxxc@chjlxxc-PC, pid:931581]
 
 Audio
@@ -19,7 +18,7 @@ Audio
  │      53. Family 17h/19h HD Audio Controller  [alsa]
  │  
  ├─ Sinks:
- │  *   60. Family 17h/19h HD Audio Controller 模拟立体声 [vol: 0.12]
+ │  *   60. Family 17h/19h HD Audio Controller 模拟立体声 [vol: 0.03]
  │      73. null-sink Audio/Sink sink           [vol: 1.00]
  │     117. Rembrandt Radeon High Definition Audio Controller Digital Stereo (HDMI 2) [vol: 0.50]
  │  
@@ -32,9 +31,6 @@ Audio
  │      40. effect_output.rnnoise                                        [Audio/Source]
  │  
  └─ Streams:
-        93. ALSA plug-in [sodam]                                        
-            110. output_FL       > SN6140 Analog:playback_FL	[active]
-            111. output_FR       > SN6140 Analog:playback_FR	[active]
 
 Video
  ├─ Devices:

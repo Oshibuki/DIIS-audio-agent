@@ -118,6 +118,16 @@ void on_stream_state_changed(void* data, pw_stream_state /*old*/, pw_stream_stat
   }
 }
 
+// Steady-clock stamp for one write-out (issue #65 P0-1: the ledger records
+// when bytes actually entered the pw_stream buffer, same clock domain as the
+// submitter-side header timestamps and the harness process's own sampling).
+inline std::uint64_t steady_now_ns() {
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(
+          std::chrono::steady_clock::now().time_since_epoch())
+          .count());
+}
+
 // Pull exactly one pop outcome worth of bytes, applying the generation filter
 // through PlaybackSinkCore. Returns false when the ring is empty (caller
 // zero-fills and books the underrun).
@@ -134,6 +144,9 @@ bool fill_from_core(PipeWirePlaybackSink::Impl* impl, std::uint8_t* dst,
     std::memcpy(dst + filled, impl->pending.bytes.data(), take);
     filled += take;
     if (take == avail) {
+      // The frame's last byte is now in the device buffer: book the output
+      // ledger row at the write instant (docs/20 §007 重叠样本度量).
+      impl->core.mark_written(impl->pending, steady_now_ns());
       impl->pending_valid = false;
     } else {
       // Sub-frame tail: shift the remainder so the next buffer continues the

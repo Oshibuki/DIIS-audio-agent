@@ -1,41 +1,41 @@
 {
   "corpus_sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
   "generated_on": "2026-12-26",
-  "style": 1,
+  "style": 3,
   "voices": {
     "ltvox-01": {
-      "manifest": "evidence/tts/raw/ltvox-01-batch.json",
+      "manifest": "evidence/tts/raw/ltvox-01-style3-batch.json",
       "summary": {
-        "audio_seconds": 437.844,
+        "audio_seconds": 412.403,
         "failed": 0,
-        "mean_rtf": 0.01062,
+        "mean_rtf": 0.01043,
         "ok": 120,
-        "synth_seconds": 4.651,
+        "synth_seconds": 4.303,
         "total": 120
       }
     },
     "ltvox-02": {
-      "manifest": "evidence/tts/raw/ltvox-02-batch.json",
+      "manifest": "evidence/tts/raw/ltvox-02-style3-batch.json",
       "summary": {
-        "audio_seconds": 434.488,
+        "audio_seconds": 409.13,
         "failed": 0,
-        "mean_rtf": 0.01064,
+        "mean_rtf": 0.01042,
         "ok": 120,
-        "synth_seconds": 4.622,
+        "synth_seconds": 4.264,
         "total": 120
       }
     },
     "ltvox-03": {
-      "manifest": "evidence/tts/raw/ltvox-03-batch.json",
+      "manifest": "evidence/tts/raw/ltvox-03-style3-batch.json",
       "summary": {
-        "audio_seconds": 513.605,
+        "audio_seconds": 483.151,
         "failed": 0,
-        "mean_rtf": 0.0103,
+        "mean_rtf": 0.01016,
         "ok": 120,
-        "synth_seconds": 5.288,
+        "synth_seconds": 4.911,
         "total": 120
       }
     }
   },
-  "wall_seconds": 15.0
+  "wall_seconds": 13.9
 }

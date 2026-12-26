@@ -49,7 +49,7 @@ TTS-003|5|Revision|段未提交|发新 revision|旧音频丢弃|旧 revision 提
 TTS-004|5|Submitted Frontier|播放中|读取前沿|单调且不超已 stage|违例=0|y
 TTS-005|5|Cancel|合成中|cancel|零后续块与零后续事件|cancel resolve 后后续块与 TtsEvent=0；正常取消 -15 不映射 UNAVAILABLE（DEC-P5-005）|n
 TTS-006|5|Audio Format|24k/48k 输出|协商与重采样|无变速|时长误差≤1%|y
-TTS-007|5|TTS 切换|两个实现|段边界切换|无重叠播放|重叠样本=0|y
+TTS-007|5|TTS 切换|两个实现|段边界切换|无重叠播放|重叠样本=0（新旧代设备写出墙钟窗口交集折算 48 kHz 样本数；harness pw_stream 逐帧写出时刻账本 wts_ns+写游标区间核对，P0-1 修正口径，非提交侧区间；逐行新代首写出后旧代写出样本亦须=0）|y
 BRG-001|6|Pure Echo|外放、AEC 收敛|仅播放，无人说话 30 min|不打断|误打断≤1 次/10 min（Proposed）|y
 BRG-002|6|Near-end Speech|播放中|人声插话 50 次|打断|漏检率≤10%，检测 p95≤300 ms（Proposed）|y
 BRG-003|6|AEC Unavailable|关闭 AEC|插话 20 次|不自动打断|自动打断=0；显式停止有效|y

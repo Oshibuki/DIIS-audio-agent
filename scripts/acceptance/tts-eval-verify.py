@@ -57,14 +57,17 @@ def main() -> int:
     digest = hashlib.sha256(joined.encode("utf-8")).hexdigest()
     check("tts-corpus-sha256-recomputed", digest == corpus["corpus_sha256"], digest[:16])
 
-    # 2. batch manifests
+    # 2. batch manifests (P2-11 fix round: the style 0/2/3 scan lanes and the
+    # service-exit 24k/48k matrix lanes validate under the same schema too)
     batches = {}
+    lane_names = sorted(p.name for p in RAW.glob("ltvox-*-style*-batch.json")) + sorted(
+        p.name for p in RAW.glob("ltvox-*-svc*-batch.json"))
     for name in ("ltvox-01-batch.json", "ltvox-02-batch.json", "ltvox-03-batch.json",
-                 "melotts-batch.json"):
+                 "melotts-batch.json", *lane_names):
         path = RAW / name
         if not path.is_file():
             check(f"tts-batch-{name}", False, "missing")
-            continue
+            continue  # (lane manifests exist only once their scans ran)
         batch = load(path)
         valid = jsonschema.Draft202012Validator(batch_schema).is_valid(batch)
         errors = "" if valid else next(iter(

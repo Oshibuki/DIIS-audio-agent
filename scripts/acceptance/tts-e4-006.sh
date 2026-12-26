@@ -20,9 +20,7 @@ done
 mkdir -p "$OUT"
 
 e4_preflight "$OUT" >/dev/null
-md="$(e4_model_dir)"
-SINK="$(pactl get-default-sink)"   # runtime query; node.name, never a numeric id
-echo "target sink node.name: $SINK"
+cp "$OUT/preflight.txt" "$OUT/preflight-006.txt"
 e4_snapshot_route "$OUT" route-before-006
 e4_install_route_trap "$OUT" route-before-006
 
@@ -30,15 +28,7 @@ TEXT="$({ command -v jq >/dev/null && jq -r --arg id "$TEXT_ID" '.items[]|select
   || .venv/bin/python -c "import json,sys;d=json.load(open('evidence/tts/corpus/tts-eval-corpus.json'));print(next(i['text'] for i in d['items'] if i['id']=='$TEXT_ID'))")"
 [ -n "$TEXT" ] || { echo "corpus text $TEXT_ID not found" >&2; exit 2; }
 
-DRIVER_RC=0
-node --experimental-strip-types scripts/acceptance/tts-e4-driver.ts \
-  --test 006 --out-dir "$OUT" \
-  --service-bin "$SERVICE_BIN" --harness-bin "$HARNESS_BIN" \
-  --model-dir "$md" --node "$SINK" --text006 "$TEXT" \
-  | tee "$OUT/EV-TTS-004-driver.stdout.log" || DRIVER_RC=1
-[ "${PIPESTATUS[0]}" = "0" ] || DRIVER_RC="${PIPESTATUS[0]}"
-
-.venv/bin/python scripts/acceptance/tts-e4-stats.py --test 006 \
-  --driver-json "$OUT/EV-TTS-004-driver.json" --out "$OUT/EV-TTS-004-verdict.json" \
-  --text-id "$TEXT_ID" --driver-rc "$DRIVER_RC"
+e4_run_driver "$OUT" EV-TTS-004 006 scripts/acceptance/tts-e4-driver.ts \
+  --text-id "$TEXT_ID" \
+  -- --test 006 --text006 "$TEXT"
 echo "TEST-TTS-006 run complete; artifacts under $OUT"

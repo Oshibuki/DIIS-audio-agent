@@ -1,16 +1,16 @@
-== E4 preflight 2026-12-26T15:47:51+08:00 ==
-host: Linux 6.18.63-amd64-desktop-rolling x86_64  uptime: up 1 day, 7 hours, 54 minutes
+== E4 preflight 2026-12-26T17:19:28+08:00 ==
+host: Linux 6.18.63-amd64-desktop-rolling x86_64  uptime: up 1 day, 9 hours, 25 minutes
 v24.18.0
 build: build/native-ltvox
 upstream HEAD: 811d669b07eebcf96c9ad2b72fa022823eeef1c5 (pin 811d669b07eebcf96c9ad2b72fa022823eeef1c5)
 model dir: <masked> blobs OK
 concurrent audio/eval procs: 0
 == 1s load snapshot ==
-3.42 2.31 2.09 3/2835 986134
-3.42 2.31 2.09 3/2836 986143
-3.42 2.31 2.09 1/2835 986145
-3.42 2.31 2.09 2/2835 986147
-3.42 2.31 2.09 2/2835 986149
+2.35 2.27 2.27 1/3523 1045052
+2.32 2.26 2.26 9/3523 1045054
+2.32 2.26 2.26 4/3523 1045056
+2.32 2.26 2.26 4/3523 1045064
+2.32 2.26 2.26 3/3524 1045069
                total        used        free      shared  buff/cache   available
-Mem:           12748        6438        1486         109        5248        6310
-default sink volume (read-only observe): Volume: 0.05
+Mem:           12748        7655        1432         150        4126        5092
+default sink volume (read-only observe): Volume: 0.03

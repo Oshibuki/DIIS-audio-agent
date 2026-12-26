@@ -1,7 +1,7 @@
 {
   "test": "TEST-TTS-007",
   "env_level": "E4",
-  "run_started_at": "2026-12-26T07:47:52.544Z",
+  "run_started_at": "2026-12-26T09:19:30.252Z",
   "engine": "ltvox (real, pinned upstream; fake/E3 excluded)",
   "process_model": "one dedicated diis-tts-ltvox-service OS process per session (docs/20 §进程与拓扑, RK-13)",
   "switch_mechanism": "generation bump at segment boundary on the shared harness (no explicit_stop)",
@@ -22,21 +22,21 @@
         "b": "ltvox-02"
       },
       "isolation": {
-        "pid_a": 986192,
-        "pid_b": 986198,
+        "pid_a": 1045109,
+        "pid_b": 1045116,
         "distinct_pids": true,
         "both_alive_at_switch": true,
-        "socket_dir_a": "diis-tts-KeJKhR",
-        "socket_dir_b": "diis-tts-0DWehl",
+        "socket_dir_a": "diis-tts-MX0eF4",
+        "socket_dir_b": "diis-tts-psUVUk",
         "distinct_socket_dirs": true,
         "socket_dirs_exist": true,
-        "vm_rss_kb_a": 8608,
-        "vm_rss_kb_b": 8528,
+        "vm_rss_kb_a": 8504,
+        "vm_rss_kb_b": 8576,
         "memfd_inodes_a": [
-          "00:01:600959"
+          "00:01:624233"
         ],
         "memfd_inodes_b": [
-          "00:01:606563"
+          "00:01:633001"
         ],
         "ring_memfd_disjoint": true,
         "service_pids_seen_by_pgrep": 2,
@@ -44,10 +44,10 @@
       },
       "switch": {
         "injected": "none",
-        "t_switch_ms": 4032.85,
+        "t_switch_ms": 4038.86,
         "a_segments_at_switch": 12,
         "a_audio_bytes_at_switch": 1372800,
-        "a_queued_chunks_at_switch": 623,
+        "a_queued_chunks_at_switch": 624,
         "a_audio_chunks_at_switch": 720,
         "inject_t_ms": 0
       },
@@ -63,31 +63,31 @@
         "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
         "rate_in": 16000,
         "channels_in": 1,
-        "seconds": "9.76359",
+        "seconds": "9.77036",
         "exit": "eof",
         "chunks": 771,
-        "stale_chunks": 621,
+        "stale_chunks": 622,
         "generation_bumps": 1,
-        "submitted_frames": 898,
-        "submitted_samples": 430800,
+        "submitted_frames": 892,
+        "submitted_samples": 427920,
         "tail_frames_submitted": 1,
-        "submit_retries": 64,
+        "submit_retries": 65,
         "peak_staged_frames": 200,
         "final_staged_frames": 0,
         "ring_dropped": 0,
-        "backpressure_events": 71,
-        "wait_timeouts": 64,
+        "backpressure_events": 72,
+        "wait_timeouts": 65,
         "invalid_submits": 0,
-        "output_frames": 718,
-        "output_samples": 344400,
-        "underrun_frames": 244,
+        "output_frames": 692,
+        "output_samples": 331920,
+        "underrun_frames": 272,
         "startup_zero_frames": 27,
         "tail_zero_frames": 26,
-        "discarded_stale_frames": 180,
-        "frontier_samples": 1878,
+        "discarded_stale_frames": 200,
+        "frontier_samples": 1883,
         "frontier_violations": 0,
-        "last_submitted_samples": 430800,
-        "last_consumed_samples": 344400,
+        "last_submitted_samples": 427920,
+        "last_consumed_samples": 331920,
         "process_cycles": 39,
         "streaming_at_end": false,
         "sink_lost_observed": false,
@@ -107,121 +107,121 @@
         {
           "segment_id": "e4007-a-001",
           "text_id": "tts-base-001",
-          "speak_t_ms": 66.20192200000001,
-          "first_audio_ms": 4.1,
+          "speak_t_ms": 81.067676,
+          "first_audio_ms": 4.04,
           "audio_chunks": 34,
           "audio_bytes": 65200,
-          "segment_done_t_ms": 85.61
+          "segment_done_t_ms": 102.46
         },
         {
           "segment_id": "e4007-a-002",
           "text_id": "tts-base-002",
-          "speak_t_ms": 66.48775300000001,
-          "first_audio_ms": 21.15,
+          "speak_t_ms": 81.49436699999998,
+          "first_audio_ms": 22.99,
           "audio_chunks": 25,
           "audio_bytes": 47600,
-          "segment_done_t_ms": 98.91
+          "segment_done_t_ms": 116.26
         },
         {
           "segment_id": "e4007-a-003",
           "text_id": "tts-base-003",
-          "speak_t_ms": 66.60339800000001,
-          "first_audio_ms": 34.85,
+          "speak_t_ms": 81.669331,
+          "first_audio_ms": 37.21,
           "audio_chunks": 43,
           "audio_bytes": 81200,
-          "segment_done_t_ms": 121.43
+          "segment_done_t_ms": 140.1
         },
         {
           "segment_id": "e4007-a-004",
           "text_id": "tts-base-004",
-          "speak_t_ms": 66.649444,
-          "first_audio_ms": 57.71,
+          "speak_t_ms": 81.72383199999999,
+          "first_audio_ms": 61.61,
           "audio_chunks": 57,
           "audio_bytes": 108400,
-          "segment_done_t_ms": 151.91
+          "segment_done_t_ms": 171.62
         },
         {
           "segment_id": "e4007-a-005",
           "text_id": "tts-base-005",
-          "speak_t_ms": 66.68172399999999,
-          "first_audio_ms": 88.15,
+          "speak_t_ms": 81.76569,
+          "first_audio_ms": 92.76,
           "audio_chunks": 53,
           "audio_bytes": 100800,
-          "segment_done_t_ms": 180.53
+          "segment_done_t_ms": 200.16
         },
         {
           "segment_id": "e4007-a-006",
           "text_id": "tts-base-006",
-          "speak_t_ms": 66.70611899999999,
-          "first_audio_ms": 117.16,
+          "speak_t_ms": 81.79550499999999,
+          "first_audio_ms": 121.83,
           "audio_chunks": 58,
           "audio_bytes": 110800,
-          "segment_done_t_ms": 211.9
+          "segment_done_t_ms": 234.04
         },
         {
           "segment_id": "e4007-a-007",
           "text_id": "tts-base-007",
-          "speak_t_ms": 66.734772,
-          "first_audio_ms": 148.58,
+          "speak_t_ms": 81.82863599999999,
+          "first_audio_ms": 156.23,
           "audio_chunks": 70,
           "audio_bytes": 134000,
-          "segment_done_t_ms": 249.36
+          "segment_done_t_ms": 273.76
         },
         {
           "segment_id": "e4007-a-008",
           "text_id": "tts-base-008",
-          "speak_t_ms": 66.754148,
-          "first_audio_ms": 187.96,
+          "speak_t_ms": 81.85440399999999,
+          "first_audio_ms": 197.1,
           "audio_chunks": 120,
           "audio_bytes": 229200,
-          "segment_done_t_ms": 313.99
+          "segment_done_t_ms": 342.54
         },
         {
           "segment_id": "e4007-a-009",
           "text_id": "tts-base-009",
-          "speak_t_ms": 66.77085899999999,
-          "first_audio_ms": 250.17,
+          "speak_t_ms": 81.878659,
+          "first_audio_ms": 263.83,
           "audio_chunks": 62,
           "audio_bytes": 117200,
-          "segment_done_t_ms": 346.71
+          "segment_done_t_ms": 376.34
         },
         {
           "segment_id": "e4007-a-010",
           "text_id": "tts-base-010",
-          "speak_t_ms": 66.79831,
-          "first_audio_ms": 282.82,
+          "speak_t_ms": 81.92217,
+          "first_audio_ms": 297.42,
           "audio_chunks": 59,
           "audio_bytes": 112800,
-          "segment_done_t_ms": 378.01
+          "segment_done_t_ms": 408.1
         },
         {
           "segment_id": "e4007-a-011",
           "text_id": "tts-base-011",
-          "speak_t_ms": 66.823788,
-          "first_audio_ms": 313.77,
+          "speak_t_ms": 81.948208,
+          "first_audio_ms": 329.01,
           "audio_chunks": 45,
           "audio_bytes": 85200,
-          "segment_done_t_ms": 401.76
+          "segment_done_t_ms": 432.38
         },
         {
           "segment_id": "e4007-a-012",
           "text_id": "tts-base-012",
-          "speak_t_ms": 66.83868600000001,
-          "first_audio_ms": 339.08,
+          "speak_t_ms": 81.96914699999999,
+          "first_audio_ms": 354.43,
           "audio_chunks": 94,
           "audio_bytes": 180400,
-          "segment_done_t_ms": 452.25
+          "segment_done_t_ms": 483.29
         }
       ],
       "segments_b": [
         {
           "segment_id": "e4007-b-001",
           "text_id": "tts-base-013",
-          "speak_t_ms": 4000.2584970000003,
-          "first_audio_ms": 4.89,
+          "speak_t_ms": 4000.397068,
+          "first_audio_ms": 4.81,
           "audio_chunks": 51,
           "audio_bytes": 97600,
-          "segment_done_t_ms": 4035.91
+          "segment_done_t_ms": 4042.07
         }
       ],
       "error_events_a": [],
@@ -255,21 +255,21 @@
         "b": "ltvox-02"
       },
       "isolation": {
-        "pid_a": 986292,
-        "pid_b": 986294,
+        "pid_a": 1045362,
+        "pid_b": 1045366,
         "distinct_pids": true,
         "both_alive_at_switch": true,
-        "socket_dir_a": "diis-tts-7hnsVl",
-        "socket_dir_b": "diis-tts-crQJfL",
+        "socket_dir_a": "diis-tts-PUh87T",
+        "socket_dir_b": "diis-tts-2mHi6f",
         "distinct_socket_dirs": true,
         "socket_dirs_exist": true,
-        "vm_rss_kb_a": 8560,
-        "vm_rss_kb_b": 8504,
+        "vm_rss_kb_a": 8572,
+        "vm_rss_kb_b": 8544,
         "memfd_inodes_a": [
-          "00:01:596795"
+          "00:01:628206"
         ],
         "memfd_inodes_b": [
-          "00:01:608503"
+          "00:01:626115"
         ],
         "ring_memfd_disjoint": true,
         "service_pids_seen_by_pgrep": 2,
@@ -277,12 +277,12 @@
       },
       "switch": {
         "injected": "cancel",
-        "t_switch_ms": 4030.94,
+        "t_switch_ms": 4035.89,
         "a_segments_at_switch": 12,
         "a_audio_bytes_at_switch": 1372800,
         "a_queued_chunks_at_switch": 623,
         "a_audio_chunks_at_switch": 720,
-        "inject_t_ms": 4030.97
+        "inject_t_ms": 4035.93
       },
       "leaked": {
         "pid_a_gone": true,
@@ -296,7 +296,7 @@
         "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
         "rate_in": 16000,
         "channels_in": 1,
-        "seconds": "9.76828",
+        "seconds": "9.76188",
         "exit": "eof",
         "chunks": 771,
         "stale_chunks": 621,
@@ -317,7 +317,7 @@
         "startup_zero_frames": 27,
         "tail_zero_frames": 26,
         "discarded_stale_frames": 180,
-        "frontier_samples": 1878,
+        "frontier_samples": 1885,
         "frontier_violations": 0,
         "last_submitted_samples": 430800,
         "last_consumed_samples": 344400,
@@ -340,121 +340,121 @@
         {
           "segment_id": "e4007-a-001",
           "text_id": "tts-base-001",
-          "speak_t_ms": 65.82092699999885,
-          "first_audio_ms": 2.65,
+          "speak_t_ms": 73.8479810000008,
+          "first_audio_ms": 3.67,
           "audio_chunks": 34,
           "audio_bytes": 65200,
-          "segment_done_t_ms": 84.54
+          "segment_done_t_ms": 93.89
         },
         {
           "segment_id": "e4007-a-002",
           "text_id": "tts-base-002",
-          "speak_t_ms": 65.92468999999983,
-          "first_audio_ms": 20.61,
+          "speak_t_ms": 73.98252999999931,
+          "first_audio_ms": 22.09,
           "audio_chunks": 25,
           "audio_bytes": 47600,
-          "segment_done_t_ms": 98.41
+          "segment_done_t_ms": 108.52
         },
         {
           "segment_id": "e4007-a-003",
           "text_id": "tts-base-003",
-          "speak_t_ms": 65.9424829999989,
-          "first_audio_ms": 35.21,
+          "speak_t_ms": 74.0099310000005,
+          "first_audio_ms": 37.44,
           "audio_chunks": 43,
           "audio_bytes": 81200,
-          "segment_done_t_ms": 121.59
+          "segment_done_t_ms": 134.36
         },
         {
           "segment_id": "e4007-a-004",
           "text_id": "tts-base-004",
-          "speak_t_ms": 65.95397400000002,
-          "first_audio_ms": 58.46,
+          "speak_t_ms": 74.03142099999968,
+          "first_audio_ms": 62.84,
           "audio_chunks": 57,
           "audio_bytes": 108400,
-          "segment_done_t_ms": 154.35
+          "segment_done_t_ms": 167.71
         },
         {
           "segment_id": "e4007-a-005",
           "text_id": "tts-base-005",
-          "speak_t_ms": 65.96803999999975,
-          "first_audio_ms": 91.1,
+          "speak_t_ms": 74.04910399999972,
+          "first_audio_ms": 96.95,
           "audio_chunks": 53,
           "audio_bytes": 100800,
-          "segment_done_t_ms": 182.82
+          "segment_done_t_ms": 201.12
         },
         {
           "segment_id": "e4007-a-006",
           "text_id": "tts-base-006",
-          "speak_t_ms": 65.97610499999973,
-          "first_audio_ms": 120.13,
+          "speak_t_ms": 74.06498300000021,
+          "first_audio_ms": 130.74,
           "audio_chunks": 58,
           "audio_bytes": 110800,
-          "segment_done_t_ms": 218.37
+          "segment_done_t_ms": 235.44
         },
         {
           "segment_id": "e4007-a-007",
           "text_id": "tts-base-007",
-          "speak_t_ms": 65.98528199999964,
-          "first_audio_ms": 156.98,
+          "speak_t_ms": 74.08002099999976,
+          "first_audio_ms": 165.33,
           "audio_chunks": 70,
           "audio_bytes": 134000,
-          "segment_done_t_ms": 259.4
+          "segment_done_t_ms": 277.7
         },
         {
           "segment_id": "e4007-a-008",
           "text_id": "tts-base-008",
-          "speak_t_ms": 65.99210499999936,
-          "first_audio_ms": 198.22,
+          "speak_t_ms": 74.10123999999996,
+          "first_audio_ms": 209.29,
           "audio_chunks": 120,
           "audio_bytes": 229200,
-          "segment_done_t_ms": 324.04
+          "segment_done_t_ms": 344.87
         },
         {
           "segment_id": "e4007-a-009",
           "text_id": "tts-base-009",
-          "speak_t_ms": 66.00107199999911,
-          "first_audio_ms": 260.99,
+          "speak_t_ms": 74.11866299999929,
+          "first_audio_ms": 273.94,
           "audio_chunks": 62,
           "audio_bytes": 117200,
-          "segment_done_t_ms": 358.18
+          "segment_done_t_ms": 378.51
         },
         {
           "segment_id": "e4007-a-010",
           "text_id": "tts-base-010",
-          "speak_t_ms": 66.00798399999985,
-          "first_audio_ms": 295.18,
+          "speak_t_ms": 74.13362000000052,
+          "first_audio_ms": 307.53,
           "audio_chunks": 59,
           "audio_bytes": 112800,
-          "segment_done_t_ms": 389.47
+          "segment_done_t_ms": 410.47
         },
         {
           "segment_id": "e4007-a-011",
           "text_id": "tts-base-011",
-          "speak_t_ms": 66.01547799999935,
-          "first_audio_ms": 326.06,
+          "speak_t_ms": 74.14962999999989,
+          "first_audio_ms": 338.96,
           "audio_chunks": 45,
           "audio_bytes": 85200,
-          "segment_done_t_ms": 413.27
+          "segment_done_t_ms": 434.78
         },
         {
           "segment_id": "e4007-a-012",
           "text_id": "tts-base-012",
-          "speak_t_ms": 66.02239100000043,
-          "first_audio_ms": 351.44,
+          "speak_t_ms": 74.16088099999979,
+          "first_audio_ms": 364.69,
           "audio_chunks": 94,
           "audio_bytes": 180400,
-          "segment_done_t_ms": 464.64
+          "segment_done_t_ms": 486.67
         }
       ],
       "segments_b": [
         {
           "segment_id": "e4007-b-001",
           "text_id": "tts-base-013",
-          "speak_t_ms": 3998.8392669999994,
-          "first_audio_ms": 5.15,
+          "speak_t_ms": 3999.7250860000004,
+          "first_audio_ms": 5.23,
           "audio_chunks": 51,
           "audio_bytes": 97600,
-          "segment_done_t_ms": 4032.52
+          "segment_done_t_ms": 4038.2
         }
       ],
       "error_events_a": [],
@@ -488,21 +488,21 @@
         "b": "ltvox-02"
       },
       "isolation": {
-        "pid_a": 986385,
-        "pid_b": 986387,
+        "pid_a": 1045564,
+        "pid_b": 1045567,
         "distinct_pids": true,
         "both_alive_at_switch": true,
-        "socket_dir_a": "diis-tts-YmPd3p",
-        "socket_dir_b": "diis-tts-rF1J3y",
+        "socket_dir_a": "diis-tts-813xAo",
+        "socket_dir_b": "diis-tts-AnqN8H",
         "distinct_socket_dirs": true,
         "socket_dirs_exist": true,
-        "vm_rss_kb_a": 8484,
-        "vm_rss_kb_b": 8456,
+        "vm_rss_kb_a": 8324,
+        "vm_rss_kb_b": 8332,
         "memfd_inodes_a": [
-          "00:01:599773"
+          "00:01:628217"
         ],
         "memfd_inodes_b": [
-          "00:01:607530"
+          "00:01:613325"
         ],
         "ring_memfd_disjoint": true,
         "service_pids_seen_by_pgrep": 2,
@@ -510,12 +510,12 @@
       },
       "switch": {
         "injected": "kill9",
-        "t_switch_ms": 4034.92,
+        "t_switch_ms": 4037.4,
         "a_segments_at_switch": 12,
         "a_audio_bytes_at_switch": 1372800,
         "a_queued_chunks_at_switch": 623,
         "a_audio_chunks_at_switch": 720,
-        "inject_t_ms": 4034.94
+        "inject_t_ms": 4037.43
       },
       "leaked": {
         "pid_a_gone": true,
@@ -529,7 +529,7 @@
         "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
         "rate_in": 16000,
         "channels_in": 1,
-        "seconds": "9.76715",
+        "seconds": "9.77122",
         "exit": "eof",
         "chunks": 771,
         "stale_chunks": 621,
@@ -537,12 +537,12 @@
         "submitted_frames": 898,
         "submitted_samples": 430800,
         "tail_frames_submitted": 1,
-        "submit_retries": 66,
+        "submit_retries": 65,
         "peak_staged_frames": 200,
         "final_staged_frames": 0,
         "ring_dropped": 0,
-        "backpressure_events": 73,
-        "wait_timeouts": 66,
+        "backpressure_events": 72,
+        "wait_timeouts": 65,
         "invalid_submits": 0,
         "output_frames": 718,
         "output_samples": 344400,
@@ -550,7 +550,7 @@
         "startup_zero_frames": 27,
         "tail_zero_frames": 26,
         "discarded_stale_frames": 180,
-        "frontier_samples": 1878,
+        "frontier_samples": 1885,
         "frontier_violations": 0,
         "last_submitted_samples": 430800,
         "last_consumed_samples": 344400,
@@ -573,121 +573,121 @@
         {
           "segment_id": "e4007-a-001",
           "text_id": "tts-base-001",
-          "speak_t_ms": 66.79984000000331,
-          "first_audio_ms": 3.52,
+          "speak_t_ms": 74.9547530000018,
+          "first_audio_ms": 2.67,
           "audio_chunks": 34,
           "audio_bytes": 65200,
-          "segment_done_t_ms": 86.88
+          "segment_done_t_ms": 95.29
         },
         {
           "segment_id": "e4007-a-002",
           "text_id": "tts-base-002",
-          "speak_t_ms": 66.93848700000308,
-          "first_audio_ms": 21.98,
+          "speak_t_ms": 75.04537100000016,
+          "first_audio_ms": 22.64,
           "audio_chunks": 25,
           "audio_bytes": 47600,
-          "segment_done_t_ms": 100.19
+          "segment_done_t_ms": 108.79
         },
         {
           "segment_id": "e4007-a-003",
           "text_id": "tts-base-003",
-          "speak_t_ms": 66.97049700000207,
-          "first_audio_ms": 35.69,
+          "speak_t_ms": 75.06289400000242,
+          "first_audio_ms": 36.39,
           "audio_chunks": 43,
           "audio_bytes": 81200,
-          "segment_done_t_ms": 122.74
+          "segment_done_t_ms": 131.57
         },
         {
           "segment_id": "e4007-a-004",
           "text_id": "tts-base-004",
-          "speak_t_ms": 66.99722700000348,
-          "first_audio_ms": 58.62,
+          "speak_t_ms": 75.07749100000001,
+          "first_audio_ms": 59.67,
           "audio_chunks": 57,
           "audio_bytes": 108400,
-          "segment_done_t_ms": 153.01
+          "segment_done_t_ms": 163.42
         },
         {
           "segment_id": "e4007-a-005",
           "text_id": "tts-base-005",
-          "speak_t_ms": 67.02130100000068,
-          "first_audio_ms": 88.73,
+          "speak_t_ms": 75.09108600000036,
+          "first_audio_ms": 91.93,
           "audio_chunks": 53,
           "audio_bytes": 100800,
-          "segment_done_t_ms": 181.71
+          "segment_done_t_ms": 194.11
         },
         {
           "segment_id": "e4007-a-006",
           "text_id": "tts-base-006",
-          "speak_t_ms": 67.04122800000187,
-          "first_audio_ms": 118.15,
+          "speak_t_ms": 75.09946100000161,
+          "first_audio_ms": 122.67,
           "audio_chunks": 58,
           "audio_bytes": 110800,
-          "segment_done_t_ms": 212.84
+          "segment_done_t_ms": 227.2
         },
         {
           "segment_id": "e4007-a-007",
           "text_id": "tts-base-007",
-          "speak_t_ms": 67.06234800000311,
-          "first_audio_ms": 149.24,
+          "speak_t_ms": 75.10806700000103,
+          "first_audio_ms": 155.86,
           "audio_chunks": 70,
           "audio_bytes": 134000,
-          "segment_done_t_ms": 250.82
+          "segment_done_t_ms": 268.46
         },
         {
           "segment_id": "e4007-a-008",
           "text_id": "tts-base-008",
-          "speak_t_ms": 67.07977000000028,
-          "first_audio_ms": 188.48,
+          "speak_t_ms": 75.11516100000154,
+          "first_audio_ms": 198.64,
           "audio_chunks": 120,
           "audio_bytes": 229200,
-          "segment_done_t_ms": 314.64
+          "segment_done_t_ms": 334.94
         },
         {
           "segment_id": "e4007-a-009",
           "text_id": "tts-base-009",
-          "speak_t_ms": 67.10344400000031,
-          "first_audio_ms": 250.8,
+          "speak_t_ms": 75.12410699999964,
+          "first_audio_ms": 263.09,
           "audio_chunks": 62,
           "audio_bytes": 117200,
-          "segment_done_t_ms": 348.42
+          "segment_done_t_ms": 370.68
         },
         {
           "segment_id": "e4007-a-010",
           "text_id": "tts-base-010",
-          "speak_t_ms": 67.11954400000104,
-          "first_audio_ms": 284.09,
+          "speak_t_ms": 75.13143100000161,
+          "first_audio_ms": 298.56,
           "audio_chunks": 59,
           "audio_bytes": 112800,
-          "segment_done_t_ms": 380.68
+          "segment_done_t_ms": 403.43
         },
         {
           "segment_id": "e4007-a-011",
           "text_id": "tts-base-011",
-          "speak_t_ms": 67.13352000000305,
-          "first_audio_ms": 316.46,
+          "speak_t_ms": 75.13938500000222,
+          "first_audio_ms": 330.9,
           "audio_chunks": 45,
           "audio_bytes": 85200,
-          "segment_done_t_ms": 405.67
+          "segment_done_t_ms": 427.77
         },
         {
           "segment_id": "e4007-a-012",
           "text_id": "tts-base-012",
-          "speak_t_ms": 67.15261600000304,
-          "first_audio_ms": 342.61,
+          "speak_t_ms": 75.14638800000102,
+          "first_audio_ms": 357.1,
           "audio_chunks": 94,
           "audio_bytes": 180400,
-          "segment_done_t_ms": 455.82
+          "segment_done_t_ms": 479.05
         }
       ],
       "segments_b": [
         {
           "segment_id": "e4007-b-001",
           "text_id": "tts-base-013",
-          "speak_t_ms": 4000.0509090000014,
-          "first_audio_ms": 6.02,
+          "speak_t_ms": 4000.209017000001,
+          "first_audio_ms": 5.07,
           "audio_chunks": 51,
           "audio_bytes": 97600,
-          "segment_done_t_ms": 4036.64
+          "segment_done_t_ms": 4039.08
         }
       ],
       "error_events_a": [
