@@ -288,8 +288,9 @@ void TtsSession::cancel() {
     if (state_ == SessionState::GENERATING) state_ = SessionState::CANCELLED;
     else if (state_ == SessionState::IDLE || state_ == SessionState::COMPLETE)
       state_ = SessionState::CLOSED;
+    // Same lost-wakeup discipline as close(): notify under the predicate mutex.
+    job_cv_.notify_all();
   }
-  job_cv_.notify_all();
 }
 
 void TtsSession::emit_ended_locked() {
@@ -307,7 +308,12 @@ void TtsSession::emit_ended_locked() {
   wake_event_fd();
 }
 
-void TtsSession::start_pending_job() { job_cv_.notify_all(); }
+void TtsSession::start_pending_job() {
+  // Notify under `mutex_` so a wake cannot land between the worker's predicate
+  // check and its wait and be lost (DEC-P6-001).
+  std::lock_guard<std::mutex> lock(mutex_);
+  job_cv_.notify_all();
+}
 
 std::vector<SessionEvent> TtsSession::drain_events() {
   std::vector<SessionEvent> out;
@@ -386,9 +392,16 @@ SessionStats TtsSession::stats() const {
 }
 
 void TtsSession::close() {
-  stop_ = true;
-  job_cv_.notify_all();
-  watchdog_cv_.notify_all();
+  {
+    // Publish the predicate and notify while holding `mutex_`: the worker and the
+    // watchdog evaluate their stop predicates under this same mutex, so a bare
+    // notify could land in the window between the predicate check and blocking
+    // and be lost, wedging the joins below with zero CPU (DEC-P6-001).
+    std::lock_guard<std::mutex> lock(mutex_);
+    stop_.store(true, std::memory_order_release);
+    job_cv_.notify_all();
+    watchdog_cv_.notify_all();
+  }
   // A CI engine parked inside `synthesize` waits on a flag `stop_` does not set;
   // release it here so the join below can never wedge on teardown even if the test
   // asserted before its own releaseSinkFault() (CODING_STANDARDS §4).

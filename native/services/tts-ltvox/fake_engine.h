@@ -42,6 +42,8 @@ class FakeTtsEngine final : public ITtsEngine {
   // same index it decides which side of the `-15` a `cancel()` lands on.
   void armSinkHoldAtCallback(int callback) { sink_hold_at_callback_ = callback; }
   // 0 = no park; <0 = park until `releaseSinkFault()` (in-process tests only).
+  // The release latch is sticky, so a release/teardown landing before the worker
+  // reaches the park point still lets it pass (DEC-P6-001).
   void armSinkFaultHold(int hold_ms) { sink_fault_hold_ms_ = hold_ms; }
 
   // Timeout/crash injection (issue #59): armed from `TtsEngineConfig` in `init()`.
@@ -77,7 +79,7 @@ class FakeTtsEngine final : public ITtsEngine {
   int inter_chunk_delay_ms_ = 0;
   int crash_after_chunks_ = -1;
   bool model_invalid_ = false;
-  std::mutex fault_mutex_;
+  mutable std::mutex fault_mutex_;
   std::condition_variable fault_cv_;
   bool fault_parked_ = false;
   bool fault_released_ = false;

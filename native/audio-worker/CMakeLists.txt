@@ -8,6 +8,9 @@ add_library(diis_audio_core STATIC
   core/playback_driver.cpp
   core/aec_reference_tap.cpp
   core/aec_reference_gap.cpp
+  core/aec_observation.cpp
+  core/aec_decision.cpp
+  core/fake_aec_provider.cpp
   core/playback_drain_gate.cpp
   core/playback_control.cpp
 )
@@ -67,6 +70,13 @@ add_executable(diis_aec_reference_tests tests/aec_reference_tests.cpp)
 target_include_directories(diis_aec_reference_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
 target_link_libraries(diis_aec_reference_tests PRIVATE diis_audio_core)
 add_test(NAME diis_aec_reference_tests COMMAND diis_aec_reference_tests)
+
+# Issue #70 (P6-V1): engine-agnostic barge-in gate + Fake AEC adapter
+# (TEST-BRG-004/005/006, E3/CI; PipeWire-free and WebRTC-free).
+add_executable(diis_aec_tests tests/aec_tests.cpp)
+target_include_directories(diis_aec_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../tests)
+target_link_libraries(diis_aec_tests PRIVATE diis_audio_core)
+add_test(NAME diis_aec_tests COMMAND diis_aec_tests)
 
 # Issue #74 (P6-V5): sink fast-drain cutoff mode — PipeWire-free ledger
 # identity (submitted = written + stale + unwritten), drain zero-fill
