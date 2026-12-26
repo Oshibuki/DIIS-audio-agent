@@ -1,0 +1,172 @@
+{
+  "test": "TEST-BRG-007/008 calibration smoke",
+  "env_level": "E4-smoke",
+  "case": "smoke",
+  "freeze_dec": "PROBE",
+  "freeze_recorded_at": null,
+  "sink_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+  "capture_source": "alsa_input.pci-0000_03_00.6.analog-stereo",
+  "levels": [
+    {
+      "name": "low",
+      "prime_frames": 40
+    },
+    {
+      "name": "mid",
+      "prime_frames": 110
+    },
+    {
+      "name": "high",
+      "prime_frames": 195
+    }
+  ],
+  "trials_per_level": 1,
+  "raw_dir_basename": "probe4k-20261227-001234",
+  "trials": [
+    {
+      "id": "smoke-low",
+      "level": "low",
+      "prime_frames": 40,
+      "ready_event": {
+        "event": "ready",
+        "t_ns": 15286888632377,
+        "staged_frames": 31,
+        "submitted_frames": 40,
+        "tone_dbfs": -46.1
+      },
+      "sent_ns": "15286894712924",
+      "received_ns": "15286895702351",
+      "receipt": {
+        "playback_tx_id": "tx-brg-smoke-low",
+        "accepted_ns": "15286895350698",
+        "submitted_frontier": 5760
+      },
+      "status_before_stop": {
+        "has_session": true,
+        "playing": true,
+        "playback_tx_id": "tx-brg-smoke-low",
+        "session_id": "smoke-low",
+        "epoch": 0,
+        "aec_health": "UNAVAILABLE",
+        "near_end": "UNKNOWN",
+        "reference_gap": true,
+        "reverse_generation": 1,
+        "gate_reason": "AEC_UNAVAILABLE",
+        "last_interrupt": false,
+        "stop_receipt": null,
+        "physical_silence": null,
+        "last_stop_source": null
+      },
+      "harness_exit": 0,
+      "harness_signal": null,
+      "files": {
+        "stats": "trials/smoke-low/stats.json",
+        "ledger": "trials/smoke-low/ledger.jsonl",
+        "loopback": "trials/smoke-low/loopback.jsonl",
+        "loopback_wav": "trials/smoke-low/loopback.wav",
+        "observations": "trials/smoke-low/observations.jsonl",
+        "receipt": "trials/smoke-low/receipt.json",
+        "log": "trials/smoke-low/harness.log"
+      },
+      "harness_exit_reason": "silence_confirmed",
+      "ok": true
+    },
+    {
+      "id": "smoke-mid",
+      "level": "mid",
+      "prime_frames": 110,
+      "ready_event": {
+        "event": "ready",
+        "t_ns": 15287443738612,
+        "staged_frames": 101,
+        "submitted_frames": 110,
+        "tone_dbfs": -47.22
+      },
+      "sent_ns": "15287445410505",
+      "received_ns": "15287446942779",
+      "receipt": {
+        "playback_tx_id": "tx-brg-smoke-mid",
+        "accepted_ns": "15287446398469",
+        "submitted_frontier": 5760
+      },
+      "status_before_stop": {
+        "has_session": true,
+        "playing": true,
+        "playback_tx_id": "tx-brg-smoke-mid",
+        "session_id": "smoke-mid",
+        "epoch": 0,
+        "aec_health": "UNAVAILABLE",
+        "near_end": "UNKNOWN",
+        "reference_gap": true,
+        "reverse_generation": 1,
+        "gate_reason": "AEC_UNAVAILABLE",
+        "last_interrupt": false,
+        "stop_receipt": null,
+        "physical_silence": null,
+        "last_stop_source": null
+      },
+      "harness_exit": 0,
+      "harness_signal": null,
+      "files": {
+        "stats": "trials/smoke-mid/stats.json",
+        "ledger": "trials/smoke-mid/ledger.jsonl",
+        "loopback": "trials/smoke-mid/loopback.jsonl",
+        "loopback_wav": "trials/smoke-mid/loopback.wav",
+        "observations": "trials/smoke-mid/observations.jsonl",
+        "receipt": "trials/smoke-mid/receipt.json",
+        "log": "trials/smoke-mid/harness.log"
+      },
+      "harness_exit_reason": "silence_confirmed",
+      "ok": true
+    },
+    {
+      "id": "smoke-high",
+      "level": "high",
+      "prime_frames": 195,
+      "ready_event": {
+        "event": "ready",
+        "t_ns": 15287977205797,
+        "staged_frames": 186,
+        "submitted_frames": 195,
+        "tone_dbfs": -46.47
+      },
+      "sent_ns": "15287979737677",
+      "received_ns": "15287980805019",
+      "receipt": {
+        "playback_tx_id": "tx-brg-smoke-high",
+        "accepted_ns": "15287980612161",
+        "submitted_frontier": 5760
+      },
+      "status_before_stop": {
+        "has_session": true,
+        "playing": true,
+        "playback_tx_id": "tx-brg-smoke-high",
+        "session_id": "smoke-high",
+        "epoch": 0,
+        "aec_health": "UNAVAILABLE",
+        "near_end": "UNKNOWN",
+        "reference_gap": true,
+        "reverse_generation": 1,
+        "gate_reason": "AEC_UNAVAILABLE",
+        "last_interrupt": false,
+        "stop_receipt": null,
+        "physical_silence": null,
+        "last_stop_source": null
+      },
+      "harness_exit": 0,
+      "harness_signal": null,
+      "files": {
+        "stats": "trials/smoke-high/stats.json",
+        "ledger": "trials/smoke-high/ledger.jsonl",
+        "loopback": "trials/smoke-high/loopback.jsonl",
+        "loopback_wav": "trials/smoke-high/loopback.wav",
+        "observations": "trials/smoke-high/observations.jsonl",
+        "receipt": "trials/smoke-high/receipt.json",
+        "log": "trials/smoke-high/harness.log"
+      },
+      "harness_exit_reason": "silence_confirmed",
+      "ok": true
+    }
+  ],
+  "driver_rc": 0
+}

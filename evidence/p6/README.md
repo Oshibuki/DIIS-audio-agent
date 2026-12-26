@@ -1,0 +1,25 @@
+# P6 AEC 与 Barge-in 证据索引
+
+> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+
+**目录**：[台账](#台账) · [原始产物纪律](#原始产物纪律)
+
+## 台账
+
+
+权威证据台账见 [docs/13](../../docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md)；本目录为 P6 证据记录与清单的落点。
+
+| Evidence ID | 等级 | 关联 | 摘要 |
+|---|---|---|---|
+| [EV-BRG-BUILD-001](EV-BRG-BUILD-001.md) | E4（构建/ON 冒烟）+ E3（合成信号单测） | P6-V3 #72（非 TEST ID） | WebRTC APM 路线 A 源码构建、许可证/版本登记、`DIIS_BUILD_AEC` 开关与进程内适配器 |
+| [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md) | E3（CI/开发机自动化；不含 E4 数字） | P6-V8 #77（非 TEST ID） | barge-in harness CLI、外部回采静音检测器、E4 驱动/分析脚本与运行隔离纪律 |
+| [EV-BRG-003](EV-BRG-003.md) | **BLOCKED**（E4 待测） | TEST-BRG-003 | 默认 Sink 用户音量被外部下调至 0.01，外部回采探测不可分；两次尝试作废不记分；待 V10 #79 时间窗重跑 |
+| [EV-BRG-007](EV-BRG-007.md) | **BLOCKED**（E4 待测） | TEST-BRG-007 | 同环境阻塞；阈值 50 ms 冻结未放宽；≥30 次同批驱动/检查已备；待 V10 时间窗重跑 |
+| [EV-BRG-008](EV-BRG-008.md) | **BLOCKED**（E4 待测） | TEST-BRG-008 | 同环境阻塞；阈值 250 ms 冻结未放宽；外部回采静音检测/fast-drain/独立复核已备；待 V10 时间窗重跑 |
+
+## 原始产物纪律
+
+
+- 回采 WAV、逐帧回采 JSONL、写账本 JSONL、观测 JSONL 与 harness 日志一律留在持久盘（`${XDG_DATA_HOME:-$HOME/.local/share}/diis/evidence/p6/brg-e4/` 下），**不入 git**（`.gitignore` 的 `*.wav` + 校验纪律双保险）。
+- 入库的只有小型汇总 JSON（`evidence/p6/raw/brg-e4/`）、阈值/仪器冻结记录 `evidence/p6/brg-e4-freeze.json` 与证据记录 Markdown；汇总不含 `/home` 绝对路径，仅记原始目录 basename 与相对文件路径。
+- 人工复核（docs/23 §证据采集与人工复核）：TEST-BRG-003 的 20 次插话夹具窗口、TEST-BRG-007/008 的全部 stop 事件按 ≥10% 抽听复核结论与签名由项目负责人本人录入；未复核前记录中如实标注「人工复核位待负责人」。

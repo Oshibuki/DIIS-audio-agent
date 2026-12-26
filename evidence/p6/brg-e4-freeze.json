@@ -1,0 +1,52 @@
+{
+  "schema": "diis.brg-e4-freeze.v1",
+  "dec": "DEC-P6-005",
+  "revision": 2,
+  "recorded_at": "2026-12-27T00:12:48+08:00",
+  "recorded_before_formal_data": true,
+  "supersedes": {
+    "recorded_at": "2026-12-27T00:06:28+08:00",
+    "reason": "aborted formal attempt formal-20261227-000638: sink user volume changed mid-run (0.07 -> 0.03, read-only observed) and the first bounded-buffer implementation produced playback gaps; no valid formal data was accepted before this revision"
+  },
+  "playback_tone_hz": 4000.0,
+  "playback_tone_level": 0.9,
+  "external_loopback_threshold_dbfs": -54.0,
+  "silence_hold_ms": 50,
+  "tone_present_dbfs": -52.0,
+  "tone_present_frames": 3,
+  "stimulus_probe_hz": 3000.0,
+  "stimulus_present_dbfs": -56.0,
+  "stimulus_amplitude": 0.9,
+  "stimulus_duration_ms": 250,
+  "stimulus_gap_ms": 450,
+  "stimulus_window_tail_ms": 350,
+  "levels": [
+    { "name": "low", "prime_frames": 40 },
+    { "name": "mid", "prime_frames": 110 },
+    { "name": "high", "prime_frames": 195 }
+  ],
+  "trials_per_level": 10,
+  "interruptions_per_session": 20,
+  "thresholds": {
+    "BRG-003": { "auto_interrupts_max": 0 },
+    "BRG-007": { "p95_ms_max": 50.0, "proposed_p95_ms_max": 50.0 },
+    "BRG-008": { "p95_ms_max": 250.0, "proposed_p95_ms_max": 250.0 }
+  },
+  "calibration": {
+    "smoke_run_basename": "probe4k-20261227-001234",
+    "note": "calibration-only smoke (not scored, never enters the acceptance table; docs/23 Q4/Q10); run at observed persistent sink volume 0.03 (read-only, never changed by DIIS)",
+    "external_loopback_metric": "per 10 ms frame Hann-windowed Goertzel amplitude at the registered 4 kHz playback probe frequency, dBFS (full scale 32768); broadband RMS also recorded for disclosure but is not the decision metric",
+    "playback_probe_rationale": "4 kHz gives the strongest physical microphone level at the observed sink volume (~-47.5 dBFS) versus ambient (~-61 dBFS max after silence) and is an integer number of cycles per 10 ms frame; 2 kHz / 3 kHz were calibrated and rejected as weaker under current room/speaker conditions",
+    "tone_present_dbfs_smoke": { "min": -48.09, "max": -47.22 },
+    "quiet_dbfs_smoke": { "p50": -67.4, "p90": -63.0, "max": -60.72 },
+    "chosen_threshold_dbfs": -54.0,
+    "threshold_margin_below_tone_min_db": 5.91,
+    "threshold_margin_above_quiet_max_db": 6.72,
+    "tone_present_threshold_dbfs": -52.0,
+    "smoke_stop_silence_onset_ms": { "min": 103.24, "max": 121.36 },
+    "smoke_stop_silence_confirmed_ms": { "min": 146.02, "max": 163.99 },
+    "stimulus_calibration": "pw-play 3000 Hz amplitude 0.9 at sink volume 0.03 measured -50.8 dBFS at the HDA capture boundary (ambient at 3 kHz ~-70 dBFS); stimulus_present_dbfs -56.0 gives ~5 dB below stimulus and ~14 dB above ambient",
+    "sink_buffer_change": "harness requests max_buffer_bytes=4096 (one 1024-sample quantum) per pw_buffer with every buffer filled to the bounded quantum; the default 49152-byte pw_buffer pre-queued ~250 ms and produced ~272 ms physical silence before this cap (DEC-P6-007); the initial cap variant that filled only the tiny pw_buffer resampler hint produced playback gaps and was fixed before this freeze",
+    "proposed_thresholds_frozen_not_widened": "007 p95<=50 ms and 008 p95<=250 ms (docs/23 threshold table, Q10)"
+  }
+}

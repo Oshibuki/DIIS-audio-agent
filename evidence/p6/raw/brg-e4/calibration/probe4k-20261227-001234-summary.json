@@ -1,0 +1,140 @@
+{
+  "test": "TEST-BRG-007/008 calibration smoke (not scored)",
+  "env_level": "E4-smoke",
+  "case": "smoke",
+  "smoke": true,
+  "claims_pass": false,
+  "verdict": "INFO",
+  "note": "smoke numbers are calibration-only; never enter the acceptance table",
+  "trials": [
+    {
+      "id": "smoke-low",
+      "level": "low",
+      "prime_frames": 40,
+      "ready_tone_dbfs": -46.1,
+      "pre_stop_tone_max_dbfs": -46.1,
+      "tone_present_frames": 2,
+      "tone_present_dbfs": {
+        "count": 2,
+        "mean": -47.095,
+        "min": -48.09,
+        "max": -46.1,
+        "p50": -47.095,
+        "p95": -46.2
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -67.028,
+        "min": -72.98,
+        "max": -61.04,
+        "p50": -67.43,
+        "p95": -61.82
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -40.23,
+        "min": -41.98,
+        "max": -38.49,
+        "p50": -40.13,
+        "p95": -38.915
+      }
+    },
+    {
+      "id": "smoke-mid",
+      "level": "mid",
+      "prime_frames": 110,
+      "ready_tone_dbfs": -47.22,
+      "pre_stop_tone_max_dbfs": -47.04,
+      "tone_present_frames": 2,
+      "tone_present_dbfs": {
+        "count": 2,
+        "mean": -47.155,
+        "min": -47.22,
+        "max": -47.09,
+        "p50": -47.155,
+        "p95": -47.097
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -68.015,
+        "min": -73.09,
+        "max": -61.1,
+        "p50": -67.82,
+        "p95": -62.1
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -40.742,
+        "min": -42.16,
+        "max": -38.5,
+        "p50": -40.79,
+        "p95": -39.19
+      }
+    },
+    {
+      "id": "smoke-high",
+      "level": "high",
+      "prime_frames": 195,
+      "ready_tone_dbfs": -46.47,
+      "pre_stop_tone_max_dbfs": -46.47,
+      "tone_present_frames": 2,
+      "tone_present_dbfs": {
+        "count": 2,
+        "mean": -47.125,
+        "min": -47.78,
+        "max": -46.47,
+        "p50": -47.125,
+        "p95": -46.535
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -66.471,
+        "min": -72.07,
+        "max": -60.72,
+        "p50": -64.69,
+        "p95": -61.99
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -40.761,
+        "min": -42.74,
+        "max": -38.37,
+        "p50": -40.71,
+        "p95": -39.03
+      }
+    }
+  ],
+  "margin": {
+    "min_tone_present_dbfs": -48.09,
+    "max_quiet_dbfs": -60.72,
+    "worst_case_margin_db": 12.63,
+    "frozen_threshold_dbfs": -62.0
+  }
+}

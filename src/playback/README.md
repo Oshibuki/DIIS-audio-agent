@@ -10,7 +10,8 @@
 P6（工单 #75）最小 `StopReceipt{playback_tx_id, accepted_ns, submitted_frontier}` 控制面（native + TS 客户端）与 ADR-013 极简本地 Web 控制台。控制台展示 AEC 健康度、near-end 状态、门控原因、Stop 回执；accepted 与物理静音分别记录；无 AEC / 无播放时降级显示。冻结 `schemas/diis-v0.3.schema.ts` 的 `StopReceipt` 签名未改动。
 
 - native：`native/audio-worker/core/playback_control.{h,cpp}`（receipt/状态/事件模型）、`native/audio-worker/cli/playback_control_server.cpp`（0600 UDS 控制面；PipeWire-free E3/demo 会话驱动），编入 `diis_audio_core`。
-- TS：`src/playback/control-client.ts`（UDS 客户端）、`src/playback/web-console.ts` + `console.html`（127.0.0.1 HTTP 控制台）、`src/playback/console-cli.ts`（启动器）、`src/testing/mocks/mock-playback-control.ts`（Mock 路径与 `--demo`）。
+- TS：`src/playback/control-client.ts`（UDS 客户端）、`src/playback/web-console.ts` + `console.html`（127.0.0.1 HTTP 控制台）、`src/playback/console-cli.ts`（启动器）、`src/playback/stop-cli.ts`（ADR-013 等价本地 CLI 显式停止入口，`npm run playback:stop -- --socket <sock>`，打印三字段回执与同单调时钟 `sent_ns`/`received_ns`）、`src/testing/mocks/mock-playback-control.ts`（Mock 路径与 `--demo`）。
+- 目标机真实组合（P6-V8 #77）：`native/audio-worker/cli/barge_in_harness.cpp`（`diis-barge-in-harness`，`DIIS_BUILD_PIPEWIRE_BACKEND=ON`）承载同一套 0600 UDS 协议与真实 PipeWire 播放/采集、截流与外部回采静音采样；E4 入口 `scripts/acceptance/brg-e4.sh`（见 `evidence/p6/EV-BRG-HARNESS-001.md`）。
 - `StopReceipt` 三字段来自接受瞬间：`accepted_ns` 为同一单调时钟纳秒（幂等重发返回首次值），`submitted_frontier` 为 stop 接受时设备写游标前沿（账本最后一行 `end_sample`）。物理静音另记 `observed_ns` 并引用 V5 截流/账本计数（`drain_complete_ns`/`discarded_unwritten`/`drain_zero_frames`/`submitted_frames`/`written_frames`/`discarded_stale_frames`/`ledger_identity_ok`），不混入 `accepted_ns`。
 
 ## 本地启动
@@ -82,6 +83,7 @@ google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=25
 - TS 客户端 Mock 路径契约：`npm run test:contract:playback`（`tests/contract/playback-control.test.ts`）——三字段/幂等/单调/事件送达/物理静音独立/畸形回执拒绝。
 - Web 控制台单测：`npm run test:unit`（含 `tests/unit/playback-console.test.ts`）——仅回环绑定、0600 token、真实页面与鉴权 API、降级状态。
 - 原生：`npm run test:native`（含 `diis_playback_receipt_tests`）——StopReceipt 接受瞬间/幂等与单调、物理静音独立并引用 V5 截流账本、状态快照降级与事件送达。
+- CLI 入口单测：`npm run test:unit`（含 `tests/unit/stop-cli.test.ts`）——真实 UDS 握手、`playback.explicit_stop` reason 透传、三字段回执与单调时钟戳、缺 socket 非零退出。
 
 ## 接口与安全边界
 
@@ -89,3 +91,4 @@ google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=25
 - 控制面：UDS 长度前缀 JSON（ADR-008 framing + hello 握手，role `control-cli`），socket/目录 owner-only（0600/0700，`SO_PEERCRED` 校验）。消息：`playback.status`、`playback.explicit_stop`（响应 `playback.stop_receipt`，随后推送 `playback.stop_accepted` 事件信封）、`playback.record_physical_silence`（响应 `playback.physical_silence` + 事件信封）。
 - Web API：`GET /`（静态页，无敏感数据）、`GET /api/status`、`POST /api/stop`（均需 `Authorization: Bearer <token>` 或 `X-DIIS-Token`）。`POST /api/stop` 固定以 source `non_voice_confirmation` 调用 `playback.explicit_stop`，不声称物理静音。
 - 不做：审批按钮/列表（P11）、DeliveryLedger/`settled()` 结算（P7）、Playwright/重前端构建。E3/demo 服务产出不冒充 E4 物理静音测量（TEST-BRG-007/008 仍由目标机外部回采证据判定）。
+- `stop-cli` 为 `playback.explicit_stop` 的等价 CLI 入口（ADR-013），与 Web 控制台 `POST /api/stop` 共用同一 UDS 客户端与 `non_voice_confirmation` 来源；`diis-barge-in-harness` 只接受该协议并记录来源，不合成物理静音（外部回采确认后写 `physical_silence`）。

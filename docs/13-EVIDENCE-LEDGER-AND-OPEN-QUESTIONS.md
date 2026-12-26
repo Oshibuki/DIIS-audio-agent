@@ -65,6 +65,10 @@
 | EV-AUD-001 | P3 | TEST-AUD-001 连续采集 30 分钟 | E4（目标机） | 见 [EV-AUD-001](../evidence/audio/EV-AUD-001.md) | [EV-AUD-001](../evidence/audio/EV-AUD-001.md) |
 | EV-AUD-002 | P3 | TEST-AUD-002 Sample Cursor 单调 | E4（目标机） | 见 [EV-AUD-002](../evidence/audio/EV-AUD-002.md) | [EV-AUD-002](../evidence/audio/EV-AUD-002.md) |
 | EV-BRG-BUILD-001 | P6 | P6-V3（#72）WebRTC APM 路线 A 源码构建、许可证/版本登记与进程内适配器（非 TEST ID） | E4（目标机构建/ON 冒烟）+ E3（合成信号单测） | pin `v1.3`（commit `8e258a19…`）tarball sha256 `b0440488…` + 捆绑 abseil-cpp 20230125.1（Apache-2.0）源码/补丁 sha256 登记；BSD-3-Clause 许可证与 `BUILD-INFO.json` 落持久盘 prefix（无 sudo、无 `/tmp`）；`DIIS_BUILD_AEC` 默认 OFF、ON 缺产物/坏路径/哈希或版本不符/许可证缺失 configure 拒配（reject 测试 11 例）；`diis_aec_apm_tests` 6 例（合成回声 ERLE 下降 + 近端通过、health 五映射、reset 旧代作废、near_end 四值），ON ctest 15/15；不宣称 TEST-BRG PASS | [EV-BRG-BUILD-001](../evidence/p6/EV-BRG-BUILD-001.md) |
+| EV-BRG-HARNESS-001 | P6 | P6-V8（#77）barge-in 端到端 harness CLI、外部回采静音检测与 E4 脚本/纪律（非 TEST ID） | E3（CI/开发机自动化；不含 E4 数字） | `diis_barge_in_harness` 真实 Sink+采集/截流/StopReceipt 控制面/可选 APM/外部回采采样；`LoopbackSilenceMonitor` 7 例；分析判决 E3 7 例与 `stop-cli` 2 例全过；默认 OFF 19/19、AEC+PipeWire 17/17 ctest；设备空闲门 + Profile V 清理纪律；E4 未取得有效数字（BLOCKED 原因见 003/007/008 记录） | [EV-BRG-HARNESS-001](../evidence/p6/EV-BRG-HARNESS-001.md) |
+| EV-BRG-003 | P6 | TEST-BRG-003 AEC Unavailable（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 默认物理 Sink 用户音量被外部下调至 0.01（只读观测；DIIS 未改写音量），外部 HDA 回采 4 kHz 探测中位 −60.65 dBFS 与静音底噪 −61.4 dBFS 不可分；两次尝试作废不记分；harness/驱动/分析/E3 已备，待 V10 #79 负责人时间窗按冻结口径重跑 | [EV-BRG-003](../evidence/p6/EV-BRG-003.md) |
+| EV-BRG-007 | P6 | TEST-BRG-007 Stop Accepted（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 同环境音量阻塞；阈值 50 ms 已按 docs/23 Q10 冻结（DEC-P6-005 修订 2，未放宽）；≥30 次三档水位同批驱动/账本恒等/回执核对与校准 smoke 已备（校准不计分）；两次尝试作废不记分；待 V10 时间窗重跑 | [EV-BRG-007](../evidence/p6/EV-BRG-007.md) |
+| EV-BRG-008 | P6 | TEST-BRG-008 Physical Silence（#77） | E4 目标机 —— **BLOCKED**（未取得有效数字） | 同环境音量阻塞；阈值 250 ms 已冻结未放宽；外部回采 4 kHz Hann 窗 Goertzel 静音检测器（5 帧=50 ms 保持）+ fast-drain 缓冲上限（DEC-P6-007，校准 probe 静音 confirmed 146–164 ms 不计分）与独立重算已备；两次尝试作废不记分；待 V10 时间窗重跑 | [EV-BRG-008](../evidence/p6/EV-BRG-008.md) |
 
 ## Open Questions
 

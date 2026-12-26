@@ -2,7 +2,21 @@
 
 > 文档版本 0.3.2 ｜ 状态：In Progress ｜ 更新：2026-12-26 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[元数据](#元数据) · [记录](#记录)
+**目录**：[元数据](#元数据) · [记录](#记录) · [P6-V8](#p6-v8-77barge-in-端到端-harness-cli外部回采与目标机-e4-阻塞)
+
+## P6-V8（#77）barge-in 端到端 harness CLI、外部回采与目标机 E4 阻塞
+
+| 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
+|---|---|---|---|---|---|
+| 2026-12-27 | **P6-V8（#77）**：barge-in harness CLI、外部回采静音检测、E4 驱动/分析脚本、CLI 显式停止入口与目标机 E4 阻塞收口 | `native/audio-worker/core/loopback_silence_monitor.{h,cpp}`（新建）、`native/audio-worker/cli/barge_in_harness.cpp`（新建）、`native/audio-worker/core/pipewire_playback_sink.{h,cpp}`（仅追加可选 `max_buffer_bytes`，默认 0 保持 P5）、`native/audio-worker/tests/loopback_monitor_tests.cpp`（新建）、`native/audio-worker/CMakeLists.txt`、`src/playback/stop-cli.ts`（新建）、`src/playback/README.md`、`scripts/acceptance/brg-e4-driver.ts`/`brg-e4.py`/`brg_e4_lib.py`/`brg-e4.sh`（新建）、`tests/python/test_brg_e4_stats.py`、`tests/unit/stop-cli.test.ts`（新建）、`evidence/p6/{EV-BRG-HARNESS-001,EV-BRG-003,EV-BRG-007,EV-BRG-008,README}.md`、`evidence/p6/brg-e4-freeze.json`、`evidence/p6/raw/brg-e4/`、`docs/11`、`docs/13`、`tests/acceptance-test-matrix.md`、`lifecycle/P6/{02,03,04}`、`package.json` | 工单 #77 Acceptance：harness 真实服务/sink/截流/StopReceipt 控制面/可选真 AEC + 外部回采 + 账本导出；脚本采集 + Profile V 清理纪律；目标机 003/007/008 | E3 全绿；目标机 E4 因外部下调默认 Sink 音量至 0.01 导致外部回采探测与底噪不可分，按主 agent 裁决登记 BLOCKED（两次尝试作废不记分），待 V10 #79 负责人时间窗按冻结口径重跑；P3 冻结件/schema 零改动 | 见 p6/v8 提交 |
+
+### P6-V8 偏差与决策
+
+1. **DEC-P6-005（外部回采仪器与阈值冻结，修订 2）**：外部回采=运行时查询 HDA 采集源（物理麦克风边界）；度量=每 10 ms 帧 Hann 窗 Goertzel 在 4 kHz 播放探测频率的电平 dBFS（宽带 RMS 同步记录不作判定量，本机 7%/3% 音量下宽带环境底噪约 −42 dBFS 不可分）；阈值 −54.0 dBFS、保持 5 帧（50 ms）、确认帧为保守点同时记 onset；tone-present −52.0 dBFS；007 50 ms / 008 250 ms 按 docs/23 Q10 冻结未放宽；`recorded_at=2026-12-27T00:12:48+08:00` 先于任何有效正式数据；原 2 kHz 标定（DEC-P6-002 编号已被 V4 占用，合并后顺延）因外部音量 0.07→0.03→0.01 变化与首版缓冲抖动修订替代，作废不记分。
+2. **DEC-P6-006（TEST-BRG-003 声学插话夹具）**：每会话 20 次近端激励为脚本 3 kHz、250 ms、幅度 0.9 脉冲经同一物理默认 Sink 播放，由 HDA 外部回采 3 kHz 探测 ≥−56 dBFS（≥3 帧）确证到达麦端；门控观测须全部 `AEC_UNAVAILABLE`/`interrupt=false`/`auto_stops=0`；非 zh-barge 真人口述（真人语料与 002 归 V10/P6.5）。
+3. **DEC-P6-007（fast-drain 预排队上限）**：P5 `pipewire_playback_sink` 默认 pw_buffer max=49152 B 会在 stop 前预排队约 250 ms，实测物理静音 ~272 ms 超 250 ms 线；新增可选 `PipeWirePlaybackSinkConfig.max_buffer_bytes`（默认 0 保持 P5 行为），harness 设 4096 B（一个 1024 样本量子）且每 buffer 填满量子（首版仅按 `requested` 256 B 小提示填充导致可听播放抖动，已被本实现替代；独立 monitor 录波确认稳定）；校准 probe 静音 confirmed 146–164 ms（不计分）。P3 冻结件/schema 零改动。
+4. **目标机 E4 阻塞**：默认物理 Sink 用户音量被外部逐步下调（0.07→0.03→0.01，DIIS 只读未改写）；0.01 时 4 kHz 探测中位 −60.65 dBFS 与底噪 −61.4 dBFS 不可分；主 agent 裁决不调高音量、003/007/008 登记 BLOCKED，待 V10（#79）时间窗重跑；两次尝试（00:06/00:13）作废不记分。
+5. **验证**：E3 单测/分析/CLI 与 native ctest 见 `EV-BRG-HARNESS-001` 与收尾 `npm run check`；合并 `p6/aec-bargein`（V4）后复跑核心测试与文档校验。
 
 ## 元数据
 

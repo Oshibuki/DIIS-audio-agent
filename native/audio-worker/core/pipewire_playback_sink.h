@@ -15,6 +15,10 @@ struct PipeWirePlaybackSinkConfig {
   std::string target_node_name;
   std::uint32_t sample_rate = 48000;
   std::uint16_t channels = 2;
+  // P6-V8 fast-drain seam: optional per-buffer byte cap (0 = maxsize, P5
+  // default). The barge-in harness bounds each pw_buffer fill so the cutoff
+  // drain is not delayed by a large pre-queued buffer (physical silence bound).
+  std::size_t max_buffer_bytes = 0;
 };
 
 // PW_DIRECTION_OUTPUT stream ("produces data" into a Sink, per stream.h

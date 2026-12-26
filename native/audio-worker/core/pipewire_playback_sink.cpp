@@ -12,8 +12,8 @@
 #include <spa/utils/dict.h>
 #include <spa/utils/string.h>
 
+#include <algorithm>
 #include <chrono>
-#include <cstdio>
 #include <cstring>
 #include <mutex>
 #include <thread>
@@ -188,6 +188,12 @@ void on_stream_process(void* data) {
     const std::size_t max_bytes = spa->datas[0].maxsize;
     std::size_t target = buf->requested > 0 ? buf->requested : max_bytes;
     if (target > max_bytes) target = max_bytes;
+    if (impl->config.max_buffer_bytes > 0) {
+      // Bounded fast-drain fill: every queued buffer carries a full bounded
+      // quantum (ignoring the small resampler hint) so playback stays
+      // gap-free while the pre-queue stays <= one bounded buffer per queue.
+      target = std::min<std::size_t>(max_bytes, impl->config.max_buffer_bytes);
+    }
     auto* dst = static_cast<std::uint8_t*>(spa->datas[0].data);
 
     std::size_t filled = 0;
