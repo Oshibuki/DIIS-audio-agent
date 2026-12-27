@@ -32,4 +32,5 @@
 
 - 回采 WAV、逐帧回采 JSONL、写账本 JSONL、观测 JSONL 与 harness 日志一律留在持久盘（`${XDG_DATA_HOME:-$HOME/.local/share}/diis/evidence/p6/brg-e4/` 下），**不入 git**（`.gitignore` 的 `*.wav` + 校验纪律双保险）。
 - 入库的只有小型汇总 JSON（`evidence/p6/raw/brg-e4/`）、阈值/仪器冻结记录 `evidence/p6/brg-e4-freeze.json` 与证据记录 Markdown；汇总不含 `/home` 绝对路径，仅记原始目录 basename 与相对文件路径。
+- 仿真汇总 `evidence/p6/sim-*.json` 为精简版：保留顶层字段与每 cell/trial/segment 标量字段，`checks` 数组裁为 `checks_summary {total, passed, failed}` + `failed_checks`（完整 `checks` 随 raw 留持久盘；可用 `scripts/acceptance/brg_e4_trim_sim.py` 确定性重建），顶层 `isolation_ok`/`runner_exit` 反映 governance 治理结果（`verdict=SIM_PASS` 仅表示分析判定）。
 - 人工复核（docs/23 §证据采集与人工复核）：TEST-BRG-003 的 20 次插话夹具窗口、TEST-BRG-007/008 的全部 stop 事件按 ≥10% 抽听复核结论与签名由项目负责人本人录入；未复核前记录中如实标注「人工复核位待负责人」。

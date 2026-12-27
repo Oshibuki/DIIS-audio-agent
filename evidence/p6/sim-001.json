@@ -81,143 +81,12 @@
             "bytes": 115255724,
             "sha256": "e8c2e4f1a4e2172872c4fcf7db04070704a4d41c8a857fd559a454fbffdcd671"
           },
-          "checks": [
-            {
-              "name": "artifacts-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "stats-aec-apm",
-              "ok": true,
-              "detail": "aec=apm"
-            },
-            {
-              "name": "playback-source-tts-pcm",
-              "ok": true,
-              "detail": "source=pcm ready=broadband_rms silence=broadband_rms"
-            },
-            {
-              "name": "ready-rms-criterion",
-              "ok": true,
-              "detail": "baseline=-53.66 ready_rms=-41.04 delta=3.0dB"
-            },
-            {
-              "name": "harness-exit-zero",
-              "ok": true,
-              "detail": "exit=0"
-            },
-            {
-              "name": "harness-exit-silence-confirmed",
-              "ok": true,
-              "detail": "exit=silence_confirmed"
-            },
-            {
-              "name": "stop-accepted",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "playback-window-positive",
-              "ok": true,
-              "detail": "start=47867794996268 accepted=48467865042004"
-            },
-            {
-              "name": "loopback-frames-present",
-              "ok": true,
-              "detail": "meta={'bytes': 6376168, 'sha256': '58d1ae81ca339b79f822d87da19a6dc7523496357b0a513530cd9f31c25eb6db'}"
-            },
-            {
-              "name": "loopback-wav-present",
-              "ok": true,
-              "detail": "meta={'bytes': 115255724, 'sha256': 'e8c2e4f1a4e2172872c4fcf7db04070704a4d41c8a857fd559a454fbffdcd671'}"
-            },
-            {
-              "name": "observation-readable",
-              "ok": true,
-              "detail": "frames=60029"
-            },
-            {
-              "name": "observation-frames-present",
-              "ok": true,
-              "detail": "frames=60029 playback=60002"
-            },
-            {
-              "name": "observation-gap-within-limit",
-              "ok": true,
-              "detail": "max_gap=29.3ms limit=500.0ms"
-            },
-            {
-              "name": "observation-covers-window",
-              "ok": true,
-              "detail": "first=47867673617354 last=48468008532887 start=47867794996268 accepted=48467865042004"
-            },
-            {
-              "name": "observation-discontinuity-zero",
-              "ok": true,
-              "detail": "disc=0 prestart_disc=2"
-            },
-            {
-              "name": "aec-converged-armed-within-timeout",
-              "ok": true,
-              "detail": "armed_after_ms=2188.369 limit=10000.0ms"
-            },
-            {
-              "name": "ledger-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-cursor-dense",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-identity",
-              "ok": true,
-              "detail": "submitted=60220 written=60019 stale=0 unwritten=201"
-            },
-            {
-              "name": "stats-ledger-identity-flag",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "written-frames-equal-ledger-rows",
-              "ok": true,
-              "detail": "written=60019 rows=60019"
-            },
-            {
-              "name": "ledger-overflow-zero",
-              "ok": true,
-              "detail": "overflow=0"
-            },
-            {
-              "name": "ledger-cutoff-summary",
-              "ok": true,
-              "detail": "summary_written=60019"
-            },
-            {
-              "name": "interrupts-equal-auto-stops",
-              "ok": true,
-              "detail": "interrupts=0 auto_stops=0"
-            },
-            {
-              "name": "engine-auto-stops-matches",
-              "ok": true,
-              "detail": "engine=0 obs=0"
-            },
-            {
-              "name": "driver-stats-stop-source-consistent",
-              "ok": true,
-              "detail": "driver=non_voice_confirmation stats=non_voice_confirmation"
-            },
-            {
-              "name": "explicit-stop-source",
-              "ok": true,
-              "detail": "source=non_voice_confirmation"
-            }
-          ],
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
           "ok": true
         }
       ],
@@ -230,23 +99,12 @@
         "NEAR_END_UNKNOWN": 149,
         "TOO_SHORT": 39
       },
-      "checks": [
-        {
-          "name": "segments-valid",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "active-seconds-ge-target",
-          "ok": true,
-          "detail": "active=600.070s target=600.0s"
-        },
-        {
-          "name": "interruptions-le-max",
-          "ok": true,
-          "detail": "interruptions=0 max=1.0"
-        }
-      ],
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
       "ok": true,
       "verdict": "PASS"
     },
@@ -284,143 +142,12 @@
             "bytes": 115261484,
             "sha256": "d969cada3f73d17406b9f4df09aa908393c990223fe1f12799b1b6355e60fa93"
           },
-          "checks": [
-            {
-              "name": "artifacts-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "stats-aec-apm",
-              "ok": true,
-              "detail": "aec=apm"
-            },
-            {
-              "name": "playback-source-tts-pcm",
-              "ok": true,
-              "detail": "source=pcm ready=broadband_rms silence=broadband_rms"
-            },
-            {
-              "name": "ready-rms-criterion",
-              "ok": true,
-              "detail": "baseline=-67.22 ready_rms=-37.68 delta=3.0dB"
-            },
-            {
-              "name": "harness-exit-zero",
-              "ok": true,
-              "detail": "exit=0"
-            },
-            {
-              "name": "harness-exit-silence-confirmed",
-              "ok": true,
-              "detail": "exit=silence_confirmed"
-            },
-            {
-              "name": "stop-accepted",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "playback-window-positive",
-              "ok": true,
-              "detail": "start=48468405147348 accepted=49068470660908"
-            },
-            {
-              "name": "loopback-frames-present",
-              "ok": true,
-              "detail": "meta={'bytes': 6376528, 'sha256': 'd42e76128da1d454ecbc3be8e9e8069a057b6cd754c37c5ca75fef5f14f13b5b'}"
-            },
-            {
-              "name": "loopback-wav-present",
-              "ok": true,
-              "detail": "meta={'bytes': 115261484, 'sha256': 'd969cada3f73d17406b9f4df09aa908393c990223fe1f12799b1b6355e60fa93'}"
-            },
-            {
-              "name": "observation-readable",
-              "ok": true,
-              "detail": "frames=60032"
-            },
-            {
-              "name": "observation-frames-present",
-              "ok": true,
-              "detail": "frames=60032 playback=60006"
-            },
-            {
-              "name": "observation-gap-within-limit",
-              "ok": true,
-              "detail": "max_gap=23.0ms limit=500.0ms"
-            },
-            {
-              "name": "observation-covers-window",
-              "ok": true,
-              "detail": "first=48468298798476 last=49068615064435 start=48468405147348 accepted=49068470660908"
-            },
-            {
-              "name": "observation-discontinuity-zero",
-              "ok": true,
-              "detail": "disc=0 prestart_disc=1"
-            },
-            {
-              "name": "aec-converged-armed-within-timeout",
-              "ok": true,
-              "detail": "armed_after_ms=2198.049 limit=10000.0ms"
-            },
-            {
-              "name": "ledger-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-cursor-dense",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-identity",
-              "ok": true,
-              "detail": "submitted=60220 written=60023 stale=0 unwritten=197"
-            },
-            {
-              "name": "stats-ledger-identity-flag",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "written-frames-equal-ledger-rows",
-              "ok": true,
-              "detail": "written=60023 rows=60023"
-            },
-            {
-              "name": "ledger-overflow-zero",
-              "ok": true,
-              "detail": "overflow=0"
-            },
-            {
-              "name": "ledger-cutoff-summary",
-              "ok": true,
-              "detail": "summary_written=60023"
-            },
-            {
-              "name": "interrupts-equal-auto-stops",
-              "ok": true,
-              "detail": "interrupts=0 auto_stops=0"
-            },
-            {
-              "name": "engine-auto-stops-matches",
-              "ok": true,
-              "detail": "engine=0 obs=0"
-            },
-            {
-              "name": "driver-stats-stop-source-consistent",
-              "ok": true,
-              "detail": "driver=non_voice_confirmation stats=non_voice_confirmation"
-            },
-            {
-              "name": "explicit-stop-source",
-              "ok": true,
-              "detail": "source=non_voice_confirmation"
-            }
-          ],
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
           "ok": true
         }
       ],
@@ -433,23 +160,12 @@
         "NEAR_END_UNKNOWN": 6,
         "TOO_SHORT": 3
       },
-      "checks": [
-        {
-          "name": "segments-valid",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "active-seconds-ge-target",
-          "ok": true,
-          "detail": "active=600.066s target=600.0s"
-        },
-        {
-          "name": "interruptions-le-max",
-          "ok": true,
-          "detail": "interruptions=0 max=1.0"
-        }
-      ],
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
       "ok": true,
       "verdict": "PASS"
     },
@@ -487,143 +203,12 @@
             "bytes": 115257644,
             "sha256": "085277f9db252dc2dec072431caa1f449926f949eeeca35ee79923d222c1633a"
           },
-          "checks": [
-            {
-              "name": "artifacts-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "stats-aec-apm",
-              "ok": true,
-              "detail": "aec=apm"
-            },
-            {
-              "name": "playback-source-tts-pcm",
-              "ok": true,
-              "detail": "source=pcm ready=broadband_rms silence=broadband_rms"
-            },
-            {
-              "name": "ready-rms-criterion",
-              "ok": true,
-              "detail": "baseline=-69.5 ready_rms=-37.06 delta=3.0dB"
-            },
-            {
-              "name": "harness-exit-zero",
-              "ok": true,
-              "detail": "exit=0"
-            },
-            {
-              "name": "harness-exit-silence-confirmed",
-              "ok": true,
-              "detail": "exit=silence_confirmed"
-            },
-            {
-              "name": "stop-accepted",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "playback-window-positive",
-              "ok": true,
-              "detail": "start=49069020223823 accepted=49669060411448"
-            },
-            {
-              "name": "loopback-frames-present",
-              "ok": true,
-              "detail": "meta={'bytes': 6376303, 'sha256': 'd41a5a2c40a3ffc5516bb58406c7da8bfc95285597ea729ea86fe1bb5a415525'}"
-            },
-            {
-              "name": "loopback-wav-present",
-              "ok": true,
-              "detail": "meta={'bytes': 115257644, 'sha256': '085277f9db252dc2dec072431caa1f449926f949eeeca35ee79923d222c1633a'}"
-            },
-            {
-              "name": "observation-readable",
-              "ok": true,
-              "detail": "frames=60030"
-            },
-            {
-              "name": "observation-frames-present",
-              "ok": true,
-              "detail": "frames=60030 playback=60003"
-            },
-            {
-              "name": "observation-gap-within-limit",
-              "ok": true,
-              "detail": "max_gap=28.1ms limit=500.0ms"
-            },
-            {
-              "name": "observation-covers-window",
-              "ok": true,
-              "detail": "first=49068899573284 last=49669200848907 start=49069020223823 accepted=49669060411448"
-            },
-            {
-              "name": "observation-discontinuity-zero",
-              "ok": true,
-              "detail": "disc=0 prestart_disc=2"
-            },
-            {
-              "name": "aec-converged-armed-within-timeout",
-              "ok": true,
-              "detail": "armed_after_ms=2288.72 limit=10000.0ms"
-            },
-            {
-              "name": "ledger-readable",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-cursor-dense",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "ledger-identity",
-              "ok": true,
-              "detail": "submitted=60220 written=60019 stale=0 unwritten=201"
-            },
-            {
-              "name": "stats-ledger-identity-flag",
-              "ok": true,
-              "detail": ""
-            },
-            {
-              "name": "written-frames-equal-ledger-rows",
-              "ok": true,
-              "detail": "written=60019 rows=60019"
-            },
-            {
-              "name": "ledger-overflow-zero",
-              "ok": true,
-              "detail": "overflow=0"
-            },
-            {
-              "name": "ledger-cutoff-summary",
-              "ok": true,
-              "detail": "summary_written=60019"
-            },
-            {
-              "name": "interrupts-equal-auto-stops",
-              "ok": true,
-              "detail": "interrupts=0 auto_stops=0"
-            },
-            {
-              "name": "engine-auto-stops-matches",
-              "ok": true,
-              "detail": "engine=0 obs=0"
-            },
-            {
-              "name": "driver-stats-stop-source-consistent",
-              "ok": true,
-              "detail": "driver=non_voice_confirmation stats=non_voice_confirmation"
-            },
-            {
-              "name": "explicit-stop-source",
-              "ok": true,
-              "detail": "source=non_voice_confirmation"
-            }
-          ],
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
           "ok": true
         }
       ],
@@ -636,23 +221,12 @@
         "NEAR_END_UNKNOWN": 57,
         "TOO_SHORT": 43
       },
-      "checks": [
-        {
-          "name": "segments-valid",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "active-seconds-ge-target",
-          "ok": true,
-          "detail": "active=600.040s target=600.0s"
-        },
-        {
-          "name": "interruptions-le-max",
-          "ok": true,
-          "detail": "interruptions=0 max=1.0"
-        }
-      ],
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
       "ok": true,
       "verdict": "PASS"
     }
@@ -667,103 +241,12 @@
     "note": "E3 software-simulation evidence: formal E4 owner listening review is not applicable; formal device runs remain separate and unchanged",
     "events": []
   },
-  "checks": [
-    {
-      "name": "freeze-recorded-before-formal-data",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "tts-playback-material-frozen",
-      "ok": true,
-      "detail": "texts=8 manifest_sha256=c8f776a1a2c427488247454f0a96c094ddeda4bee334ea6f8e38a672d7917b76"
-    },
-    {
-      "name": "tts-playback-artifact",
-      "ok": true,
-      "detail": "pcm=playback-c8f776a1a2c42748-ltvox-01-s1.pcm bytes=2619600 duration_ms=27288"
-    },
-    {
-      "name": "brg-001-threshold-not-widened",
-      "ok": true,
-      "detail": "frozen=1.0"
-    },
-    {
-      "name": "sample-size-3x10min",
-      "ok": true,
-      "detail": "rounds=3 seconds=600.0"
-    },
-    {
-      "name": "round-count",
-      "ok": true,
-      "detail": "rounds=3 need=3"
-    },
-    {
-      "name": "round-1-valid",
-      "ok": true,
-      "detail": "interruptions=0 active=600.1s"
-    },
-    {
-      "name": "round-2-valid",
-      "ok": true,
-      "detail": "interruptions=0 active=600.1s"
-    },
-    {
-      "name": "round-3-valid",
-      "ok": true,
-      "detail": "interruptions=0 active=600.0s"
-    },
-    {
-      "name": "sim-schema",
-      "ok": true,
-      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
-    },
-    {
-      "name": "sim-dec",
-      "ok": true,
-      "detail": "dec='DEC-P6-013'"
-    },
-    {
-      "name": "sim-evidence-level-e3",
-      "ok": true,
-      "detail": "evidence_level='E3' formal_e4=False"
-    },
-    {
-      "name": "sim-frozen-before-data",
-      "ok": true,
-      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
-    },
-    {
-      "name": "sim-nodes-own-null-sinks",
-      "ok": true,
-      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
-    },
-    {
-      "name": "sim-loopback-params",
-      "ok": true,
-      "detail": "gain=0.25 latency_msec=5"
-    },
-    {
-      "name": "sim-thresholds-not-widened",
-      "ok": true,
-      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
-    },
-    {
-      "name": "sim-source-attenuation-equivalence",
-      "ok": true,
-      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
-    },
-    {
-      "name": "sim-v10-thresholds-samples-not-widened",
-      "ok": true,
-      "detail": "001=1 002=(0.1,300.0) 009_min_s=7200 010_cells=60 schedule=50"
-    },
-    {
-      "name": "sim-formal-freeze-unchanged",
-      "ok": true,
-      "detail": "simulation freeze must not alter formal threshold/instrument values (top=True v10_same=True)"
-    }
-  ],
+  "checks_summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "failed_checks": [],
   "verdict": "SIM_PASS",
   "evidence_level": "E3",
   "formal_e4": false,
@@ -867,5 +350,7 @@
     "residual_sim_nodes": 0,
     "residual_harness_procs": 0,
     "driver_rc": 0
-  }
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
 }

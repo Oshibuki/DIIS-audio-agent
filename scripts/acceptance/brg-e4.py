@@ -53,8 +53,20 @@ def main(argv=None):
         # thresholds or sample sizes.
         freeze["v10"] = copy.deepcopy(formal_freeze["v10"])
     driver = lib.load_json(args.driver_json)
+    driver_simulation = (driver.get("simulation") is True
+                         or driver.get("takes_manifest_kind") == "simulation")
+    if not args.simulation and driver_simulation:
+        print("REFUSE: driver is marked software-simulation (E3-sim); pass --simulation "
+              "to analyze it as E3 simulation (formal E4 analysis is forbidden)",
+              file=sys.stderr)
+        return 2
+    if args.simulation and not driver_simulation:
+        print("REFUSE: --simulation requires a simulation driver "
+              "(simulation=true or takes_manifest_kind=simulation)",
+              file=sys.stderr)
+        return 2
     if args.case == "001":
-        summary = lib.evaluate_001(driver, freeze, args.raw_dir)
+        summary = lib.evaluate_001(driver, freeze, args.raw_dir, simulation=args.simulation)
     elif args.case == "002":
         summary = lib.evaluate_002(driver, freeze, args.raw_dir, simulation=args.simulation)
     elif args.case == "003":

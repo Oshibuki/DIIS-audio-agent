@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import brg_e4_lib as lib  # noqa: E402
 import brg_e4_sim_lib as simlib  # noqa: E402
+import brg_e4_trim_sim as trimlib  # noqa: E402
 import zh_barge_lib as zlib  # noqa: E402
 from tests.python.test_brg_e4_stats import make_003_session, make_0708_driver  # noqa: E402
 from tests.python.test_brg_e4_v10_stats import (  # noqa: E402
@@ -35,6 +36,7 @@ from tests.python.test_brg_e4_v10_stats import (  # noqa: E402
 FORMAL_FREEZE_PATH = REPO_ROOT / "evidence" / "p6" / "brg-e4-freeze.json"
 SIM_FREEZE_PATH = REPO_ROOT / "evidence" / "p6" / "brg-e4-sim-freeze.json"
 VERIFY_SCRIPT = REPO_ROOT / "scripts" / "acceptance" / "zh-barge-verify.py"
+BRG_E4_SCRIPT = REPO_ROOT / "scripts" / "acceptance" / "brg-e4.py"
 CHECKLIST_PATH = REPO_ROOT / "evidence" / "p6" / "corpus" / "zh-barge.json"
 
 try:
@@ -268,7 +270,7 @@ class SimExtendedCasesTest(unittest.TestCase):
             self.assertTrue(adapted["measurement"].get("simulation"))
             self.assertIn("software-simulated", adapted["measurement"].get("path", ""))
 
-    def test_continuous_segment_ignores_only_prestart_discontinuity(self):
+    def test_continuous_segment_prestart_discontinuity_only_waived_in_simulation(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             driver = make_001_driver(root, [
@@ -282,18 +284,27 @@ class SimExtendedCasesTest(unittest.TestCase):
             rows[0]["t_ns"] = start_ns - 500 * 1_000_000
             rows[0]["disc"] = True
             obs_path.write_text("".join(json.dumps(r) + "\n" for r in rows))
-            summary = lib.evaluate_001(driver, sim_freeze(), root)
+            # Simulation: pre-playback disc is disclosed separately only.
+            summary = lib.evaluate_001(driver, sim_freeze(), root, simulation=True)
             self.assertEqual(summary["verdict"], "PASS")
-            self.assertEqual(summary["rounds"][0]["segments"][0]["disc_frames"], 0)
-            self.assertEqual(
-                summary["rounds"][0]["segments"][0]["prestart_disc_frames"], 1)
-            # A discontinuity inside the playback window still fails.
+            seg_sim = summary["rounds"][0]["segments"][0]
+            self.assertEqual(seg_sim["disc_frames"], 0)
+            self.assertEqual(seg_sim["prestart_disc_frames"], 1)
+            # Formal E4 keeps DEC-P6-009 "capture discontinuity 0" literally.
+            formal = lib.evaluate_001(driver, formal_freeze(), root)
+            self.assertEqual(formal["verdict"], "FAIL")
+            seg_formal = formal["rounds"][0]["segments"][0]
+            self.assertEqual(seg_formal["disc_frames"], 1)
+            self.assertEqual(seg_formal["prestart_disc_frames"], 1)
+            self.assertIn("observation-discontinuity-zero",
+                          {c["name"] for c in seg_formal["checks"] if not c["ok"]})
+            # A discontinuity inside the playback window still fails in simulation.
             rows[10]["t_ns"] = start_ns + 50 * 1_000_000
             rows[10]["disc"] = True
             obs_path.write_text("".join(json.dumps(r) + "\n" for r in rows))
-            formal = lib.evaluate_001(driver, formal_freeze(), root)
-            self.assertEqual(formal["verdict"], "FAIL")
-            self.assertEqual(formal["rounds"][0]["segments"][0]["disc_frames"], 1)
+            sim_window = lib.evaluate_001(driver, sim_freeze(), root, simulation=True)
+            self.assertEqual(sim_window["verdict"], "FAIL")
+            self.assertEqual(sim_window["rounds"][0]["segments"][0]["disc_frames"], 1)
 
     def test_simulation_002_accepts_synthetic_sim_takes_only_in_sim_mode(self):
         with tempfile.TemporaryDirectory() as td:
@@ -382,6 +393,119 @@ class SimExtendedCasesTest(unittest.TestCase):
             self.assertFalse(s10["report_complete"])
             self.assertIn("spl-simulation-marked",
                           {c["name"] for c in s10["checks"] if not c["ok"]})
+
+
+class SimulationGateCliTest(unittest.TestCase):
+    def _run(self, root, case, driver, *, simulation, freeze_path):
+        driver_path = root / "driver.json"
+        driver_path.write_text(json.dumps(driver, ensure_ascii=False), encoding="utf-8")
+        summary_path = root / "summary.json"
+        cmd = [sys.executable, str(BRG_E4_SCRIPT), "--case", case,
+               "--driver-json", str(driver_path), "--raw-dir", str(root),
+               "--freeze", str(freeze_path), "--summary-out", str(summary_path)]
+        if simulation:
+            cmd.append("--simulation")
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              cwd=str(REPO_ROOT), timeout=120)
+        return proc, summary_path
+
+    def test_sim_driver_without_simulation_flag_is_refused(self):
+        for marker in ({"simulation": True}, {"takes_manifest_kind": "simulation"}):
+            with self.subTest(marker=marker), tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                driver = {"test": "TEST-BRG-003", "case": "003", **marker,
+                          "sessions": [make_003_session(root, "web"),
+                                       make_003_session(root, "cli")]}
+                proc, summary_path = self._run(
+                    root, "003", driver, simulation=False, freeze_path=FORMAL_FREEZE_PATH)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("REFUSE", proc.stderr)
+                self.assertFalse(summary_path.exists())
+
+    def test_formal_driver_with_simulation_flag_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_0708_driver(root, per_level=1)
+            proc, summary_path = self._run(
+                root, "007-008", driver, simulation=True, freeze_path=SIM_FREEZE_PATH)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("REFUSE", proc.stderr)
+            self.assertFalse(summary_path.exists())
+
+    def test_sim_driver_with_simulation_flag_is_adapted_to_e3(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = {"test": "TEST-BRG-003", "case": "003", "simulation": True,
+                      "sessions": [make_003_session(root, "web"),
+                                   make_003_session(root, "cli")]}
+            proc, summary_path = self._run(
+                root, "003", driver, simulation=True, freeze_path=SIM_FREEZE_PATH)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            self.assertEqual(summary["env_level"], "E3-sim")
+            self.assertEqual(summary["verdict"], "SIM_PASS")
+
+
+class SimSummaryTrimTest(unittest.TestCase):
+    def test_trim_summary_replaces_checks_recursively_and_preserves_scalars(self):
+        summary = {
+            "case": "010", "env_level": "E3-sim", "n_trials": 1,
+            "checks": [{"name": "a", "ok": True, "detail": ""},
+                       {"name": "b", "ok": False, "detail": "bad"}],
+            "trials": [{"id": "t1", "detected": True,
+                        "checks": [{"name": "x", "ok": True, "detail": ""}],
+                        "failed_checks": []}],
+            "governance": {"default_sink_unchanged": True, "default_source_unchanged": True,
+                           "device_volumes_unchanged": False, "foreign_modules_unchanged": True,
+                           "residual_own_modules": 0, "residual_sim_nodes": 0,
+                           "residual_harness_procs": 0, "driver_rc": 0},
+        }
+        trimmed = trimlib.ensure_governance_flags(trimlib.trim_summary(summary))
+        self.assertEqual(trimmed["checks_summary"], {"total": 2, "passed": 1, "failed": 1})
+        self.assertEqual(trimmed["failed_checks"], ["b"])
+        self.assertNotIn("checks", trimmed)
+        self.assertEqual(trimmed["trials"][0]["checks_summary"],
+                         {"total": 1, "passed": 1, "failed": 0})
+        self.assertEqual(trimmed["trials"][0]["failed_checks"], [])
+        self.assertIs(trimmed["trials"][0]["detected"], True)
+        self.assertIs(trimmed["isolation_ok"], False)
+        self.assertEqual(trimmed["runner_exit"], 1)
+
+    def test_committed_sim_summaries_are_trimmed_with_governance_flags(self):
+        expected = (
+            ("sim-001.json", True, 0), ("sim-002.json", True, 0),
+            ("sim-003.json", True, 0), ("sim-007-008.json", True, 0),
+            ("sim-010.json", False, 1), ("sim-smoke.json", True, 0),
+        )
+        for name, isolation_ok, runner_exit in expected:
+            with self.subTest(name=name):
+                path = REPO_ROOT / "evidence" / "p6" / name
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(data.get("isolation_ok"), isolation_ok)
+                self.assertEqual(data.get("runner_exit"), runner_exit)
+                self.assertIn("checks_summary", data)
+                self.assertEqual(_find_checks_keys(data), [])
+                if name == "sim-002.json":
+                    self.assertEqual(len(data["trials"]), 50)
+                    self.assertIn("detected", data["trials"][0])
+                    self.assertIn("failed_checks", data["trials"][0])
+                elif name == "sim-010.json":
+                    self.assertEqual(len(data["cells"]), 60)
+                    self.assertIn("sentence_id", data["cells"][0])
+                    self.assertIn("detection_latency_ms", data["cells"][0])
+
+
+def _find_checks_keys(obj, prefix=""):
+    found = []
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key == "checks" and isinstance(value, list):
+                found.append(f"{prefix}.{key}")
+            found.extend(_find_checks_keys(value, f"{prefix}.{key}"))
+    elif isinstance(obj, list):
+        for index, value in enumerate(obj):
+            found.extend(_find_checks_keys(value, f"{prefix}[{index}]"))
+    return found
 
 
 class RelinkerPlanTest(unittest.TestCase):

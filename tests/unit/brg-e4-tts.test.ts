@@ -93,7 +93,7 @@ test("TTS 路径预检：~/、${HOME}/、${DIIS_ROOT}/ 与相对模型目录按 
 
 test("TTS 路径预检：硬编码家目录仍被拒，缺失目录、/tmp 与缺二进制均报错", () => {
   const fs = virtualFs([SERVICE, MODELS]);
-  const hardcodedHome = ["", "home", "alice", "models"].join("/");
+  const hardcodedHome = "/home/alice/models";
   assert.throws(
     () => preflightTtsPlaybackPaths(
       noTtsArgs({ ttsModelDir: hardcodedHome }),
