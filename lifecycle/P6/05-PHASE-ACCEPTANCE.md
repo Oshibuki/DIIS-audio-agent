@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Phase Acceptance
 
-> 文档版本 0.5.0 ｜ 状态：Pending（待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.0 ｜ 状态：已通过（人工批准，2026-12-27） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [Acceptance Criteria](#acceptance-criteria) · [Exit Criteria](#exit-criteria) · [未达标与偏差清单](#未达标与偏差清单) · [Documentation Gate 十三项自检](#documentation-gate-十三项自检) · [已验事实清单](#已验事实清单) · [待负责人动作](#待负责人动作) · [结论](#结论) · [人工签字记录由项目负责人填写](#人工签字记录由项目负责人填写)
 
@@ -16,33 +16,33 @@
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | [ADR-004](../../adr/ADR-004-AEC-PROTECTED-BARGE-IN.md)、[ADR-021](../../adr/ADR-021-AEC-ENGINE-ROUTE.md)（Accepted，路线 A），索引见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | 实施合并链至 `18290af`（`p6/aec-bargein`）；#80 收尾本地提交（未 push） |
+| 相关 Commit | 实施合并链至 `6d7bd0d`（`p6/aec-bargein`，已推送；含仿真管线/扩展、评审修复 A/B/C、增量评审修复 `646800b`、根因修复与 009 续跑 `6d7bd0d`）；P6 门禁签字与状态同步随本提交 |
 
-> **本文件为送签稿（Pending，待项目负责人签字）**：AI 完成全部可自动化与可留痕的门禁自检，如实列出事实、缺口与待确认项；**未自批 APPROVED、未改状态镜像完成态、未关闭 #69/#7、未 push**。签字栏留空由项目负责人本人回填。
+> **本文件为已签字的验收记录**：AI 完成全部可自动化与可留痕的门禁自检，如实列出事实、缺口与待确认项后送签；项目负责人于 2026-12-27 签字（APPROVED，见「人工签字记录」），关闭 #69/#7 与 push 均经其明确授权。
 
 ## Acceptance Criteria
 
 - [x] 实现交付完成：AEC 引擎（路线 A WebRTC APM 进程内适配器 + 路线 B POC-only 对照）、参考 tee/generation/缺口检测、`decideBargeIn` 门控与状态机、sink fast-drain 截流与 `discarded_unwritten` 账本、最小 `StopReceipt`/控制面/Web 控制台、barge-in harness/外部回采/E4 驱动全部合入 `p6/aec-bargein`
-- [x] 全量回归绿（2026-12-27，`18290af` + 收尾改动，真实执行；详见 [03-TEST-REPORT.md](03-TEST-REPORT.md)）
+- [x] 全量回归绿（2026-12-27，`18290af` + V11 收尾改动，真实执行；增量评审修复后于 `6d7bd0d` 复跑 `npm run check` TOTAL_FAIL 0、`test:native:model-services` 21/21、`test:contract:playback` 5/5、`test_brg_e4_sim` 25/25、`validate.py` TOTAL_FAIL 0；详见 [03-TEST-REPORT.md](03-TEST-REPORT.md)）
   - `npm run check` **TOTAL_FAIL 0**（lint / lint:python / typecheck / `test:unit` 36/36 / `test:python` 126 tests OK skipped=7 / validate）
   - `npm run test:native` **18/18**；`npm run test:native:model-services` **21/21**（`diis_tts_tests` 48 例 0 失败）
   - PipeWire+AEC ON 临时构建 `ctest` **19/19**（含 `diis_aec_apm_tests`；临时目录已删）
   - `npm run test:contract` **132 tests：126 pass / 6 skipped / 0 fail**（ctest 21/21 + guard 无孤儿）；`test:contract:playback` **5/5**
-  - `tests.python.test_brg_e4_sim` **19/19**；`zh-barge-verify.py --simulation` **TOTAL_FAIL 0**；`.venv/bin/python scripts/validate.py` **TOTAL_FAIL 0**
+  - `tests.python.test_brg_e4_sim` **25/25**（增量评审修复后复跑）；`zh-barge-verify.py --simulation` **TOTAL_FAIL 0**；`.venv/bin/python scripts/validate.py` **TOTAL_FAIL 0**
 - [x] E3 自动化测试：`TEST-BRG-004/005/006` **PASS（E3）**——[EV-BRG-004](../../evidence/p6/EV-BRG-004.md)、[EV-BRG-005](../../evidence/p6/EV-BRG-005.md)、[EV-BRG-006](../../evidence/p6/EV-BRG-006.md)；`docs/11` 与验收矩阵状态 token 一致（PASS）
-- [ ] **E4 设备项 `TEST-BRG-001/002/009/010` PASS**：**未满足**——保持 `PLANNED / NOT RUN`（无 E4 实测；负责人 2026-12-27 裁决 DEC-P6-013「实际录制不便，用软件模拟」，E4 未执行）
-- [ ] **E4 设备项 `TEST-BRG-003/007/008` PASS**：**未满足**——保持 `BLOCKED`（环境音量阻塞既有记录 + DEC-P6-013 仿真替代，E4 未执行）
-- [ ] **五项指标有 E4 实测值（OQ-11）**：**未满足**——阈值已在数据前冻结，E4 未实测；E3 仿真数字仅作补充证据，不冒充 E4 实测值
-- [x] 偏差与决策全部留痕：`DEC-P6-001`..`DEC-P6-014` 齐全、编号唯一无重复（[04-DEVIATIONS-AND-DECISIONS.md](04-DEVIATIONS-AND-DECISIONS.md)）；OQ-07/OQ-08/OQ-11 指向已补记
+- [ ] **E4 设备项 `TEST-BRG-001/002/009/010` PASS**：**未满足**——保持 `PLANNED / NOT RUN`（无 E4 实测；负责人 2026-12-27 裁决 DEC-P6-013「实际录制不便，用软件模拟」，E4 未执行）。**签字裁决**：项目负责人 2026-12-27 签字 APPROVED，确认接受 DEC-P6-013 仿真替代并保留 E4 缺口披露，本项如实保持未勾选
+- [ ] **E4 设备项 `TEST-BRG-003/007/008` PASS**：**未满足**——保持 `BLOCKED`（环境音量阻塞既有记录 + DEC-P6-013 仿真替代，E4 未执行）。**签字裁决**：同上，签字附条件接受并保留 `BLOCKED` 披露
+- [ ] **五项指标有 E4 实测值（OQ-11）**：**未满足**——阈值已在数据前冻结，E4 未实测；E3 仿真数字仅作补充证据，不冒充 E4 实测值（签字确认：OQ-11 保持 Open，待负责人后续处置）
+- [x] 偏差与决策全部留痕：`DEC-P6-001`..`DEC-P6-016` 齐全、编号唯一无重复（[04-DEVIATIONS-AND-DECISIONS.md](04-DEVIATIONS-AND-DECISIONS.md)）；OQ-07/OQ-08/OQ-11 指向已补记
 - [x] 证据与台账：`EV-BRG-POC-001`/`EV-BRG-BUILD-001`/`EV-BRG-HARNESS-001`/`EV-BRG-004/005/006`/`EV-BRG-001/002/003/007/008/009/010`/`EV-BRG-SIM-001/002` 已在 `docs/13` 登记；`docs/11`/矩阵/`03`/`evidence/p6/` 引用一致
-- [x] 状态镜像未提前改完成态：`README.md`、`docs/14`、`AGENTS.md`、`docs/10` 规范行保持「P0–P5 已通过；P6–P13 未开始」，待签字后再同步
-- [ ] **人工签字**：待项目负责人复核（本项 AI 不勾选、不代签）
+- [x] 状态镜像随签字同步：送签时四文件规范行保持「P0–P5 已通过；P6–P13 未开始」；2026-12-27 签字后已同步为「P0、P1、P2、P3、P4、P5、P6 已通过；P7–P13 未开始。」，`docs/10` P6 行与 `docs/16` P06 行同步完成态
+- [x] **人工签字**：2026-12-27 项目负责人签字 APPROVED（见「人工签字记录」）
 
 ## Exit Criteria
 
-- [ ] 上述条件全部有证据且全部满足——**未完全满足**：E4 设备项未实测/未 PASS（见「未达标与偏差清单」），送签待负责人裁决（补跑 E4，或书面接受 DEC-P6-013 仿真替代/条件放行）
+- [ ] 上述条件全部有证据且全部满足——**未完全满足**：E4 设备项未实测/未 PASS（见「未达标与偏差清单」）；**签字裁决（2026-12-27）**：项目负责人签字 APPROVED，确认接受 DEC-P6-013 仿真替代并保留 E4 缺口/仿真 SIM_FAIL/治理漂移如实披露（条件见签字记录）
 - [x] Documentation Gate 十三项执行者自检通过（下表；门禁放行以负责人签字为准）
-- [ ] 独立人工签字（Pending）
+- [x] 独立人工签字（2026-12-27 项目负责人 APPROVED，见「人工签字记录」）
 
 ## 未达标与偏差清单
 
@@ -59,16 +59,16 @@
 | # | 门禁项 | 自检结果 | 依据 |
 |---|---|---|---|
 | 1 | 交付文件齐全 | 通过（自检） | `native/audio-worker/`（AEC APM/PW 适配器、参考 tee/缺口、barge-in 引擎/状态机、截流/StopReceipt/控制面、harness）、`src/playback/`（控制客户端/Web 控制台/stop CLI）、`scripts/acceptance/`（POC、E4、仿真、zh-barge 工具链）、`evidence/p6/EV-*`、`lifecycle/P6/00`–`06`、`docs/22`/`23`、`ADR-021` |
-| 2 | 必填字段无缺 | 通过（自检） | `00`–`06` 元数据齐全（状态 `Pending Acceptance`/`Pending`，日期/执行者/Commit 已回填）；`05` 人工签字栏按 Pending 留空 |
+| 2 | 必填字段无缺 | 通过（自检） | `00`–`06` 元数据齐全（状态已通过/已生效，日期/执行者/Commit 已回填）；`05` 人工签字栏已由项目负责人于 2026-12-27 回填 APPROVED |
 | 3 | 接口与代码一致 | 通过（自检） | 冻结契约 `schemas/diis-v0.3.schema.ts`（`AECProvider`/`AecObservation`/`TurnDecisionProvider`/`BargeInReason`/`StopReceipt` 等）签名零改动；P3 冻结件（`PlaybackController`/`FrameRing`/`PipeWireDeviceBackend`）零改动；`docs/22`/`23` 与实现/DEC 口径一致 |
 | 4 | Test ID 真实存在 | 通过（自检） | 未新增/未编造 Test ID；`validate.py` `test-ids-unique`（84）、`test-references-exist` PASS |
 | 5 | 测试状态有证据 | 通过（自检） | `TEST-BRG-004/005/006` PASS（E3，EV-BRG-004/005/006）；`TEST-BRG-003/007/008` BLOCKED、`001/002/009/010` PLANNED（docs/11 与矩阵状态列单 token 一致；`matrix-status-single-token`/`matrix-vs-spec-status` PASS）；E3 仿真另有 EV-BRG-SIM-001/002 注记且不改变 token |
-| 6 | 无未记录的架构变化 | 通过（自检） | ADR-004 Accepted、ADR-021 Accepted（DEC-P6-003）、DEC-P6-001..015 全留痕；新增件/接缝均在 `docs/22`/`02` 与 DEC 记录 |
+| 6 | 无未记录的架构变化 | 通过（自检） | ADR-004 Accepted、ADR-021 Accepted（DEC-P6-003）、DEC-P6-001..016 全留痕；新增件/接缝均在 `docs/22`/`02` 与 DEC 记录 |
 | 7 | 技术资料未过期 | 通过（自检） | WebRTC APM pin `v1.3`/sha256/许可证与 BUILD-INFO 登记；PipeWire 1.6.4 目标机事实；P6 规格基线 2026-12-26（未超过 90 天窗口） |
 | 8 | 链接有效 | 通过（自检） | `validate.py` `markdown-links-fences-headers` PASS；`finalize.py` 重建文档索引与追踪矩阵无缺失 |
-| 9 | Roadmap 已更新 | 通过（自检） | `docs/10` P6 行在签字前不提前标完成；实现/测试事实在 `lifecycle/P6/00`–`04` 与 `docs/13` 同步；待签字后按阶段状态同步改完成态 |
+| 9 | Roadmap 已更新 | 通过（自检） | `docs/10` P6 行已随签字同步为已通过（2026-12-27 人工签字，签字记录见本文件）；实现/测试事实在 `lifecycle/P6/00`–`04` 与 `docs/13` 同步 |
 | 10 | Handoff 完成 | 通过（自检） | [06-NEXT-PHASE-HANDOFF.md](06-NEXT-PHASE-HANDOFF.md) 已按 P7 入口条件填写（含遗留/阻塞/OQ 现状） |
-| 11 | 阶段状态同步 | 通过（自检） | 四镜像规范行逐字一致且维持「P0–P5 已通过；P6–P13 未开始」（P6 未签字，**不得**提前镜像完成态）；`phase-status-sync`/`no-stale-status-phrases` PASS |
+| 11 | 阶段状态同步 | 通过（自检） | 四镜像规范行逐字一致，签字后同步为「P0、P1、P2、P3、P4、P5、P6 已通过；P7–P13 未开始。」；`phase-status-sync`/`no-stale-status-phrases` PASS |
 | 12 | 证据台账与证据记录一致 | 通过（自检） | `evidence-ledger-covers-records`/`evidence-references-exist` PASS；`docs/13` 已登记 EV-BRG-001..010（004/005/006 本次新增）、POC/BUILD/HARNESS/SIM-001/002；矩阵/`docs/11`/03 引用全部落到真实记录 |
 | 13 | 无硬编码用户家目录路径 | 通过（自检） | `no-hardcoded-user-home-paths` PASS；新增脚本/证据使用 `${XDG_DATA_HOME:-$HOME/.local/share}` 与环境变量/占位符，无 `/home/<user>` 字面量 |
 
@@ -79,7 +79,7 @@
 2. TEST-BRG-005（EV-BRG-005）：`near_end=UNKNOWN` → `NEAR_END_UNKNOWN`、`health=UNAVAILABLE` → `AEC_UNAVAILABLE`，均 `interrupt=false`；e2e `UNAVAILABLE` 零自动打断且显式停止有效。
 3. TEST-BRG-006（EV-BRG-006）：reset 后旧代证据 `REVERSE_GENERATION_MISMATCH` 拒绝；旧代参考队列作废/stale 写出拒收、旧代不进账本；provider 返回旧代证据被拒（p6/fixa F1）。
 4. 支撑件：门控九枚举全表与 fail-closed 顺序、docs/05 五态状态机合法/非法边、参考 tee 样本级对齐与缺口检测、fast-drain 截流与 `submitted = written + discarded_stale + discarded_unwritten` 恒等、StopReceipt 三字段幂等/`submitted_frontier` 与账本末行核对、Web 控制台/控制面契约、路线 B 适配器估计 health 强制 `(estimated)`、路线 A APM 合成信号单测与坏 prefix 拒配（ON 11 例）、`diis_tts_tests` 48 例（含 DEC-P6-001 竞态修复与回归期确定性同步）。
-5. 全量回归（2026-12-27）：`npm run check` TOTAL_FAIL 0（unit 36/36、python 126 OK skipped=7）；native 默认 18/18、model-services 21/21；PipeWire+AEC ON 临时构建 19/19；contract 132 tests（126 pass/6 skip/0 fail）、contract:playback 5/5；`test_brg_e4_sim` 19/19；`zh-barge-verify.py --simulation` TOTAL_FAIL 0；`scripts/validate.py` TOTAL_FAIL 0。
+5. 全量回归（2026-12-27）：`npm run check` TOTAL_FAIL 0（unit 36/36、python 126 OK skipped=7；增量修复后复跑 `test_brg_e4_sim` 25/25、check TOTAL_FAIL 0）；native 默认 18/18、model-services 21/21；PipeWire+AEC ON 临时构建 19/19；contract 132 tests（126 pass/6 skip/0 fail）、contract:playback 5/5；`zh-barge-verify.py --simulation` TOTAL_FAIL 0；`scripts/validate.py` TOTAL_FAIL 0。
 
 **非 TEST ID 评估证据（等级分道）**
 6. 路线 POC（EV-BRG-POC-001；受控数字回环非物理声学边界 + E3 适配器单测，非 E4）：双路线同素材六维对照后终裁路线 A；ADR-021 Accepted（DEC-P6-003）。60 s 连续三轮纯回声 smoke 误打断 0/7530。
@@ -92,23 +92,23 @@
 
 ## 待负责人动作
 
-1. **独立门禁签字**：请复核本送签稿并决定「APPROVED / 附条件通过 / 驳回」；在「人工签字记录」栏填写签字结论/日期/条件。签字前 AI 不自动放行、不关闭 #69/#7。
-2. **E4 设备项处置（二选一或部分组合）**：① 在设备时间窗按 `evidence/p6/corpus/README.md` 与 `scripts/acceptance/brg-e4.sh` 补跑 E4（003/007/008 重跑；001/002/009/010 实录后跑分），补齐后回填状态与 EV；或 ② 书面确认接受 `DEC-P6-013` 仿真替代：`TEST-BRG-003/007/008` 保持 BLOCKED、`001/002/009/010` 保持 PLANNED/NOT RUN，以 E3 仿真作为补充证据并承担 E4 缺口披露（含 002 仿真 SIM_FAIL；009 E3 仿真报告完整但非 E4）。
-3. **OQ 裁决**：`OQ-07` 路线 A 已由 ADR-021 Accepted，是否随签字关闭/记录；`OQ-08` 确认 NOT COVERED（无硬件）并保持 Open 或按可选采购计划处置；`OQ-11` 确认无 E4 实测值现状（补测或接受仿真参考/保持 Open）。
-4. **遗留决策**：`002` 仿真 p95=320.932 ms>300 ms（SIM_FAIL）与 `009` 已按 DEC-P6-016 修复根因并完成 E3 续跑（报告完整；误打断 869.4265 次/小时为 E3 统计）是否补 E4 实测，或按负责人裁决记录为遗留。
-5. **issue 与 push**：批准 `p6/aec-bargein` 本地提交 push、合并 `main` 走 PR，以及关闭 spec #69 与阶段追踪 #7（均未执行、待批准）。
-6. **复核 DEC-P6-013/014/015 与回归期测试确定性同步**（`tts_tests.cpp` 单用例停驻点，不改判据/实现行为）。
-7. **确认接受或重跑 010/009 仿真**：`010`/`009` 仿真轮期间外部物理默认音量被本机手动改动致治理探针 `device_volumes_unchanged=false`、脚本 exit 1（raw `010-20261227-100401`、`009-20261227-120549`，详见未达标与偏差清单第 7 条）；虚拟回路测量不受影响，请确认接受该轮 `sim-010.json`（保留 `isolation_ok=false`/`runner_exit=1` 披露）还是要求重跑。
+1. ~~**独立门禁签字**：请复核本送签稿并决定「APPROVED / 附条件通过 / 驳回」；在「人工签字记录」栏填写签字结论/日期/条件。签字前 AI 不自动放行、不关闭 #69/#7。~~ **已执行（2026-12-27）**：负责人指示「push 吧，签字关 #69/#7」，签字栏已回填 APPROVED；#69/#7 随签字关闭。
+2. ~~**E4 设备项处置（二选一或部分组合）**~~ **已确认（2026-12-27，签字）**：接受 `DEC-P6-013` 仿真替代——`TEST-BRG-003/007/008` 保持 BLOCKED、`001/002/009/010` 保持 PLANNED/NOT RUN，以 E3 仿真作为补充证据并保留 E4 缺口披露（含 002 仿真 SIM_FAIL；009 E3 仿真报告完整但非 E4）。
+3. **OQ 裁决**：签字确认 `OQ-07` 路线 A 决议（ADR-021 Accepted）；`OQ-08` NOT COVERED 保持 Open；`OQ-11` 无 E4 实测值保持 Open（OQ 表关闭动作归负责人后续处置，不阻塞放行）。
+4. **遗留决策**：`002` 仿真 SIM_FAIL 与 `009` E3 报告完整（误打断 869.4265 次/小时为 E3 统计）按 E3 补充证据留档，是否补 E4 实测归负责人后续处置。
+5. ~~**issue 与 push**：批准 `p6/aec-bargein` 本地提交 push、合并 `main` 走 PR，以及关闭 spec #69 与阶段追踪 #7（均未执行、待批准）。~~ **已批准并执行（2026-12-27）**：负责人指示「push 吧，签字关 #69/#7」；`p6/aec-bargein` 已推送，`#69` 与 `#7` 已关闭；合并 `main` 另走 PR 单独批准。
+6. **复核 DEC-P6-013/014/015/016 与回归期测试确定性同步**（`tts_tests.cpp` 单用例停驻点，不改判据/实现行为）——签字确认（2026-12-27）。
+7. ~~**确认接受或重跑 010/009 仿真**~~ **已确认接受（2026-12-27，签字）**：`010`/`009` 仿真轮外部物理默认音量漂移致治理探针 `device_volumes_unchanged=false`、脚本 exit 1（raw `010-20261227-100401`、`009-20261227-120549`），保留 `isolation_ok=false`/`runner_exit=1` 披露，虚拟回路测量不受影响，不要求重跑。
 
 ## 结论
 
-**Pending（送签稿，待项目负责人签字）**。P6 实施切片 V1–V10（含 Phase A）+ 仿真管线/扩展 + 评审修复 A/B/C 与 #80 全量回归/文档收口已完成并自检通过；**E4 设备项未执行/未 PASS（DEC-P6-013）、TEST-BRG-002 仿真超阈值（SIM_FAIL）、TEST-BRG-009 E3 仿真报告完整但非 E4（外部物理音量漂移记治理观测）、OQ-08 NOT COVERED、OQ-11 无 E4 实测值**已如实列于「未达标与偏差清单」，需负责人签字时裁决处置。本稿未自批 APPROVED、未改状态镜像为已通过、未关闭 issue、未 push。
+**已通过（APPROVED，人工批准，2026-12-27）**——送签稿核验事实（上两节）经项目负责人审阅并签字；E4 设备项按 `DEC-P6-013` 保持 `BLOCKED`/`PLANNED` 并如实披露（含 002 仿真 SIM_FAIL、009 E3 报告完整但非 E4、010/009 外部音量漂移治理观测），OQ-08/OQ-11 保持 Open 归负责人后续处置，不阻塞阶段放行。#69（spec）与 #7（追踪）随签字关闭；`p6/aec-bargein` 获授权 push，`main` 合并另走 PR。
 
 ### 人工签字记录（由项目负责人填写）
 
 | 项目 | 内容 |
 |---|---|
-| 验收结论 | 待填写（批准通过 APPROVED / 附条件通过 / 驳回） |
-| 签字人 | 待填写 |
-| 签字日期 | 待填写 |
-| 附加条件或意见 | 待填写（请一并确认 E4 处置、OQ-07/OQ-08/OQ-11、遗留项与 push/关闭 issue 批准） |
+| 验收结论 | 批准通过（APPROVED） |
+| 签字人 | 项目负责人（chjlxxc，通过 omp 会话明确指示「push 吧，签字关 #69/#7」，2026-12-27） |
+| 签字日期 | 2026-12-27 |
+| 附加条件或意见 | ①E4 设备项按 DEC-P6-013 保持 BLOCKED/PLANNED、以 E3 仿真作为补充证据并保留缺口披露（含 002 仿真 SIM_FAIL、009 E3 报告完整但非 E4）；②接受 010/009 仿真轮外部物理音量漂移治理观测（`isolation_ok=false`/`runner_exit=1` 保留披露，不要求重跑）；③OQ-07（ADR-021 路线 A Accepted）、OQ-08 NOT COVERED、OQ-11 无 E4 实测值均保持 Open（关闭动作归负责人后续处置）；④复核 DEC-P6-013/014/015/016 与回归期测试确定性同步；⑤授权 `push origin p6/aec-bargein`，合并 `main` 另走 PR 单独批准；P7 入口条件（P6 验收通过）自此满足，P7 实施须走自身规格工单并独立门禁签字 |

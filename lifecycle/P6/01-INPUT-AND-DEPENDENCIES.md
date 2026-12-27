@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Input and Dependencies
 
-> 文档版本 0.4.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：已通过（人工批准，2026-12-27） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [输入](#输入) · [依赖](#依赖) · [入口裁决与授权记录](#入口裁决与授权记录) · [Entry Criteria](#entry-criteria) · [审查结果](#审查结果)
 
@@ -10,8 +10,8 @@
 |---|---|
 | 阶段 | P6 AEC 与 Barge-in |
 | 泳道 ID | PHASE-6-AEC-BARGE-IN |
-| 状态 | Pending Acceptance（入口裁决与依赖已满足；实施/回归完成，送签待负责人签字） |
-| 集成分支 | `p6/aec-bargein`（基点 `ce1b0a4` = P5 签字 tip；收尾基线 `18290af`） |
+| 状态 | 已通过（人工批准，2026-12-27；入口裁决与依赖已满足，实施/回归完成，签字记录见 [05](05-PHASE-ACCEPTANCE.md)） |
+| 集成分支 | `p6/aec-bargein`（基点 `ce1b0a4` = P5 签字 tip；合并链至 `6d7bd0d`，已推送） |
 
 ## 输入
 
@@ -58,6 +58,6 @@ P4, P5（均已于 2026-12-26 人工签字通过，入口条件满足）。P5 �
 
 **OQ 指向（#80 收尾核对，2026-12-27）**：
 
-- **OQ-07（AEC 引擎路线）**：已由 [ADR-021](../../adr/ADR-021-AEC-ENGINE-ROUTE.md) Accepted 决议（路线 A 进程内 WebRTC APM，DEC-P6-003；POC 数据见 `evidence/p6/EV-BRG-POC-001.md`）；OQ 关闭动作按 P5 先例归负责人（与 P6 门禁签字一并裁决）。
+- **OQ-07（AEC 引擎路线）**：已由 [ADR-021](../../adr/ADR-021-AEC-ENGINE-ROUTE.md) Accepted 决议（路线 A 进程内 WebRTC APM，DEC-P6-003；POC 数据见 `evidence/p6/EV-BRG-POC-001.md`）；负责人 2026-12-27 签字通过 P6 门禁并确认路线 A 终裁；OQ 表关闭动作按 P5 先例归负责人后续处置（不阻塞放行）。
 - **OQ-08（耳机低回声路径）**：按入口裁决 **Q8 判 NOT COVERED**（RK-18 无 USB 声卡/耳机载体，无虚拟节点替代、E3 不冒充 E4），保持 Open 留待硬件；本阶段不虚报覆盖。
 - **OQ-11（五项指标实测值）**：Proposed 阈值已按 DEC-P6-005/008/009/010 数据前冻结（001/002/007/008 冻结值，009/010 统计报告项）；**E4 未实测**（TEST-BRG-003/007/008 BLOCKED、001/002/009/010 PLANNED / NOT RUN，DEC-P6-013 负责人裁决软件仿真替代实录）；E3 仿真仅作补充参考（EV-BRG-SIM-001/002），不冒充 E4 实测值，OQ-11 保持 Open。

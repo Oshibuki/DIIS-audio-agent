@@ -1,6 +1,6 @@
 # DIIS 0.3 开发路线与行动纲要
 
-> 文档版本 0.3.5 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.6 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[1. 总体定位与不可违背基线](#1-总体定位与不可违背基线) · [2. ADR 决策基线总表](#2-adr-决策基线总表) · [3. 目标运行拓扑与代码目录基线](#3-目标运行拓扑与代码目录基线) · [4. 阶段依赖、关键路径与并行窗口](#4-阶段依赖关键路径与并行窗口) · [5. 分阶段行动纲要（P0–P13）](#5-分阶段行动纲要p0p13) · [6. 跨阶段外部资源与授权清单](#6-跨阶段外部资源与授权清单) · [7. 工程治理、证据链与 Git / GitHub Issues 规则](#7-工程治理证据链与-git--github-issues-规则) · [8. 风险与回退预案汇总](#8-风险与回退预案汇总) · [9. 确认后的立即行动顺序（本轮最终确认后执行）](#9-确认后的立即行动顺序本轮最终确认后执行) · [附录：GitHub Issue 映射](#附录github-issue-映射)
 
@@ -229,12 +229,12 @@ flowchart LR
   3. P6.5 在本机物理 HDA 外放条件下现场实录 `zh-barge`（40 条插话素材）并做外部回采验证；同时补齐 ADR-013 的本地 Web 控制台（`127.0.0.1` + 0600 token）以便实测非语音显式停止。产出误触发率、插话延迟等五项实测指标（OQ-11 冻结初值）。
 
 - **交付物与验收**：`TEST-BRG-001..010` PASS；五项指标有真实实测值；未收敛条件下裸 VAD 误打断=0。
-- **需用户批准/签字**：系统 dev 包安装 / 源码下载批准（P6 入口）；PipeWire 配置改动批准（若对照方案需要）；现场外放录音时间窗口确认；P6 Documentation Gate 人工签字。
+- **需用户批准/签字**：系统 dev 包安装 / 源码下载批准（P6 入口，最终采用预批的源码构建，未用 sudo dev 包）；PipeWire 配置改动批准（仅 POC 运行期临时加载并还原）；现场外放录音时间窗口确认（负责人 2026-12-27 裁决不便实录，改软件仿真 DEC-P6-013）；**P6 Documentation Gate 人工签字已通过（2026-12-27，APPROVED，签字记录见 [lifecycle/P6/05](../lifecycle/P6/05-PHASE-ACCEPTANCE.md)；E4 设备项保持 BLOCKED/PLANNED 并如实披露，E3 仿真作补充证据）**。
 
 ### P7 Playback 与 Delivery
 
 
-- **入口条件**：P6 门禁签字通过。
+- **入口条件**：P6 门禁签字通过（已满足：2026-12-27 P6 签字通过）。
 - **关键行动**：
   1. P7.1–P7.3 扩展完整 Playback 事务：Staging Buffer、Submitted Frontier、唯一 Playback Lease 持有者排他控制与代次隔离（按 ADR-009 在 P6 最小 stop 基础上扩展）。
   2. P7.4 实现 Delivery Ledger：按段落/播放事务跟踪并首次结算幂等定案（HEARD / UNCERTAIN / UNHEARD），不确定裕量保守计入 UNCERTAIN，防止把扬声器余音或丢帧高估为 HEARD。
@@ -387,7 +387,7 @@ flowchart LR
 | P03 | #4 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/4](https://github.com/Oshibuki/DIIS-audio-agent/issues/4) | 已批准通过（2026-12-25 人工签字，PR #29 合并至 `main` 后关闭；总跟踪 issue #17 一并关闭） |
 | P04 | #5 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/5](https://github.com/Oshibuki/DIIS-audio-agent/issues/5) | P4 已通过（2026-12-26 人工签字；spec #41；纵向切片 #42–#53 全部完成，沙箱泳道 A/C + 目标机泳道 B） |
 | P05 | #6 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/6](https://github.com/Oshibuki/DIIS-audio-agent/issues/6) | P5 已通过（2026-12-26 人工签字；spec #55；纵向切片 #56–#68 全部完成，E4 目标机泳道 + E3 沙箱泳道 + 人工盲听口径；`p5/tts-provider` 推送，合并 `main` 走 PR；#6 与 #55 随签字关闭） |
-| P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | OPEN（未开始） |
+| P06 | #7 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/7](https://github.com/Oshibuki/DIIS-audio-agent/issues/7) | P6 已通过（2026-12-27 人工签字 APPROVED；spec #69；纵向切片 #70–#80 全部完成；E3 `TEST-BRG-004/005/006` PASS、E4 项按 DEC-P6-013 保持 BLOCKED/PLANNED 并以 E3 仿真补充证据；`p6/aec-bargein` 已推送，合并 `main` 走 PR；#7 与 #69 随签字关闭） |
 | P07 | #8 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/8](https://github.com/Oshibuki/DIIS-audio-agent/issues/8) | OPEN（未开始） |
 | P08 | #9 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/9](https://github.com/Oshibuki/DIIS-audio-agent/issues/9) | OPEN（未开始） |
 | P09 | #10 | [https://github.com/Oshibuki/DIIS-audio-agent/issues/10](https://github.com/Oshibuki/DIIS-audio-agent/issues/10) | OPEN（未开始） |

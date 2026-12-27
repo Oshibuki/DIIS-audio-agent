@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Implementation Log
 
-> 文档版本 0.4.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：已通过（人工批准，2026-12-27） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录) · [P6-V8](#p6-v8-77barge-in-端到端-harness-cli外部回采与目标机-e4-阻塞)
 
@@ -30,7 +30,7 @@
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | 见下方「记录」表（切片逐条追加）；收尾基线 `18290af`（`p6/aec-bargein`），#80 本地提交（未 push） |
+| 相关 Commit | 见下方「记录」表（切片逐条追加）；合并链至 `6d7bd0d`（`p6/aec-bargein`，已推送；含增量评审修复 `646800b` 与根因修复/009 续跑 `6d7bd0d`）；P6 门禁签字与状态同步随本提交 |
 
 ## 记录
 
@@ -241,9 +241,9 @@
 ### P6-V11 偏差与决策
 
 1. **E3 004/005/006 回填口径**：P6-V1 登记「TEST-BRG-004/005/006 回填由收尾切片统一处理」；本次核对 `docs/11`/矩阵原为 `PLANNED`、`evidence/p6/EV-BRG-004/005/006.md` 未建。按 docs/11 判据环境（CI/开发机、`设备测试要求=不要求`）与 `docs/23` 分道（E3/CI），以实际通过的 `diis_aec_tests` 9/9（`test_brg_004/005/006_*`）、`diis_barge_in_tests` 15/15（缺口期保持 ARMED/零自动打断、UNAVAILABLE 零自动打断+显式停止、reset 旧代拒绝/新代重武装、provider 旧代证据拒绝）、`diis_aec_reference_tests` 7/7（参考缺口阈值/断流/不连续/reset/漂移、旧代参考作废/stale 写出拒收）建立 **EV-BRG-004/005/006** 证据记录并回填 `docs/11`/矩阵为 **PASS（E3）**、`docs/13` 台账行；不新建无证据骨架，不把 E4 项改 PASS。
-2. **E4 未执行与 DEC-P6-013**：负责人 2026-12-27 裁决「实际录制不便，用软件模拟」；E4 设备项未经负责人实录与目标机实测，本次**未执行任何设备测量**，`TEST-BRG-003/007/008` 保持 `BLOCKED`、`001/002/009/010` 保持 `PLANNED / NOT RUN`；E3 仿真数字仅登记于 EV-BRG-SIM-001/002 与 03 报告补充段，不进入 E4 验收表。002 仿真 p95=320.932 ms>300 ms 如实 `SIM_FAIL`（阈值未放宽），009 仿真未完成（NOT RUN/阻塞、无结论）。
+2. **E4 未执行与 DEC-P6-013**：负责人 2026-12-27 裁决「实际录制不便，用软件模拟」；E4 设备项未经负责人实录与目标机实测，本次**未执行任何设备测量**，`TEST-BRG-003/007/008` 保持 `BLOCKED`、`001/002/009/010` 保持 `PLANNED / NOT RUN`；E3 仿真数字仅登记于 EV-BRG-SIM-001/002 与 03 报告补充段，不进入 E4 验收表。002 仿真 p95=320.932 ms>300 ms 如实 `SIM_FAIL`（阈值未放宽），009 首次续跑阻塞（后续经 DEC-P6-016 修复根因并完成，见 P6 仿真根因修复段）。
 3. **回归期测试确定性同步（非判据/实现语义变化）**：全量回归中 `diis_tts_tests::non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue` 在并发构建负载下失败一次（`session.speak(f2)` 返回非 Accepted）。根因：`attach_ring()` 即启动 worker，若 worker 在 `speak(f2)` 前已把 f1 跑到注入 `-15`，会话合法进入 FAILED，f2 被拒；原测试假定 f1/f2 必先入队。修复：该用例在 f1 首个 Sink 回调停驻（`armSinkHoldAtCallback(0)` + `armSinkFaultHold(-1)`），`waitSinkFaultParked` 后再提交 f2 并 `releaseSinkFault()`，使两段提交严格先于终态故障；所有既有行为断言未改/未删。属 DEC-P6-001 根因修复同族的测试确定性同步，不新增 DEC 编号；修复后 `diis_tts_tests` 48 例连跑 3 次 0 失败、`npm run test:contract` 126 pass/6 skipped/0 fail。
-4. **状态镜像与签字边界**：`lifecycle/P6/00` 状态标 `Pending Acceptance`；`README.md`/`docs/14`/`AGENTS.md`/`docs/10` 的规范状态行保持「P0–P5 已通过；P6–P13 未开始」不动（P6 未签字不得提前镜像完成态）；`docs/16` P06 行不改；未自批 APPROVED、未关闭 #69/#7、未 push。
+4. **状态镜像与签字边界（送签时）**：`lifecycle/P6/00` 送签时标 `Pending Acceptance`；四镜像规范行当时保持「P0–P5 已通过；P6–P13 未开始」不动（P6 未签字不得提前镜像完成态）；未自批 APPROVED、未关闭 #69/#7、未 push。**2026-12-27 项目负责人签字 APPROVED 后**：四镜像规范行同步为「P0、P1、P2、P3、P4、P5、P6 已通过；P7–P13 未开始。」，`lifecycle/P6` 00–06 状态改为已通过，`docs/10`/`docs/16` 同步，`#69/#7` 关闭，`p6/aec-bargein` 推送（见签字提交）。
 5. **验证**：`npm run check`（lint/lint:python/typecheck/test:unit 36/36/test:python 126 tests OK skipped=7/validate TOTAL_FAIL 0）、`npm run test:native` 18/18、`npm run test:native:model-services` 21/21（`diis_tts_tests` 48 例 0 失败）、临时 Build `DIIS_BUILD_PIPEWIRE_BACKEND=ON DIIS_BUILD_AEC=ON` `ctest` 19/19（含 `diis_aec_apm_tests`，构建后删除临时目录）、`npm run test:contract` 132 tests（126 pass/6 skipped/0 fail，ctest 21/21 + guard 无孤儿服务）、`npm run test:contract:playback` 5/5、`.venv/bin/python -m unittest tests.python.test_brg_e4_sim` 19/19、`zh-barge-verify.py --simulation` TOTAL_FAIL 0、`.venv/bin/python scripts/validate.py` TOTAL_FAIL 0；目标机 E4 未执行（原因 DEC-P6-013）。
 
 ## P6 评审根因修复（p6/sim3）：单代次参考缺口恢复 + 仿真起播链接门（DEC-P6-016）

@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Deviations And Decisions
 
-> 文档版本 0.4.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：已通过（人工批准，2026-12-27） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策) · [DEC 核对与 OQ 指向（#80 收尾）](#dec-核对与-oq-指向80-收尾)
 
@@ -16,7 +16,7 @@
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | 实施合并链至 `18290af`（`p6/aec-bargein`）；#80 收尾本地提交（未 push） |
+| 相关 Commit | 实施合并链至 `6d7bd0d`（`p6/aec-bargein`，已推送）；P6 门禁签字与状态同步随本提交 |
 
 ## DEC 核对与 OQ 指向（#80 收尾）
 

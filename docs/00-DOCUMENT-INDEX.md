@@ -433,6 +433,7 @@
 - [scripts/acceptance/brg-e4.py](../scripts/acceptance/brg-e4.py)
 - [scripts/acceptance/brg_e4_lib.py](../scripts/acceptance/brg_e4_lib.py)
 - [scripts/acceptance/brg_e4_sim_lib.py](../scripts/acceptance/brg_e4_sim_lib.py)
+- [scripts/acceptance/brg_e4_trim_sim.py](../scripts/acceptance/brg_e4_trim_sim.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/acceptance/tts-blind-score.py](../scripts/acceptance/tts-blind-score.py)
