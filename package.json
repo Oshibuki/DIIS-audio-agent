@@ -52,7 +52,10 @@
     "eval:brg:009": "scripts/acceptance/brg-e4.sh --case 009",
     "eval:brg:010": "scripts/acceptance/brg-e4.sh --case 010",
     "eval:brg:all": "scripts/acceptance/brg-e4.sh --case all",
+    "eval:brg:sim": "scripts/acceptance/brg-e4-sim.sh",
     "eval:zh-barge:verify": ".venv/bin/python scripts/acceptance/zh-barge-verify.py",
+    "eval:zh-barge:sim-verify": ".venv/bin/python scripts/acceptance/zh-barge-verify.py --simulation",
+    "eval:zh-barge:sim-gen": "node --experimental-strip-types scripts/acceptance/zh-barge-sim-gen.ts",
     "eval:zh-barge:smoke": ".venv/bin/python scripts/acceptance/zh-barge-record.py --smoke",
     "eval:zh-barge:status": ".venv/bin/python scripts/acceptance/zh-barge-record.py --status",
     "eval:zh-barge:record": ".venv/bin/python scripts/acceptance/zh-barge-record.py"

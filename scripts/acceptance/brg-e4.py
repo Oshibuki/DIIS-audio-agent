@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import brg_e4_lib as lib  # noqa: E402
+import brg_e4_sim_lib as simlib  # noqa: E402
 
 
 def main(argv=None):
@@ -33,6 +34,11 @@ def main(argv=None):
     ap.add_argument("--raw-dir", type=Path, required=True)
     ap.add_argument("--freeze", type=Path, default=None)
     ap.add_argument("--summary-out", type=Path, default=None)
+    ap.add_argument(
+        "--simulation", action="store_true",
+        help="E3 software-simulation branch (DEC-P6-013): relabel summary as E3-sim; "
+             "never an E4 PASS claim; formal E4 path unchanged",
+    )
     args = ap.parse_args(argv)
 
     freeze = lib.load_freeze(args.freeze)
@@ -51,6 +57,9 @@ def main(argv=None):
         summary = lib.evaluate_010(driver, freeze, args.raw_dir)
     else:
         summary = lib.evaluate_smoke(driver, freeze, args.raw_dir)
+
+    if args.simulation:
+        summary = simlib.adapt_simulation_summary(summary, freeze, args.case)
 
     if args.summary_out is not None:
         args.summary_out.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +116,9 @@ def main(argv=None):
             print(f"FAIL {c['name']} {c.get('detail', '')}".rstrip())
     print("TOTAL_FAIL", len(failed))
     if args.case == "smoke":
-        return 0
+        return 0 if summary.get("verdict") in ("INFO", "SIM_INFO") else 1
+    if args.simulation:
+        return 0 if summary.get("verdict") == "SIM_PASS" else 1
     if args.case in ("009", "010"):
         return 0 if summary.get("report_complete") else 1
     return 0 if summary.get("verdict") == "PASS" else 1

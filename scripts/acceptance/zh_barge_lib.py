@@ -33,6 +33,9 @@ TOTAL_ITEMS = 40
 
 PLAYBACK_SINK = "alsa_output.pci-0000_03_00.6.analog-stereo"
 CAPTURE_SOURCE = "alsa_input.pci-0000_03_00.6.analog-stereo"
+SIM_PLAYBACK_SINK = "diis-sim-playback"
+SIM_CAPTURE_SOURCE = "diis-sim-mic.monitor"
+SIM_GENERATOR_NAME = "scripts/acceptance/zh-barge-sim-gen.ts"
 PLAYBACK_CONDITION = "target-machine physical HDA external playback"
 PERSISTENT_ROOT_REF = "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge"
 FILE_PATTERN = "<subset>-<NN>-<take>.wav"
@@ -319,20 +322,32 @@ def check_checklist(manifest):
     return checks
 
 
-def check_takes(manifest, checklist, audio_root, allow_synthetic=False):
-    """Semantic + on-disk checks for a recorded or smoke-synthetic take manifest."""
+def check_takes(manifest, checklist, audio_root, allow_synthetic=False, allow_simulation=False):
+    """Semantic + on-disk checks for a recorded, smoke or simulation take manifest.
+
+    Simulation manifests are E3-only; they are rejected unless the caller
+    explicitly opts in with allow_simulation=True, and the recorded/human
+    rules are never relaxed by that flag.
+    """
     checks = []
 
     def add(name, ok, detail=""):
         checks.append((name, bool(ok), detail))
 
     kind = manifest.get("manifest_kind")
-    is_synthetic = kind == "smoke-synthetic"
-    add("takes-kind", kind in ("recorded", "smoke-synthetic"), f"kind={kind}")
+    is_smoke_synthetic = kind == "smoke-synthetic"
+    is_simulation = kind == "simulation"
+    is_synthetic = is_smoke_synthetic or is_simulation
+    add("takes-kind", kind in ("recorded", "smoke-synthetic", "simulation"), f"kind={kind}")
     add(
         "takes-not-synthetic-as-recorded",
-        not (is_synthetic and not allow_synthetic),
+        not (is_smoke_synthetic and not allow_synthetic),
         "synthetic placeholder manifest rejected without --allow-synthetic",
+    )
+    add(
+        "takes-not-simulation-as-recorded",
+        not (is_simulation and not allow_simulation),
+        "simulation manifest rejected without --simulation (E3 only, never E4)",
     )
     add("takes-corpus-sha256", manifest.get("corpus_sha256") == checklist.get("corpus_sha256"))
 
@@ -362,7 +377,43 @@ def check_takes(manifest, checklist, audio_root, allow_synthetic=False):
             and "synthetic" in str(session.get("playback_sink", "")).lower()
             and "synthetic" in str(session.get("capture_source", "")).lower()
         )
+    elif is_simulation:
+        session_ok = (
+            session_ok
+            and session.get("playback_sink") == SIM_PLAYBACK_SINK
+            and session.get("capture_source") == SIM_CAPTURE_SOURCE
+        )
     add("takes-capture-session", session_ok, f"sink={session.get('playback_sink')!r}")
+
+    sim = manifest.get("simulation") if isinstance(manifest.get("simulation"), dict) else {}
+    sim_ok = (
+        is_simulation
+        and sim.get("simulation") is True
+        and sim.get("evidence_level") == "E3"
+        and sim.get("formal_e4") is False
+        and isinstance(sim.get("tts_synthesis_allowed"), bool)
+        and sim.get("tts_synthesis_allowed") is True
+        and sim.get("tts_engine") == "ltvox"
+        and isinstance(sim.get("tts_voice_id"), str)
+        and bool(sim.get("tts_voice_id"))
+        and isinstance(sim.get("tts_style"), int)
+        and not isinstance(sim.get("tts_style"), bool)
+        and 0 <= sim.get("tts_style") <= 3
+        and isinstance(sim.get("tts_sample_rate"), int)
+        and isinstance(sim.get("generator"), dict)
+        and isinstance(sim["generator"].get("name"), str)
+        and bool(sim["generator"]["name"])
+        and isinstance(sim["generator"].get("version"), str)
+        and bool(sim["generator"]["version"])
+        and isinstance(sim.get("seed"), int)
+        and not isinstance(sim.get("seed"), bool)
+        and isinstance(sim.get("params"), dict)
+        and bool(sim.get("params"))
+    )
+    if is_simulation:
+        add("takes-simulation-metadata", sim_ok,
+            f"kind={kind} level={sim.get('evidence_level')!r} "
+            f"tts_allowed={sim.get('tts_synthesis_allowed')!r} seed={sim.get('seed')!r}")
 
     covered = set()
     seen_pairs = set()
@@ -429,6 +480,8 @@ def check_takes(manifest, checklist, audio_root, allow_synthetic=False):
                     record_errors.append(f"{item_id}: barge-true take volume must be low/medium/high")
         elif kind == "smoke-synthetic" and take.get("synthetic") is not True:
             record_errors.append(f"{item_id}: smoke take missing synthetic=true")
+        elif is_simulation and take.get("synthetic") is not True:
+            record_errors.append(f"{item_id}: simulation take missing synthetic=true")
 
         if root is not None:
             if "/" in str(file_name) or "\\" in str(file_name):

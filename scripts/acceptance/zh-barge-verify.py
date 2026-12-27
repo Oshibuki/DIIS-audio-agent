@@ -37,6 +37,11 @@ def main(argv=None):
     parse.add_argument("--takes", type=Path, default=None)
     parse.add_argument("--audio-root", type=Path, default=None)
     parse.add_argument("--allow-synthetic", action="store_true")
+    parse.add_argument(
+        "--simulation", action="store_true",
+        help="accept E3 software-simulation manifests (manifest_kind=simulation); "
+             "formal recorded/human rules are never relaxed",
+    )
     args = parse.parse_args(argv)
 
     fails = []
@@ -93,7 +98,9 @@ def main(argv=None):
             )
             audio_root = args.audio_root if args.audio_root is not None else lib.default_root()
             for name, ok, detail in lib.check_takes(
-                takes_manifest, checklist, audio_root, allow_synthetic=args.allow_synthetic
+                takes_manifest, checklist, audio_root,
+                allow_synthetic=args.allow_synthetic,
+                allow_simulation=args.simulation,
             ):
                 check(name, ok, detail)
 

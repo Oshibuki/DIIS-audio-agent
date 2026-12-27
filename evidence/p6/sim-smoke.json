@@ -1,0 +1,294 @@
+{
+  "test": "TEST-BRG-007/008 calibration smoke (not scored)",
+  "env_level": "E3-sim",
+  "case": "smoke",
+  "smoke": true,
+  "claims_pass": false,
+  "verdict": "SIM_INFO",
+  "note": "smoke numbers are calibration-only; never enter the acceptance table",
+  "trials": [
+    {
+      "id": "smoke-low",
+      "level": "low",
+      "prime_frames": 40,
+      "ready_tone_dbfs": -34.63,
+      "pre_stop_tone_max_dbfs": -34.63,
+      "tone_present_frames": 1,
+      "tone_present_dbfs": {
+        "count": 1,
+        "mean": -34.63,
+        "min": -34.63,
+        "max": -34.63,
+        "p50": -34.63,
+        "p95": -34.63
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      }
+    },
+    {
+      "id": "smoke-mid",
+      "level": "mid",
+      "prime_frames": 110,
+      "ready_tone_dbfs": -34.63,
+      "pre_stop_tone_max_dbfs": -34.63,
+      "tone_present_frames": 1,
+      "tone_present_dbfs": {
+        "count": 1,
+        "mean": -34.63,
+        "min": -34.63,
+        "max": -34.63,
+        "p50": -34.63,
+        "p95": -34.63
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      }
+    },
+    {
+      "id": "smoke-high",
+      "level": "high",
+      "prime_frames": 195,
+      "ready_tone_dbfs": -34.63,
+      "pre_stop_tone_max_dbfs": -34.63,
+      "tone_present_frames": 1,
+      "tone_present_dbfs": {
+        "count": 1,
+        "mean": -34.63,
+        "min": -34.63,
+        "max": -34.63,
+        "p50": -34.63,
+        "p95": -34.63
+      },
+      "quiet_frames": 11,
+      "quiet_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      },
+      "pre_start_quiet_dbfs": {
+        "count": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "p50": null,
+        "p95": null
+      },
+      "broadband_quiet_rms_dbfs": {
+        "count": 11,
+        "mean": -120.0,
+        "min": -120.0,
+        "max": -120.0,
+        "p50": -120.0,
+        "p95": -120.0
+      }
+    }
+  ],
+  "margin": {
+    "min_tone_present_dbfs": -34.63,
+    "max_quiet_dbfs": -120.0,
+    "worst_case_margin_db": 85.37,
+    "frozen_threshold_dbfs": -54.0
+  },
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "simulation": true,
+  "simulation_freeze_dec": "DEC-P6-013",
+  "simulation_freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+  "simulation_params": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+  },
+  "verdict_raw": "INFO",
+  "claims_e4_pass": false,
+  "sim_pass": false,
+  "measurement": {
+    "simulation": {
+      "schema": "diis.brg-e4-sim.v1",
+      "evidence_level": "E3",
+      "formal_e4": false,
+      "playback_sink": "diis-sim-playback",
+      "mic_sink": "diis-sim-mic",
+      "capture_source": "diis-sim-mic.monitor",
+      "loopback_source": "diis-sim-playback.monitor",
+      "loopback_sink": "diis-sim-mic",
+      "loopback_latency_msec": 5,
+      "echo_path_gain": 0.25,
+      "echo_path_gain_db": -12.04,
+      "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+      "near_end_sink": "diis-sim-mic",
+      "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+      "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+    },
+    "external_loopback": "diis-sim-mic.monitor (capture stream in the software-simulated loop)",
+    "path": "software-simulated acoustic loop (null-sinks + module-loopback)"
+  },
+  "checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    }
+  ],
+  "sim_checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    }
+  ],
+  "governance": {
+    "case": "smoke",
+    "simulation": true,
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "freeze_dec": "DEC-P6-013",
+    "freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+    "out_dir_basename": "smoke-20261227-085327",
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "playback_tone_level": 0.225,
+    "default_sink_unchanged": true,
+    "default_source_unchanged": true,
+    "restored_on_drift": false,
+    "device_volumes_unchanged": true,
+    "foreign_modules_unchanged": true,
+    "residual_own_modules": 0,
+    "residual_sim_nodes": 0,
+    "residual_harness_procs": 0,
+    "driver_rc": 0
+  }
+}

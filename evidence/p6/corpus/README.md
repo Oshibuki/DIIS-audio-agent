@@ -1,8 +1,8 @@
 # zh-barge 语料实录与 P6 设备时间窗操作指引
 
-> 文档版本 0.1.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.1.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../../../docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[给负责人的实录指引（可直接转述）](#给负责人的实录指引可直接转述) · [录音条件与音量要求](#录音条件与音量要求) · [实录步骤](#实录步骤) · [010 声级计登记](#010-声级计登记) · [校验与 Phase B 实测顺序](#校验与-phase-b-实测顺序) · [时效与清理](#时效与清理)
+**目录**：[给负责人的实录指引（可直接转述）](#给负责人的实录指引可直接转述) · [录音条件与音量要求](#录音条件与音量要求) · [实录步骤](#实录步骤) · [010 声级计登记](#010-声级计登记) · [校验与 Phase B 实测顺序](#校验与-phase-b-实测顺序) · [软件仿真语料（zh-barge-sim，E3，非 E4）](#软件仿真语料zh-barge-sime3非-e4) · [时效与清理](#时效与清理)
 
 ## 给负责人的实录指引（可直接转述）
 
@@ -146,6 +146,32 @@ scripts/acceptance/brg-e4.sh --case 009 --corpus-root "$ROOT" --takes "$ROOT/tak
 - 脚本自带设备空闲门（发现 echo-cancel 模块/其他 harness/录音进程即拒绝，exit 3）、运行时查询默认 sink/source、Profile V 前后快照与路由还原、残留核对；`--case all` 会按 003→007-008→001→002→010→009 串行执行（预计 ~3–3.5 小时）。
 - 汇总 JSON 位于 `--summary-dir`，原始产物（WAV/JSONL/账本/观测）只在 `--out-dir` 持久盘；**音频与原始产物不入 git**。
 - 各 `EV-BRG-*.md` 的「人工复核位」由负责人听回采 WAV 后本人录入签名；未签名前不得标 PASS。
+
+## 软件仿真语料（zh-barge-sim，E3，非 E4）
+
+
+负责人 2026-12-27 裁决（**DEC-P6-013**）「实际录制不便，用软件模拟」：软件仿真使用独立语料根，**不替代下方真人实录、不进入 E4 002/009/010、不是 E4 证据**；正式 `recorded` 语料规则（物理 HDA、真人朗读、`tts_synthesis_allowed=false`、`synthetic=false`）零放宽。
+
+- **持久盘根**：`${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/`（禁 `/tmp`，音频不入 git）；文件名仍为 `<subset>-<NN>-take01.wav`，清单 `takes.json`。
+- **生成器**：`scripts/acceptance/zh-barge-sim-gen.ts`（`npm run eval:zh-barge:sim-gen`）。`barge-true` 20 条用**真实 ltvox TTS**（`build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service`，engine=`ltvox`，`voice=ltvox-01`，`style=1`，48 kHz mono s16le）合成；`barge-nonvoice` 10 条与 `barge-bg` 10 条用确定性合成信号（seed=20261227，按类别生成咳嗽/键盘/杯碰/门声与低电平背景人声/电视）。模型目录用 `LTVOX_MODEL_DIR`（可移植写法，如 `~/…/ltvox-esp32c3/models`）或默认 `${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3/models`；硬编码家目录与 `/tmp` 仍被拒。
+
+```bash
+LTVOX_MODEL_DIR='~/…/ltvox-esp32c3/models' npm run eval:zh-barge:sim-gen
+# 默认写 ${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/takes.json（40 takes）
+```
+
+- **清单标注**：`manifest_kind=simulation`，`simulation=true`、`evidence_level=E3`、`formal_e4=false`、`tts_synthesis_allowed=true`（实际值，barge-true 为真实 TTS）、`generator.name/version`、`seed` 与 `params`；每个 take `synthetic=true`，`capture` 记录 `operator=software-simulation`、`room=digital-null-sink-loopback`、`microphone=diis-sim-mic null-sink monitor`、`playback_sink=diis-sim-playback`、`capture_source=diis-sim-mic.monitor`。
+- **校验（仅 `--simulation` 接受仿真清单；不带该 flag 拒收）**：
+
+```bash
+npm run eval:zh-barge:sim-verify -- \
+  --takes "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/takes.json" \
+  --audio-root "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim"
+# 期望 TOTAL_FAIL 0；正式 recorded 语料校验命令不变：
+# npm run eval:zh-barge:verify -- --takes "$ROOT/takes.json" --audio-root "$ROOT"
+```
+
+- 仿真语料与回路参数/证据见 `docs/23 §软件仿真模式（E3，非 E4）` 与 `evidence/p6/EV-BRG-SIM-001.md`。
 
 ## 时效与清理
 

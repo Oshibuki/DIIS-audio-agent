@@ -9,7 +9,7 @@
 
 工单 #77（P6-V8）`TEST-BRG-007`（E4，目标设备）：播放中发 stop ≥30 次，分布于低/中/高 staging 水位各 ≥10 次；Stop Accepted Latency = 控制通道发出命令时刻 → `StopReceipt.accepted_ns`（同一单调时钟）；回执字段完备性（含 `submitted_frontier` 与账本末行 `end_sample` 核对）=100%；p95≤50 ms。
 
-**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。
+**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。另见 [EV-BRG-SIM-001](EV-BRG-SIM-001.md)（E3 软件仿真，非 E4；不改变本记录 BLOCKED 状态）。
 
 ## 判据与口径
 

@@ -9,7 +9,7 @@
 
 工单 #77（P6-V8）`TEST-BRG-008`（E4，目标设备）：截流（fast-drain）启用后，与 007 同批 ≥30 次 stop，外部回采通道全程录制；Physical Silence Latency = `accepted_ns` → 外部回采静音点（RMS 低于冻结阈值且持续 ≥50 ms）；accepted 与静音**分别记录**；附 `discarded_unwritten`/`drain_zero_frames` 计数与恒等式 `submitted=账本+discarded_stale+discarded_unwritten` 核对（违例=0）；p95≤250 ms。
 
-**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。
+**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。另见 [EV-BRG-SIM-001](EV-BRG-SIM-001.md)（E3 软件仿真，非真人 E4；不改变本记录 BLOCKED 状态）。
 
 ## 判据与口径
 
