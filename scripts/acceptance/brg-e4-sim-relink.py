@@ -53,20 +53,50 @@ def main(argv=None):
 
     write_log(f"relinker start pid={os.getpid()}")
     ready_written = False
+    desired_links = {
+        ("diis_barge_in_harness:output_FL", "diis-sim-playback:playback_FL"),
+        ("diis_barge_in_harness:output_FR", "diis-sim-playback:playback_FR"),
+        ("diis-sim-mic:monitor_FL", "diis_barge_in_harness:input_FL"),
+        ("diis-sim-mic:monitor_FR", "diis_barge_in_harness:input_FR"),
+    }
     while not STOP:
+        fully_linked = False
         try:
             listing = subprocess.run(["pw-link", "-l"], capture_output=True, text=True, timeout=2)
-            actions = simlib.plan_relinks(listing.stdout) if listing.returncode == 0 else []
+            if listing.returncode == 0:
+                actions = simlib.plan_relinks(listing.stdout)
+                _, links = simlib.parse_link_listing(listing.stdout)
+                fully_linked = desired_links <= links
+            else:
+                actions = []
         except Exception as exc:  # noqa: BLE001
             write_log(f"pw-link failed: {exc}")
             actions = []
-        for action, out_port, in_port in actions:
-            if action == "disconnect":
-                result = run_pw_link(["-d", out_port, in_port])
-            else:
-                result = run_pw_link([out_port, in_port])
-            rc = None if result is None else result.returncode
-            write_log(f"{action} {out_port} {in_port} rc={rc}")
+        # Disconnect first, then link, each phase in parallel so the capture
+        # stream stops buffering the physical default source within ~1-2 frames
+        # (baseline/RMS-ready must not see pre-relink ambient audio).
+        for kind in ("disconnect", "link"):
+            procs = []
+            for action, out_port, in_port in actions:
+                if action != kind:
+                    continue
+                cmd = (["pw-link", "-d", out_port, in_port] if kind == "disconnect"
+                       else ["pw-link", out_port, in_port])
+                try:
+                    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.DEVNULL)
+                except Exception:  # noqa: BLE001
+                    proc = None
+                procs.append((out_port, in_port, proc))
+            for out_port, in_port, proc in procs:
+                rc = None
+                if proc is not None:
+                    try:
+                        rc = proc.wait(timeout=2)
+                    except Exception:  # noqa: BLE001
+                        proc.kill()
+                        rc = None
+                write_log(f"{kind} {out_port} {in_port} rc={rc}")
         if not ready_written and args.ready_file is not None:
             argv_ready = (str(args.ready_file), f"{os.getpid()}\n")
             tmp = f"{args.ready_file}.tmp{os.getpid()}"
@@ -74,10 +104,16 @@ def main(argv=None):
                 handle.write(argv_ready[1])
             os.replace(tmp, args.ready_file)
             ready_written = True
-        if actions:
-            time.sleep(max(2, args.interval_ms) / 1000.0)
+        base_ms = 2 if not fully_linked else max(2, args.interval_ms)
+        if actions or not fully_linked:
+            # Fast poll until both our harness output and capture inputs are
+            # actually linked to the simulation nodes (a new harness opens the
+            # playback stream before the capture stream, so "harness present"
+            # alone is not enough); back off only when fully linked so the
+            # multi-hour 009 run does not spawn pw-link ~100x/s.
+            time.sleep(base_ms / 1000.0)
         else:
-            time.sleep(max(2, args.interval_ms) / 1000.0)
+            time.sleep(max(base_ms, 100) / 1000.0)
     write_log("relinker stop")
     if log is not None:
         log.close()

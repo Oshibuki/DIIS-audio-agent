@@ -8,6 +8,7 @@
 
 | Evidence ID | 阶段 | 对应 | 等级 | 内容 | 记录 |
 |---|---|---|---|---|---|
+| EV-BRG-SIM-002 | P6 | P6 软件仿真扩展（DEC-P6-013/014；TEST-BRG-001/002/009/010 仿真演练，非 TEST ID 的 E4 证据） | E3（软件仿真：PipeWire null-sink + module-loopback + 内部仿真 freeze 继承正式 v10 未放宽；非物理声学边界，非 E4） | 扩展 `brg-e4-sim.sh` 到 001/002/009/010（`--corpus-root/--takes/--spl-json/--tts-*`，`all`）；`zh-barge-sim` 130 takes（002 take02/take03 副本、010 6 条件确定性 dB 缩放、`010-spl-sim.json` 仿真等效 SPL 非声级计）；001 3×600 s 误打断 0（SIM_PASS）、002 50 次漏检 0 但 p95 320.932 ms>300 ms（如实 SIM_FAIL，阈值未放宽）、010 60/60 格有效漏检 1 格（SIM_PASS 报告完整）；009 未完成（NOT RUN/阻塞：预算内未收口 ≥7200 s，部分 raw `009-20261227-100853`，无 sim-009.json，待续跑）；外部物理音量漂移仅记治理观测（非 DIIS）；不改变 001/002/009/010 的 PLANNED/NOT RUN 状态 | [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) |
 | EV-DOC-001 | 文档生成 | Gemini 研究 G-01..21 | E1 | 官方页面查阅 | [来源表](07-GEMINI-LIVE-ADAPTER.md) |
 | EV-DOC-002 | 文档生成 | R-01..05 | E1 | 依赖与接口资料 | [研究](02-RESEARCH-AND-ARCHITECTURE-DECISIONS.md) |
 | EV-ENV-001 | 文档生成 | 仅沙箱 | E4(沙箱) | 文档生成环境，**非目标设备** | [记录](../evidence/environment/EV-ENV-001.md) |

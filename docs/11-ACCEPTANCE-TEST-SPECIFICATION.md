@@ -500,7 +500,7 @@
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED（Phase A 驱动/冻结已备，未测；待负责人时间窗 Phase B E4 实测，见 lifecycle/P6/03 与 EV-BRG-001 骨架） |
-| Evidence ID | [EV-BRG-001](../evidence/p6/EV-BRG-001.md) |
+| Evidence ID | [EV-BRG-001](../evidence/p6/EV-BRG-001.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-002 Near-end Speech
 
@@ -515,7 +515,7 @@
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED（Phase A 驱动/冻结与 50 条 take 清单已备，未测；待语料实录与负责人时间窗 Phase B E4 实测，见 lifecycle/P6/03 与 EV-BRG-002 骨架） |
-| Evidence ID | [EV-BRG-002](../evidence/p6/EV-BRG-002.md) |
+| Evidence ID | [EV-BRG-002](../evidence/p6/EV-BRG-002.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-003 AEC Unavailable
 
@@ -620,7 +620,7 @@
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED（统计报告项；Phase A 报告格式/样本量冻结与驱动已备，未测；待负责人时间窗 Phase B 实测，见 lifecycle/P6/03 与 EV-BRG-009 骨架） |
-| Evidence ID | [EV-BRG-009](../evidence/p6/EV-BRG-009.md) |
+| Evidence ID | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-010 Missed Interruption Rate
 
@@ -635,7 +635,7 @@
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED（统计报告项；Phase A 报告格式/样本量冻结、60 格驱动与 6 条件录音/SPL 指引已备，未测；待负责人时间窗 Phase B 实测，见 lifecycle/P6/03 与 EV-BRG-010 骨架） |
-| Evidence ID | [EV-BRG-010](../evidence/p6/EV-BRG-010.md) |
+| Evidence ID | [EV-BRG-010](../evidence/p6/EV-BRG-010.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ## Delivery
 

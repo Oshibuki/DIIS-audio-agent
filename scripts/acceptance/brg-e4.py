@@ -14,6 +14,7 @@ exits 0).
       --summary-out evidence/p6/raw/brg-e4/.../EV-BRG-007-008-summary.json
 """
 import argparse
+import copy
 import json
 import sys
 from pathlib import Path
@@ -42,24 +43,33 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     freeze = lib.load_freeze(args.freeze)
+    formal_path = (Path(__file__).resolve().parents[2]
+                   / "evidence" / "p6" / "brg-e4-freeze.json")
+    formal_freeze = lib.load_freeze(formal_path) if formal_path.is_file() else None
+    if args.simulation and formal_freeze is not None:
+        # Inherit the formal v10 freeze unchanged (DEC-P6-008/009/010); lib's
+        # DEFAULT_FREEZE carries a hollow v10 placeholder, so always replace it
+        # rather than falling back to defaults. The sim freeze cannot widen
+        # thresholds or sample sizes.
+        freeze["v10"] = copy.deepcopy(formal_freeze["v10"])
     driver = lib.load_json(args.driver_json)
     if args.case == "001":
         summary = lib.evaluate_001(driver, freeze, args.raw_dir)
     elif args.case == "002":
-        summary = lib.evaluate_002(driver, freeze, args.raw_dir)
+        summary = lib.evaluate_002(driver, freeze, args.raw_dir, simulation=args.simulation)
     elif args.case == "003":
         summary = lib.evaluate_003(driver, freeze, args.raw_dir)
     elif args.case == "007-008":
         summary = lib.evaluate_007_008(driver, freeze, args.raw_dir, smoke=False)
     elif args.case == "009":
-        summary = lib.evaluate_009(driver, freeze, args.raw_dir)
+        summary = lib.evaluate_009(driver, freeze, args.raw_dir, simulation=args.simulation)
     elif args.case == "010":
-        summary = lib.evaluate_010(driver, freeze, args.raw_dir)
+        summary = lib.evaluate_010(driver, freeze, args.raw_dir, simulation=args.simulation)
     else:
         summary = lib.evaluate_smoke(driver, freeze, args.raw_dir)
 
     if args.simulation:
-        summary = simlib.adapt_simulation_summary(summary, freeze, args.case)
+        summary = simlib.adapt_simulation_summary(summary, freeze, args.case, formal_freeze)
 
     if args.summary_out is not None:
         args.summary_out.parent.mkdir(parents=True, exist_ok=True)

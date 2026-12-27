@@ -459,6 +459,38 @@ TEST(reference_gap_flags_discontinuity_reset_drift_and_skips_idle_windows) {
   CHECK(!idle_gap.playback_idle());
   for (std::size_t i = 0; i < 4; ++i) idle_gap.on_capture(h, 1);
   CHECK(idle_gap.reference_gap());
+
+  // Startup idle window: early writes before sink.start() (and capture
+  // discontinuities while idle) must not leave idle or raise a gap; only an
+  // explicit set_playback_idle(false) restarts timing from a fresh reference.
+  ReferenceGapDetector startup(ReferenceGapConfig{.max_missing_frames = 1,
+                                                  .max_drift_ns = 0});
+  startup.set_playback_idle(true);
+  ReferenceFrame early{};
+  early.written_ns = 900'000'000ULL;
+  early.header.sequence = 0;
+  startup.on_reference_written(early);
+  CHECK(startup.playback_idle());
+  FrameHeader early_disc = capture_header(1, 100'000'000ULL);
+  early_disc.discontinuity = true;
+  startup.on_capture(early_disc, 1);
+  CHECK(!startup.reference_gap());
+  CHECK_EQ(startup.gap_episodes(), 0ULL);
+  startup.set_playback_idle(false);
+  CHECK(!startup.playback_idle());
+  FrameHeader active = capture_header(1, 500'000'000ULL);
+  startup.on_capture(active, 1);  // one missing frame (max=1): not yet a gap
+  CHECK(!startup.reference_gap());
+  startup.on_capture(active, 1);  // second missing frame: gap
+  CHECK(startup.reference_gap());
+  ReferenceFrame fresh{};
+  fresh.written_ns = 510'000'000ULL;
+  fresh.header.sequence = 1;
+  startup.on_reference_written(fresh);
+  CHECK(!startup.reference_gap());
+  FrameHeader after = capture_header(1, 520'000'000ULL);
+  startup.on_capture(after, 1);  // fresh anchor, no drift gap (max_drift=0 disabled)
+  CHECK(!startup.reference_gap());
 }
 
 int main() { return diis::test::run_all(); }

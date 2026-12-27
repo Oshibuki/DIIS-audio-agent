@@ -24,6 +24,13 @@ import brg_e4_lib as lib  # noqa: E402
 import brg_e4_sim_lib as simlib  # noqa: E402
 import zh_barge_lib as zlib  # noqa: E402
 from tests.python.test_brg_e4_stats import make_003_session, make_0708_driver  # noqa: E402
+from tests.python.test_brg_e4_v10_stats import (  # noqa: E402
+    V10 as V10_FORMAL,
+    make_001_driver,
+    make_002_driver,
+    make_009_driver,
+    make_010_driver,
+)
 
 FORMAL_FREEZE_PATH = REPO_ROOT / "evidence" / "p6" / "brg-e4-freeze.json"
 SIM_FREEZE_PATH = REPO_ROOT / "evidence" / "p6" / "brg-e4-sim-freeze.json"
@@ -204,6 +211,177 @@ class SimSummaryTest(unittest.TestCase):
             self.assertIs(adapted["smoke"], True)
             self.assertIs(adapted["claims_pass"], False)
             self.assertIs(adapted["claims_e4_pass"], False)
+
+
+class SimExtendedCasesTest(unittest.TestCase):
+    def test_sim_freeze_carries_v10_unchanged_and_rejects_widening(self):
+        sim = sim_freeze()
+        formal = formal_freeze()
+        self.assertIn("v10", sim)
+        self.assertEqual(sim["v10"]["thresholds"], V10_FORMAL["thresholds"])
+        self.assertEqual(sim["v10"]["samples"], V10_FORMAL["samples"])
+        self.assertEqual(sim["v10"]["tts_playback"], V10_FORMAL["tts_playback"])
+        checks = simlib.validate_sim_freeze(sim, formal)
+        self.assertEqual([c for c in checks if not c[1]], [])
+        mutations = [
+            ("001-threshold",
+             lambda f: f["v10"]["thresholds"]["BRG-001"].update(interruptions_per_10min_max=2)),
+            ("002-p95",
+             lambda f: f["v10"]["thresholds"]["BRG-002"].update(p95_ms_max=400.0)),
+            ("002-miss",
+             lambda f: f["v10"]["thresholds"]["BRG-002"].update(miss_rate_max=0.2)),
+            ("001-samples",
+             lambda f: f["v10"]["samples"]["BRG-001"].update(round_seconds=300)),
+            ("002-samples",
+             lambda f: f["v10"]["samples"]["BRG-002"].update(interruptions=49)),
+            ("009-samples",
+             lambda f: f["v10"]["samples"]["BRG-009"].update(min_playback_seconds=3600)),
+            ("010-cells",
+             lambda f: f["v10"]["samples"]["BRG-010"].update(cells_total=59)),
+            ("missing-v10", lambda f: f.pop("v10")),
+        ]
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                bad = copy.deepcopy(sim)
+                mutate(bad)
+                failed = {c[0] for c in simlib.validate_sim_freeze(bad, formal) if not c[1]}
+                self.assertTrue(failed, f"{name} must fail at least one check")
+
+    def test_simulation_001_adapts_without_e4_claim(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_001_driver(root, [
+                [(600.0, False)], [(600.0, False)], [(600.0, False)],
+            ])
+            summary = lib.evaluate_001(driver, sim_freeze(), root)
+            self.assertEqual(summary["verdict"], "PASS")
+            adapted = simlib.adapt_simulation_summary(
+                summary, sim_freeze(), case="001", formal_freeze=formal_freeze())
+            self.assertEqual(adapted["env_level"], "E3-sim")
+            self.assertEqual(adapted["evidence_level"], "E3")
+            self.assertIs(adapted["formal_e4"], False)
+            self.assertIs(adapted["claims_e4_pass"], False)
+            self.assertIs(adapted["claims_pass"], False)
+            self.assertEqual(adapted["verdict"], "SIM_PASS")
+            self.assertEqual(adapted["verdict_raw"], "PASS")
+            self.assertIs(adapted["sim_pass"], True)
+            self.assertTrue(adapted["measurement"].get("simulation"))
+            self.assertIn("software-simulated", adapted["measurement"].get("path", ""))
+
+    def test_continuous_segment_ignores_only_prestart_discontinuity(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_001_driver(root, [
+                [(600.0, False)], [(600.0, False)], [(600.0, False)],
+            ])
+            seg = driver["rounds"][0]["segments"][0]
+            obs_path = root / seg["files"]["observations"]
+            rows = [json.loads(line) for line in obs_path.read_text().splitlines()]
+            stats = json.loads((root / seg["files"]["stats"]).read_text())
+            start_ns = int(stats["playback_started_ns"])
+            rows[0]["t_ns"] = start_ns - 500 * 1_000_000
+            rows[0]["disc"] = True
+            obs_path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            summary = lib.evaluate_001(driver, sim_freeze(), root)
+            self.assertEqual(summary["verdict"], "PASS")
+            self.assertEqual(summary["rounds"][0]["segments"][0]["disc_frames"], 0)
+            self.assertEqual(
+                summary["rounds"][0]["segments"][0]["prestart_disc_frames"], 1)
+            # A discontinuity inside the playback window still fails.
+            rows[10]["t_ns"] = start_ns + 50 * 1_000_000
+            rows[10]["disc"] = True
+            obs_path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            formal = lib.evaluate_001(driver, formal_freeze(), root)
+            self.assertEqual(formal["verdict"], "FAIL")
+            self.assertEqual(formal["rounds"][0]["segments"][0]["disc_frames"], 1)
+
+    def test_simulation_002_accepts_synthetic_sim_takes_only_in_sim_mode(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_002_driver(root)
+            for trial in driver["trials"]:
+                trial["clip"]["synthetic"] = True
+            driver["takes_manifest_kind"] = "simulation"
+            sim_summary = lib.evaluate_002(driver, sim_freeze(), root, simulation=True)
+            self.assertEqual(sim_summary["verdict"], "PASS")
+            adapted = simlib.adapt_simulation_summary(
+                sim_summary, sim_freeze(), case="002", formal_freeze=formal_freeze())
+            self.assertEqual(adapted["verdict"], "SIM_PASS")
+            self.assertIs(adapted["claims_e4_pass"], False)
+            self.assertIs(adapted["claims_pass"], False)
+            self.assertEqual(adapted["measurement"]["stimulus"]["source"],
+                             simlib.SIM_STIMULUS_SOURCE_NOTE)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_002_driver(root)
+            for trial in driver["trials"]:
+                trial["clip"]["synthetic"] = True
+            formal_summary = lib.evaluate_002(driver, formal_freeze(), root)
+            self.assertEqual(formal_summary["verdict"], "FAIL")
+            self.assertIn("clip-metadata-valid",
+                          set(formal_summary["trials"][0]["failed_checks"]))
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            driver = make_002_driver(root)
+            driver["takes_manifest_kind"] = "simulation"
+            # A recorded (non-synthetic) manifest must not be accepted as simulation.
+            sim_summary = lib.evaluate_002(driver, sim_freeze(), root, simulation=True)
+            self.assertEqual(sim_summary["verdict"], "FAIL")
+            failed = {c["name"] for c in sim_summary["checks"] if not c["ok"]}
+            self.assertIn("all-trials-valid", failed)
+
+    def test_simulation_009_and_010_accept_synthetic_clips_and_sim_spl(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            d9 = make_009_driver(root)
+            for clip in d9["clips"]:
+                clip["clip"]["synthetic"] = True
+            d9["takes_manifest_kind"] = "simulation"
+            s9 = lib.evaluate_009(d9, sim_freeze(), root, simulation=True)
+            self.assertEqual(s9["verdict"], "REPORT")
+            self.assertTrue(s9["report_complete"])
+            a9 = simlib.adapt_simulation_summary(
+                s9, sim_freeze(), case="009", formal_freeze=formal_freeze())
+            self.assertEqual(a9["verdict"], "SIM_PASS")
+            self.assertEqual(a9["verdict_raw"], "REPORT")
+            self.assertIs(a9["claims_pass"], False)
+            self.assertIs(a9["claims_e4_pass"], False)
+            # Strict formal path still rejects synthetic clips.
+            d9_formal = make_009_driver(root / "formal")
+            for clip in d9_formal["clips"]:
+                clip["clip"]["synthetic"] = True
+            self.assertFalse(lib.evaluate_009(d9_formal, formal_freeze(), root / "formal")["report_complete"])
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            d10 = make_010_driver(root)
+            for cell in d10["cells"]:
+                cell["clip"]["synthetic"] = True
+            d10["takes_manifest_kind"] = "simulation"
+            d10["spl"] = {**d10["spl"], "simulation": True, "formal_e4": False,
+                          "evidence_level": "E3-sim"}
+            s10 = lib.evaluate_010(d10, sim_freeze(), root, simulation=True)
+            self.assertEqual(s10["verdict"], "REPORT")
+            self.assertTrue(s10["report_complete"])
+            a10 = simlib.adapt_simulation_summary(
+                s10, sim_freeze(), case="010", formal_freeze=formal_freeze())
+            self.assertEqual(a10["verdict"], "SIM_PASS")
+            self.assertEqual(a10["verdict_raw"], "REPORT")
+            self.assertIs(a10["claims_e4_pass"], False)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            d10 = make_010_driver(root)
+            for cell in d10["cells"]:
+                cell["clip"]["synthetic"] = True
+            d10["takes_manifest_kind"] = "simulation"
+            # SPL manifest without the simulation marker is not valid sim evidence.
+            s10 = lib.evaluate_010(d10, sim_freeze(), root, simulation=True)
+            self.assertFalse(s10["report_complete"])
+            self.assertIn("spl-simulation-marked",
+                          {c["name"] for c in s10["checks"] if not c["ok"]})
 
 
 class RelinkerPlanTest(unittest.TestCase):

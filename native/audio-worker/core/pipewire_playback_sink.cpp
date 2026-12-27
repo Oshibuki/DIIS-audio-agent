@@ -320,10 +320,16 @@ bool PipeWirePlaybackSink::open() {
       const spa_pod* params[1] = {
           spa_format_audio_raw_build(&b, SPA_PARAM_EnumFormat, &info)};
       const std::uint32_t remote = impl_->target_node_id.load(std::memory_order_acquire);
+      // Start inactive: without PW_STREAM_FLAG_INACTIVE the Audio/Sink output
+      // stream processes immediately after connect and writes the primed
+      // frames before start(), contaminating the pre-playback RMS baseline
+      // and leaking ~120 ms of audio ahead of playback_started_ns. start()
+      // explicitly activates the stream.
       pw_stream_connect(impl_->stream, PW_DIRECTION_OUTPUT,
                         remote != 0 ? remote : PW_ID_ANY,
                         static_cast<pw_stream_flags>(PW_STREAM_FLAG_AUTOCONNECT |
-                                                     PW_STREAM_FLAG_MAP_BUFFERS),
+                                                     PW_STREAM_FLAG_MAP_BUFFERS |
+                                                     PW_STREAM_FLAG_INACTIVE),
                         params, 1);
     }
   }

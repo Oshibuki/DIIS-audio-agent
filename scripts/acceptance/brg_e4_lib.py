@@ -973,6 +973,7 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
     last_t = None
     observed_max_gap_ms = 0.0
     disc_frames = 0
+    prestart_disc_frames = 0
     armed_ns = None
     playback_frames = 0
     converged_playback_frames = 0
@@ -995,7 +996,12 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
                     observed_max_gap_ms = gap_ms
             last_t = t
             if row.get("disc") is True:
-                disc_frames += 1
+                if start_ns >= 0 and t < start_ns:
+                    # Stream initialization / own-stream relink before the
+                    # playback measurement window is not a capture dropout.
+                    prestart_disc_frames += 1
+                else:
+                    disc_frames += 1
             health = row.get("health")
             if armed_ns is None and health == "CONVERGED" and row.get("state_after") == "ARMED":
                 armed_ns = t
@@ -1071,7 +1077,7 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
     _base_checks(checks, "observation-covers-window", covers,
                  f"first={first_t} last={last_t} start={start_ns} accepted={accepted_ns}")
     _base_checks(checks, "observation-discontinuity-zero", disc_frames == 0,
-                 f"disc={disc_frames}")
+                 f"disc={disc_frames} prestart_disc={prestart_disc_frames}")
     armed_after_ms = None
     if armed_ns is not None and start_ns >= 0:
         armed_after_ms = round((armed_ns - start_ns) / NS_PER_MS, 3)
@@ -1132,6 +1138,7 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
         "playback_frames": playback_frames,
         "max_gap_ms": round(observed_max_gap_ms, 3),
         "disc_frames": disc_frames,
+        "prestart_disc_frames": prestart_disc_frames,
         "armed_after_ms": armed_after_ms,
         "converged_playback_fraction": (
             round(converged_playback_frames / playback_frames, 4) if playback_frames else None),
@@ -1259,7 +1266,7 @@ def evaluate_001(driver, freeze, raw_dir):
     }
 
 
-def _analyze_speech_trial(raw_dir, trial, freeze):
+def _analyze_speech_trial(raw_dir, trial, freeze, simulation=False):
     """One near-end speech stimulus trial (TEST-BRG-002 / TEST-BRG-010)."""
     raw_dir = Path(raw_dir)
     v10 = _v10(freeze)
@@ -1296,13 +1303,18 @@ def _analyze_speech_trial(raw_dir, trial, freeze):
     _base_checks(checks, "artifacts-readable", readable)
 
     clip = trial.get("clip") if isinstance(trial.get("clip"), dict) else {}
+    # E3 simulation accepts only simulation corpus takes (synthetic=true); the
+    # formal E4 path still requires recorded human takes (synthetic=false).
+    synthetic_ok = ((clip.get("synthetic") is True) if simulation
+                    else (clip.get("synthetic") is False))
     clip_ok = (
         isinstance(clip.get("file"), str) and bool(clip["file"])
         and _valid_sha256(clip.get("sha256"))
         and isinstance(clip.get("duration_ms"), int) and clip["duration_ms"] >= 1
-        and clip.get("synthetic") is False
+        and synthetic_ok
     )
-    _base_checks(checks, "clip-metadata-valid", clip_ok, str(clip.get("file")))
+    _base_checks(checks, "clip-metadata-valid", clip_ok,
+                 f"{clip.get('file')} synthetic={clip.get('synthetic')}")
     _base_checks(checks, "trial-subset-barge-true", trial.get("subset") == "barge-true",
                  str(trial.get("subset")))
     onset_ns = _int_or(trial.get("onset_annotation_ns"))
@@ -1446,7 +1458,7 @@ def _analyze_speech_trial(raw_dir, trial, freeze):
     return out
 
 
-def evaluate_002(driver, freeze, raw_dir):
+def evaluate_002(driver, freeze, raw_dir, simulation=False):
     v10 = _v10(freeze)
     thr = v10["thresholds"].get("BRG-002", {})
     samples = v10["samples"].get("BRG-002", {})
@@ -1482,7 +1494,12 @@ def evaluate_002(driver, freeze, raw_dir):
                 break
     _base_checks(checks, "schedule-matches-freeze", schedule_ok)
 
-    analyzed = [_analyze_speech_trial(raw_dir, trial, freeze) for trial in trials]
+    if simulation:
+        _base_checks(checks, "takes-manifest-simulation",
+                     driver.get("takes_manifest_kind") == "simulation",
+                     f"kind={driver.get('takes_manifest_kind')!r}")
+    analyzed = [_analyze_speech_trial(raw_dir, trial, freeze, simulation=simulation)
+                for trial in trials]
     valid_count = sum(1 for a in analyzed if a.get("ok"))
     _base_checks(checks, "all-trials-valid", valid_count == len(analyzed) and len(analyzed) == required,
                  f"valid={valid_count}/{len(analyzed)}")
@@ -1593,7 +1610,7 @@ def _global_offset(t_ns, timeline, total_seconds):
     return total_seconds
 
 
-def evaluate_009(driver, freeze, raw_dir):
+def evaluate_009(driver, freeze, raw_dir, simulation=False):
     v10 = _v10(freeze)
     samples = v10["samples"].get("BRG-009", {})
     thresholds = v10["thresholds"].get("BRG-009", {})
@@ -1681,13 +1698,19 @@ def evaluate_009(driver, freeze, raw_dir):
         if clip.get("take") != interference_take:
             clip_errors.append(f"{item}: take {clip.get('take')} != {interference_take}")
         meta = clip.get("clip") if isinstance(clip.get("clip"), dict) else {}
+        synthetic_ok = ((meta.get("synthetic") is True) if simulation
+                        else (meta.get("synthetic") is False))
         if not (_valid_sha256(meta.get("sha256"))
                 and isinstance(meta.get("duration_ms"), int) and meta["duration_ms"] >= 1
-                and meta.get("synthetic") is False):
+                and synthetic_ok):
             clip_errors.append(f"{item}: bad clip metadata")
         if (clip.get("pw_play_exit") or {}).get("code") != 0:
             clip_errors.append(f"{item}: pw-play exit {clip.get('pw_play_exit')}")
         by_round.setdefault(clip.get("loop_round"), []).append(clip)
+    if simulation:
+        _base_checks(checks, "takes-manifest-simulation",
+                     driver.get("takes_manifest_kind") == "simulation",
+                     f"kind={driver.get('takes_manifest_kind')!r}")
     _base_checks(checks, "interference-clips-valid", not clip_errors,
                  "; ".join(clip_errors[:3]))
     _base_checks(checks, "interference-items-all-covered",
@@ -1813,7 +1836,7 @@ def evaluate_009(driver, freeze, raw_dir):
     }
 
 
-def evaluate_010(driver, freeze, raw_dir):
+def evaluate_010(driver, freeze, raw_dir, simulation=False):
     v10 = _v10(freeze)
     samples = v10["samples"].get("BRG-010", {})
     thresholds = v10["thresholds"].get("BRG-010", {})
@@ -1860,8 +1883,18 @@ def evaluate_010(driver, freeze, raw_dir):
     spl_ok = spl_map.keys() >= expected_conditions if samples.get("spl_required", True) else True
     _base_checks(checks, "spl-registered-all-conditions", spl_ok,
                  f"registered={len(spl_map)} need={len(expected_conditions)}")
+    if simulation:
+        _base_checks(checks, "takes-manifest-simulation",
+                     driver.get("takes_manifest_kind") == "simulation",
+                     f"kind={driver.get('takes_manifest_kind')!r}")
+        _base_checks(checks, "spl-simulation-marked",
+                     isinstance(spl, dict) and spl.get("simulation") is True
+                     and spl.get("formal_e4") is False,
+                     f"simulation={spl.get('simulation') if isinstance(spl, dict) else None} "
+                     f"formal_e4={spl.get('formal_e4') if isinstance(spl, dict) else None}")
 
-    analyzed = [_analyze_speech_trial(raw_dir, cell, freeze) for cell in cells]
+    analyzed = [_analyze_speech_trial(raw_dir, cell, freeze, simulation=simulation)
+                for cell in cells]
     valid_cells = sum(1 for a in analyzed if a.get("ok"))
     _base_checks(checks, "all-cells-valid",
                  valid_cells == len(analyzed) and len(analyzed) == cells_total,
