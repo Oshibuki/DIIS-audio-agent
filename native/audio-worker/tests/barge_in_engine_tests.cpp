@@ -619,6 +619,90 @@ TEST(e2e_reference_gap_stays_armed_and_recovers_after_reference_resumes) {
   CHECK_EQ(h.engine.snapshot().auto_stops, std::uint64_t{1});
 }
 
+// Regression: a capture discontinuity inside a single-generation continuous
+// playback raises reference_gap; the recovery reset advances the AEC epoch
+// (reverse_generation+1) while the playback stream keeps the same P5 playback
+// generation. Post-reset reference writes (written after the reset, purged
+// queue) must clear the rule-4 gap and re-arm the gate; pre-reset evidence
+// stays rejected as REVERSE_GENERATION_MISMATCH.
+TEST(e2e_reference_gap_recovery_same_playback_generation) {
+  BargeInEngineConfig config;
+  config.gap.max_missing_frames = 20;
+  config.gap.max_drift_ns = 0;
+  EngineHarness h(config);
+  const std::uint64_t base = 120'000'000'000ULL;
+  h.provider.injectObservation(obs(AecHealth::Converged, NearEnd::Silence));
+  h.engine.beginPlayback(base);
+  BargeInFrameResult armed = run_cycle(h, base, tag_for(0), true, kSilentSample);
+  CHECK(armed.state_after == BargeInState::Armed);
+  CHECK(!armed.observation.reference_gap);
+  CHECK_EQ(armed.observation.reverse_generation, std::int64_t{1});
+
+  // Capture discontinuity during playback: gap raised, gate fails closed.
+  const std::uint64_t disc_ns = base + 10 * kMs;
+  CHECK(submit_and_write(h, tag_for(1), disc_ns));
+  AecAudioFrame disc_cap = make_capture(1, disc_ns, kSilentSample);
+  disc_cap.header.discontinuity = true;
+  BargeInFrameResult disc = h.engine.processCapture(disc_cap, disc_ns);
+  CHECK(disc.observation.reference_gap);
+  CHECK(disc.decision.reason == BargeInReason::ReferenceGap);
+  CHECK(!disc.decision.interrupt);
+  CHECK(disc.state_after == BargeInState::Armed);
+
+  // Reference writes resume in the SAME playback generation (h.generation
+  // stays 1): the gap clears and recovery runs reset(reverse_generation+1).
+  const std::uint64_t reset_ns = base + 20 * kMs;
+  h.provider.injectObservation(obs(AecHealth::Converged, NearEnd::NearEnd, 1));
+  BargeInFrameResult reset_frame = run_cycle(h, reset_ns, tag_for(2), true, kSilentSample);
+  CHECK_EQ(h.provider.reset_count(), std::uint64_t{1});
+  CHECK_EQ(h.provider.last_reset_reason(), std::string("reference_gap_recovery"));
+  CHECK_EQ(h.engine.referenceGeneration(), std::int64_t{2});
+  CHECK_EQ(h.engine.snapshot().aec_resets, std::uint64_t{1});
+  CHECK(reset_frame.observation.reference_gap);
+  CHECK_EQ(reset_frame.observation.reverse_generation, std::int64_t{1});
+  CHECK(!reset_frame.decision.interrupt);
+
+  // Pre-reset provider evidence (gen 1) is refused even though the post-reset
+  // reference stream has the same playback generation.
+  const std::uint64_t stale_ns = base + 30 * kMs;
+  BargeInFrameResult stale = run_cycle(h, stale_ns, tag_for(3), true, kLoudSample);
+  CHECK(!stale.observation.reference_gap);
+  CHECK_EQ(stale.observation.reverse_generation, std::int64_t{1});
+  CHECK(!stale.decision.interrupt);
+  CHECK(stale.decision.reason == BargeInReason::ReverseGenerationMismatch);
+  CHECK_EQ(h.provider.reset_count(), std::uint64_t{1});
+
+  // Fresh post-reset reference frames (still P5 generation 1) are stamped to
+  // the new AEC epoch, clear the gap WITHOUT a second reset, and the gate
+  // re-arms once provider evidence carries the new generation.
+  const std::uint64_t same_gen_ns = base + 40 * kMs;
+  h.provider.injectObservation(obs(AecHealth::Converged, NearEnd::NearEnd, 2));
+  BargeInFrameResult same_gen = run_cycle(h, same_gen_ns, tag_for(4), true, kLoudSample);
+  CHECK_EQ(h.provider.reset_count(), std::uint64_t{1});
+  CHECK_EQ(h.engine.referenceGeneration(), std::int64_t{2});
+  CHECK(h.engine.referenceReady());
+  CHECK_EQ(h.provider.last_reference_generation(), std::uint64_t{2});
+  CHECK(!same_gen.observation.reference_gap);
+  CHECK_EQ(same_gen.observation.reverse_generation, std::int64_t{2});
+  CHECK(same_gen.decision.reason == BargeInReason::TooShort);
+  CHECK(same_gen.state_after == BargeInState::Candidate);
+
+  BargeInFrameResult last = same_gen;
+  for (int i = 5; i <= 22 && !last.auto_stop_triggered; ++i) {
+    const std::uint64_t now = base + static_cast<std::uint64_t>(30 + i * 10) * kMs;
+    last = run_cycle(h, now, tag_for(100 + i), true, kLoudSample);
+    CHECK_EQ(h.provider.reset_count(), std::uint64_t{1});
+    CHECK_EQ(h.provider.last_reference_generation(), std::uint64_t{2});
+    CHECK(!last.observation.reference_gap);
+    CHECK_EQ(last.observation.reverse_generation, std::int64_t{2});
+  }
+  CHECK(last.auto_stop_triggered);
+  CHECK(last.decision.interrupt);
+  CHECK(last.decision.reason == BargeInReason::Ok);
+  CHECK(last.state_after == BargeInState::Stopping);
+  CHECK_EQ(h.engine.snapshot().auto_stops, std::uint64_t{1});
+}
+
 // F1 (CODING_STANDARDS §8): the observation carries the provider's own evidence
 // generation; stale provider evidence fails closed with
 // REVERSE_GENERATION_MISMATCH instead of being re-stamped with the engine's

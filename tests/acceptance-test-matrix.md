@@ -53,7 +53,7 @@
 | TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PASS | [EV-BRG-006](../evidence/p6/EV-BRG-006.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
 | TEST-BRG-007 | P6 | Stop Accepted | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
 | TEST-BRG-008 | P6 | Physical Silence | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
-| TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真 009 报告完整：7200.609 s、1739 次误打断=869.43 次/小时、123 完整干扰循环，非 E4） |
 | TEST-BRG-010 | P6 | Missed Interruption Rate | 是 | PLANNED | [EV-BRG-010](../evidence/p6/EV-BRG-010.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
 | TEST-DLV-001 | P7 | Heard | 是 | PLANNED | — |
 | TEST-DLV-002 | P7 | Uncertain | 是 | PLANNED | — |

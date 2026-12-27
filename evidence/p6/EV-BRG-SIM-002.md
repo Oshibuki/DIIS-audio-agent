@@ -11,15 +11,16 @@
 - **001（纯回声 3×10 min）**：`SIM_PASS`。三轮各 `600.070 / 600.066 / 600.040 s` 有效播放（合计 1800.176 s），每轮误打断 **0** 次（≤1 次/10 min）；AEC `apm` 收敛 `armed_after_ms = 2188.369 / 2198.049 / 2288.720 ms`（≤10 s），播放窗内采集断点 0、观测最大间隔 29.337 ms（≤500 ms）、账本恒等/游标稠密/overflow=0 全部通过。
 - **002（近端语音 50 次）**：`SIM_FAIL`。50/50 检出、漏检 **0**（漏检率 0.0% ≤10%）、全部 trial 有效；检测延迟 min 180.025 / p50 270.706 / **p95 320.932** / max 399.990 ms（冻结线 p95 ≤300 ms；50 次中 8 次 >300 ms）——按冻结阈值如实记 **SIM_FAIL**，**未放宽阈值或样本量**。
 - **010（3 音量 × 2 距离 × 10 句 = 60 格，统计报告项）**：`SIM_PASS`（报告完整，`claims_pass=false`）。60/60 格有效，漏检 **1/60**（1.67%，`barge-true-01 low@2.0m`，cell 02）；检出 59 格延迟 min 249.282 / p50 299.997 / p95 449.463 / max 529.326 ms；按音量/距离与逐格结果见下。`spl_conditions` 使用仿真等效 dB SPL（`010-spl-sim.json`，非声级计实测）。
-- **009（≥2 h + 干扰循环，统计报告项）**：**未完成（NOT RUN / 无 `sim-009.json`，不计分、无结论）**。时间预算内未收口 ≥7200 s；部分原始产物留持久盘 `009-20261227-100853`（23 个段文件，累计约 4000 s 观测；未生成 driver JSON / 汇总）。阻塞原因：长跑的仿真自有流重连存在竞态——s23 起播后约 130 ms 出现播放窗内 capture 重新链接（`disc=true`）→ `reference_gap` → AEC `reset(reverse_generation+1)`，单代次连续播放无新代参考可恢复（`health=DEGRADED`、`reference_gap=true`、AEC 未再 ARMED），该段不会通过分析器的收敛/参考检查；且每个自动停止段需重启 harness/重新收敛，按当前干扰全触发率 7200 s 有效播放墙钟远超本次预算。**未降阈值、未缩时长、未造数**；待主 agent 续跑（需先修复重连竞态或改用无播放窗重连的回路）。
-- **阈值未放宽**：仿真 freeze 继承正式 `evidence/p6/brg-e4-freeze.json` 的 `v10`（阈值/仪器/样本量），`brg_e4_sim_lib.validate_sim_freeze` 增加 `sim-v10-thresholds-samples-not-widened` 与 `sim-formal-freeze-unchanged` 校验并全部 PASS；正式 freeze 文件零改动。
-- **外部环境事件**：测量期间物理默认设备音量被本机外部手动调整（非 DIIS；脚本/驱动全程只读、不调音量、不写持久音频配置）：sink `0.06 → 0.76`、source `0.50 → 0.44 → 0.33`；默认路由与自建外模块集合未变。详见「外部环境事件与治理」。虚拟回路走自建 null-sink/loopback，测量结果不受物理默认音量影响。
+- **009（≥2 h + 干扰循环，统计报告项）**：`SIM_PASS`（报告完整，`verdict_raw=REPORT`，`claims_pass=false`；报告项无 PASS 阈值）。1740/1740 段有效（`discarded_attempts=0`）：有效播放 **7200.609 s**（2.0002 h，≥7200 s），播放窗内采集断点 **0**、`capture_xrun`/`capture_reconnect` **0**、观测最大间隔 ≤67.154 ms（≤500 ms）、每段 `armed_after_ms` 2258.054–4827.295 ms（≤10 s）；干扰循环 2476 clips = **123 个完整 20 条循环** + 1 个部分轮（16 条），20/20 干扰项全覆盖；误打断 **1739 次 / 2.0002 h = 869.4265 次/小时**（全部 `OK`，为干扰非语音/背景语料触发的自动打断；另 1 段显式停止收束）；30 min 分箱（bin1–4 各 1800 s）误打断 429/439/436/435（末段残余 bin5 0.609 s 为 0）。治理：默认路由/外模块集合不变、自有模块/节点/harness 残留 0；测量期间外部将物理默认 Sink 音量 `0.76 → 0.13`（DIIS 只读、未写音量；`device_volumes_unchanged=false`，脚本隔离检查原样非零退出，虚拟回路测量不受影响，详见治理节）。
+- **阈值未放宽**：仿真 freeze 继承正式 `evidence/p6/brg-e4-freeze.json` 的 `v10`（阈值/仪器/样本量），`brg_e4_sim_lib.validate_sim_freeze` 增加 `sim-v10-thresholds-samples-not-widened` 与 `sim-formal-freeze-unchanged` 校验并全部 PASS；仿真未修改正式 freeze——正式 freeze 本次仅按 DEC-P6-010（数据前 2026-12-27T00:52:38+08:00）重冻结 v10（新增 `tts_playback` 与能量/缺口调参字段），阈值/样本量未放宽。
+- **外部环境事件**：测量期间物理默认设备音量被本机外部手动调整（非 DIIS；脚本/驱动全程只读、不调音量、不写持久音频配置）：sink `0.06 → 0.76`（009 运行期间外部 `0.76 → 0.13`，source 0.27 不变）、source `0.50 → 0.44 → 0.33`；默认路由与自建外模块集合未变。详见「外部环境事件与治理」。虚拟回路走自建 null-sink/loopback，测量结果不受物理默认音量影响。
 
 ## 裁决与冻结
 
 - **DEC-P6-013**（`lifecycle/P6/04`）：负责人 2026-12-27 裁决「实际录制不便，用软件模拟」；仿真证据 E3 级，E4 保持 BLOCKED/PLANNED；仿真专用标定参数单独落 `evidence/p6/brg-e4-sim-freeze.json`（`recorded_at=2026-12-27T08:47:35+08:00`，早于数据）。
 - **DEC-P6-014**（`lifecycle/P6/04`，`2026-12-27T09:04:42+08:00`，早于 001/002/009/010 仿真数据）：仿真扩展到 001/002/009/010；正式 `v10` 阈值/样本量/仪器逐项沿用且未放宽（仿真 freeze 通过 `v10_source` 继承正式 freeze 的 `v10`，不复制、不改写）；仿真语料扩至 130 takes；010 使用仿真等效 `010-spl-sim.json`；记录仿真链路的启动/重连/静音等待修复（非阈值改动）。
-- 冻结校验（TOTAL_FAIL 0）：`sim-schema`、`sim-dec`、`sim-evidence-level-e3`、`sim-frozen-before-data`、`sim-nodes-own-null-sinks`、`sim-loopback-params`、`sim-thresholds-not-widened`、`sim-source-attenuation-equivalence`、`sim-v10-thresholds-samples-not-widened`、`sim-formal-freeze-unchanged`；其中 v10 继承校验值：001 `interruptions_per_10min_max=1`；002 `miss_rate_max=0.1`、`p95_ms_max=300.0`、schedule 50（唯一对）；009 `min_playback_seconds=7200`、`bin_seconds=1800`、`interference_items=20`；010 `cells_total=60`、10 句、6 条件。正式 freeze `evidence/p6/brg-e4-freeze.json` 未改动。
+- **DEC-P6-016**（`lifecycle/P6/04`，`recorded_at=2026-12-27T11:44:00+08:00`，先于 009 续跑数据）：009 阻塞根因更正——两轴评审 F1/D-1 确认主因是引擎单代次 reset 后参考永不复位（不是仿真重连时序；正式 E4 同源路径受影响）；修复 `tryResetAec` 清空参考队列并把 reset 后同代参考重新锚定到新证据 epoch（旧证据仍 `REVERSE_GENERATION_MISMATCH`、限速 ≤3 次/分钟保留）；仿真侧 F2 起播链接门 + 基线门 + 009 无效段淘汰披露（非判据/阈值改动）；按原 freeze 重跑 009 ≥7200 s。
+- 冻结校验（TOTAL_FAIL 0）：`sim-schema`、`sim-dec`、`sim-evidence-level-e3`、`sim-frozen-before-data`、`sim-nodes-own-null-sinks`、`sim-loopback-params`、`sim-thresholds-not-widened`、`sim-source-attenuation-equivalence`、`sim-v10-thresholds-samples-not-widened`、`sim-formal-freeze-unchanged`；其中 v10 继承校验值：001 `interruptions_per_10min_max=1`；002 `miss_rate_max=0.1`、`p95_ms_max=300.0`、schedule 50（唯一对）；009 `min_playback_seconds=7200`、`bin_seconds=1800`、`interference_items=20`；010 `cells_total=60`、10 句、6 条件。仿真未修改正式 freeze（其 v10 按 DEC-P6-010 于数据前重冻结，见上；阈值/样本量未放宽）。
 
 ## 仿真回路与实现修复
 
@@ -33,6 +34,9 @@
 4. **连续会话静音确认等待（`brg-e4-driver.ts`）**：001/002/009/010 的 `startContinuousSession` 向 harness 传 `--silence-timeout-ms 6000`，等待自动停止后仍在播放的近端干扰/插话片段结束再确认外部回采静音（最多 ~3 s zh-barge 干扰片段；007/008 prime-stop 仍保留默认 2 s，不改 007/008 测量）。该等待不改变 001/002/009/010 的冻结判据与统计口径。
 5. **连续段采集断点口径（`brg_e4_lib.py`）**：`observation-discontinuity-zero` 只统计播放窗 `playback_started_ns..accepted_ns` 内的 `disc` 帧；播放前流初始化/自有流 relink 产生的 `disc` 单独记为 `prestart_disc_frames` 披露，不当作播放中捕获断点；播放窗内断点仍按原样 FAIL（单测覆盖）。
 6. **仿真分析分支（`brg_e4_sim_lib.py` / `brg_e4.py` / `brg_e4_lib.py` / `brg-e4-driver.ts`）**：仿真 `evaluate_002/009/010` 只接受 `synthetic=true` 的仿真 take（正式 E4 仍严格要求 `synthetic=false`）；002/009/010 仿真要求 driver `takes_manifest_kind="simulation"`；010 仿真要求 SPL 清单 `simulation=true` 且 `formal_e4=false`；`brg-e4.py --simulation` 用正式 freeze 的 `v10` 替换默认占位（防样本量/阈值回落到空默认值）；E3 汇总统一经 `adapt_simulation_summary` 标记（009/010 报告完整 → `SIM_PASS`，`verdict_raw=REPORT`，`claims_pass=false`）。
+7. **根因修复 F1（`barge_in_engine.cpp` / `aec_reference_tap.{h,cpp}`，DEC-P6-016）**：009 s23 阻塞的直接机制是引擎缺陷而非仿真重连时序——`tryResetAec` 把期望参考代次抬到 `max(reference_generation_, playback_generation)+1`，连续播放 `playback_generation` 恒为 1 → 后续参考帧恒为 gen 1，`reference_ready_` 永不复位、`reference_gap` 恒 true；同时 `ApmAecProvider::pushReference` reset 后把 gen 1 参考当 stale 拒收、health 停 DEGRADED/ADAPTING（正式 E4 001/002/009/010 同源路径同样受影响）。修法：`tryResetAec` 调 `AecReferenceTap::purge_queued()` 丢弃 reset 前已入队参考；`processCapture` 把 reset 后取到的同 `playback_generation` 参考帧重新锚定到当前 AEC 证据 epoch（转发 provider、`reference_ready_` 与 `reference_generation_` 判定一致），reset 前旧证据仍以 `REVERSE_GENERATION_MISMATCH` 被拒、reset 限速 ≤3 次/分钟保留。回归：固定 `playback_generation=1` 的 >200 ms 缺口→参考恢复→gap 清除→`reference_ready_` 真→回 `ARMED`→近端再触发自动打断（Fake `diis_barge_in_tests` 16/16、真实 APM `diis_aec_apm_tests` 7/7）、`reference_tap_purge_queued`（`diis_aec_reference_tests` 8/8）；旧证据拒绝与限速用例保留。
+8. **仿真辅助修复 F2（起播链接门，DEC-P6-016）**：harness 新增 `--start-gate-file`（仅仿真 driver 传参，默认空=E4 路径不变）；driver 在 `LISTENING` 后轮询 `pw-link -l`，仅当四路自有链接全部落在 `diis-sim-playback`/`diis-sim-mic.monitor` 且无物理 ALSA 外部链接、稳定 100 ms 后才写 gate 放行 `sink.start()`；`brg-e4-sim-relink.py` 与 `brg_e4_sim_lib.sim_links_settled` 使用同口径；播放窗内不再主动 disconnect/link（收敛 s23 的起播窗内 relink `disc` 副因）；harness 仅在 gate 打开后采集 pre-playback RMS 基线，避免 pre-relink 物理默认路由帧污染基线。单测：Python 21 例、TS `tests/unit/brg-e4-sim-links.test.ts` 5 例。
+9. **009 无效段淘汰与披露（非判据/非阈值）**：009 driver 用 `validateContinuousAttempt` 按分析器同口径校验每段（播放窗 `disc=0`、观测最大间隔 ≤500 ms、`ARMED` 生成 ≤10 s、账本恒等、interrupt=auto_stop 等）；宿主机调度抖动导致的采集 xrun 等无效段**不计入** `segments`/有效播放/干扰循环序号（回退循环索引，raw 保留在 `segments/sXX`，累计到 `driver.discarded_attempts` 与汇总 `discarded_attempts`；连续 20 段或累计 >500 次淘汰则如实失败停止）；分析器对每个计入段仍执行全部冻结检查。首次续跑尝试 `009-20261227-114538`（471.2 s 有效，未计分）因 s21/s107 播放窗 xrun `disc` 与 s108 pre-relink 基线污染中断，据此加固；正式续跑 raw `009-20261227-120549`。
 
 ## 仿真语料与 SPL
 
@@ -80,7 +84,7 @@ scripts/acceptance/brg-e4-sim.sh --case 009 --summary-dir evidence/p6 \
 ```
 
 - 参数默认：`--corpus-root` = `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim`，`--takes` = `<corpus-root>/takes.json`，`--spl-json`（010）= `<corpus-root>/010-spl-sim.json`，`--tts-service-bin` = `build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service`，`--tts-pcm-dir` = `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts`；`--tts-model-dir` 可用 `LTVOX_MODEL_DIR`/参数传入可移植路径（`~/…`、`${HOME}/…`、`${DIIS_ROOT}/…` 由 driver 预检展开，硬编码家目录/`/tmp` 拒绝）。
-- 本次 raw 目录 basename：001 `001-20261227-091534`、002 `002-20261227-094543`、010 `010-20261227-100401`（010 首次尝试 `010-20261227-095313` 因启动前写出/重连竞态出现 2 个无效格并已修复重跑，未计入）；009 未完成（部分 raw 目录 `009-20261227-100853`，无汇总、不计分）。
+- 本次 raw 目录 basename：001 `001-20261227-091534`、002 `002-20261227-094543`、010 `010-20261227-100401`（010 首次尝试 `010-20261227-095313` 因启动前写出/重连竞态出现 2 个无效格并已修复重跑，未计入）；009 `009-20261227-120549`（有效结果；前次阻塞记录 `009-20261227-100853` 与未计分续跑尝试 `009-20261227-114538` 保留 raw，不计入结果）。
 
 ## 001 结果
 
@@ -148,23 +152,45 @@ scripts/acceptance/brg-e4-sim.sh --case 009 --summary-dir evidence/p6 \
 
 - 010 为统计报告项（`report_only=true`、`pass_threshold=null`），无 PASS 阈值；`SIM_PASS` 仅表示报告完整（60 格有效 + 6 条件 SPL 登记 + 逐格检查通过），`claims_pass=false`、`claims_e4_pass=false`。延迟 p50 约 300 ms、p95 449.463 ms 仅作仿真统计，不可与 002 的 300 ms 阈值（不同任务/不同素材/不同统计口径）混比。
 
-## 009 结果（未完成：NOT RUN / 阻塞，不计分）
+## 009 结果（E3 仿真；统计报告项，报告完整）
 
-**结论：009 在本次时间预算内未完成，不产出 `evidence/p6/sim-009.json`，不给出 `interrupts_per_hour` 或报告完整性结论。** ≥7200 s 样本量、20 条干扰循环（`barge-nonvoice`/`barge-bg`，`take01`，2 s 间隔）、30 min bin 与 `report_only` 口径均未改动。
+汇总：`evidence/p6/sim-009.json`（`verdict=SIM_PASS`、`verdict_raw=REPORT`、`claims_e4_pass=false`、`claims_pass=false`、`report_complete=true`、`env_level=E3-sim`、`evidence_level=E3`、`formal_e4=false`）。AEC `apm`，冻结 TTS PCM 连续循环播放；≥7200 s 有效播放 + 20 条干扰循环（`barge-nonvoice`/`barge-bg` take01，20 条/轮，间隔 2 s；干扰片段经 `pw-play --target=0` 注入 `diis-sim-mic`）。原 freeze 与正式 `v10` 未改（≥7200 s、bin 1800 s、20 项、report-only），阈值/样本量/时长零改动。
 
-- 部分原始产物（持久盘，不入 git）：`009-20261227-100853/`，含 `segments/s01..s23`（`loopback.wav/jsonl`、`observations.jsonl`、`ledger.jsonl`、`stats.json` 等）。`run-009.log` 记录 s01–s22 有效播放累计 100.2 s（每段均自动停止 `auto=true`，平均段 ~3–6 s；s16 一次 17.8 s）；s23 播放约 65 min（观测约 390k 帧 ≈3900 s）后被终止，未落 `EV-BRG-009-driver.json`。
-- 阻塞根因（实测观测）：
-  1. **重连竞态（根因）**：s23 起播后约 130 ms 出现播放窗内 capture 重新链接（`observations.jsonl` seq 36 `disc=true`）→ `reference_gap=true` → AEC `reset(reverse_generation+1)`；连续单代次播放后续参考仍为 generation 1，`health` 卡在 `DEGRADED`、`reference_gap=true`、`reverse_generation=2`，AEC 不再进入 `CONVERGED/ARMED`，该段无法通过分析器的 `aec-converged-armed-within-timeout` 等检查；说明 009 长时多段场景下 `brg-e4-sim-relink.py` 在完全链接后的 100 ms 退避仍可能错过 WirePlumber 的再次改接。
-  2. **墙钟超预算**：模拟干扰片段（`barge-nonvoice`/`barge-bg`，RMS −32..−38 dBFS）几乎每段都触发自动打断（False Interruption），每段需重启 harness + AEC 重新收敛（~2.2 s）并等待片段自然播完；实测墙钟/有效播放比约 2×，达到 ≥7200 s 有效播放预计需 ~4 h（本次预算内未达到；中途按预算要求停止并保留原始产物）。
-- 未完成处置：不编造 009 数字；不修改冻结阈值/样本量/报告格式；不把 009 记 SIM_PASS/SIM_FAIL；由主 agent 安排续跑（建议先修复“播放窗内重连/ReferenceGap 恢复后同代次参考不可用”或调整仿真重连时序，再重跑 ≥7200 s）。
+| 指标 | 实测 | 冻结口径/判据 | 仿真结论 |
+|---|---|---|---|
+| 有效播放 | **7200.609 s**（2.0002 h） | ≥7200 s | 通过 |
+| 段/有效 | 1740 / 1740（`discarded_attempts=0`，全部段 `ok`） | 所有计入段有效 | 通过 |
+| 误打断（自动打断） | **1739 次**（`OK` 全部为干扰触发；1 段显式停止收束） | 统计报告项（无 PASS 阈值） | 报告 |
+| 误打断率 | **869.4265 次/小时**（1739 / 2.0002 h） | 统计报告项（无 PASS 阈值） | 报告 |
+| 干扰循环 | 2476 clips = **123 个完整 20 条循环** + 1 个部分轮（16 条）；20/20 项全覆盖 | ≥1 轮 + 20 项覆盖 | 通过 |
+| 播放窗内采集断点 | **0**（`disc_frames=0`；`prestart_disc_frames=3033` 为流初始化/起播前 relink，披露不计） | 0 | 通过 |
+| 采集 xrun / 重连 | 0 / 0（全部 1740 段） | —（披露） | — |
+| 观测最大间隔 | ≤**67.154 ms**（各段 min 10.714 / mean 28.056） | ≤500 ms | 通过 |
+| AEC 收敛 `armed_after_ms` | min **2258.054** / mean 2404.804 / max **4827.295 ms** | ≤10000 ms | 通过 |
+| 账本恒等/游标稠密/overflow=0/退出静音确认 | 全部通过（23/23 顶层检查 PASS） | 全部通过 | 通过 |
+
+30 min 分箱（`bin_seconds=1800`）：
+
+| bin | 区间 (s) | 有效播放 (s) | 误打断次数 | 干扰 clips | 完成循环轮 | 段数 |
+|---|---|---|---|---|---|---|
+| 1 | 0–1800 | 1800.0 | 429 | 613 | 30 | 430 |
+| 2 | 1800–3600 | 1800.0 | 439 | 622 | 31 | 440 |
+| 3 | 3600–5400 | 1800.0 | 436 | 621 | 31 | 437 |
+| 4 | 5400–7200 | 1800.0 | 435 | 620 | 31 | 436 |
+| 5（残余） | 7200–7200.609 | 0.609 | 0 | 0 | 0 | 1 |
+| **合计** | — | **7200.609** | **1739** | **2476** | **123 (+1 部分)** | **1740** |
+
+- 顶层 23 项检查全部 PASS（`freeze-recorded-before-formal-data`、`tts-playback-material-frozen`、`tts-playback-artifact`、`brg-009-report-only-no-threshold`、`sample-size-ge-2h-30min-bins`、`segments-present`、`takes-manifest-simulation`、`interference-clips-valid`、`interference-items-all-covered`、`interference-loop-rounds`、`target-seconds-ge-2h`、`total-playback-ge-2h`、`all-segments-valid` 及 10 项 sim freeze 继承/未放宽校验）；`reason_counts`：`OK` 1739、`NO_NEAR_END` 247271、`AEC_NOT_CONVERGED` 416934、`TOO_SHORT` 36001、`NEAR_END_UNKNOWN` 17991（每段起播后约 2.3–4.8 s 的 AEC 收敛期计入播放窗，属分段重启口径）。
+- 判据/统计口径：每段独立 harness（自动打断结束并确认静音后退出，driver 启动下一段）；有效播放按各段 `accepted_ns - playback_started_ns` 累加；误打断按观测 `interrupt=true`（与 `auto_stop_triggered`、stats/engine `auto_stops` 一致）计数并折算次数/小时；无效段由 driver 按分析器同口径校验后淘汰重试并披露（本次 `discarded_attempts=0`，未触发淘汰）；分析器对全部 1740 段逐段执行冻结检查并全部通过。前次阻塞记录 `009-20261227-100853`（s23 `disc=true`→`reference_gap`→reset 后不可恢复）经 DEC-P6-016 根因修复后不再复现；首次续跑尝试 `009-20261227-114538`（471.2 s，未计分，xrun `disc` + pre-relink 基线污染）仅用于验证并加固基线门/淘汰重试，不计入本次结果。raw 目录 `009-20261227-120549`（持久盘 2.6 GB，不入 git）。
+- 说明：009 为统计报告项（`report_only=true`、`pass_threshold=null`），`SIM_PASS` 仅表示 E3 仿真报告完整（≥7200 s + 干扰循环 + 30 min 分箱 + 全部计入段有效），`claims_pass=false`、`claims_e4_pass=false`；**不是 E4 PASS**，误打断率 869.43 次/小时为受控数字回路的 E3 仿真统计（干扰语料确定性合成），不得与 E4 真人/实录混比。
 
 ## 外部环境事件与治理
 
-- **外部物理音量漂移（非 DIIS；负责人本机手动调整）**：测量期间只读数观测到默认物理 Sink 用户音量 `0.06 → 0.76`、默认物理 Source 音量 `0.50 → 0.44 → 0.33`（010 两次运行中 source 0.44→0.33，sink 0.76 保持；001/002 轮次内前后一致）。DIIS 脚本/驱动/分析器全程**不调用任何音量写入 API、不写持久音频配置**（只读 `wpctl get-volume` 前后快照）；虚拟回路只使用自建 null-sink/loopback，物理音量不属于仿真测量路径。按治理检查原样保留：`010-20261227-100401` 的 `governance.device_volumes_unchanged=false`（`volume_unchanged=false`，脚本因此 exit 1，但驱动/分析均完成并写出汇总）；默认 Sink/Source 路由未变（`default_sink_unchanged=true`、`default_source_unchanged=true`）、外模块集合未变、自有模块/节点/harness 残留=0。
+- **外部物理音量漂移（非 DIIS；本机外部手动调整）**：测量期间只读数观测到默认物理 Sink 用户音量 `0.06 → 0.76`（009 运行期间 `0.76 → 0.13`，source 0.27 不变）、默认物理 Source 音量 `0.50 → 0.44 → 0.33`（010 两次运行中 source 0.44→0.33，sink 0.76 保持；001/002 轮次内前后一致）。DIIS 脚本/驱动/分析器全程**不调用任何音量写入 API、不写持久音频配置**（只读 `wpctl get-volume` 前后快照）；虚拟回路只使用自建 null-sink/loopback，物理音量不属于仿真测量路径。按治理检查原样保留：`010-20261227-100401` 与 `009-20261227-120549` 的 `governance.device_volumes_unchanged=false`（`volume_unchanged=false`，脚本因此隔离检查非零退出、exit 1；驱动/分析均完成并写出汇总）；默认 Sink/Source 路由未变（`default_sink_unchanged=true`、`default_source_unchanged=true`）、外模块集合未变、自有模块/节点/harness 残留=0。
 - **001 治理**（`001-20261227-091534`）：默认 Sink/Source 不变、只读音量 0.06/0.50 前后一致（`device_volumes_unchanged=true`）、外模块集合不变、残留 0、`restored_on_drift=false`、`driver_rc=0`。
 - **002 治理**（`002-20261227-094543`）：同上，`device_volumes_unchanged=true`、`restored_on_drift=false`、`driver_rc=0`。
 - **010 治理**（`010-20261227-100401`）：默认路由不变、外模块集合不变、残留 0、`restored_on_drift=false`、`driver_rc=0`；`device_volumes_unchanged=false` 仅来自上述外部 source 0.44→0.33 漂移。
-- **009 治理**：未完成（部分 raw `009-20261227-100853`）；终止时已由脚本 trap 卸载自建模块（`modules-clean`、sim 节点残留 0、harness 进程 0），未完成治理汇总/关闭 JSON（无 `sim-009.json`）。
+- **009 治理**（`009-20261227-120549`）：默认路由不变、外模块集合不变、自有模块/节点/harness 残留 0、`restored_on_drift=false`、`driver_rc=0`；`device_volumes_unchanged=false` 仅来自上述外部 sink `0.76 → 0.13` 漂移（脚本隔离检查非零退出，虚拟回路测量不受影响；测量路径只用自建 null-sink/loopback）。`tts_service_bin` 使用同仓另一 worktree 的已构建二进制（PCM 缓存命中，未重新合成；raw `governance/env.txt` 已记录）。
 - 脚本仅 `pactl load-module` 自建 3 个模块（null-sink ×2 + loopback）并记录 module id，`trap EXIT/INT/TERM` 只卸载这 3 个 id；不触碰预存外部 null-sink 或系统配置；`brg-e4-sim-relink.py` 只操作自有 `diis_barge_in_harness` 端口；`pw-play` 使用 `--target=0` 且只链接到 `diis-sim-mic`，不自动连物理 Sink。
 
 ## 局限与诚实性边界
@@ -173,10 +199,10 @@ scripts/acceptance/brg-e4-sim.sh --case 009 --summary-dir evidence/p6 \
 - **近端素材**：`zh-barge-sim` 的 `barge-true` 是真实 ltvox TTS（非真人朗读），`barge-nonvoice`/`barge-bg` 是确定性合成；002 的 `take02`/`take03` 是 `take01` PCM 仿真副本；010 的 6 条件是 `take01` PCM 的确定性 dB 缩放；010 `spl_db` 是仿真等效值而非声级计读数；结论不得与 E4 真人/实录/声级计口径混比。
 - **002 为 SIM_FAIL**：p95 320.932 ms > 300 ms（8/50 慢例），按冻结口径如实记失败，未放宽阈值/样本量；同时披露漏检 0、全部 50 trial 有效。
 - **010/009 为统计报告项（无 PASS 阈值）**：汇总 `SIM_PASS` 仅代表仿真报告完整（60/60 格有效 / ≥7200 s + 覆盖 20 条干扰 + 分段统计完整），`claims_pass=false`、`claims_e4_pass=false`，不是 E4 PASS。
-- **环境事件**：外部物理音量漂移（见上）只影响只读治理快照的 `volume_unchanged` 字段，不进入虚拟回路测量；010 汇总保留该字段为 `false`，不修改检查代码或校验口径。
+- **环境事件**：外部物理音量漂移（见上）只影响只读治理快照的 `volume_unchanged` 字段，不进入虚拟回路测量；009/010 汇总保留该字段为 `false`，不修改检查代码或校验口径。
 - **二进制/修复时序**：为排除启动前写入污染 RMS 基线，`PipeWirePlaybackSink` 的 `PW_STREAM_FLAG_INACTIVE` 修复在 010 重跑前加入（010/009 使用修复后二进制）；001/002 在加入该修复前完成，但两轮所有分析检查（含 harness baseline/ready-rms/参考收敛/无播放窗断点）均通过，002 的 p95 超线结论与启动基线无关。其余修复（启动参考空闲、单声道 `pw-play` relink、并行重连、可见播放窗断点口径、连续段 6 s 静音确认等待）在 001/002 前已启用（6 s 等待/并行重连/单声道 relink 自 001 起在 010 前陆续验证；以各 raw `governance/env.txt` 与驱动日志为准）。
 - **E3 不冒充 E4**：不改变 docs/11、验收矩阵、`lifecycle/P6/03` 的状态 token（001/002/009/010 仍 PLANNED / NOT RUN）；不产出任何 E4 数字；人工听回采签名不适用。
-- **009 未完成**：009 无汇总、无结论（NOT RUN / 阻塞），不得引用部分原始产物作为 009 报告；续跑前需处理上节“重连竞态 + 墙钟超预算”两项阻塞。
+- **009 结果与统计口径**：009 的 `SIM_PASS` 仅表示 E3 仿真报告完整（1740/1740 有效段、7200.609 s、123 完整干扰循环）；误打断 1739 次 / 2.0002 h = 869.4265 次/小时全部由确定性合成的 `barge-nonvoice`/`barge-bg` 干扰片段触发，不代表真人/真实环境误打断率；`discarded_attempts=0`（淘汰重试机制已启用并披露，但本次安静运行未触发任何淘汰）：每个计入段均通过冻结检查，raw 保留全部段与日志。
 
 ## 人工复核位
 

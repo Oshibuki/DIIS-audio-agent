@@ -13,18 +13,27 @@
 // E3 only: these are synthetic deterministic signals, not E4 physical-device
 // numbers (CODING_STANDARDS §6/§8); TEST-BRG-001..010 remain PLANNED/NOT RUN.
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "aec_decision.h"
 #include "aec_engine_apm.h"
+#include "aec_reference_tap.h"
+#include "barge_in_engine.h"
 #include "constants.h"
+#include "frame_ring.h"
+#include "playback_controller.h"
+#include "playback_driver.h"
 #include "test_framework.h"
 
 using namespace diis::audio;
+using namespace std::chrono_literals;
 
 namespace {
 
@@ -420,6 +429,172 @@ TEST(apm_provider_near_end_fusion_covers_four_values) {
     }
   }
   CHECK(saw_unknown);
+}
+
+// End-to-end APM composition regression: with the P5 playback generation fixed
+// at 1 for the whole continuous session, a >200 ms reference dropout raises
+// reference_gap; when reference writes resume the gap recovery reset advances
+// the AEC evidence epoch to 2 while the SAME playback generation keeps writing
+// gen-1 reference frames. Those post-reset same-generation references must be
+// accepted by the APM provider for the new epoch (re-anchored), the rule-4 gap
+// must clear without a second reset, the engine must re-ARM after the APM
+// reconverges, and near-end speech must again trigger automatic barge-in.
+namespace {
+
+struct ApmEngineRig {
+  std::vector<std::uint8_t> region;
+  FrameRing ring;
+  PlaybackController controller;
+  std::atomic<std::uint64_t> generation{1};
+  BackpressureSubmitter submitter;
+  PlaybackSinkCore core;
+  AecReferenceTap tap;
+  std::unique_ptr<ApmAecProvider> provider;
+  std::unique_ptr<BargeInEngine> engine;
+  int auto_stops = 0;
+
+  ApmEngineRig()
+      : region(FrameRing::required_bytes(kPlaybackRingFrames)),
+        ring(region.data(), kPlaybackRingFrames),
+        controller(ring),
+        submitter(controller, ring, generation),
+        core(ring, generation),
+        tap(generation, AecReferenceTapConfig{.enabled = true}) {
+    FrameRing::init_region(region.data(), kPlaybackRingFrames);
+    tap.attach(core);
+    std::string error;
+    provider = ApmAecProvider::create(ApmAecConfig{}, &error);
+    CHECK(provider != nullptr);
+    BargeInEngineConfig config;
+    config.gap.max_missing_frames = 20;
+    config.gap.max_drift_ns = 0;  // isolate the dropout rule from drift
+    engine = std::make_unique<BargeInEngine>(*provider, tap, config);
+    engine->setStopAction([this](std::uint64_t) { ++auto_stops; });
+  }
+  ~ApmEngineRig() { tap.detach(); }
+
+  bool write_reference(const AecAudioFrame& ref, std::uint64_t written_ns) {
+    if (submitter.submit_frame(ref.payload.data(), ref.payload.size(), 5ms) !=
+        SubmitResult::Submitted) {
+      return false;
+    }
+    PlaybackSinkCore::ConsumedFrame frame{};
+    if (core.next_output_frame(frame) != PlaybackSinkCore::Outcome::Emitted) return false;
+    core.mark_written(frame, written_ns);
+    return true;
+  }
+};
+
+}  // namespace
+
+TEST(apm_barge_in_reference_gap_recovers_within_same_playback_generation) {
+  ApmEngineRig rig;
+  EchoScene scene(1);
+  const std::uint64_t base_ns = 1'000'000'000ULL;
+  std::uint64_t frame_index = 0;
+  rig.engine->beginPlayback(base_ns);
+
+  auto next_frame = [&](bool near_end) {
+    auto step = scene.next(near_end);
+    const std::uint64_t t_ns = base_ns + frame_index * 10'000'000ULL;
+    step.capture.header.monotonic_timestamp_ns = t_ns;
+    step.reference.header.monotonic_timestamp_ns = t_ns;
+    return std::make_pair(step, t_ns);
+  };
+
+  // 1) Pure-echo convergence with playback generation fixed at 1 -> ARMED.
+  bool armed = false;
+  for (int f = 0; f < 600 && !armed; ++f, ++frame_index) {
+    auto [step, t_ns] = next_frame(false);
+    CHECK(rig.write_reference(step.reference, t_ns));
+    BargeInFrameResult r = rig.engine->processCapture(step.capture, t_ns);
+    CHECK_EQ(r.observation.reverse_generation, std::int64_t{1});
+    if (r.observation.health == AecHealth::Converged &&
+        r.state_after == BargeInState::Armed && !r.observation.reference_gap) {
+      armed = true;
+    }
+  }
+  CHECK(armed);
+  CHECK(rig.engine->referenceReady());
+  CHECK_EQ(rig.provider->reverse_generation(), std::int64_t{1});
+  CHECK_EQ(rig.provider->stale_reference_frames(), 0ULL);
+
+  // 2) Drop reference write-outs for 25 capture frames (>200 ms).
+  for (int i = 0; i < 25; ++i, ++frame_index) {
+    auto [step, t_ns] = next_frame(false);
+    BargeInFrameResult r = rig.engine->processCapture(step.capture, t_ns);
+    CHECK_EQ(r.observation.reverse_generation, std::int64_t{1});
+    CHECK(!r.decision.interrupt);
+    if (i < 19) {
+      CHECK(!r.observation.reference_gap);
+    } else {
+      CHECK(r.observation.reference_gap);
+      CHECK(r.decision.reason == BargeInReason::ReferenceGap);
+    }
+  }
+  CHECK(rig.engine->gapDetector().reference_gap());
+
+  // 3) Reference writes resume in the SAME playback generation: gap clears,
+  //    recovery runs reset(reverse_generation+1) -> epoch 2, rule-4 gap.
+  {
+    auto [step, t_ns] = next_frame(false);
+    ++frame_index;
+    CHECK(rig.write_reference(step.reference, t_ns));
+    BargeInFrameResult r = rig.engine->processCapture(step.capture, t_ns);
+    CHECK_EQ(rig.provider->reset_count(), 1ULL);
+    CHECK_EQ(rig.provider->last_reset_reason(), std::string("reference_gap_recovery"));
+    CHECK_EQ(rig.provider->reverse_generation(), std::int64_t{2});
+    CHECK_EQ(rig.engine->referenceGeneration(), std::int64_t{2});
+    CHECK(r.observation.reference_gap);
+    CHECK_EQ(r.observation.reverse_generation, std::int64_t{2});
+    CHECK(!r.decision.interrupt);
+    CHECK(r.decision.reason == BargeInReason::AecNotConverged);
+  }
+
+  // 4) Post-reset same-generation references are re-anchored to epoch 2: the
+  //    APM accepts them (no stale rejects), the rule-4 gap clears, no second
+  //    reset, and the engine re-ARMs once the APM reconverges.
+  bool saw_gap_clear = false;
+  bool rearmed = false;
+  for (int f = 0; f < 700 && !rearmed; ++f, ++frame_index) {
+    auto [step, t_ns] = next_frame(false);
+    CHECK(rig.write_reference(step.reference, t_ns));
+    BargeInFrameResult r = rig.engine->processCapture(step.capture, t_ns);
+    CHECK_EQ(rig.provider->reset_count(), 1ULL);
+    CHECK(rig.engine->referenceReady());
+    CHECK(!r.observation.reference_gap);
+    CHECK_EQ(r.observation.reverse_generation, std::int64_t{2});
+    saw_gap_clear = true;
+    if (r.observation.health == AecHealth::Converged &&
+        r.state_after == BargeInState::Armed) {
+      rearmed = true;
+    }
+  }
+  CHECK(saw_gap_clear);
+  CHECK(rearmed);
+  CHECK_EQ(rig.provider->stale_reference_frames(), 0ULL);
+  CHECK_EQ(rig.provider->reset_count(), 1ULL);
+  CHECK_EQ(rig.engine->referenceGeneration(), std::int64_t{2});
+
+  // 5) Near-end speech during playback triggers automatic barge-in again.
+  bool saw_stop = false;
+  for (int f = 0; f < 60 && !saw_stop; ++f, ++frame_index) {
+    auto [step, t_ns] = next_frame(true);
+    CHECK(rig.write_reference(step.reference, t_ns));
+    BargeInFrameResult r = rig.engine->processCapture(step.capture, t_ns);
+    CHECK_EQ(rig.provider->reset_count(), 1ULL);
+    CHECK(!r.observation.reference_gap);
+    CHECK_EQ(r.observation.reverse_generation, std::int64_t{2});
+    if (r.auto_stop_triggered) {
+      saw_stop = true;
+      CHECK(r.decision.interrupt);
+      CHECK(r.decision.reason == BargeInReason::Ok);
+      CHECK(r.state_after == BargeInState::Stopping);
+    }
+  }
+  CHECK(saw_stop);
+  CHECK_EQ(rig.auto_stops, 1);
+  CHECK_EQ(rig.engine->snapshot().auto_stops, std::uint64_t{1});
 }
 
 int main() { return diis::test::run_all(); }

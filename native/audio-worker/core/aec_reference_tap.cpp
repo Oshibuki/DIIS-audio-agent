@@ -142,6 +142,17 @@ bool AecReferenceTap::pop(ReferenceFrame& out) {
   return true;
 }
 
+std::size_t AecReferenceTap::purge_queued() {
+  std::lock_guard<std::mutex> lock(mu_);
+  const std::size_t dropped = count_;
+  if (dropped > 0) {
+    invalidated_frames_.fetch_add(dropped, std::memory_order_relaxed);
+    head_ = 0;
+    count_ = 0;
+  }
+  return dropped;
+}
+
 std::uint64_t AecReferenceTap::available() const {
   std::lock_guard<std::mutex> lock(mu_);
   return count_;

@@ -350,15 +350,20 @@ class SimExtendedCasesTest(unittest.TestCase):
             for clip in d9["clips"]:
                 clip["clip"]["synthetic"] = True
             d9["takes_manifest_kind"] = "simulation"
+            d9["discarded_attempts"] = [{"id": "s00", "stage": "segment", "reasons": ["disc-1"]}]
             s9 = lib.evaluate_009(d9, sim_freeze(), root, simulation=True)
             self.assertEqual(s9["verdict"], "REPORT")
             self.assertTrue(s9["report_complete"])
+            self.assertEqual(s9["discarded_attempts"], d9["discarded_attempts"])
             a9 = simlib.adapt_simulation_summary(
                 s9, sim_freeze(), case="009", formal_freeze=formal_freeze())
             self.assertEqual(a9["verdict"], "SIM_PASS")
             self.assertEqual(a9["verdict_raw"], "REPORT")
             self.assertIs(a9["claims_pass"], False)
             self.assertIs(a9["claims_e4_pass"], False)
+            self.assertEqual(a9["discarded_attempts"], d9["discarded_attempts"])
+            self.assertNotIn("clips_by_bin", a9)
+            self.assertIn("failed_checks", a9["segments"][0])
             # Strict formal path still rejects synthetic clips.
             d9_formal = make_009_driver(root / "formal")
             for clip in d9_formal["clips"]:
@@ -600,6 +605,32 @@ diis_barge_in_harness:input_FL
                        "diis_barge_in_harness:input_FL"), actions)
         self.assertIn(("disconnect", "alsa_input.pci-0000_03_00.6.analog-stereo:capture_FL",
                        "diis_barge_in_harness:input_FL"), actions)
+
+    def test_sim_links_settled_requires_exact_own_stream_links(self):
+        # The playback start gate releases only when all four own-stream links
+        # are on the simulation nodes and no foreign link still touches our
+        # harness ports (the relink race root cause: WirePlumber's physical
+        # route may still be present or be re-applied late).
+        self.assertTrue(simlib.sim_links_settled(self.LISTING_RIGHT))
+        self.assertFalse(simlib.sim_links_settled(self.LISTING_WRONG))
+        # Desired links plus a lingering physical route on our output port.
+        both = self.LISTING_RIGHT + """\
+alsa_output.pci-0000_03_00.6.analog-stereo:playback_FL
+  |<- diis_barge_in_harness:output_FL
+"""
+        self.assertFalse(simlib.sim_links_settled(both))
+        # Ports absent / only simulation nodes listed: not ready yet.
+        self.assertFalse(simlib.sim_links_settled("diis-sim-playback:playback_FL\n"))
+        # A capture-only route still missing keeps the gate closed.
+        partial = """\
+diis_barge_in_harness:output_FL
+  |-> diis-sim-playback:playback_FL
+diis_barge_in_harness:output_FR
+  |-> diis-sim-playback:playback_FR
+diis_barge_in_harness:input_FL
+  |<- diis-sim-mic:monitor_FL
+"""
+        self.assertFalse(simlib.sim_links_settled(partial))
 
 
 def make_sim_takes_manifest(root: Path, checklist, *, simulation_overrides=None):

@@ -333,6 +333,45 @@ def adapt_simulation_summary(summary, freeze, case, formal_freeze=None):
     else:
         out["verdict"] = "SIM_PASS" if (raw_verdict == "PASS" and sim_ok) else "SIM_FAIL"
     out["sim_pass"] = out["verdict"] == "SIM_PASS"
+    if case == "009":
+        # Keep the committed E3 summary small: long-run 009 has ~1-2k segments;
+        # per-segment full check lists, clip lists and loopback metadata stay in
+        # the raw output directory (persistent disk), while the summary keeps
+        # the aggregate report, 30 min bins, interrupt events and compact
+        # per-segment rows with any failed check names for audit.
+        segs = out.get("segments")
+        if isinstance(segs, list):
+            compact_segments = []
+            for seg in segs:
+                if not isinstance(seg, dict):
+                    continue
+                failed = [c.get("name") for c in (seg.get("checks") or [])
+                          if isinstance(c, dict) and not c.get("ok")]
+                compact_segments.append({
+                    "id": seg.get("id"),
+                    "active_seconds": seg.get("active_seconds"),
+                    "interrupts": seg.get("interrupts"),
+                    "auto_stops": seg.get("auto_stops"),
+                    "stop_source": seg.get("stop_source"),
+                    "disc_frames": seg.get("disc_frames"),
+                    "prestart_disc_frames": seg.get("prestart_disc_frames"),
+                    "max_gap_ms": seg.get("max_gap_ms"),
+                    "armed_after_ms": seg.get("armed_after_ms"),
+                    "ok": seg.get("ok"),
+                    "failed_checks": failed,
+                })
+            out["segments"] = compact_segments
+        out.pop("clips_by_bin", None)
+        manual_review = out.get("manual_review")
+        if isinstance(manual_review, dict):
+            manual_review = dict(manual_review)
+            manual_review.pop("interrupt_events", None)
+            out["manual_review"] = manual_review
+        out["raw_detail_note"] = (
+            "full per-segment checks, clip list, interrupt_events per segment and loopback "
+            "artifacts remain in the raw output directory (persistent disk); this committed "
+            "summary keeps the aggregate E3 report, 30 min bins, interrupt events, compact "
+            "segments and discarded_attempts disclosure")
     return out
 
 
@@ -364,6 +403,47 @@ def parse_link_listing(text):
 
 def _source_node_of_capture(capture_source):
     return capture_source[:-len(".monitor")] if capture_source.endswith(".monitor") else capture_source
+
+
+def desired_relink_links(playback_stream=SIM_RELINK_STREAM,
+                         playback_sink=SIM_PLAYBACK_SINK,
+                         capture_stream=SIM_RELINK_STREAM,
+                         capture_source=SIM_CAPTURE_SOURCE):
+    """Return the four own-stream links the simulation relinker must hold."""
+    monitor_node = _source_node_of_capture(capture_source)
+    return {
+        (f"{playback_stream}:output_FL", f"{playback_sink}:playback_FL"),
+        (f"{playback_stream}:output_FR", f"{playback_sink}:playback_FR"),
+        (f"{monitor_node}:monitor_FL", f"{capture_stream}:input_FL"),
+        (f"{monitor_node}:monitor_FR", f"{capture_stream}:input_FR"),
+    }
+
+
+def sim_links_settled(listing, playback_stream=SIM_RELINK_STREAM,
+                      playback_sink=SIM_PLAYBACK_SINK,
+                      capture_stream=SIM_RELINK_STREAM,
+                      capture_source=SIM_CAPTURE_SOURCE):
+    """True iff OUR harness ports are linked exactly to the simulation nodes.
+
+    All four desired links must be present and no foreign link (e.g. the
+    default physical ALSA route WirePlumber creates at stream creation) may
+    still touch our stream ports. The driver waits for this predicate before
+    releasing the harness playback start gate, so a late relink can never land
+    inside the playback measurement window.
+    """
+    ports, links = parse_link_listing(listing)
+    desired = desired_relink_links(playback_stream, playback_sink,
+                                   capture_stream, capture_source)
+    if not desired <= links:
+        return False
+    ours = {
+        (out_port, in_port) for out_port, in_port in links
+        if out_port.startswith(playback_stream + ":")
+        or out_port.startswith(capture_stream + ":")
+        or in_port.startswith(playback_stream + ":")
+        or in_port.startswith(capture_stream + ":")
+    }
+    return ours == desired
 
 
 def plan_relinks(listing, playback_stream=SIM_RELINK_STREAM,

@@ -214,6 +214,10 @@ struct Options {
   double max_seconds = 60.0;
   std::int64_t min_near_end_ms = 150;
   bool no_cutoff = false;
+  // Simulation-only deterministic start gate: wait for this file to exist
+  // before starting the playback sink (the driver creates it after the
+  // own-stream relinker has settled). Empty = no gate (formal E4 unchanged).
+  std::string start_gate_file;
   std::string ledger;
   std::string loopback_jsonl;
   std::string loopback_wav;
@@ -337,6 +341,8 @@ bool parse_args(int argc, char** argv, Options& o) {
       o.min_near_end_ms = static_cast<std::int64_t>(v);
     } else if (arg == "--no-cutoff") {
       o.no_cutoff = true;
+    } else if (arg == "--start-gate-file") {
+      if (!next(o.start_gate_file) || o.start_gate_file.empty()) return false;
     } else if (arg == "--ledger") {
       if (!next(o.ledger)) return false;
     } else if (arg == "--loopback-jsonl") {
@@ -381,6 +387,7 @@ void usage() {
                "       [--gap-max-missing-frames N] [--tone-hz F] [--tone-level F]\n"
                "       [--probe-hz F[,F...]] [--silence-threshold-dbfs F] [--silence-hold-ms N]\n"
                "       [--tone-present-dbfs F] [--tone-present-frames N] [--no-cutoff]\n"
+               "       [--start-gate-file <path>]\n"
                "       [--ledger <path>] [--loopback-jsonl <path>] [--loopback-wav <path>]\n"
                "       [--observation-jsonl <path>] [--max-seconds S] [--tx-id ID]\n");
 }
@@ -1097,7 +1104,9 @@ int main(int argc, char** argv) {
           opts.mode == "prime" ? std::min<std::uint64_t>(40, opts.prime_frames) : 40;
       const bool source_primed = submitter.submitted_frames() >= need || producer_done.load();
       const bool baseline_ok = !need_rms_baseline || rms_baseline_ready;
-      if (source_primed && baseline_ok) {
+      const bool start_gate_ok = opts.start_gate_file.empty() ||
+          ::access(opts.start_gate_file.c_str(), F_OK) == 0;
+      if (source_primed && baseline_ok && start_gate_ok) {
         sink.start();
         sink_started = true;
         playback_started_ns = steady_ns();
@@ -1194,8 +1203,13 @@ int main(int argc, char** argv) {
 
         // Pre-playback broadband RMS baseline (ambient floor p50), collected
         // before the sink starts so TTS playback cannot contaminate it.
+        // With the simulation start gate, ignore frames captured before the
+        // driver confirms the own-stream relink has settled (otherwise frames
+        // from the pre-relink default physical route can pollute the baseline).
         if (need_rms_baseline && !sink_started && !rms_baseline_ready) {
-          if (!header.discontinuity && std::isfinite(rms_dbfs)) {
+          const bool baseline_gate_ok = opts.start_gate_file.empty() ||
+              ::access(opts.start_gate_file.c_str(), F_OK) == 0;
+          if (baseline_gate_ok && !header.discontinuity && std::isfinite(rms_dbfs)) {
             rms_baseline_values.push_back(rms_dbfs);
             if (rms_baseline_values.size() >= opts.rms_baseline_frames) {
               auto sorted = rms_baseline_values;
