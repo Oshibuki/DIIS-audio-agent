@@ -1,6 +1,6 @@
 # Evidence Ledger 与 Open Questions
 
-> 文档版本 0.5.7 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.8 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[Evidence Ledger](#evidence-ledger) · [Open Questions](#open-questions)
 
@@ -74,6 +74,7 @@
 | EV-BRG-002 | P6 | TEST-BRG-002 Near-end Speech（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 驱动/统计判定/E3 合成单测与阈值样本冻结（50 次、漏检 ≤10% 且 p95 ≤300 ms，DEC-P6-008/009）已备；50 条 zh-barge-true take 清单与录音指引已落；待实录与 Phase B 实测 | [EV-BRG-002](../evidence/p6/EV-BRG-002.md) |
 | EV-BRG-009 | P6 | TEST-BRG-009 False Interruption Rate（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 统计报告项（无 PASS 阈值）；报告格式与样本量冻结（≥2 h + 20 条干扰循环、30 min 分段，DEC-P6-008/009）；驱动/统计报告/E3 合成单测已备；待实录与 Phase B 实测 | [EV-BRG-009](../evidence/p6/EV-BRG-009.md) |
 | EV-BRG-010 | P6 | TEST-BRG-010 Missed Interruption Rate（#79） | E4 目标机 —— **PLANNED**（Phase A 骨架，未测） | 统计报告项（无 PASS 阈值）；报告格式与样本量冻结（3 音量×2 距离×10 句=60 格，DEC-P6-008/009）；驱动/矩阵报告/E3 合成单测与 6 条件录音/SPL 登记指引已备；待实录与 Phase B 实测 | [EV-BRG-010](../evidence/p6/EV-BRG-010.md) |
+| EV-BRG-SIM-001 | P6 | P6 软件仿真首批（DEC-P6-013，#79 后续；TEST-BRG-003/007-008 仿真演练，非 TEST ID 的 E4 证据） | E3（软件仿真：PipeWire null-sink + module-loopback + 内部仿真 freeze；非物理声学边界，非 E4） | 虚拟声学回路（`diis-sim-playback`→`module-loopback` 5 ms→`diis-sim-mic.monitor`；近端 `pw-play --target=0` 自有端口 relink；路径衰减 0.25 线性等效施加于源电平 0.225）；仿真 freeze `recorded_at=2026-12-27T08:47:35+08:00` 先于数据、阈值/样本量沿用正式冻结未放宽；`zh-barge-sim` 40 takes（20 真实 ltvox TTS + 20 合成，`--simulation` verify TOTAL_FAIL 0，正式语料规则零放宽）；003 两入口 20/20 夹具+回声确证+`AEC_UNAVAILABLE` 自动打断 0（显式停止静音 99.285/97.436 ms）；007-008 30/30 Stop Accepted p95=0.975 ms、Physical Silence p95=104.427 ms；默认路由/音量/模块集合不变、残留 0；**E4 仍 BLOCKED，不产生 E4 数字** | [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md) |
 
 ## Open Questions
 

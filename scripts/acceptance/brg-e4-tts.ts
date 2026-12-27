@@ -225,25 +225,48 @@ export function preflightTtsPlaybackPaths(
   return { serviceBin, modelDir: model.path };
 }
 
-async function synthesizeTtsPcm(
+export interface TtsTextSynthesisOptions {
+  voice_id: string;
+  style: number;
+  texts: string[];
+  sessionId?: string;
+  segmentPrefix?: string;
+}
+
+export interface TtsTextSynthesisResult {
+  segments: Buffer[];
+  serviceBinBasename: string;
+}
+
+/**
+ * Synthesises a list of texts with the real ltvox service (48 kHz mono s16le),
+ * returning one PCM buffer per text in input order. Used by the frozen E4
+ * playback material and by the E3 simulation corpus generator (DEC-P6-013);
+ * never by the human-recorded zh-barge path.
+ */
+export async function synthesizeTtsTexts(
   args: TtsPlaybackArgs,
-  spec: TtsPlaybackSpec,
-): Promise<{ bytes: Buffer; serviceBinBasename: string }> {
+  options: TtsTextSynthesisOptions,
+): Promise<TtsTextSynthesisResult> {
   preflightTtsPlaybackPaths(args);
+  if (options.texts.length === 0) throw new Error("TTS synthesis needs at least one text");
+  const sessionId = options.sessionId ?? "brg-playback-tts";
+  const prefix = options.segmentPrefix ?? "brg-pb";
   const provider = new TtsServiceProvider({
     bin: args.ttsServiceBin,
     modelDir: args.ttsModelDir,
     engine: "ltvox",
-    style: spec.style,
+    style: options.style,
     spawnTimeoutMs: 30_000,
   });
   const session = await provider.open({
     signal: new AbortController().signal,
-    session_id: "brg-playback-tts",
+    session_id: sessionId,
     epoch: 1,
-    voice: { voice_id: spec.voice_id, language: "zh-CN", rate: 1 },
+    voice: { voice_id: options.voice_id, language: "zh-CN", rate: 1 },
     format: { ...PCM_FORMAT },
   });
+  const segmentIds = options.texts.map((_, i) => `${prefix}-${String(i + 1).padStart(3, "0")}`);
   const chunksBySegment = new Map<string, Buffer[]>();
   const doneSegments = new Set<string>();
   const errors: string[] = [];
@@ -277,11 +300,12 @@ async function synthesizeTtsPcm(
     }
   };
   try {
-    for (let i = 0; i < spec.text_manifest.length; i += 1) {
-      const item = spec.text_manifest[i];
-      const segmentId = `brg-pb-${String(i + 1).padStart(3, "0")}`;
+    for (let i = 0; i < options.texts.length; i += 1) {
+      const segmentId = segmentIds[i];
       chunksBySegment.set(segmentId, []);
-      await session.speak({ segment_id: segmentId, revision: 1, text: item.text, final: true });
+      await session.speak({
+        segment_id: segmentId, revision: 1, text: options.texts[i], final: true,
+      });
       await waitFor(() => doneSegments.has(segmentId) || errors.length > 0, 180_000,
         `TTS segment ${segmentId}`);
       if (errors.length > 0) throw new Error(errors.join("; "));
@@ -289,17 +313,29 @@ async function synthesizeTtsPcm(
     await session.end();
     await consumer;
     if (errors.length > 0) throw new Error(errors.join("; "));
-    const segments = spec.text_manifest.map((_, i) => {
-      const id = `brg-pb-${String(i + 1).padStart(3, "0")}`;
+    const segments = segmentIds.map((id) => {
       const chunks = chunksBySegment.get(id) ?? [];
+      if (chunks.length === 0) throw new Error(`TTS segment ${id} produced no PCM`);
       return Buffer.concat(chunks);
     });
-    const gapBytes = Math.round((PCM_FORMAT.sample_rate * 2 * spec.sentence_gap_ms) / 1000);
-    const bytes = concatTtsSegments(segments, gapBytes);
-    return { bytes, serviceBinBasename: basename(args.ttsServiceBin) };
+    return { segments, serviceBinBasename: basename(args.ttsServiceBin) };
   } finally {
     await session.close().catch(() => {});
   }
+}
+
+async function synthesizeTtsPcm(
+  args: TtsPlaybackArgs,
+  spec: TtsPlaybackSpec,
+): Promise<{ bytes: Buffer; serviceBinBasename: string }> {
+  const { segments, serviceBinBasename } = await synthesizeTtsTexts(args, {
+    voice_id: spec.voice_id,
+    style: spec.style,
+    texts: spec.text_manifest.map((item) => item.text),
+  });
+  const gapBytes = Math.round((PCM_FORMAT.sample_rate * 2 * spec.sentence_gap_ms) / 1000);
+  const bytes = concatTtsSegments(segments, gapBytes);
+  return { bytes, serviceBinBasename };
 }
 
 /** Synthesises (or reuses the cached) persistent TTS playback PCM for a run. */

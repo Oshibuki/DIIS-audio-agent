@@ -1,8 +1,8 @@
 # Barge-in 测试规范
 
-> 文档版本 0.2.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.2.1 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
-**目录**：[范围](#范围) · [原则与证据等级](#原则与证据等级) · [TEST-BRG 逐条细化](#test-brg-逐条细化) · [实施期口径修订](#实施期口径修订) · [阈值冻结与 OQ-11 映射](#阈值冻结与-oq-11-映射) · [POC 对照测试](#poc-对照测试) · [zh-barge 语料规范](#zh-barge-语料规范) · [NOT COVERED 登记](#not-covered-登记) · [报告口径](#报告口径) · [证据采集与人工复核](#证据采集与人工复核) · [运行隔离与清理纪律](#运行隔离与清理纪律)
+**目录**：[范围](#范围) · [原则与证据等级](#原则与证据等级) · [TEST-BRG 逐条细化](#test-brg-逐条细化) · [实施期口径修订](#实施期口径修订) · [阈值冻结与 OQ-11 映射](#阈值冻结与-oq-11-映射) · [POC 对照测试](#poc-对照测试) · [zh-barge 语料规范](#zh-barge-语料规范) · [软件仿真模式（E3，非 E4）](#软件仿真模式e3非-e4) · [NOT COVERED 登记](#not-covered-登记) · [报告口径](#报告口径) · [证据采集与人工复核](#证据采集与人工复核) · [运行隔离与清理纪律](#运行隔离与清理纪律)
 
 
 ## 范围
@@ -109,6 +109,18 @@
 - **清单入库、音频不入库**：文本清单与元数据（句 id、子集、时长、实录环境、sha256）入库 `evidence/p6/corpus/zh-barge.json`（沿 docs/21 清单先例）；实录 WAV 一律不入 git，持久盘路径约定 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge/`（禁 `/tmp`），文件名 `<subset>-<NN>-<take>.wav`，SHA-256 清单随报告。
 - **实录环境**：目标机物理 HDA 外放（`alsa_output.pci-0000_03_00.6.analog-stereo`，docs/04:126）现场外放；干扰源与插话句**同批采集**（同一房间、同一采集链路、相邻时间窗），保证 009 的干扰与播放同场；录音设备、摆位与距离登记。人声由负责人/参与者朗读实录，**不用 TTS 合成**（避免合成语音自证插话检测，同 docs/21 规避 TTS→ASR 循环自证的原则）。
 - **批准流程（Q2）**：素材**计划**（本节）随规格基线一并批准；**实录时间窗**到 P6.5 切片时另行确认（外放出声、设备独占串行，同 P5 E4 纪律）；条数/子集/实录环境的任何变更须先登记 `DEC-P6-00x` 再执行。
+
+## 软件仿真模式（E3，非 E4）
+
+
+负责人 2026-12-27 裁决（**DEC-P6-013**，见 `lifecycle/P6/04`）：「实际录制不便，用软件模拟」——以软件仿真声学回路替代目标机外放 + 外部回采完成首批 **E3** 演练与可复现验证。**软件仿真证据等级为 E3，不是 E4**；不改变本规范 `/TEST-BRG` 表的判据原文、阈值、样本量或设备项门槛，也不改变 docs/11 与验收矩阵的状态 token（TEST-BRG-003/007/008 保持 **BLOCKED**，001/002/009/010 保持 **PLANNED / NOT RUN**；仿真不得写 PASS，不得产出任何 E4 数字）。
+
+- **仿真冻结（数据前）**：`evidence/p6/brg-e4-sim-freeze.json`（`schema=diis.brg-e4-sim-freeze.v1`，`dec=DEC-P6-013`，`evidence_level=E3`，`formal_e4=false`，`recorded_at=2026-12-27T08:47:35+08:00` 早于任何仿真数据）。阈值/仪器/样本量字段逐项复制正式 freeze（`evidence/p6/brg-e4-freeze.json`）且**未放宽**；仿真专用参数（null-sink 名称、loopback 延迟 5 ms、线性等效路径衰减 0.25 = −12.04 dB）只写在仿真 freeze 中，不改正式 freeze。
+- **虚拟声学回路**：`diis-sim-playback`（自建 null-sink，harness 播放目标）→ `module-loopback`（`diis-sim-playback.monitor` → `diis-sim-mic`，`latency_msec=5`，单位增益）→ `diis-sim-mic`（自建 null-sink；capture source = `diis-sim-mic.monitor`）。近端注入 = `pw-play --target=0` + `pw-link` 自有端口到 `diis-sim-mic:playback_{FL,FR}`。模拟路径衰减 0.25 以线性等效施加于播放源电平（仿真 freeze `playback_tone_level=0.225=0.9×0.25`；不使用任何设备/流音量 API，不写持久音频配置）。目标机 WirePlumber 默认策略忽略显式 target：脚本以 `brg-e4-sim-relink.py` 只断开/重连**自有** `diis_barge_in_harness` 流端口，绝不碰物理默认 Sink/Source、默认路由、音量或他人 null-sink/模块；`trap` 仅卸载本次自建 module id 并核对前后模块集合/默认路由/只读音量/残留=0。
+- **仿真语料（`zh-barge-sim`）**：持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/`（不入 git）；生成器 `scripts/acceptance/zh-barge-sim-gen.ts` 用**真实 ltvox TTS**（`diis-tts-ltvox-service`，engine=ltvox，48 kHz mono s16le）合成 `barge-true` 20 条，另以确定性合成信号生成 `barge-nonvoice` 10 条 + `barge-bg` 10 条；`takes.json` 标 `manifest_kind=simulation`、`simulation=true`、`evidence_level=E3`、`formal_e4=false`、`tts_synthesis_allowed=true`（实际值）、生成器版本/seed/参数。校验用 `zh-barge-verify.py --simulation --takes <takes.json> --audio-root <root>`；**不带 `--simulation` 拒收**，正式 `recorded` 真人规则（物理 HDA、`tts_synthesis_allowed=false`、`synthetic=false`）不变。仿真语料不得冒充 zh-barge 真人实录或写入 002/009/010 的 E4 轮次。
+- **驱动与汇总（E3 标签）**：`scripts/acceptance/brg-e4-sim.sh --case 003|007-008|smoke [--summary-dir evidence/p6]`（亦 `npm run eval:brg:sim -- --case …`）。复用 `brg-e4-driver.ts` / `brg-e4.py` 的显式 `--simulation` 分支（正式 E4 路径行为不变）；汇总写 `evidence/p6/sim-<case>.json`，一律带 `env_level=E3-sim`、`evidence_level=E3`、`formal_e4=false`、`claims_e4_pass=false`、`verdict=SIM_PASS|SIM_FAIL|SIM_INFO`、`verdict_raw`。原始产物（WAV/JSONL/日志/治理快照）留持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim/`，不入 git。
+- **首批结论（EV-BRG-SIM-001）**：003 `auto_interrupts=0`、两入口 20/20 声学夹具确证与门控 `AEC_UNAVAILABLE`（显式停止静音 99.285 ms / 97.436 ms）；007-008 30 次（三档水位各 10 次）Stop Accepted p95=0.975 ms（≤50 ms 线）、Physical Silence p95=104.427 ms（≤250 ms 线）；smoke 音调 −34.63 dBFS / 静音 −120.0 dBFS。均为 **E3 仿真数字**，仅证明仿真管线可复现与阈值沿用，不替代 E4。
+- **局限**：线性数字回路无房间声学/扬声器麦克风非线性/时钟漂移/环境噪声；近端为 TTS 或合成信号（非真人）；007/008 静音延迟含数字回路缓冲；结论不得与 E4 物理实测混比。
 
 ## NOT COVERED 登记
 

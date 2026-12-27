@@ -9,7 +9,7 @@
 
 工单 #77（P6-V8）`TEST-BRG-003`（E4，目标设备）：关闭 AEC（引擎不加载 → `health=UNAVAILABLE`），外放播放中插话 20 次，自动打断=0；随后 Web 控制台与 CLI 双入口各验证显式停止一次（StopReceipt 返回且触发 fast-drain，按 008 口径复核静音点）。
 
-**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。
+**结论：BLOCKED**。未取得有效 E4 数字；本记录如实登记阻塞原因、作废轮次与重跑前提。E3 基础设施与测试见 [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md)。另见 [EV-BRG-SIM-001](EV-BRG-SIM-001.md)（E3 软件仿真，非 E4；不改变本记录 BLOCKED 状态）。
 
 ## 判据与口径
 

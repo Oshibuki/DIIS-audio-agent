@@ -1,0 +1,63 @@
+{
+  "schema": "diis.brg-e4-sim-freeze.v1",
+  "dec": "DEC-P6-013",
+  "material_dec": "DEC-P6-013",
+  "revision": 1,
+  "recorded_at": "2026-12-27T08:47:35+08:00",
+  "recorded_before_formal_data": true,
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "scope": "software-simulated acoustic loop (PipeWire null-sinks + module-loopback + scripted near-end injection); E3 evidence only, never an E4 PASS; device thresholds unchanged",
+  "note": "Simulation-only calibration parameters live here, separate from evidence/p6/brg-e4-freeze.json (formal E4 freeze untouched). recorded_at is earlier than any simulation data. Thresholds/sample sizes are copied unchanged from the formal freeze (no relaxation).",
+  "simulation": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "loopback_module": "module-loopback",
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "near_end_playback": "pw-play --target=0 + immediate pw-link of the own stream ports to diis-sim-mic:playback_{FL,FR} (never the physical default Sink)",
+    "relink_stream_node": "diis_barge_in_harness",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim",
+    "device_volume_untouched": true,
+    "default_route_untouched": true,
+    "foreign_modules_untouched": true,
+    "formal_e4_path_untouched": true
+  },
+  "playback_tone_hz": 4000.0,
+  "playback_tone_level": 0.225,
+  "external_loopback_threshold_dbfs": -54.0,
+  "silence_hold_ms": 50,
+  "tone_present_dbfs": -52.0,
+  "tone_present_frames": 3,
+  "stimulus_probe_hz": 3000.0,
+  "stimulus_present_dbfs": -56.0,
+  "stimulus_amplitude": 0.9,
+  "stimulus_duration_ms": 250,
+  "stimulus_gap_ms": 450,
+  "stimulus_window_tail_ms": 350,
+  "levels": [
+    { "name": "low", "prime_frames": 40 },
+    { "name": "mid", "prime_frames": 110 },
+    { "name": "high", "prime_frames": 195 }
+  ],
+  "trials_per_level": 10,
+  "interruptions_per_session": 20,
+  "thresholds": {
+    "BRG-003": { "auto_interrupts_max": 0 },
+    "BRG-007": { "p95_ms_max": 50.0, "proposed_p95_ms_max": 50.0 },
+    "BRG-008": { "p95_ms_max": 250.0, "proposed_p95_ms_max": 250.0 }
+  },
+  "calibration": {
+    "note": "Simulation-only parameters (null-sink names, loopback latency, linear-equivalent path attenuation 0.25 = -12.04 dB applied at the source tone level). Formal E4 thresholds are copied unchanged (DEC-P6-005 rev 2: -54.0 dBFS / 50 ms, tone present -52.0 dBFS / 3 frames, stimulus 3 kHz / -56.0 dBFS; 007 p95<=50 ms, 008 p95<=250 ms). Measured smoke margins are recorded in evidence/p6/EV-BRG-SIM-001.md; they do not modify this freeze or the formal freeze."
+  }
+}

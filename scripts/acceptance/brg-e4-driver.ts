@@ -35,11 +35,11 @@
  * checks accepted_ns >= sent_ns. No audio is written into the repository; the
  * wrapper chooses a persistent raw directory under XDG_DATA_HOME.
  */
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  closeSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync,
-  readSync, rmSync, statSync, writeFileSync, type WriteStream,
+  appendFileSync, closeSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync,
+  readFileSync, readSync, rmSync, statSync, writeFileSync, type WriteStream,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -189,6 +189,23 @@ interface Args {
   ttsServiceBin: string;
   ttsModelDir: string;
   ttsPcmDir: string;
+  /** Explicit E3 software-simulation branch (DEC-P6-013): relabels evidence,
+   * routes near-end playback to the simulated mic sink and never claims E4. */
+  simulation: boolean;
+  simNearEndSink: string;
+}
+
+function driverEnvLevel(a: Args, smoke = false): string {
+  if (a.simulation) return smoke ? "E3-sim-smoke" : "E3-sim";
+  return smoke ? "E4-smoke" : "E4";
+}
+
+function nearEndTarget(a: Args): string | undefined {
+  if (!a.simulation) return undefined;
+  if (!a.simNearEndSink) {
+    throw new Error("--simulation requires --capture-source <sim-mic>.monitor or --sim-near-end-sink");
+  }
+  return a.simNearEndSink;
 }
 
 function defaultCorpusRoot(): string {
@@ -213,9 +230,15 @@ function parseArgs(argv: string[]): Args {
       "build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service",
     ttsModelDir: defaultTtsModelDir(),
     ttsPcmDir: defaultTtsPcmDir(),
+    simulation: false,
+    simNearEndSink: "",
   };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
+    if (key === "--simulation") {
+      args.simulation = true;
+      continue;
+    }
     const value = argv[i + 1];
     if (value === undefined) throw new Error(`missing value for ${key}`);
     i += 1;
@@ -240,8 +263,12 @@ function parseArgs(argv: string[]): Args {
       case "--tts-service-bin": args.ttsServiceBin = value; break;
       case "--tts-model-dir": args.ttsModelDir = value; break;
       case "--tts-pcm-dir": args.ttsPcmDir = value; break;
+      case "--sim-near-end-sink": args.simNearEndSink = value; break;
       default: throw new Error(`unknown arg ${key}`);
     }
+  }
+  if (args.simulation && !args.simNearEndSink && args.captureSource.endsWith(".monitor")) {
+    args.simNearEndSink = args.captureSource.slice(0, -".monitor".length);
   }
   if (!args.outDir) throw new Error("--out-dir required");
   if (!args.summaryDir) args.summaryDir = args.outDir;
@@ -553,8 +580,9 @@ async function run007008(a: Args, f: Freeze): Promise<number> {
   }
   const driver = {
     test: a.caseName === "smoke" ? "TEST-BRG-007/008 calibration smoke" : "TEST-BRG-007/008",
-    env_level: a.caseName === "smoke" ? "E4-smoke" : "E4",
+    env_level: driverEnvLevel(a, a.caseName === "smoke"),
     case: a.caseName === "smoke" ? "smoke" : "007-008",
+    simulation: a.simulation,
     freeze_dec: f.dec ?? null,
     freeze_recorded_at: f.recorded_at ?? null,
     sink_node: a.sink,
@@ -612,8 +640,34 @@ function writeStimulusWav(path: string, hz: number, amp: number, durationMs: num
   };
 }
 
-async function playWav(wavPath: string, logPath: string, timeoutMs: number): Promise<ExitInfo> {
-  const child = spawn("pw-play", [wavPath], { stdio: ["ignore", "pipe", "pipe"] });
+async function relinkPwPlayToSink(targetSink: string, logPath: string): Promise<void> {
+  // `pw-play --target=0` never auto-links, so the physical default Sink is not
+  // touched. Link OUR transient pw-play stream ports to the simulated mic sink
+  // as soon as they appear (same own-stream relink discipline as
+  // tts-playback-selftest.sh / brg-e4-sim-relink.py).
+  const deadline = Date.now() + 1500;
+  for (;;) {
+    const listed = spawnSync("pw-link", ["-o"], { encoding: "utf8", timeout: 1000 });
+    const ports = new Set((listed.stdout ?? "").split("\n").map((line) => line.trim()));
+    if (ports.has("pw-play:output_FL") && ports.has("pw-play:output_FR")) break;
+    if (Date.now() > deadline) throw new Error("pw-play output ports did not appear");
+    await sleep(2);
+  }
+  for (const ch of ["FL", "FR"]) {
+    const result = spawnSync("pw-link", [`pw-play:output_${ch}`, `${targetSink}:playback_${ch}`],
+      { encoding: "utf8", timeout: 1000 });
+    if (result.status !== 0) {
+      throw new Error(`pw-link pw-play:output_${ch} -> ${targetSink}:playback_${ch} failed: `
+        + `${result.stderr ?? ""}`.trim());
+    }
+  }
+  appendFileSync(logPath, `sim-relink pw-play -> ${targetSink}:playback_{FL,FR}\n`);
+}
+
+async function playWav(wavPath: string, logPath: string, timeoutMs: number,
+                       targetSink?: string): Promise<ExitInfo> {
+  const child = spawn("pw-play", targetSink ? ["--target=0", wavPath] : [wavPath],
+    { stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
   child.stderr?.on("data", (c: Buffer) => { stderr += c.toString("utf8"); });
   const { promise, resolve, reject } = Promise.withResolvers<ExitInfo>();
@@ -629,14 +683,25 @@ async function playWav(wavPath: string, logPath: string, timeoutMs: number): Pro
     clearTimeout(timer);
     resolve({ code, signal });
   });
+  let relinkError: unknown = null;
+  const relinkPromise = targetSink
+    ? relinkPwPlayToSink(targetSink, logPath).catch((error: unknown) => {
+      relinkError = error;
+      child.kill("SIGTERM");
+    })
+    : Promise.resolve();
   const exit = await promise;
-  writeFileSync(logPath, `pw-play ${basename(wavPath)} exit=${String(exit.code)} ${stderr.trim()}\n`,
-    { flag: "a" });
+  await relinkPromise;
+  if (relinkError !== null) throw relinkError;
+  writeFileSync(logPath, `pw-play ${basename(wavPath)} `
+    + `${targetSink ? `--target=0 relink=${targetSink} ` : ""}exit=${String(exit.code)} `
+    + `${stderr.trim()}\n`, { flag: "a" });
   return exit;
 }
 
-async function runPwPlay(wavPath: string, logPath: string, timeoutMs: number): Promise<void> {
-  const exit = await playWav(wavPath, logPath, timeoutMs);
+async function runPwPlay(wavPath: string, logPath: string, timeoutMs: number,
+                         targetSink?: string): Promise<void> {
+  const exit = await playWav(wavPath, logPath, timeoutMs, targetSink);
   if (exit.code !== 0) throw new Error(`pw-play failed: exit=${String(exit.code)}`);
 }
 
@@ -680,7 +745,7 @@ async function run003(a: Args, f: Freeze): Promise<number> {
         const windows: Array<{ index: number; onset_ns: string; offset_ns: string }> = [];
         for (let i = 1; i <= f.interruptions_per_session; i += 1) {
           const onset_ns = process.hrtime.bigint();
-          await runPwPlay(stimPath, stimLog, 3000);
+          await runPwPlay(stimPath, stimLog, 3000, nearEndTarget(a));
           const offset_ns = process.hrtime.bigint();
           windows.push({ index: i, onset_ns: onset_ns.toString(), offset_ns: offset_ns.toString() });
           await sleep(f.stimulus_gap_ms);
@@ -812,8 +877,9 @@ async function run003(a: Args, f: Freeze): Promise<number> {
   }
   const driver = {
     test: "TEST-BRG-003",
-    env_level: "E4",
+    env_level: driverEnvLevel(a),
     case: "003",
+    simulation: a.simulation,
     freeze_dec: f.dec ?? null,
     freeze_recorded_at: f.recorded_at ?? null,
     sink_node: a.sink,
@@ -871,11 +937,14 @@ function requireV10(f: Freeze): V10Freeze {
   return f.v10;
 }
 
-function loadTakesManifest(path: string): Map<string, TakeEntry> {
+function loadTakesManifest(path: string, simulation = false): Map<string, TakeEntry> {
   if (!existsSync(path)) throw new Error(`takes manifest missing: ${path}`);
   const manifest = JSON.parse(readFileSync(path, "utf8")) as TakesManifest;
-  if (manifest.manifest_kind !== "recorded") {
-    throw new Error(`takes manifest kind must be recorded (got ${String(manifest.manifest_kind)})`);
+  const allowed = manifest.manifest_kind === "recorded"
+    || (simulation && manifest.manifest_kind === "simulation");
+  if (!allowed) {
+    throw new Error(`takes manifest kind must be recorded${simulation ? " or simulation" : ""} `
+      + `(got ${String(manifest.manifest_kind)})`);
   }
   const entries = new Map<string, TakeEntry>();
   for (const take of manifest.takes ?? []) {
@@ -886,10 +955,13 @@ function loadTakesManifest(path: string): Map<string, TakeEntry> {
 }
 
 function resolveClip(corpusRoot: string, takes: Map<string, TakeEntry>,
-                    id: string, take: string): ResolvedClip {
+                    id: string, take: string, simulation = false): ResolvedClip {
   const entry = takes.get(`${id}:${take}`);
   if (!entry) throw new Error(`take missing from manifest: ${id}:${take}`);
-  if (entry.synthetic !== false) throw new Error(`take marked synthetic: ${id}:${take}`);
+  const syntheticAllowed = simulation && entry.synthetic === true;
+  if (entry.synthetic !== false && !syntheticAllowed) {
+    throw new Error(`take marked synthetic: ${id}:${take}`);
+  }
   if (typeof entry.file !== "string" || entry.file.includes("/") || entry.file.includes("\\")) {
     throw new Error(`bad take file name: ${id}:${take}`);
   }
@@ -912,7 +984,7 @@ function resolveClip(corpusRoot: string, takes: Map<string, TakeEntry>,
       sample_rate: entry.sample_rate,
       channels: entry.channels,
       bytes: entry.bytes,
-      synthetic: false,
+      synthetic: entry.synthetic === true,
       category: entry.category ?? null,
     },
   };
@@ -1145,8 +1217,9 @@ async function run001(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   }
   const driver = {
     test: "TEST-BRG-001",
-    env_level: "E4",
+    env_level: driverEnvLevel(a),
     case: "001",
+    simulation: a.simulation,
     freeze_dec: v10.dec,
     freeze_recorded_at: v10.recorded_at,
     sink_node: a.sink,
@@ -1182,7 +1255,8 @@ async function runSpeechTrial(a: Args, f: Freeze, v10: V10Freeze, socketRoot: st
     );
     const convergenceWaitMs = armedRow ? Date.now() - armStart : null;
     const onsetAnnotation = process.hrtime.bigint();
-    const pwExit = await playWav(resolved.path, join(dir, "stimulus.log"), 15000);
+    const pwExit = await playWav(resolved.path, join(dir, "stimulus.log"), 15000,
+      nearEndTarget(a));
     const clipEndAnnotation = process.hrtime.bigint();
     let candidate: Record<string, unknown> | null = null;
     let autoStopRow: Record<string, unknown> | null = null;
@@ -1246,14 +1320,14 @@ async function runSpeechTrial(a: Args, f: Freeze, v10: V10Freeze, socketRoot: st
 
 async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const samples = v10.samples["BRG-002"];
-  const takes = loadTakesManifest(a.takesPath);
+  const takes = loadTakesManifest(a.takesPath, a.simulation);
   const schedule = samples.schedule;
   if (schedule.length !== samples.interruptions) {
     throw new Error(`BRG-002 schedule length ${schedule.length} != interruptions ${samples.interruptions}`);
   }
   const resolved = schedule.map((slot) => ({
     slot,
-    clip: resolveClip(a.corpusRoot, takes, slot.id, slot.take),
+    clip: resolveClip(a.corpusRoot, takes, slot.id, slot.take, a.simulation),
   }));
   const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
@@ -1286,8 +1360,9 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   }
   const driver = {
     test: "TEST-BRG-002",
-    env_level: "E4",
+    env_level: driverEnvLevel(a),
     case: "002",
+    simulation: a.simulation,
     freeze_dec: v10.dec,
     freeze_recorded_at: v10.recorded_at,
     sink_node: a.sink,
@@ -1307,7 +1382,7 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
 
 async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const samples = v10.samples["BRG-009"];
-  const takes = loadTakesManifest(a.takesPath);
+  const takes = loadTakesManifest(a.takesPath, a.simulation);
   const allowed = new Set(samples.interference_subsets);
   const items: Array<{ id: string; take: string; subset: string; resolved: ResolvedClip }> = [];
   for (const subset of samples.interference_subsets) {
@@ -1323,7 +1398,7 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
         id: entry.id,
         take: entry.take,
         subset,
-        resolved: resolveClip(a.corpusRoot, takes, entry.id, entry.take),
+        resolved: resolveClip(a.corpusRoot, takes, entry.id, entry.take, a.simulation),
       });
     }
   }
@@ -1363,7 +1438,8 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
           const idxInRound = (clipIndexInRound % items.length) + 1;
           const item = items[idxInRound - 1];
           const playStart = process.hrtime.bigint();
-          const pwExit = await playWav(item.resolved.path, join(dir, "stimulus.log"), 15000);
+          const pwExit = await playWav(item.resolved.path, join(dir, "stimulus.log"), 15000,
+            nearEndTarget(a));
           const playEnd = process.hrtime.bigint();
           clips.push({
             loop_round: loopRound,
@@ -1416,8 +1492,9 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const fullRounds = Math.floor(clips.length / items.length);
   const driver = {
     test: "TEST-BRG-009",
-    env_level: "E4",
+    env_level: driverEnvLevel(a),
     case: "009",
+    simulation: a.simulation,
     freeze_dec: v10.dec,
     freeze_recorded_at: v10.recorded_at,
     sink_node: a.sink,
@@ -1450,7 +1527,7 @@ function loadSpl(path?: string): Record<string, unknown> | null {
 
 async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const samples = v10.samples["BRG-010"];
-  const takes = loadTakesManifest(a.takesPath);
+  const takes = loadTakesManifest(a.takesPath, a.simulation);
   const spl = loadSpl(a.splPath);
   const cellsPlan: Array<{ sentence: string; volume: string; distance: number; take: string;
                            clip: ResolvedClip }> = [];
@@ -1461,7 +1538,7 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
         volume: cond.volume,
         distance: cond.distance_m,
         take: cond.take,
-        clip: resolveClip(a.corpusRoot, takes, sentence, cond.take),
+        clip: resolveClip(a.corpusRoot, takes, sentence, cond.take, a.simulation),
       });
     }
   }
@@ -1495,8 +1572,9 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   }
   const driver = {
     test: "TEST-BRG-010",
-    env_level: "E4",
+    env_level: driverEnvLevel(a),
     case: "010",
+    simulation: a.simulation,
     freeze_dec: v10.dec,
     freeze_recorded_at: v10.recorded_at,
     sink_node: a.sink,
@@ -1522,15 +1600,16 @@ async function main(): Promise<number> {
       + "[--summary-dir <dir>] [--freeze <json>] --harness-bin <bin> "
       + "--sink <node.name> --capture-source <node.name> [--trials-per-level N] "
       + "[--corpus-root <dir>] [--takes <takes.json>] [--spl-json <file>] "
-      + "[--tts-service-bin <bin>] [--tts-model-dir <dir>] [--tts-pcm-dir <dir>]");
+      + "[--tts-service-bin <bin>] [--tts-model-dir <dir>] [--tts-pcm-dir <dir>] "
+      + "[--simulation] [--sim-near-end-sink <node.name>]");
     return 0;
   }
   const args = parseArgs(argv);
   mkdirSync(args.outDir, { recursive: true });
   mkdirSync(args.summaryDir, { recursive: true });
   const freeze = loadFreeze(args.freezePath);
-  console.log(`P6-V10/V8 E4 driver case=${args.caseName} out=${basename(args.outDir)} `
-    + `sink=${args.sink} capture=${args.captureSource}`);
+  console.log(`P6-V10/V8 ${args.simulation ? "E3-sim" : "E4"} driver case=${args.caseName} `
+    + `out=${basename(args.outDir)} sink=${args.sink} capture=${args.captureSource}`);
   if (args.caseName === "001") return await run001(args, freeze, requireV10(freeze));
   if (args.caseName === "002") return await run002(args, freeze, requireV10(freeze));
   if (args.caseName === "009") return await run009(args, freeze, requireV10(freeze));

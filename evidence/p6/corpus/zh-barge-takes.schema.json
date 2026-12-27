@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://diis.invalid/schemas/0.3/zh-barge/zh-barge-takes.schema.json",
   "title": "DIIS P6 zh-barge take manifest (docs/23 §zh-barge 语料规范, issue #78)",
-  "description": "One manifest per recording run / smoke run. Each record is one take of one checklist item and carries id, subset, category, text-or-cue, take, persistent-disk filename, duration_ms, sha256, byte/format details and capture metadata. Audio stays on persistent disk and is never committed. manifest_kind=smoke-synthetic marks placeholder runs that must never be cited as recorded evidence.",
+  "description": "One manifest per recording run / smoke run / software-simulation run. Each record is one take of one checklist item and carries id, subset, category, text-or-cue, take, persistent-disk filename, duration_ms, sha256, byte/format details and capture metadata. Audio stays on persistent disk and is never committed. manifest_kind=smoke-synthetic marks placeholder runs and manifest_kind=simulation marks E3 software-simulation runs (DEC-P6-013); neither may be cited as recorded/E4 evidence.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,7 +23,7 @@
     "version": { "const": 1 },
     "generated_on": { "type": "string", "format": "date" },
     "spec_ref": { "const": "docs/23-BARGE-IN-TEST-SPECIFICATION.md#zh-barge-语料规范" },
-    "manifest_kind": { "enum": ["recorded", "smoke-synthetic"] },
+    "manifest_kind": { "enum": ["recorded", "smoke-synthetic", "simulation"] },
     "corpus_sha256": { "$ref": "#/$defs/sha256" },
     "capture_session": { "$ref": "#/$defs/capture_session" },
     "takes": {
@@ -31,9 +31,61 @@
       "minItems": 1,
       "items": { "$ref": "#/$defs/take" }
     },
-    "summary": { "$ref": "#/$defs/summary" }
+    "summary": { "$ref": "#/$defs/summary" },
+    "simulation": { "$ref": "#/$defs/simulation" }
   },
+  "allOf": [
+    {
+      "if": {
+        "required": ["manifest_kind"],
+        "properties": { "manifest_kind": { "const": "simulation" } }
+      },
+      "then": { "required": ["simulation"] },
+      "else": { "not": { "required": ["simulation"] } }
+    }
+  ],
   "$defs": {
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simulation",
+        "evidence_level",
+        "formal_e4",
+        "tts_synthesis_allowed",
+        "tts_engine",
+        "tts_voice_id",
+        "tts_style",
+        "tts_sample_rate",
+        "generator",
+        "seed",
+        "params"
+      ],
+      "properties": {
+        "simulation": { "const": true },
+        "evidence_level": { "const": "E3" },
+        "formal_e4": { "const": false },
+        "tts_synthesis_allowed": { "type": "boolean" },
+        "tts_engine": { "const": "ltvox" },
+        "tts_voice_id": { "type": "string", "minLength": 1 },
+        "tts_style": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "tts_sample_rate": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+        "generator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        },
+        "seed": { "type": "integer" },
+        "params": { "type": "object" },
+        "generated_on": { "type": "string", "format": "date" },
+        "root_convention": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "capture": {
       "type": "object",
