@@ -153,11 +153,15 @@ scripts/acceptance/brg-e4.sh --case 009 --corpus-root "$ROOT" --takes "$ROOT/tak
 负责人 2026-12-27 裁决（**DEC-P6-013**）「实际录制不便，用软件模拟」：软件仿真使用独立语料根，**不替代下方真人实录、不进入 E4 002/009/010、不是 E4 证据**；正式 `recorded` 语料规则（物理 HDA、真人朗读、`tts_synthesis_allowed=false`、`synthetic=false`）零放宽。
 
 - **持久盘根**：`${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/`（禁 `/tmp`，音频不入 git）；文件名仍为 `<subset>-<NN>-take01.wav`，清单 `takes.json`。
-- **生成器**：`scripts/acceptance/zh-barge-sim-gen.ts`（`npm run eval:zh-barge:sim-gen`）。`barge-true` 20 条用**真实 ltvox TTS**（`build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service`，engine=`ltvox`，`voice=ltvox-01`，`style=1`，48 kHz mono s16le）合成；`barge-nonvoice` 10 条与 `barge-bg` 10 条用确定性合成信号（seed=20261227，按类别生成咳嗽/键盘/杯碰/门声与低电平背景人声/电视）。模型目录用 `LTVOX_MODEL_DIR`（可移植写法，如 `~/…/ltvox-esp32c3/models`）或默认 `${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3/models`；硬编码家目录与 `/tmp` 仍被拒。
+- **生成器**：`scripts/acceptance/zh-barge-sim-gen.ts`（`npm run eval:zh-barge:sim-gen`）。`barge-true` 20 条用**真实 ltvox TTS**（`build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service`，engine=`ltvox`，`voice=ltvox-01`，`style=1`，48 kHz mono s16le）合成；`barge-nonvoice` 10 条与 `barge-bg` 10 条用确定性合成信号（seed=20261227，按类别生成咳嗽/键盘/杯碰/门声与低电平背景人声/电视）。模型目录用 `LTVOX_MODEL_DIR`（可移植写法，如 `~/…/ltvox-esp32c3/models`）或默认 `${XDG_CACHE_HOME:-$HOME/.cache}/diis/ltvox-esp32c3/models`；硬编码家目录与 `/tmp` 仍被拒。输出 `takes.json` 共 130 takes（40 take01：20 `barge-true` 真实 ltvox TTS + 10 `barge-nonvoice` + 10 `barge-bg`；002 的 30 补 take：`take02` 20 + `take03` 前 10，为 `take01` PCM 仿真副本；010 的 60 条件 take：10 句×6 条件 `take01` PCM 确定性 dB 缩放）及同目录 `010-spl-sim.json`（仿真等效 dB SPL，非声级计实测）。
 
 ```bash
-LTVOX_MODEL_DIR='~/…/ltvox-esp32c3/models' npm run eval:zh-barge:sim-gen
-# 默认写 ${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/takes.json（40 takes）
+# 可移植写法：LTVOX_MODEL_DIR 环境变量或 --tts-model-dir（~/…、${HOME}/…）；--tts-service-bin 可显式指定
+LTVOX_MODEL_DIR='~/…/ltvox-esp32c3/models' npm run eval:zh-barge:sim-gen -- \
+  --tts-service-bin build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service \
+  --tts-model-dir '~/…/ltvox-esp32c3/models'
+# 默认写 ${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/takes.json
+# （130 takes = 40 take01 + 002 的 30 补 take + 010 的 60 条件 take）与同目录 010-spl-sim.json
 ```
 
 - **清单标注**：`manifest_kind=simulation`，`simulation=true`、`evidence_level=E3`、`formal_e4=false`、`tts_synthesis_allowed=true`（实际值，barge-true 为真实 TTS）、`generator.name/version`、`seed` 与 `params`；每个 take `synthetic=true`，`capture` 记录 `operator=software-simulation`、`room=digital-null-sink-loopback`、`microphone=diis-sim-mic null-sink monitor`、`playback_sink=diis-sim-playback`、`capture_source=diis-sim-mic.monitor`。
@@ -172,6 +176,7 @@ npm run eval:zh-barge:sim-verify -- \
 ```
 
 - 仿真语料与回路参数/证据见 `docs/23 §软件仿真模式（E3，非 E4）` 与 `evidence/p6/EV-BRG-SIM-001.md`。
+- **汇总与执行**：入库 `evidence/p6/sim-*.json` 为精简汇总（保留标量字段与失败检查名，完整 `checks` 随 raw 留持久盘，可用 `scripts/acceptance/brg_e4_trim_sim.py` 重建），顶层 `isolation_ok`/`runner_exit` 反映治理快照；`brg-e4-sim.sh --case all` 在任一 case 非 0 退出时即停（002 `SIM_FAIL` 会阻断后续 010/009），应按 case 逐个执行。
 
 ## 时效与清理
 

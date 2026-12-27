@@ -183,48 +183,12 @@
     "external_loopback": "diis-sim-mic.monitor (capture stream in the software-simulated loop)",
     "path": "software-simulated acoustic loop (null-sinks + module-loopback)"
   },
-  "checks": [
-    {
-      "name": "sim-schema",
-      "ok": true,
-      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
-    },
-    {
-      "name": "sim-dec",
-      "ok": true,
-      "detail": "dec='DEC-P6-013'"
-    },
-    {
-      "name": "sim-evidence-level-e3",
-      "ok": true,
-      "detail": "evidence_level='E3' formal_e4=False"
-    },
-    {
-      "name": "sim-frozen-before-data",
-      "ok": true,
-      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
-    },
-    {
-      "name": "sim-nodes-own-null-sinks",
-      "ok": true,
-      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
-    },
-    {
-      "name": "sim-loopback-params",
-      "ok": true,
-      "detail": "gain=0.25 latency_msec=5"
-    },
-    {
-      "name": "sim-thresholds-not-widened",
-      "ok": true,
-      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
-    },
-    {
-      "name": "sim-source-attenuation-equivalence",
-      "ok": true,
-      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
-    }
-  ],
+  "checks_summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "failed_checks": [],
   "sim_checks": [
     {
       "name": "sim-schema",
@@ -290,5 +254,7 @@
     "residual_sim_nodes": 0,
     "residual_harness_procs": 0,
     "driver_rc": 0
-  }
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
 }

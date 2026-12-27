@@ -382,30 +382,38 @@ if [ -f "$driver_json" ]; then
     --summary-out "$SUMMARY_OUT"
   ARC=$?
   set -e
-  if [ -f "$SUMMARY_OUT" ]; then
-    .venv/bin/python - "$SUMMARY_OUT" "$OUT/governance/governance.json" <<'PY'
-import json, sys
-summary_path, gov_path = sys.argv[1], sys.argv[2]
-summary = json.load(open(summary_path, encoding="utf-8"))
-summary["governance"] = json.load(open(gov_path, encoding="utf-8"))
-with open(summary_path, "w", encoding="utf-8") as handle:
-    json.dump(summary, handle, ensure_ascii=False, indent=2)
-    handle.write("\n")
-PY
-  fi
 else
   echo "driver produced no $driver_json" >&2
   ARC=1
 fi
 
-echo "BRG SIM (E3, non-E4) case=$CASE driver_rc=$DRC analyzer_rc=$ARC raw=$OUT summary=$SUMMARY_OUT"
 ISOLATION_OK="true"
 if [ "$ROUTE_OK" != "true" ] || [ "$FOREIGN_MODULES_OK" != "true" ] || [ "$VOLUME_OK" != "true" ] \
    || [ -n "$RESIDUAL_PROCS" ] || [ "$RESIDUAL_OWN_MODULES" != "0" ] || [ "${RESIDUAL_NODES:-0}" != "0" ]; then
   ISOLATION_OK="false"
+fi
+RUNNER_EXIT=0
+if [ "$DRC" -ne 0 ] || [ "$ARC" -ne 0 ] || [ "$ISOLATION_OK" != "true" ]; then
+  RUNNER_EXIT=1
+fi
+
+if [ -f "$SUMMARY_OUT" ]; then
+  .venv/bin/python - "$SUMMARY_OUT" "$OUT/governance/governance.json" "$ISOLATION_OK" "$RUNNER_EXIT" <<'PY'
+import json, sys
+summary_path, gov_path, isolation_ok, runner_exit = (
+    sys.argv[1], sys.argv[2], sys.argv[3] == "true", int(sys.argv[4]))
+summary = json.load(open(summary_path, encoding="utf-8"))
+summary["governance"] = json.load(open(gov_path, encoding="utf-8"))
+summary["isolation_ok"] = isolation_ok
+summary["runner_exit"] = runner_exit
+with open(summary_path, "w", encoding="utf-8") as handle:
+    json.dump(summary, handle, ensure_ascii=False, indent=2)
+    handle.write("\n")
+PY
+fi
+
+echo "BRG SIM (E3, non-E4) case=$CASE driver_rc=$DRC analyzer_rc=$ARC isolation_ok=$ISOLATION_OK runner_exit=$RUNNER_EXIT raw=$OUT summary=$SUMMARY_OUT"
+if [ "$ISOLATION_OK" != "true" ]; then
   echo "FAIL: simulation isolation check (see $OUT/governance/cleanup.txt)" >&2
 fi
-if [ "$DRC" -ne 0 ] || [ "$ARC" -ne 0 ] || [ "$ISOLATION_OK" != "true" ]; then
-  exit 1
-fi
-exit 0
+exit "$RUNNER_EXIT"

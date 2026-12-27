@@ -91,11 +91,12 @@ check('no-stale-status-phrases',not hits,str(hits))
 
 # ADR-016 / docs/17: no hardcoded user-home absolute path in tracked code, config or
 # machine-readable evidence. Historical P0 read-only snapshots (evidence/p0/) and the
-# self-test transcript keep the literal path they were produced with; the config-path
-# contract test uses synthetic users on purpose.
+# self-test transcript keep the literal path they were produced with; synthetic-user
+# fixtures (tests/contract/config-paths.test.ts, tests/unit/brg-e4-tts.test.ts) use
+# synthetic users on purpose.
 _home_re=re.compile(r'/(?:home|Users|persistent/home)/[A-Za-z0-9][A-Za-z0-9._-]*')
 _scan_roots=('scripts','native','src','schemas','examples','tests','evidence')
-_scan_skip=('evidence/p0/','tests/contract/config-paths.test.ts')
+_scan_skip=('evidence/p0/','tests/contract/config-paths.test.ts','tests/unit/brg-e4-tts.test.ts')
 _home_hits=[]
 for _root in _scan_roots:
     for _f in glob.glob(f'{_root}/**/*',recursive=True):

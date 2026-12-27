@@ -67,7 +67,7 @@ P6 范围按 [ADR-009](../adr/ADR-009-ROADMAP-GAPS.md) 最小口径（决策原�
 3. 时钟漂移：参考 `written_ns` 与采集 `monotonic_timestamp_ns` 的对齐窗漂移 >100 ms；
 4. AEC `reset` 后首个参考帧到达前。
 
-状态机映射（2026-12-27 修订，AEC 机状态与 `observation.health` 分源）：gap → docs/05 AEC 机 `CONVERGED→DEGRADED: reference_gap|drift`；但 **gap 窗内 `AecObservation.health` 取 provider 实报**（provider 仍为 `CONVERGED` 时保持 `CONVERGED`，不因 gap 改写为 `DEGRADED`）——判决表第 3 行 `AEC_NOT_CONVERGED` 先于第 4 行 `REFERENCE_GAP`，若把 health 置 `DEGRADED` 会使 `TEST-BRG-004` 期望的 `REFERENCE_GAP` 变成 `AEC_NOT_CONVERGED`，故以判决表 fail-closed 顺序为准：gap 期由 `observation.reference_gap=true` 命中 `REFERENCE_GAP`。**AEC 机状态 ≠ `observation.health`**：AEC 机在 gap 期间按 docs/05 处于 `DEGRADED`，`BargeInEngine` 在 gap 消除（true→false）时执行恢复路径 `resetAec("reference_gap_recovery")`（`provider.reset()` + `reference_generation+1` + AEC 机 `ADAPTING`，reset ≤3 次/分钟）；超速（第 4 次/分钟）不重置 provider/代次，并以 `reference_gap=true` 保持门控抑制，待窗口允许后再补 reset。恢复 reset 后规则 4 使 `reference_gap=true` 直至新代参考帧到达，证据须待 provider 重新收敛且代次与 `ctx.reference_generation` 匹配才可再武装/自动打断。保守口径：gap 窗内 `near_end` 仍如实报 `ECHO_ONLY`/`SILENCE`/`NEAR_END`，但门控在 `REFERENCE_GAP` 一律拒绝（fail-closed 顺序先于 near_end 判定）。
+状态机映射（2026-12-27 修订，DEC-P6-015，实现口径）：gap **只由 `observation.reference_gap` 表达**；gap 期间 provider 实报的 `observation.health` **不强制改变**（provider 仍为 `CONVERGED` 时保持 `CONVERGED`，不因 gap 改写为 `DEGRADED`），barge-in 状态机保持 `ARMED`，**不调用 `provider.reset()`**；门控由 fail-closed 判决表第 4 行 `observation.reference_gap=true` 命中 `REFERENCE_GAP`（第 3 行 `AEC_NOT_CONVERGED` 先于第 4 行，若把 health 置 `DEGRADED` 会使 `TEST-BRG-004` 期望的 `REFERENCE_GAP` 变成 `AEC_NOT_CONVERGED`）。`BargeInEngine` 在 gap 消除（true→false）时执行恢复路径 `resetAec("reference_gap_recovery")`（`provider.reset()` + `reference_generation+1`，reset ≤3 次/分钟），需新参考帧建立就绪；超速（第 4 次/分钟）不重置 provider/代次，并以 `reference_gap=true` 保持门控抑制，待窗口允许后再补 reset。恢复 reset 后规则 4 使 `reference_gap=true` 直至新代参考帧到达，证据须待 provider 重新收敛且代次与 `ctx.reference_generation` 匹配才可再武装/自动打断。保守口径：gap 窗内 `near_end` 仍如实报 `ECHO_ONLY`/`SILENCE`/`NEAR_END`，但门控在 `REFERENCE_GAP` 一律拒绝（fail-closed 顺序先于 near_end 判定）。与 docs/05 两机联动的差异按实现调整：不单独构造/推进「AEC 机 gap 期间 DEGRADED」状态；gap 仅由 `observation.reference_gap` 表达（DEC-P6-015）。
 
 ## 门控与状态机
 
@@ -98,7 +98,7 @@ stateDiagram-v2
   DEGRADED --> UNAVAILABLE: failure
 ```
 
-AEC 机规则（docs/05:69-91 原文口径）：非法转换「UNAVAILABLE→CONVERGED（跳过自适应）」；Timeout「收敛 10 s 否则 DEGRADED」；Retry「reset 最多 3 次/分钟」；Cancel「reset 可随时」；Failure Recovery「不可用时启用保护策略」（即 `when_aec_unavailable: explicit_stop_only`，docs/04:132）。两机联动：`ARMED` 的进入/保持以 `aec_converged` 为前提，`aec_not_converged` 即回 `DISARMED`（自动打断禁用、显式停止始终有效）。
+AEC 机规则（docs/05:69-91 原文口径）：非法转换「UNAVAILABLE→CONVERGED（跳过自适应）」；Timeout「收敛 10 s 否则 DEGRADED」；Retry「reset 最多 3 次/分钟」；Cancel「reset 可随时」；Failure Recovery「不可用时启用保护策略」（即 `when_aec_unavailable: explicit_stop_only`，docs/04:132）。两机联动（2026-12-27 DEC-P6-015 按实现口径修订）：`ARMED` 的进入/保持以 `aec_converged`（`observation.health == CONVERGED`）为前提，`aec_not_converged` 即回 `DISARMED`（自动打断禁用、显式停止始终有效）；**参考缺口不改变 `observation.health`、不使 barge-in 状态机离开 `ARMED`、不调用 `provider.reset()`**——gap 只由 `observation.reference_gap` 表达，门控在判决层以 `REFERENCE_GAP` 拒绝自动打断（docs/05 的 gap→AEC 机 `DEGRADED` 联动在 P6 实现中不单独建模）。
 
 **`BargeInReason` 9 枚举全判决表**（判决顺序 = `src/core/barge-in.ts` fail-closed 顺序，逐条列出触发条件与测量点）：
 

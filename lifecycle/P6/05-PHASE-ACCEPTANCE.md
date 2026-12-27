@@ -47,11 +47,12 @@
 ## 未达标与偏差清单
 
 1. **E4 设备项未执行、未 PASS（核心缺口）**：负责人 2026-12-27 裁决「实际录制不便，用软件模拟」（DEC-P6-013）。`TEST-BRG-003/007/008` 保持 **BLOCKED**（原有环境音量阻塞记录仍有效，未重跑），`TEST-BRG-001/002/009/010` 保持 **PLANNED / NOT RUN**。**未标 PASS、未伪造 E4 数字**；`docs/11` 判据文字/阈值/状态 token 与矩阵一致。
-2. **E3 软件仿真仅补充证据（非 E4）**：`EV-BRG-SIM-001`（003/007-008 `SIM_PASS`；007 Stop Accepted p95=0.975 ms、008 Physical Silence p95=104.427 ms、003 自动打断 0/显式停止静音 99.285 & 97.436 ms）；`EV-BRG-SIM-002`（001 3×600 s 误打断 0 `SIM_PASS`；**002 漏检 0% 但检测 p95=320.932 ms>冻结 300 ms → `SIM_FAIL`，阈值未放宽、未丢慢例**；010 60/60 格有效、漏检 1/60、SPL 为仿真等效；**009 未完成/阻塞（NOT RUN，无结论）**）。仿真冻结继承正式 `v10` 且未放宽、正式 freeze 零改动。
+2. **E3 软件仿真仅补充证据（非 E4）**：`EV-BRG-SIM-001`（003/007-008 `SIM_PASS`；007 Stop Accepted p95=0.975 ms、008 Physical Silence p95=104.427 ms、003 自动打断 0/显式停止静音 99.285 & 97.436 ms）；`EV-BRG-SIM-002`（001 3×600 s 误打断 0 `SIM_PASS`；**002 漏检 0% 但检测 p95=320.932 ms>冻结 300 ms → `SIM_FAIL`，阈值未放宽、未丢慢例**；010 60/60 格有效、漏检 1/60、SPL 为仿真等效；**009 未完成/阻塞（NOT RUN，无结论）**）。仿真冻结继承正式 `v10` 且未放宽；仿真未修改正式 freeze——正式 freeze 本次仅按 DEC-P6-010（数据前 2026-12-27T00:52:38+08:00）重冻结 v10（新增 `tts_playback` 与能量/缺口调参字段），阈值/样本量未放宽。
 3. **OQ-08 耳机低回声路径：NOT COVERED**：按入口裁决 Q8，RK-18 无 USB 声卡/耳机硬件载体；不做虚拟节点替代、E3 不冒充 E4；OQ-08 保持 Open。
 4. **OQ-11 无 E4 实测值**：五项指标仅冻结 Proposed 阈值（DEC-P6-005/008/009/010），E4 未实测；OQ-11 保持 Open，仿真数字仅参考。
 5. **回归期测试确定性同步（非判据/实现语义变化）**：全量回归发现 `diis_tts_tests::non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue` 存在测试排序竞态（`attach_ring()` 即启 worker，f1 终端故障可先于 `speak(f2)`）；已用引擎停驻点确定性化，既有断言未改，48 例连跑 3 次 + contract 全过（记录于 `02`/`03`，DEC-P6-001 同族，不新增 DEC）。
 6. **状态镜像未改**：P6 未签字前不将 README/docs/14/AGENTS.md/docs/10 改为「P6 已通过」；`docs/16` P06 行维持 OPEN；关闭 #69/#7 与 push 均待负责人批准。
+7. **010 仿真轮外部物理音量漂移（治理探针失败，脚本原样 exit 1）**：`010` 仿真运行（raw basename `010-20261227-100401`）期间，目标机物理默认设备音量被本机外部手动调整（非 DIIS；脚本/驱动全程只读、不调音量、不写持久音频配置）：sink `0.06 → 0.76`、source `0.50 → 0.44 → 0.33`。脚本治理探针记录 `device_volumes_unchanged=false`、`brg-e4-sim.sh` 原样 exit 1（汇总 `governance` 同快照，顶层 `isolation_ok=false`、`runner_exit=1`）；驱动/分析完成并写出 `sim-010.json`（`verdict=SIM_PASS` 仍只表示分析报告完整，非 E4）。虚拟回路走自建 `diis-sim-playback`/`diis-sim-mic` null-sink 与 `module-loopback`，不经过物理默认 sink/source，测量数值不受该漂移影响；默认路由/自建外模块/残留核对均通过。需负责人知悉并确认接受或要求重跑 010 仿真。
 
 ## Documentation Gate 十三项自检
 
@@ -62,7 +63,7 @@
 | 3 | 接口与代码一致 | 通过（自检） | 冻结契约 `schemas/diis-v0.3.schema.ts`（`AECProvider`/`AecObservation`/`TurnDecisionProvider`/`BargeInReason`/`StopReceipt` 等）签名零改动；P3 冻结件（`PlaybackController`/`FrameRing`/`PipeWireDeviceBackend`）零改动；`docs/22`/`23` 与实现/DEC 口径一致 |
 | 4 | Test ID 真实存在 | 通过（自检） | 未新增/未编造 Test ID；`validate.py` `test-ids-unique`（84）、`test-references-exist` PASS |
 | 5 | 测试状态有证据 | 通过（自检） | `TEST-BRG-004/005/006` PASS（E3，EV-BRG-004/005/006）；`TEST-BRG-003/007/008` BLOCKED、`001/002/009/010` PLANNED（docs/11 与矩阵状态列单 token 一致；`matrix-status-single-token`/`matrix-vs-spec-status` PASS）；E3 仿真另有 EV-BRG-SIM-001/002 注记且不改变 token |
-| 6 | 无未记录的架构变化 | 通过（自检） | ADR-004 Accepted、ADR-021 Accepted（DEC-P6-003）、DEC-P6-001..014 全留痕；新增件/接缝均在 `docs/22`/`02` 与 DEC 记录 |
+| 6 | 无未记录的架构变化 | 通过（自检） | ADR-004 Accepted、ADR-021 Accepted（DEC-P6-003）、DEC-P6-001..015 全留痕；新增件/接缝均在 `docs/22`/`02` 与 DEC 记录 |
 | 7 | 技术资料未过期 | 通过（自检） | WebRTC APM pin `v1.3`/sha256/许可证与 BUILD-INFO 登记；PipeWire 1.6.4 目标机事实；P6 规格基线 2026-12-26（未超过 90 天窗口） |
 | 8 | 链接有效 | 通过（自检） | `validate.py` `markdown-links-fences-headers` PASS；`finalize.py` 重建文档索引与追踪矩阵无缺失 |
 | 9 | Roadmap 已更新 | 通过（自检） | `docs/10` P6 行在签字前不提前标完成；实现/测试事实在 `lifecycle/P6/00`–`04` 与 `docs/13` 同步；待签字后按阶段状态同步改完成态 |
@@ -84,7 +85,7 @@
 6. 路线 POC（EV-BRG-POC-001；受控数字回环非物理声学边界 + E3 适配器单测，非 E4）：双路线同素材六维对照后终裁路线 A；ADR-021 Accepted（DEC-P6-003）。60 s 连续三轮纯回声 smoke 误打断 0/7530。
 7. 构建/适配器（EV-BRG-BUILD-001）：WebRTC APM pin `v1.3` 持久盘 prefix、BSD-3-Clause/abseil Apache-2.0 登记、`DIIS_BUILD_AEC` 默认 OFF/ON 拒配强校验；ON ctest 19/19。
 8. 端到端 harness 与外部回采（EV-BRG-HARNESS-001）：真实 Sink+采集+截流+StopReceipt 控制面+可选 APM+外部回采静音检测，Profile V 清理纪律与设备空闲门。
-9. E3 软件仿真（EV-BRG-SIM-001/002，非 E4）：003 自动打断 0/显式停止静音 99.285 & 97.436 ms；007/008 p95=0.975 / 104.427 ms；001 3×600 s 误打断 0（SIM_PASS）；002 漏检 0% 但 p95=320.932 ms>300 ms（**SIM_FAIL**，阈值未放宽）；010 60/60 格有效、漏检 1/60、SPL 仿真等效；009 未完成/阻塞（无结论）。
+9. E3 软件仿真（EV-BRG-SIM-001/002，非 E4）：003 自动打断 0/显式停止静音 99.285 & 97.436 ms；007/008 p95=0.975 / 104.427 ms；001 3×600 s 误打断 0（SIM_PASS）；002 漏检 0% 但 p95=320.932 ms>300 ms（**SIM_FAIL**，阈值未放宽）；010 60/60 格有效、漏检 1/60、SPL 仿真等效；009 未完成/阻塞（无结论）。（010 轮治理快照 `device_volumes_unchanged=false`、脚本 exit 1，见未达标与偏差清单第 7 条。）
 
 **未验事实（如实声明）**
 10. 目标机 E4（001/002/003/007/008/009/010）**未执行**；OQ-08 耳机低回声路径 **NOT COVERED**（RK-18）；OQ-11 五项指标无 E4 实测值。
@@ -96,7 +97,8 @@
 3. **OQ 裁决**：`OQ-07` 路线 A 已由 ADR-021 Accepted，是否随签字关闭/记录；`OQ-08` 确认 NOT COVERED（无硬件）并保持 Open 或按可选采购计划处置；`OQ-11` 确认无 E4 实测值现状（补测或接受仿真参考/保持 Open）。
 4. **遗留决策**：`002` 仿真 p95=320.932 ms>300 ms（SIM_FAIL）与 `009` 仿真未完成（重连竞态 + 约 4h 墙钟）是否续跑/修复后补测，或按负责人裁决记录为遗留。
 5. **issue 与 push**：批准 `p6/aec-bargein` 本地提交 push、合并 `main` 走 PR，以及关闭 spec #69 与阶段追踪 #7（均未执行、待批准）。
-6. **复核 DEC-P6-013/014 与回归期测试确定性同步**（`tts_tests.cpp` 单用例停驻点，不改判据/实现行为）。
+6. **复核 DEC-P6-013/014/015 与回归期测试确定性同步**（`tts_tests.cpp` 单用例停驻点，不改判据/实现行为）。
+7. **确认接受或重跑 010 仿真**：`010` 仿真轮期间外部物理默认音量被本机手动改动致治理探针 `device_volumes_unchanged=false`、脚本 exit 1（raw `010-20261227-100401`，详见未达标与偏差清单第 7 条）；虚拟回路测量不受影响，请确认接受该轮 `sim-010.json`（保留 `isolation_ok=false`/`runner_exit=1` 披露）还是要求重跑。
 
 ## 结论
 

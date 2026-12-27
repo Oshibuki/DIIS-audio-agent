@@ -377,118 +377,12 @@
       "explicit_stop_silence_latency_ms": 99.285,
       "explicit_stop_within_250ms": true,
       "command_to_accepted_ms": 6.045,
-      "checks": [
-        {
-          "name": "interruption-count",
-          "ok": true,
-          "detail": "n=20 need=20"
-        },
-        {
-          "name": "stimulus-acoustically-detected-all",
-          "ok": true,
-          "detail": "detected=20/20"
-        },
-        {
-          "name": "gate-reason-aec-unavailable-all",
-          "ok": true,
-          "detail": "windows_ok=20/20"
-        },
-        {
-          "name": "gate-interrupts-zero",
-          "ok": true,
-          "detail": "interrupts=0"
-        },
-        {
-          "name": "engine-auto-stops-zero",
-          "ok": true,
-          "detail": "auto_stops=0"
-        },
-        {
-          "name": "engine-physical-state-silent",
-          "ok": true,
-          "detail": "state=SILENT"
-        },
-        {
-          "name": "control-last-interrupt-false",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "aec-health-unavailable",
-          "ok": true,
-          "detail": "health=UNAVAILABLE"
-        },
-        {
-          "name": "no-observation-interrupts",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "status-before-stop-aec-unavailable",
-          "ok": true,
-          "detail": "health=UNAVAILABLE reason=AEC_UNAVAILABLE"
-        },
-        {
-          "name": "explicit-stop-receipt-shape",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "explicit-stop-source",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "explicit-stop-accepted",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "receipt-matches-harness",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "fast-drain-silence-detected",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-cursor-dense",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-last-end-equals-frontier",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-identity",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "written-frames-equal-ledger-rows",
-          "ok": true,
-          "detail": "written=1544 rows=1544"
-        },
-        {
-          "name": "physical-silence-recorded",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "physical-silence-observed-matches",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "silence-within-250ms",
-          "ok": true,
-          "detail": "latency=99.285ms"
-        }
-      ],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "failed_checks": [],
       "ok": true
     },
     {
@@ -808,173 +702,21 @@
       "explicit_stop_silence_latency_ms": 97.436,
       "explicit_stop_within_250ms": true,
       "command_to_accepted_ms": 1.754,
-      "checks": [
-        {
-          "name": "interruption-count",
-          "ok": true,
-          "detail": "n=20 need=20"
-        },
-        {
-          "name": "stimulus-acoustically-detected-all",
-          "ok": true,
-          "detail": "detected=20/20"
-        },
-        {
-          "name": "gate-reason-aec-unavailable-all",
-          "ok": true,
-          "detail": "windows_ok=20/20"
-        },
-        {
-          "name": "gate-interrupts-zero",
-          "ok": true,
-          "detail": "interrupts=0"
-        },
-        {
-          "name": "engine-auto-stops-zero",
-          "ok": true,
-          "detail": "auto_stops=0"
-        },
-        {
-          "name": "engine-physical-state-silent",
-          "ok": true,
-          "detail": "state=SILENT"
-        },
-        {
-          "name": "control-last-interrupt-false",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "aec-health-unavailable",
-          "ok": true,
-          "detail": "health=UNAVAILABLE"
-        },
-        {
-          "name": "no-observation-interrupts",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "status-before-stop-aec-unavailable",
-          "ok": true,
-          "detail": "health=UNAVAILABLE reason=AEC_UNAVAILABLE"
-        },
-        {
-          "name": "explicit-stop-receipt-shape",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "explicit-stop-source",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "explicit-stop-accepted",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "receipt-matches-harness",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "fast-drain-silence-detected",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-cursor-dense",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-last-end-equals-frontier",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "ledger-identity",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "written-frames-equal-ledger-rows",
-          "ok": true,
-          "detail": "written=1531 rows=1531"
-        },
-        {
-          "name": "physical-silence-recorded",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "physical-silence-observed-matches",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "name": "silence-within-250ms",
-          "ok": true,
-          "detail": "latency=97.436ms"
-        }
-      ],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "failed_checks": [],
       "ok": true
     }
   ],
-  "checks": [
-    {
-      "name": "both-entries-present",
-      "ok": true,
-      "detail": "entries=['cli', 'web']"
-    },
-    {
-      "name": "all-sessions-clean",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "sim-schema",
-      "ok": true,
-      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
-    },
-    {
-      "name": "sim-dec",
-      "ok": true,
-      "detail": "dec='DEC-P6-013'"
-    },
-    {
-      "name": "sim-evidence-level-e3",
-      "ok": true,
-      "detail": "evidence_level='E3' formal_e4=False"
-    },
-    {
-      "name": "sim-frozen-before-data",
-      "ok": true,
-      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
-    },
-    {
-      "name": "sim-nodes-own-null-sinks",
-      "ok": true,
-      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
-    },
-    {
-      "name": "sim-loopback-params",
-      "ok": true,
-      "detail": "gain=0.25 latency_msec=5"
-    },
-    {
-      "name": "sim-thresholds-not-widened",
-      "ok": true,
-      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
-    },
-    {
-      "name": "sim-source-attenuation-equivalence",
-      "ok": true,
-      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
-    }
-  ],
+  "checks_summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "failed_checks": [],
   "verdict": "SIM_PASS",
   "evidence_level": "E3",
   "formal_e4": false,
@@ -1066,5 +808,7 @@
     "residual_sim_nodes": 0,
     "residual_harness_procs": 0,
     "driver_rc": 0
-  }
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
 }

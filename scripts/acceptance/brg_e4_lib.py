@@ -939,7 +939,8 @@ def _artifact_meta(raw_dir, files, key):
     return file_meta(Path(raw_dir) / rel)
 
 
-def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bin_seconds=None):
+def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bin_seconds=None,
+                                simulation=False):
     """Analyze one continuous-playback harness segment (001 rounds / 009)."""
     raw_dir = Path(raw_dir)
     v10 = _v10(freeze)
@@ -997,9 +998,13 @@ def _analyze_continuous_segment(raw_dir, seg, freeze, cumulative_start_s=0.0, bi
             last_t = t
             if row.get("disc") is True:
                 if start_ns >= 0 and t < start_ns:
-                    # Stream initialization / own-stream relink before the
-                    # playback measurement window is not a capture dropout.
+                    # Simulation only: own-stream relink/initialization before
+                    # the playback window is disclosed separately. Formal E4
+                    # keeps DEC-P6-009 "capture discontinuity 0" literally
+                    # (a pre-start disc also fails the check).
                     prestart_disc_frames += 1
+                    if not simulation:
+                        disc_frames += 1
                 else:
                     disc_frames += 1
             health = row.get("health")
@@ -1160,7 +1165,7 @@ def _merged_reason_counts(segments):
     return merged
 
 
-def evaluate_001(driver, freeze, raw_dir):
+def evaluate_001(driver, freeze, raw_dir, simulation=False):
     v10 = _v10(freeze)
     thr = v10["thresholds"].get("BRG-001", {})
     samples = v10["samples"].get("BRG-001", {})
@@ -1187,7 +1192,7 @@ def evaluate_001(driver, freeze, raw_dir):
     total_interruptions = 0
     total_seconds = 0.0
     for index, drv_round in enumerate(driver_rounds, 1):
-        segments = [ _analyze_continuous_segment(raw_dir, s, freeze)
+        segments = [ _analyze_continuous_segment(raw_dir, s, freeze, simulation=simulation)
                      for s in drv_round.get("segments", []) ]
         active_seconds = sum(s.get("active_seconds", 0.0) for s in segments)
         interruptions = sum(s.get("interrupts", 0) for s in segments)
@@ -1642,7 +1647,8 @@ def evaluate_009(driver, freeze, raw_dir, simulation=False):
     for drv_seg in driver_segments:
         seg = _analyze_continuous_segment(raw_dir, drv_seg, freeze,
                                           cumulative_start_s=cumulative,
-                                          bin_seconds=bin_seconds)
+                                          bin_seconds=bin_seconds,
+                                          simulation=simulation)
         seg_bins = seg.pop("_bin_stats", {})
         for bin_index, entry in seg_bins.items():
             target = merged_bins.setdefault(bin_index, {

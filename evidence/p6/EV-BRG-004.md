@@ -41,7 +41,7 @@ build/native/audio-worker/diis_aec_reference_tests
 ## 判据对照
 
 
-`docs/11` 量化通过条件「自动打断=0」；`docs/23` 口径「断言 `interrupt=false`、reason=REFERENCE_GAP；AEC 机走 `CONVERGED→DEGRADED→ADAPTING(reset)`」——按 p6/fixa S-2 与 `docs/22` 明确：gap 期间 `observation.health` 取 provider 实报（保持 `CONVERGED`，判决顺序走 `REFERENCE_GAP` 行），AEC 状态机在 reference gap 下保持 `ARMED` 不进入 `CANDIDATE/STOPPING`，恢复须经 reset（`reverse_generation+1`）与新代参考/证据；引擎行为测试逐帧断言 `auto_stops=0`、零 CANDIDATE/STOPPING 迁移、零自动停止。缺口检测默认阈值 20 帧（200 ms）与可配性由单元测试钉死。判据满足。
+`docs/11` 量化通过条件「自动打断=0」；`docs/23` 口径（DEC-P6-015 实施口径）「断言 `interrupt=false`、reason=REFERENCE_GAP；gap 只由 `observation.reference_gap` 表达，gap 期间 provider 实报 `observation.health` 不强制改变、barge-in 状态机保持 `ARMED`、不调用 `provider.reset()`；gap 消除后经 `reset(reverse_generation+1)`（≤3 次/分钟）恢复，需新参考帧建立就绪」——按 p6/fixa S-2 与 `docs/22` 明确：gap 期间 `observation.health` 取 provider 实报（保持 `CONVERGED`，判决顺序走 `REFERENCE_GAP` 行），barge-in 状态机在 reference gap 下保持 `ARMED` 不进入 `CANDIDATE/STOPPING`，恢复须经 reset（`reverse_generation+1`，≤3 次/分钟）与新参考帧到达重新建立就绪；引擎行为测试逐帧断言 `auto_stops=0`、零 CANDIDATE/STOPPING 迁移、零自动停止。缺口检测默认阈值 20 帧（200 ms）与可配性由单元测试钉死。判据满足。
 
 ## 结论
 
