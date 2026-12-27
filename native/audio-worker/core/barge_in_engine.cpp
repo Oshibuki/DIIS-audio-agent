@@ -60,6 +60,9 @@ bool BargeInEngine::tryResetAec(const std::string& reason,
   if (reset_history_count_ < kMaxResetsPerMinute) ++reset_history_count_;
   ++aec_resets_;
   provider_.reset(reason);
+  // AEC reset invalidates pre-reset reference data: drop queued pre-reset
+  // frames so a reference popped after this point was written after the reset.
+  tap_.purge_queued();
   gap_.on_aec_reset();
   const auto playback_gen = static_cast<std::int64_t>(tap_.reference_generation());
   reference_generation_ = std::max(reference_generation_, playback_gen) + 1;
@@ -98,6 +101,16 @@ BargeInFrameResult BargeInEngine::processCapture(const AecAudioFrame& capture,
 
   ReferenceFrame ref{};
   while (tap_.pop(ref)) {
+    if (ref.header.generation < static_cast<std::uint64_t>(reference_generation_)) {
+      // Reset advanced the expected reference generation (reverse_generation+1)
+      // while the same playback session keeps writing the same P5 playback
+      // generation (single-generation continuous playback). The tap queue was
+      // purged at reset, so every frame popped here was written AFTER the
+      // reset and is fresh reference data for the new AEC epoch. Stamp it to
+      // the epoch so the provider accepts it and the gate generation matches;
+      // pre-reset evidence remains rejected as REVERSE_GENERATION_MISMATCH.
+      ref.header.generation = static_cast<std::uint64_t>(reference_generation_);
+    }
     reference_scratch_.header = ref.header;
     reference_scratch_.payload.resize(ref.header.payload_bytes);
     if (ref.header.payload_bytes > 0) {

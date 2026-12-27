@@ -48,6 +48,7 @@ import process from "node:process";
 
 import type { StopReceipt } from "../../schemas/diis-v0.3.schema.ts";
 import { PlaybackControlClient } from "../../src/playback/control-client.ts";
+import { simLinksSettled } from "./brg-e4-sim-links.ts";
 import {
   defaultTtsModelDir, defaultTtsPcmDir, ensureTtsPlaybackPcm, validateTtsPlaybackSpec,
   type TtsPlaybackArgs, type TtsPlaybackMaterial, type TtsPlaybackSpec,
@@ -1090,6 +1091,38 @@ async function waitForObs(tail: JsonlTail, predicate: (row: Record<string, unkno
   }
 }
 
+async function waitSimulationLinksSettled(a: Args, proc: LineProc, gatePath: string): Promise<void> {
+  // The simulation relinker undoes WirePlumber's default physical route for
+  // OUR harness streams. Hold the harness playback start until the four
+  // own-stream links are settled (no foreign link) for 100 ms, so a late
+  // capture relink can never fall inside the playback measurement window.
+  const deadline = Date.now() + 5000;
+  let settledSince: number | null = null;
+  for (;;) {
+    if (proc.exit !== undefined) {
+      throw new Error(`harness exited before sim start gate `
+        + `(code=${String(proc.exit.code)}, signal=${String(proc.exit.signal)})`);
+    }
+    const listed = spawnSync("pw-link", ["-l"], { encoding: "utf8", timeout: 1000 });
+    const settled = listed.status === 0 && simLinksSettled(listed.stdout ?? "", {
+      playbackSink: a.sink,
+      captureSource: a.captureSource,
+    });
+    if (settled) {
+      if (settledSince === null) settledSince = Date.now();
+      if (Date.now() - settledSince >= 100) break;
+    } else {
+      settledSince = null;
+    }
+    if (Date.now() > deadline) {
+      throw new Error(`simulation stream links did not settle within 5000 ms `
+        + `(sink=${a.sink} capture=${a.captureSource})`);
+    }
+    await sleep(5);
+  }
+  writeFileSync(gatePath, "ready\n", "utf8");
+}
+
 async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, prefix: string,
                                       id: string, maxSeconds: number,
                                       minNearEndMs: number, tts: TtsPlaybackSpec,
@@ -1097,6 +1130,7 @@ async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, pr
   const dir = join(a.outDir, prefix);
   mkdirSync(dir, { recursive: true });
   const sock = join(socketRoot, `${id}.sock`);
+  const gatePath = a.simulation ? join(dir, "start.gate") : undefined;
   // A near-end speech/interference clip keeps sounding after an automatic
   // stop until the clip file ends (up to ~3 s in zh-barge); wait long enough
   // for the external loopback to confirm physical silence instead of exiting
@@ -1105,11 +1139,20 @@ async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, pr
   const extra = [
     "--max-seconds", String(maxSeconds), "--min-near-end-ms", String(minNearEndMs),
     "--silence-timeout-ms", "6000",
+    ...(gatePath ? ["--start-gate-file", gatePath, "--tone-wait-timeout-ms", "15000"] : []),
     ...ttsHarnessArgs(tts, pcmPath),
   ];
   const args = harnessArgs(a, f, sock, dir, "continuous", 0, `tx-brg-${id}`, extra, "apm");
   const proc = new LineProc(a.harnessBin, args, join(dir, "harness.log"));
   await proc.waitLine((line) => line.startsWith("LISTENING "), 5000, `${id} LISTENING`);
+  if (gatePath) {
+    try {
+      await waitSimulationLinksSettled(a, proc, gatePath);
+    } catch (error) {
+      await proc.killIfAlive().catch(() => undefined);
+      throw error;
+    }
+  }
   return {
     proc,
     sock,
@@ -1456,16 +1499,30 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
       const prefix = `segments/${id}`;
       const dir = join(a.outDir, prefix);
       const remaining = Math.max(1, targetSeconds - accumulated);
-      const session = await startContinuousSession(
-        a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms,
-        tts, material.path);
+      let session: HarnessSession;
+      try {
+        session = await startContinuousSession(
+          a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms,
+          tts, material.path);
+      } catch (error) {
+        rc = 1;
+        segments.push({
+          id, files: relFiles(prefix), ready_event: null,
+          error: errMsg(error), ok: false, harness_exit: null,
+        });
+        break;
+      }
       try {
         const ready = await waitReady(session.proc, 20000);
         const readyNs = typeof ready.t_ns === "number" && ready.t_ns > 0
           ? BigInt(ready.t_ns) : process.hrtime.bigint();
-        await waitForObs(session.tail,
+        const armedRow = await waitForObs(session.tail,
           (row) => row.state_after === "ARMED" && row.health === "CONVERGED",
           v10.convergence_timeout_ms + 5000);
+        if (armedRow === null) {
+          throw new Error(`segment ${id} did not reach ARMED+CONVERGED within `
+            + `${v10.convergence_timeout_ms + 5000} ms`);
+        }
         while (session.proc.exit === undefined
                && process.hrtime.bigint() - readyNs < BigInt(Math.round(remaining * 1e9))) {
           if (clipIndexInRound % items.length === 0) loopRound += 1;

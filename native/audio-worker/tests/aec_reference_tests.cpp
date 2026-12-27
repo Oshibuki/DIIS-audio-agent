@@ -493,4 +493,41 @@ TEST(reference_gap_flags_discontinuity_reset_drift_and_skips_idle_windows) {
   CHECK(!startup.reference_gap());
 }
 
+TEST(reference_tap_purge_queued_drops_pre_reset_frames) {
+  Staging st;
+  PlaybackController ctl(st.ring);
+  std::atomic<std::uint64_t> gen{1};
+  BackpressureSubmitter sub(ctl, st.ring, gen);
+  PlaybackSinkCore core(st.ring, gen);
+  AecReferenceTap tap(gen, AecReferenceTapConfig{.enabled = true});
+  tap.attach(core);
+
+  CHECK_EQ(tap.purge_queued(), std::size_t{0});
+  const auto f1 = make_frame(7);
+  const auto f2 = make_frame(8);
+  CHECK(submit_one(sub, f1));
+  CHECK(submit_one(sub, f2));
+  CHECK(write_one(core, 1'000'000'000ULL));
+  CHECK(write_one(core, 1'010'000'000ULL));
+  CHECK_EQ(tap.available(), 2ULL);
+
+  // AEC reset drops queued pre-reset reference frames.
+  CHECK_EQ(tap.purge_queued(), std::size_t{2});
+  CHECK_EQ(tap.available(), 0ULL);
+  CHECK_EQ(tap.invalidated_frames(), 2ULL);
+  ReferenceFrame ref{};
+  CHECK(!tap.pop(ref));
+
+  // Writes completed after the purge are delivered normally.
+  const auto f3 = make_frame(9);
+  CHECK(submit_one(sub, f3));
+  CHECK(write_one(core, 1'020'000'000ULL));
+  CHECK(tap.pop(ref));
+  CHECK_EQ(ref.written_ns, 1'020'000'000ULL);
+  CHECK_EQ(ref.header.generation, 1ULL);
+  CHECK(std::memcmp(ref.pcm.data(), f3.data(), kFramePayloadBytes) == 0);
+  CHECK(!tap.pop(ref));
+  CHECK_EQ(tap.generation_switches(), 0ULL);
+}
+
 int main() { return diis::test::run_all(); }

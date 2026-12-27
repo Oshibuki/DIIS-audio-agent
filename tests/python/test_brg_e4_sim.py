@@ -477,6 +477,32 @@ diis_barge_in_harness:input_FL
         self.assertIn(("disconnect", "alsa_input.pci-0000_03_00.6.analog-stereo:capture_FL",
                        "diis_barge_in_harness:input_FL"), actions)
 
+    def test_sim_links_settled_requires_exact_own_stream_links(self):
+        # The playback start gate releases only when all four own-stream links
+        # are on the simulation nodes and no foreign link still touches our
+        # harness ports (the relink race root cause: WirePlumber's physical
+        # route may still be present or be re-applied late).
+        self.assertTrue(simlib.sim_links_settled(self.LISTING_RIGHT))
+        self.assertFalse(simlib.sim_links_settled(self.LISTING_WRONG))
+        # Desired links plus a lingering physical route on our output port.
+        both = self.LISTING_RIGHT + """\
+alsa_output.pci-0000_03_00.6.analog-stereo:playback_FL
+  |<- diis_barge_in_harness:output_FL
+"""
+        self.assertFalse(simlib.sim_links_settled(both))
+        # Ports absent / only simulation nodes listed: not ready yet.
+        self.assertFalse(simlib.sim_links_settled("diis-sim-playback:playback_FL\n"))
+        # A capture-only route still missing keeps the gate closed.
+        partial = """\
+diis_barge_in_harness:output_FL
+  |-> diis-sim-playback:playback_FL
+diis_barge_in_harness:output_FR
+  |-> diis-sim-playback:playback_FR
+diis_barge_in_harness:input_FL
+  |<- diis-sim-mic:monitor_FL
+"""
+        self.assertFalse(simlib.sim_links_settled(partial))
+
 
 def make_sim_takes_manifest(root: Path, checklist, *, simulation_overrides=None):
     items = checklist["items"]

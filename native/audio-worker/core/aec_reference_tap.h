@@ -95,6 +95,12 @@ class AecReferenceTap {
   // `out` (returns false when empty or only stale frames remained).
   bool pop(ReferenceFrame& out);
 
+  // Drop all queued reference frames (AEC reset invalidates pre-reset reference
+  // data). Dropped frames are counted in `invalidated_frames()`. Returns the
+  // number of dropped frames; subsequent pops only see writes that completed
+  // after this call.
+  std::size_t purge_queued();
+
   std::uint64_t available() const;
   std::size_t queue_capacity() const { return capacity_; }
 

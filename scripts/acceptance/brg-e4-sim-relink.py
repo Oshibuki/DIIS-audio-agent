@@ -53,20 +53,13 @@ def main(argv=None):
 
     write_log(f"relinker start pid={os.getpid()}")
     ready_written = False
-    desired_links = {
-        ("diis_barge_in_harness:output_FL", "diis-sim-playback:playback_FL"),
-        ("diis_barge_in_harness:output_FR", "diis-sim-playback:playback_FR"),
-        ("diis-sim-mic:monitor_FL", "diis_barge_in_harness:input_FL"),
-        ("diis-sim-mic:monitor_FR", "diis_barge_in_harness:input_FR"),
-    }
     while not STOP:
         fully_linked = False
         try:
             listing = subprocess.run(["pw-link", "-l"], capture_output=True, text=True, timeout=2)
             if listing.returncode == 0:
                 actions = simlib.plan_relinks(listing.stdout)
-                _, links = simlib.parse_link_listing(listing.stdout)
-                fully_linked = desired_links <= links
+                fully_linked = simlib.sim_links_settled(listing.stdout)
             else:
                 actions = []
         except Exception as exc:  # noqa: BLE001

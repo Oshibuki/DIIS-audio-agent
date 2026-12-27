@@ -366,6 +366,47 @@ def _source_node_of_capture(capture_source):
     return capture_source[:-len(".monitor")] if capture_source.endswith(".monitor") else capture_source
 
 
+def desired_relink_links(playback_stream=SIM_RELINK_STREAM,
+                         playback_sink=SIM_PLAYBACK_SINK,
+                         capture_stream=SIM_RELINK_STREAM,
+                         capture_source=SIM_CAPTURE_SOURCE):
+    """Return the four own-stream links the simulation relinker must hold."""
+    monitor_node = _source_node_of_capture(capture_source)
+    return {
+        (f"{playback_stream}:output_FL", f"{playback_sink}:playback_FL"),
+        (f"{playback_stream}:output_FR", f"{playback_sink}:playback_FR"),
+        (f"{monitor_node}:monitor_FL", f"{capture_stream}:input_FL"),
+        (f"{monitor_node}:monitor_FR", f"{capture_stream}:input_FR"),
+    }
+
+
+def sim_links_settled(listing, playback_stream=SIM_RELINK_STREAM,
+                      playback_sink=SIM_PLAYBACK_SINK,
+                      capture_stream=SIM_RELINK_STREAM,
+                      capture_source=SIM_CAPTURE_SOURCE):
+    """True iff OUR harness ports are linked exactly to the simulation nodes.
+
+    All four desired links must be present and no foreign link (e.g. the
+    default physical ALSA route WirePlumber creates at stream creation) may
+    still touch our stream ports. The driver waits for this predicate before
+    releasing the harness playback start gate, so a late relink can never land
+    inside the playback measurement window.
+    """
+    ports, links = parse_link_listing(listing)
+    desired = desired_relink_links(playback_stream, playback_sink,
+                                   capture_stream, capture_source)
+    if not desired <= links:
+        return False
+    ours = {
+        (out_port, in_port) for out_port, in_port in links
+        if out_port.startswith(playback_stream + ":")
+        or out_port.startswith(capture_stream + ":")
+        or in_port.startswith(playback_stream + ":")
+        or in_port.startswith(capture_stream + ":")
+    }
+    return ours == desired
+
+
 def plan_relinks(listing, playback_stream=SIM_RELINK_STREAM,
                  playback_sink=SIM_PLAYBACK_SINK,
                  capture_stream=SIM_RELINK_STREAM,
