@@ -1812,6 +1812,7 @@ def evaluate_009(driver, freeze, raw_dir, simulation=False):
                     "plus count/hour and sample size; independent of TEST-BRG-001",
         },
         "target_seconds": driver.get("target_seconds"),
+        "discarded_attempts": driver.get("discarded_attempts", []),
         "total_playback_seconds": round(total_seconds, 3),
         "playback_hours": round(playback_hours, 4),
         "total_interrupts": total_interrupts,

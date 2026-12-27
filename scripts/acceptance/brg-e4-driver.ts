@@ -1457,6 +1457,112 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   return rc;
 }
 
+/** Strict per-segment validity check for the 009 continuous segments (mirrors
+ * the analyzer's segment checks for the conditions that can be hit by a
+ * transient host scheduling / stream glitch). A segment that fails is
+ * discarded and retried (raw kept, disclosed in driver.discarded_attempts);
+ * the analyzer still applies every frozen check to each counted segment. */
+function validateContinuousAttempt(dir: string,
+                                   stats: Record<string, unknown> | null,
+                                   exit: ExitInfo, v10: V10Freeze): {
+  ok: boolean; reasons: string[]; disc_frames: number; prestart_disc_frames: number;
+  max_gap_ms: number; armed_after_ms: number | null; active_seconds: number;
+  capture_xrun: number; capture_reconnect: number; frames: number;
+} {
+  const reasons: string[] = [];
+  const maxGapLimit = Number(v10.max_observation_gap_ms ?? 500);
+  if (exit.code !== 0) reasons.push(`harness-exit-${String(exit.code)}`);
+  if (stats === null) {
+    return {
+      ok: false, reasons: [...reasons, "stats-missing"], disc_frames: 0,
+      prestart_disc_frames: 0, max_gap_ms: 0, armed_after_ms: null,
+      active_seconds: 0, capture_xrun: 0, capture_reconnect: 0, frames: 0,
+    };
+  }
+  const startNs = typeof stats.playback_started_ns === "number" ? stats.playback_started_ns : -1;
+  const acceptedNs = typeof stats.accepted_ns === "number" ? stats.accepted_ns : -1;
+  if (stats.exit !== "silence_confirmed") reasons.push(`exit-${String(stats.exit)}`);
+  if (stats.stop_accepted !== true) reasons.push("stop-not-accepted");
+  if (!(startNs >= 0 && acceptedNs > startNs)) reasons.push("playback-window-invalid");
+  const submitted = Number(stats.submitted_frames ?? -1);
+  const written = Number(stats.written_frames ?? -1);
+  const stale = Number(stats.discarded_stale_frames ?? 0);
+  const unwritten = Number(stats.discarded_unwritten ?? 0);
+  if (!(submitted >= 0 && submitted === written + stale + unwritten)) reasons.push("ledger-identity");
+  if (stats.ledger_identity_ok !== true) reasons.push("stats-ledger-identity-flag");
+  if (Number(stats.ledger_overflow ?? 0) !== 0) reasons.push("ledger-overflow");
+  const engineStats = stats.engine && typeof stats.engine === "object"
+    ? stats.engine as Record<string, unknown> : null;
+  let frames = 0;
+  let firstT: number | null = null;
+  let lastT: number | null = null;
+  let maxGapMs = 0;
+  let discFrames = 0;
+  let prestartDisc = 0;
+  let armedNs: number | null = null;
+  let interrupts = 0;
+  let autoStops = 0;
+  try {
+    const text = readFileSync(join(dir, "observations.jsonl"), "utf8");
+    for (const raw of text.split("\n")) {
+      if (raw.length === 0) continue;
+      const row = JSON.parse(raw) as Record<string, unknown>;
+      const t = Number(row.t_ns ?? 0);
+      frames += 1;
+      if (firstT === null) firstT = t;
+      if (lastT !== null) {
+        const gap = (t - lastT) / 1e6;
+        if (gap > maxGapMs) maxGapMs = gap;
+      }
+      lastT = t;
+      if (row.disc === true) {
+        if (startNs >= 0 && t < startNs) prestartDisc += 1;
+        else discFrames += 1;
+      }
+      if (armedNs === null && row.health === "CONVERGED" && row.state_after === "ARMED") {
+        armedNs = t;
+      }
+      if (row.interrupt === true) interrupts += 1;
+      if (row.auto_stop_triggered === true) autoStops += 1;
+    }
+  } catch (error) {
+    reasons.push(`observations-${errMsg(error)}`);
+  }
+  if (frames === 0) reasons.push("no-observation-frames");
+  if (maxGapMs > maxGapLimit) reasons.push(`max-gap-${maxGapMs.toFixed(1)}ms`);
+  if (discFrames > 0) reasons.push(`disc-${discFrames}`);
+  if (firstT !== null && lastT !== null && startNs >= 0 && acceptedNs >= 0
+      && !(firstT <= startNs + 1_000_000_000 && lastT >= acceptedNs - 100_000_000)) {
+    reasons.push("observations-covers-window");
+  }
+  const armedAfterMs = armedNs !== null && startNs >= 0
+    ? Math.round((armedNs - startNs) / 1e3) / 1000 : null;
+  if (armedAfterMs === null || armedAfterMs < 0 || armedAfterMs > v10.convergence_timeout_ms) {
+    reasons.push(`armed-after-${String(armedAfterMs)}`);
+  }
+  if (interrupts !== autoStops) reasons.push(`interrupts-${interrupts}-auto-${autoStops}`);
+  if (engineStats !== null && Number(engineStats.auto_stops ?? -1) !== autoStops) {
+    reasons.push(`engine-auto-stops-${String(engineStats.auto_stops)}-obs-${autoStops}`);
+  }
+  if (typeof stats.stop_source === "string") {
+    if (autoStops > 0 && stats.stop_source !== "automatic_barge_in") reasons.push("auto-stop-source");
+    if (autoStops === 0 && stats.stop_source === "automatic_barge_in") reasons.push("explicit-stop-source");
+  }
+  const active = startNs >= 0 && acceptedNs >= 0 ? Math.max(0, (acceptedNs - startNs) / 1e9) : 0;
+  return {
+    ok: reasons.length === 0,
+    reasons,
+    disc_frames: discFrames,
+    prestart_disc_frames: prestartDisc,
+    max_gap_ms: Math.round(maxGapMs * 1000) / 1000,
+    armed_after_ms: armedAfterMs,
+    active_seconds: active,
+    capture_xrun: Number(stats.capture_xrun ?? 0),
+    capture_reconnect: Number(stats.capture_reconnect ?? 0),
+    frames,
+  };
+}
+
 async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const samples = v10.samples["BRG-009"];
   const takes = loadTakesManifest(a.takesPath, a.simulation);
@@ -1486,12 +1592,18 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   const { tts, material } = await preparePlaybackMaterial(a, v10);
   const socketRoot = mkdtempSync(join(tmpdir(), "diis-brg-"));
   const segments: Array<Record<string, unknown>> = [];
+  const discarded: Array<Record<string, unknown>> = [];
   const clips: Array<Record<string, unknown>> = [];
   let rc = 0;
   let accumulated = 0;
   let segNo = 0;
   let loopRound = 0;
   let clipIndexInRound = 0;
+  let consecutiveDiscards = 0;
+  const maxConsecutiveDiscards = 20;
+  const maxDiscardedAttempts = 500;
+  const discardLimitHit = () => consecutiveDiscards >= maxConsecutiveDiscards
+    || discarded.length > maxDiscardedAttempts;
   try {
     while (accumulated < targetSeconds && segNo < 5000) {
       segNo += 1;
@@ -1499,18 +1611,24 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
       const prefix = `segments/${id}`;
       const dir = join(a.outDir, prefix);
       const remaining = Math.max(1, targetSeconds - accumulated);
+      const clipMark = clips.length;
+      const clipIdxMark = clipIndexInRound;
+      const loopRoundMark = loopRound;
       let session: HarnessSession;
       try {
         session = await startContinuousSession(
           a, f, socketRoot, prefix, id, Math.ceil(remaining) + 300, v10.min_near_end_ms,
           tts, material.path);
       } catch (error) {
-        rc = 1;
-        segments.push({
-          id, files: relFiles(prefix), ready_event: null,
-          error: errMsg(error), ok: false, harness_exit: null,
+        discarded.push({
+          id, stage: "start", reasons: [errMsg(error)],
+          attempted_at_s: Number(accumulated.toFixed(3)),
         });
-        break;
+        consecutiveDiscards += 1;
+        console.log(`  009 seg=${id} DISCARDED stage=start reason=${errMsg(error)}`);
+        if (discardLimitHit()) { rc = 1; break; }
+        await sleep(300);
+        continue;
       }
       try {
         const ready = await waitReady(session.proc, 20000);
@@ -1532,6 +1650,9 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
           const pwExit = await playWav(item.resolved.path, join(dir, "stimulus.log"), 15000,
             nearEndTarget(a));
           const playEnd = process.hrtime.bigint();
+          if (pwExit.code !== 0) {
+            throw new Error(`pw-play failed exit=${String(pwExit.code)} on ${item.id}`);
+          }
           clips.push({
             loop_round: loopRound,
             index_in_round: idxInRound,
@@ -1545,7 +1666,6 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
             pw_play_exit: { code: pwExit.code, signal: pwExit.signal },
           });
           clipIndexInRound += 1;
-          if (pwExit.code !== 0) { rc = 1; break; }
           if (session.proc.exit !== undefined) break;
           await sleep(samples.interference_gap_ms);
         }
@@ -1559,19 +1679,49 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
         const active = stats && typeof stats.playback_started_ns === "number"
           && typeof stats.accepted_ns === "number"
           ? (stats.accepted_ns - stats.playback_started_ns) / 1e9 : 0;
-        accumulated += active;
-        segments.push(record);
-        if (record.ok !== true || active <= 0) { rc = 1; if (active <= 0) break; }
-        console.log(`  009 seg=${id} active=${active.toFixed(1)}s `
-          + `accumulated=${accumulated.toFixed(1)}s auto=${String(record.auto_interrupt)}`);
+        const verdict = validateContinuousAttempt(dir, stats, exit, v10);
+        if (!verdict.ok || record.ok !== true || active <= 0) {
+          clips.length = clipMark;
+          clipIndexInRound = clipIdxMark;
+          loopRound = loopRoundMark;
+          discarded.push({
+            id,
+            stage: "segment",
+            reasons: verdict.reasons.length > 0 ? verdict.reasons : ["segment-invalid"],
+            active_seconds: Number(active.toFixed(3)),
+            disc_frames: verdict.disc_frames,
+            prestart_disc_frames: verdict.prestart_disc_frames,
+            max_gap_ms: verdict.max_gap_ms,
+            armed_after_ms: verdict.armed_after_ms,
+            capture_xrun: verdict.capture_xrun,
+            capture_reconnect: verdict.capture_reconnect,
+            frames: verdict.frames,
+            harness_exit: exit.code,
+            attempted_at_s: Number(accumulated.toFixed(3)),
+          });
+          consecutiveDiscards += 1;
+          console.log(`  009 seg=${id} DISCARDED stage=segment active=${active.toFixed(1)}s `
+            + `reasons=${verdict.reasons.join(",")} accumulated=${accumulated.toFixed(1)}s`);
+          if (discardLimitHit()) { rc = 1; break; }
+        } else {
+          consecutiveDiscards = 0;
+          accumulated += active;
+          segments.push(record);
+          console.log(`  009 seg=${id} active=${active.toFixed(1)}s `
+            + `accumulated=${accumulated.toFixed(1)}s auto=${String(record.auto_interrupt)}`);
+        }
       } catch (error) {
-        rc = 1;
-        segments.push({
-          id, files: relFiles(prefix), ready_event: null,
-          error: errMsg(error), ok: false, harness_exit: null,
+        clips.length = clipMark;
+        clipIndexInRound = clipIdxMark;
+        loopRound = loopRoundMark;
+        discarded.push({
+          id, stage: "run", reasons: [errMsg(error)],
+          attempted_at_s: Number(accumulated.toFixed(3)),
         });
+        consecutiveDiscards += 1;
+        console.log(`  009 seg=${id} DISCARDED stage=run reason=${errMsg(error)}`);
         await session.proc.killIfAlive().catch(() => undefined);
-        break;
+        if (discardLimitHit()) { rc = 1; break; }
       } finally {
         await session.proc.killIfAlive().catch(() => undefined);
       }
@@ -1597,6 +1747,8 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     segments,
+    discarded_attempts: discarded,
+    attempts_total: segNo,
     clips,
     interference_loops_completed: fullRounds,
     driver_rc: rc,

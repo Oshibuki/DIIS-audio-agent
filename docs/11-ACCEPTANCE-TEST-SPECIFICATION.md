@@ -620,7 +620,7 @@
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
 | 结果状态 | PLANNED（统计报告项；Phase A 报告格式/样本量冻结与驱动已备，未测；待负责人时间窗 Phase B 实测，见 lifecycle/P6/03 与 EV-BRG-009 骨架） |
-| Evidence ID | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
+| Evidence ID | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真 009 报告完整：7200.609 s、1739 次误打断=869.43 次/小时、123 完整干扰循环，非 E4） |
 
 ### TEST-BRG-010 Missed Interruption Rate
 

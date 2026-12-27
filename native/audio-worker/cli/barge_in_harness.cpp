@@ -1203,8 +1203,13 @@ int main(int argc, char** argv) {
 
         // Pre-playback broadband RMS baseline (ambient floor p50), collected
         // before the sink starts so TTS playback cannot contaminate it.
+        // With the simulation start gate, ignore frames captured before the
+        // driver confirms the own-stream relink has settled (otherwise frames
+        // from the pre-relink default physical route can pollute the baseline).
         if (need_rms_baseline && !sink_started && !rms_baseline_ready) {
-          if (!header.discontinuity && std::isfinite(rms_dbfs)) {
+          const bool baseline_gate_ok = opts.start_gate_file.empty() ||
+              ::access(opts.start_gate_file.c_str(), F_OK) == 0;
+          if (baseline_gate_ok && !header.discontinuity && std::isfinite(rms_dbfs)) {
             rms_baseline_values.push_back(rms_dbfs);
             if (rms_baseline_values.size() >= opts.rms_baseline_frames) {
               auto sorted = rms_baseline_values;

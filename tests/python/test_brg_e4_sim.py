@@ -339,15 +339,20 @@ class SimExtendedCasesTest(unittest.TestCase):
             for clip in d9["clips"]:
                 clip["clip"]["synthetic"] = True
             d9["takes_manifest_kind"] = "simulation"
+            d9["discarded_attempts"] = [{"id": "s00", "stage": "segment", "reasons": ["disc-1"]}]
             s9 = lib.evaluate_009(d9, sim_freeze(), root, simulation=True)
             self.assertEqual(s9["verdict"], "REPORT")
             self.assertTrue(s9["report_complete"])
+            self.assertEqual(s9["discarded_attempts"], d9["discarded_attempts"])
             a9 = simlib.adapt_simulation_summary(
                 s9, sim_freeze(), case="009", formal_freeze=formal_freeze())
             self.assertEqual(a9["verdict"], "SIM_PASS")
             self.assertEqual(a9["verdict_raw"], "REPORT")
             self.assertIs(a9["claims_pass"], False)
             self.assertIs(a9["claims_e4_pass"], False)
+            self.assertEqual(a9["discarded_attempts"], d9["discarded_attempts"])
+            self.assertNotIn("clips_by_bin", a9)
+            self.assertIn("failed_checks", a9["segments"][0])
             # Strict formal path still rejects synthetic clips.
             d9_formal = make_009_driver(root / "formal")
             for clip in d9_formal["clips"]:
