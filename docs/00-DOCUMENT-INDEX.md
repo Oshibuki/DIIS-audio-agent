@@ -146,12 +146,26 @@
 
 ### evidence/p6
 
-- [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
-- [EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md)
 - [EV-BRG-001.md](../evidence/p6/EV-BRG-001.md)
 - [EV-BRG-002.md](../evidence/p6/EV-BRG-002.md)
+- [EV-BRG-003.md](../evidence/p6/EV-BRG-003.md)
+- [EV-BRG-004.md](../evidence/p6/EV-BRG-004.md)
+- [EV-BRG-005.md](../evidence/p6/EV-BRG-005.md)
+- [EV-BRG-006.md](../evidence/p6/EV-BRG-006.md)
+- [EV-BRG-007.md](../evidence/p6/EV-BRG-007.md)
+- [EV-BRG-008.md](../evidence/p6/EV-BRG-008.md)
 - [EV-BRG-009.md](../evidence/p6/EV-BRG-009.md)
 - [EV-BRG-010.md](../evidence/p6/EV-BRG-010.md)
+- [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
+- [EV-BRG-HARNESS-001.md](../evidence/p6/EV-BRG-HARNESS-001.md)
+- [EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md)
+- [EV-BRG-SIM-001.md](../evidence/p6/EV-BRG-SIM-001.md)
+- [EV-BRG-SIM-002.md](../evidence/p6/EV-BRG-SIM-002.md)
+- [README.md](../evidence/p6/README.md)
+
+### evidence/p6/corpus
+
+- [README.md](../evidence/p6/corpus/README.md)
 
 ### evidence/performance
 
@@ -415,6 +429,10 @@
 - [scripts/acceptance/asr_metrics.py](../scripts/acceptance/asr_metrics.py)
 - [scripts/acceptance/asr_normalize.py](../scripts/acceptance/asr_normalize.py)
 - [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
+- [scripts/acceptance/brg-e4-sim-relink.py](../scripts/acceptance/brg-e4-sim-relink.py)
+- [scripts/acceptance/brg-e4.py](../scripts/acceptance/brg-e4.py)
+- [scripts/acceptance/brg_e4_lib.py](../scripts/acceptance/brg_e4_lib.py)
+- [scripts/acceptance/brg_e4_sim_lib.py](../scripts/acceptance/brg_e4_sim_lib.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
 - [scripts/acceptance/tts-blind-score.py](../scripts/acceptance/tts-blind-score.py)

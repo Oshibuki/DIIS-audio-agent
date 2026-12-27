@@ -1,8 +1,8 @@
 # P6 AEC 与 Barge-in — Deviations And Decisions
 
-> 文档版本 0.3.5 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策)
+**目录**：[元数据](#元数据) · [偏差与决策](#偏差与决策) · [DEC 核对与 OQ 指向（#80 收尾）](#dec-核对与-oq-指向80-收尾)
 
 ## 元数据
 
@@ -16,7 +16,14 @@
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | N/A |
+| 相关 Commit | 实施合并链至 `18290af`（`p6/aec-bargein`）；#80 收尾本地提交（未 push） |
+
+## DEC 核对与 OQ 指向（#80 收尾）
+
+- **DEC 表核对（2026-12-27）**：`DEC-P6-001`..`DEC-P6-014` 共 14 条齐全，逐行核对 `^| DEC-P6-` 每个编号恰 1 行、无重复、无缺号；历史行原文未改（仅本表原位核对）。回归期发现并修复的 `diis_tts_tests` 测试确定性同步属 `DEC-P6-001` 根因修复同族（测试侧同步、不改判据/行为断言），已在 `02-IMPLEMENTATION-LOG.md` P6-V11 与 `03-TEST-REPORT.md` 记录，不新增 DEC 编号。
+- **OQ-07 → DEC-P6-003 / ADR-021 Accepted**：AEC 引擎路线已数据后终裁为**路线 A 进程内 WebRTC APM**（路线 B 落选保留 POC-only 对照）；P6 收尾按 P5 先例不代关 OQ，关闭动作归负责人（与门禁签字一并裁决）。
+- **OQ-08 → 入口 Q8 判 NOT COVERED**：耳机低回声路径无硬件载体（RK-18 无 USB 声卡/耳机），不做虚拟节点替代、E3 不冒充 E4；如实登记于 `docs/23` NOT COVERED 与 `lifecycle/P6/05`，OQ-08 保持 **Open**。
+- **OQ-11 → DEC-P6-005/008/009/010 数据前冻结**：五项指标 Proposed 阈值/样本量/报告格式已于正式数据前冻结（未放宽）；**E4 未实测**（负责人 2026-12-27 裁决 DEC-P6-013 仿真替代实录），E3 仿真结果仅作补充证据（EV-BRG-SIM-001/002：001 误打断 0/SIM_PASS、007 p95=0.975 ms、008 p95=104.427 ms、002 p95=320.932 ms>300 ms→SIM_FAIL、010 漏检 1/60、009 未完成/阻塞），不冒充 E4 实测值；OQ-11 保持 **Open**，待负责人裁决（补实测或确认有条件接受）。
 
 ## 偏差与决策
 

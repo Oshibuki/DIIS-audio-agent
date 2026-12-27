@@ -1,8 +1,8 @@
 # P6 AEC 与 Barge-in — Test Report
 
-> 文档版本 0.4.2 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.5.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
-**目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [P6-V8 阻塞与作废记录](#p6-v8-阻塞与作废记录) · [结果](#结果)
+**目录**：[元数据](#元数据) · [自动化测试](#自动化测试) · [设备测试](#设备测试) · [P6-V8 阻塞与作废记录](#p6-v8-阻塞与作废记录) · [结果](#结果) · [P6 全量回归（#80，2026-12-27，基线 `18290af` + 收尾本地改动）](#p6-全量回归80-2026-12-27-基线-18290af--收尾本地改动) · [P6 软件仿真扩展（E3，非 E4；DEC-P6-013/014）](#p6-软件仿真扩展e3非-e4dec-p6-013014)
 
 ## 元数据
 
@@ -12,23 +12,32 @@
 | 阶段编号 | P6 |
 | 创建日期 | 2026-12-25 |
 | 最后更新时间 | 2026-12-27 |
-| 执行者 | P6 实施工单代理（切片逐条记录） |
+| 执行者 | P6 实施工单代理（切片逐条记录；#80 全量回归/收尾） |
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | 见下方结果与 `lifecycle/P6/02-IMPLEMENTATION-LOG.md` |
+| 相关 Commit | 实施合并链至 `18290af`（`p6/aec-bargein`）；#80 收尾本地提交（未 push） |
 
 ## 自动化测试
 
 门控单测与录音回放。
 
 - P6-V8（#77）新增 E3：`diis_loopback_monitor_tests` 7/7（`tone_band_dbfs` Hann 窗 Goertzel + 50 ms 静音确认状态机）、`tests/python/test_brg_e4_stats.py` 7/7（007/008 阈值/样本量/回执/账本恒等/独立静音重算 + 003 双入口/夹具/零打断/显式停止，含 FAIL 分支）、`tests/unit/stop-cli.test.ts` 2/2（ADR-013 CLI 显式停止入口）；合入 V4 后默认 OFF native 20/20 ctest、`PIPEWIRE_BACKEND=ON DIIS_BUILD_AEC=ON` 18/18 ctest 全过。证据 [EV-BRG-HARNESS-001](../../evidence/p6/EV-BRG-HARNESS-001.md)。
+- **P6 全阶段 E3 覆盖（#80 汇总，2026-12-27 回归）**：
+  - `TEST-BRG-004/005/006`（E3，CI）**PASS**：[EV-BRG-004](../../evidence/p6/EV-BRG-004.md)/[EV-BRG-005](../../evidence/p6/EV-BRG-005.md)/[EV-BRG-006](../../evidence/p6/EV-BRG-006.md)——`diis_aec_tests` 9/9（门控纯函数九枚举全表、`test_brg_004/005/006_*`、Fake AEC 契约）、`diis_barge_in_tests` 15/15（docs/05 状态机全边、双源 near-end 融合、Fake AEC e2e、参考缺口保持 ARMED/零自动打断与恢复 reset 限速、UNAVAILABLE 零自动打断+显式停止、reset 旧代拒绝/新代重武装、provider 旧代证据拒绝）、`diis_aec_reference_tests` 7/7（参考 tee 样本对齐、代次作废/stale 写出拒收、缺口检测默认 20 帧/200 ms、断流/不连续/reset/漂移/idle）。
+  - 其余 E3 支撑：`diis_aec_pw_probe_tests` 10/10（路线 B 估计 health 强制 `(estimated)`/reset 代次）、`diis_playback_cutoff_tests` 7/7（fast-drain 截流与账本恒等）、`diis_playback_driver_tests` 11/11、`diis_playback_receipt_tests`（最小 StopReceipt/控制面）、`diis_loopback_monitor_tests` 7/7、`diis_aec_apm_tests` 6/6（仅 `DIIS_BUILD_AEC=ON` 构建；合成回声/近端/health 映射/reset）、`diis_aec_apm_reject_tests` 11/11（ON 坏 prefix 拒配）；TS `tests/contract/playback-control.test.ts` 5/5（控制台/StopReceipt/物理静音分离）、`tests/unit/stop-cli.test.ts` 2/2、`tests/unit/playback-console.test.ts`、`tests/unit/zh-barge-sim-gen.test.ts` 9 例、`tests/unit/brg-e4-tts.test.ts`；Python `tests/python/test_brg_e4_stats.py` 7 例、`test_brg_e4_v10_stats.py` 21 例、`test_brg_e4_sim.py` 19 例、`test_zh_barge_corpus.py`；E3 均无 E4 数字。
 
 ## 设备测试
 
 外放实测与外部回采。
 
 - TEST-BRG-003/007/008（#77）目标机 E4 **未取得有效数字 → BLOCKED**；原因与重跑前提见下节与各 Evidence 记录。E3 不冒充 E4。
+- **E4 设备项总体状态（#80 收口，2026-12-27）**：负责人 2026-12-27 裁决「不便实录，改软件模拟」（DEC-P6-013）——目标机 E4 **未执行**（本次未做任何设备测量、未调音量、未写持久音频配置）；`TEST-BRG-003/007/008` 保持 **BLOCKED**，`TEST-BRG-001/002/009/010` 保持 **PLANNED / NOT RUN**（`docs/11`/矩阵 token 未改 PASS）。仿真证据均为 E3 级、仅作补充参考，不进入 E4 验收表（详见 [EV-BRG-SIM-001](../../evidence/p6/EV-BRG-SIM-001.md) / [EV-BRG-SIM-002](../../evidence/p6/EV-BRG-SIM-002.md)）。
+- **POC 对照（非 TEST ID，E3 适配器 + 受控数字回环）**：[EV-BRG-POC-001](../../evidence/p6/EV-BRG-POC-001.md) 双路线同素材 20 s 六维对照（外部 ERLE 中位 A 36.33 / B 80.10 dB；适配器/估计收敛；CPU/PSS；可观测性），数据后终裁路线 A（ADR-021 Accepted，DEC-P6-003）；60 s 连续三轮 smoke 误打断 0/7530。受控 null-sink 回环非物理声学边界、非 E4，不等同 docs/23:16 E4 外放 + 外部回采。
+- **E3 软件仿真汇总（非 E4；DEC-P6-013/014）**：
+  - `EV-BRG-SIM-001`（003/007-008）：003 两入口各 20/20 夹具确证与门控 `AEC_UNAVAILABLE`、`auto_interrupts=0`、显式停止静音 99.285/97.436 ms（SIM_PASS）；007 Stop Accepted p95=0.975 ms、008 Physical Silence p95=104.427 ms（SIM_PASS）；smoke 校准 `SIM_INFO`。
+  - `EV-BRG-SIM-002`（001/002/009/010）：001 3×600 s（合计 1800.176 s）误打断 0、每轮 ≤1（SIM_PASS）；**002 50/50 有效、漏检 0% 但检测 p95=320.932 ms>冻结 300 ms（8/50 慢例）→ SIM_FAIL（阈值未放宽、未丢慢例）**；010 60/60 格有效、漏检 1/60（1.67%，`barge-true-01 low@2.0m`）、SPL 为仿真等效（SIM_PASS 报告完整、无 PASS 阈值）；**009 未完成（NOT RUN/阻塞，无 sim-009.json、不产生 009 结论；阻塞：播放窗内重连竞态→reference_gap/reset 不可恢复 + 墙钟约 2×）**。
+  - 仿真冻结：`evidence/p6/brg-e4-sim-freeze.json` 继承正式 `v10` 阈值/样本量/仪器且未放宽；正式 `evidence/p6/brg-e4-freeze.json` 零改动。
 
 ## P6-V8 阻塞与作废记录
 
@@ -42,16 +51,16 @@
 
 | Test ID | 状态 | Evidence ID | 备注 |
 |---|---|---|---|
-| TEST-BRG-001 | NOT RUN | N/A | Phase A 驱动/冻结/E3 已备（骨架 EV-BRG-001）；待负责人时间窗 Phase B E4 实测；另见 EV-BRG-SIM-002（E3 软件仿真，非 E4） |
-| TEST-BRG-002 | NOT RUN | N/A | Phase A 驱动/冻结/E3 与 50 take 清单/实录指引已备（骨架 EV-BRG-002）；待实录与 Phase B E4 实测；另见 EV-BRG-SIM-002（E3 软件仿真，非 E4） |
-| TEST-BRG-003 | BLOCKED | — | 环境音量 0.01 外部回采不可分；两次尝试作废不记分；待 V10 时间窗重跑（阻塞记录 EV-BRG-003）；另见 EV-BRG-SIM-001（E3 软件仿真，非 E4） |
-| TEST-BRG-004 | NOT RUN | N/A | |
-| TEST-BRG-005 | NOT RUN | N/A | |
-| TEST-BRG-006 | NOT RUN | N/A | |
-| TEST-BRG-007 | BLOCKED | — | 同环境阻塞；50 ms 阈值已冻结未放宽；待 V10 时间窗重跑（阻塞记录 EV-BRG-007）；另见 EV-BRG-SIM-001（E3 软件仿真，非 E4） |
-| TEST-BRG-008 | BLOCKED | — | 同环境阻塞；250 ms 阈值已冻结未放宽；待 V10 时间窗重跑（阻塞记录 EV-BRG-008）；另见 EV-BRG-SIM-001（E3 软件仿真，非 E4） |
-| TEST-BRG-009 | NOT RUN | N/A | 统计报告项；Phase A 报告格式/样本量冻结/驱动/E3 已备（骨架 EV-BRG-009）；待实录与 Phase B E4 实测；另见 EV-BRG-SIM-002（E3 软件仿真，非 E4） |
-| TEST-BRG-010 | NOT RUN | N/A | 统计报告项；Phase A 报告格式/样本量冻结、60 格驱动、6 条件录音/SPL 指引/E3 已备（骨架 EV-BRG-010）；待实录与 Phase B E4 实测；另见 EV-BRG-SIM-002（E3 软件仿真，非 E4） |
+| TEST-BRG-001 | NOT RUN | [EV-BRG-001](../../evidence/p6/EV-BRG-001.md)（骨架） | Phase A 驱动/冻结/E3 已备；**E4 未执行**（DEC-P6-013 负责人裁决软件仿真替代实录，保持 NOT RUN/PLANNED）；另见 [EV-BRG-SIM-002](../../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真 3×600 s 误打断 0，非 E4） |
+| TEST-BRG-002 | NOT RUN | [EV-BRG-002](../../evidence/p6/EV-BRG-002.md)（骨架） | Phase A 驱动/冻结/E3 与 50 take 清单/实录指引已备；**E4 未执行**（DEC-P6-013，保持 NOT RUN/PLANNED）；另见 [EV-BRG-SIM-002](../../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真漏检 0% 但 p95 320.932 ms>300 ms SIM_FAIL，非 E4） |
+| TEST-BRG-003 | BLOCKED | [EV-BRG-003](../../evidence/p6/EV-BRG-003.md)（阻塞记录） | 环境音量 0.01 外部回采不可分；两次尝试作废不记分；**E4 未执行**（DEC-P6-013，保持 BLOCKED）；另见 [EV-BRG-SIM-001](../../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真自动打断 0/显式停止静音 99.285 & 97.436 ms，非 E4） |
+| TEST-BRG-004 | PASS | [EV-BRG-004](../../evidence/p6/EV-BRG-004.md) | E3（CI）；`diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15 + `diis_aec_reference_tests` 7/7；缺口期 `interrupt=false`/`REFERENCE_GAP`/保持 ARMED/`auto_stops=0`、恢复经 reset 代次+1 与限速 |
+| TEST-BRG-005 | PASS | [EV-BRG-005](../../evidence/p6/EV-BRG-005.md) | E3（CI）；`near_end=UNKNOWN`/`health=UNAVAILABLE` 均 `interrupt=false` 且 reason 精确匹配；e2e `UNAVAILABLE` 零自动打断且显式停止有效 |
+| TEST-BRG-006 | PASS | [EV-BRG-006](../../evidence/p6/EV-BRG-006.md) | E3（CI）；reset 后旧代证据 `interrupt=false`/`REVERSE_GENERATION_MISMATCH`；旧代参考队列作废/stale 写出拒收、旧代不进账本 |
+| TEST-BRG-007 | BLOCKED | [EV-BRG-007](../../evidence/p6/EV-BRG-007.md)（阻塞记录） | 同环境阻塞；50 ms 阈值已冻结未放宽；**E4 未执行**（DEC-P6-013，保持 BLOCKED）；另见 [EV-BRG-SIM-001](../../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真 Stop Accepted p95=0.975 ms，非 E4） |
+| TEST-BRG-008 | BLOCKED | [EV-BRG-008](../../evidence/p6/EV-BRG-008.md)（阻塞记录） | 同环境阻塞；250 ms 阈值已冻结未放宽；**E4 未执行**（DEC-P6-013，保持 BLOCKED）；另见 [EV-BRG-SIM-001](../../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真 Physical Silence p95=104.427 ms，非 E4） |
+| TEST-BRG-009 | NOT RUN | [EV-BRG-009](../../evidence/p6/EV-BRG-009.md)（骨架） | 统计报告项；Phase A 报告格式/样本量冻结/驱动/E3 已备；**E4 未执行**（DEC-P6-013，保持 NOT RUN/PLANNED）；另见 [EV-BRG-SIM-002](../../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真 009 未完成/阻塞，无结论，非 E4） |
+| TEST-BRG-010 | NOT RUN | [EV-BRG-010](../../evidence/p6/EV-BRG-010.md)（骨架） | 统计报告项；Phase A 报告格式/样本量冻结、60 格驱动、6 条件录音/SPL 指引/E3 已备；**E4 未执行**（DEC-P6-013，保持 NOT RUN/PLANNED）；另见 [EV-BRG-SIM-002](../../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真 60/60 格有效、漏检 1/60、SPL 仿真等效，非 E4） |
 
 ## P6-V10 Phase A（#79）
 
@@ -73,6 +82,41 @@ Phase A 仅交付非设备代码/冻结/证据骨架/runbook；**未录音频、
 - **仿真语料**：`zh-barge-sim` 40 takes（barge-true 20 条真实 ltvox TTS + nonvoice/bg 20 条确定性合成）落持久盘 `${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/`（不入 git）；`zh-barge-verify.py --simulation` TOTAL_FAIL 0，不带 `--simulation` 拒收；正式 `recorded` 人声规则零放宽。
 - **单测/冻结**：`tests/python/test_brg_e4_sim.py` 14 例（仿真 freeze 与阈值未放宽、E3 汇总适配、relinker 计划、仿真 verify 分支）、`tests/unit/zh-barge-sim-gen.test.ts` 6 例（确定性合成/去抖 WAV/元数据/根目录策略）、既有 120+ Python 与 TS 单测全过；仿真 freeze `evidence/p6/brg-e4-sim-freeze.json`（`recorded_at=2026-12-27T08:47:35+08:00`，先于数据）与正式 freeze 分离，正式 E4 路径不变。
 - **隔离**：各轮 `governance`：默认 Sink/Source 不变、只读音量 0.06/0.50 不变、自建外模块集合不变、自有模块/节点/harness 残留=0、`restored_on_drift=false`；物理默认 Sink 最终 SUSPENDED。
+
+## P6 全量回归（#80，2026-12-27，基线 `18290af` + 收尾本地改动）
+
+全部为真实执行结果；目标机设备项 **未执行**（原因 DEC-P6-013，如实记录，不假装跑过）。
+
+| 命令 / 口径 | 结果 |
+|---|---|
+| `npm run check`（lint / lint:python / typecheck / test:unit / test:python / validate:docs） | exit 0，`TOTAL_FAIL 0`；`test:unit` 36 pass / 0 fail；`test:python` 126 tests OK（skipped=7）；lint/ruff/typecheck 全绿 |
+| `npm run test:native`（默认 `DIIS_BUILD_AEC=OFF`、零 WebRTC 依赖；由 test:unit pretest 触发构建） | **18/18 ctest PASS** |
+| `npm run test:native:model-services`（`DIIS_BUILD_MODEL_SERVICES=ON`，含 `diis_tts_tests`/`diis_asr_tests`） | **21/21 ctest PASS**；`diis_tts_tests` **48 例 0 失败** |
+| PipeWire+AEC ON 临时构建：`cmake -S native -B <tmp> -G Ninja -DDIIS_BUILD_PIPEWIRE_BACKEND=ON -DDIIS_BUILD_AEC=ON` → build → `ctest --timeout 300`（持久盘 WebRTC APM prefix `…/diis/deps/webrtc-audio-processing/install`，pkg-config `libwebrtc-audio-processing-1` 1.3；LtVox 模型服务无需该口径，同 V4/V8 先例；临时目录用完删除） | **19/19 ctest PASS**（含 `diis_aec_apm_tests` 6 例、`diis_aec_apm_reject_tests` 11 例、`diis_barge_in_harness` 构建链接） |
+| `npm run test:contract`（`test:native:model-services` + `tests/contract/*.test.ts` + 孤儿服务 guard） | **132 tests：126 pass / 6 skipped / 0 fail**（6 skip 为目标机 opt-in 真引擎/播放）；ctest 21/21；guard 无孤儿 DIIS 服务进程 |
+| `npm run test:contract:playback`（P6 控制台/控制面契约） | **5/5 pass**（降级状态、三字段 StopReceipt、幂等 stop、物理静音分离、畸形回执拒绝） |
+| `.venv/bin/python -m unittest tests.python.test_brg_e4_sim`（`python3` 系统解释器下 19 tests OK skipped=1，skip 因缺 `jsonschema`） | **19/19 OK** |
+| `.venv/bin/python scripts/acceptance/zh-barge-verify.py --simulation --takes <persistent>/takes.json --audio-root <persistent>` | **TOTAL_FAIL 0**（130 takes 校验通过；不带 `--simulation` 仍拒收仿真清单） |
+| `.venv/bin/python scripts/validate.py` | **TOTAL_FAIL 0**（含 evidence 台账/引用、矩阵状态单 token 与 docs/11 一致、状态镜像一致、无硬编码家目录） |
+| 目标机 E4（001/002/003/007/008/009/010） | **未执行**（DEC-P6-013：负责人裁决「不便实录，改软件仿真」；003/007/008 保持 BLOCKED，001/002/009/010 保持 PLANNED / NOT RUN；不造数、不把 E3 仿真记 E4） |
+
+- **回归期发现并修复（测试确定性，不改实现/判据）**：`diis_tts_tests::non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue` 在并发构建负载下偶发失败（`session.speak(f2)` 非 Accepted）。根因：`attach_ring()` 即启 worker，若无序调度让 worker 在 `speak(f2)` 前把 f1 跑至注入 `-15`，会话合法 FAILED 而后提交被拒。修复见 `native/services/tts-ltvox/tests/tts_tests.cpp`（f1 首回调停驻→提交 f2→释放故障），既有断言未改；修复后 `diis_tts_tests` 48 例连跑 3 次 0 失败且 `test:contract` 全过。
+- **P6 新增 native 测试目标计数参考**：`diis_aec_tests` 9、`diis_aec_reference_tests` 7、`diis_barge_in_tests` 15、`diis_aec_pw_probe_tests` 10、`diis_playback_cutoff_tests` 7、`diis_loopback_monitor_tests` 7；`diis_aec_apm_tests` 6（仅 `DIIS_BUILD_AEC=ON` 构建）；`diis_aec_apm_reject_tests` 11 例（ON 构建拒配校验 + 阳性对照，ON ctest 3.2–3.5 s；默认构建亦注册为无 WebRTC 依赖 fixture，默认 ctest 3.28 s）。ON 配置共 19/19、默认 18/18、model-services 21/21。
+
+**P6 E3/E4 分道最终表**
+
+| Test ID | 判据环境 | 状态 | Evidence | 说明 |
+|---|---|---|---|---|
+| TEST-BRG-001 | E4 | NOT RUN（docs/11/矩阵：PLANNED） | EV-BRG-001（骨架）；另 EV-BRG-SIM-002（E3） | 未实测；仿真 3×600 s 误打断 0（SIM_PASS，非 E4） |
+| TEST-BRG-002 | E4 | NOT RUN（PLANNED） | EV-BRG-002（骨架）；另 EV-BRG-SIM-002（E3） | 未实测；仿真 p95 320.932 ms>300 ms（SIM_FAIL，阈值未放宽，非 E4） |
+| TEST-BRG-003 | E4 | BLOCKED | EV-BRG-003（阻塞记录）；另 EV-BRG-SIM-001（E3） | 未实测；仿真自动打断 0、显式停止静音 99.285/97.436 ms（SIM_PASS，非 E4） |
+| TEST-BRG-004 | E3 | PASS | EV-BRG-004 | CI 自动化（`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
+| TEST-BRG-005 | E3 | PASS | EV-BRG-005 | CI 自动化 |
+| TEST-BRG-006 | E3 | PASS | EV-BRG-006 | CI 自动化 |
+| TEST-BRG-007 | E4 | BLOCKED | EV-BRG-007（阻塞记录）；另 EV-BRG-SIM-001（E3） | 未实测；仿真 Stop Accepted p95=0.975 ms（E3，非 E4） |
+| TEST-BRG-008 | E4 | BLOCKED | EV-BRG-008（阻塞记录）；另 EV-BRG-SIM-001（E3） | 未实测；仿真 Physical Silence p95=104.427 ms（E3，非 E4） |
+| TEST-BRG-009 | E4 | NOT RUN（PLANNED） | EV-BRG-009（骨架）；另 EV-BRG-SIM-002（E3） | 统计报告项；仿真 009 未完成/阻塞（NOT RUN，无结论） |
+| TEST-BRG-010 | E4 | NOT RUN（PLANNED） | EV-BRG-010（骨架）；另 EV-BRG-SIM-002（E3） | 统计报告项；仿真 60/60 格有效、漏检 1/60、SPL 合成等效（SIM_PASS 报告完整，非 E4） |
 
 ## P6 软件仿真扩展（E3，非 E4；DEC-P6-013/014）
 

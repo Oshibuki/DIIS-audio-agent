@@ -479,6 +479,12 @@ TEST(non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue) {
   FakeTtsEngine engine;
   CHECK(engine.init(TtsEngineConfig{}));
   engine.armSinkErrorAfterChunks(2);
+  // The worker starts in attach_ring(); if it runs f1 to the injected fault before
+  // f2 is submitted the session is already FAILED and speak(f2) is legitimately
+  // rejected. Park inside f1's first callback so both submissions are ordered
+  // deterministically ahead of the terminal fault.
+  engine.armSinkHoldAtCallback(0);
+  engine.armSinkFaultHold(-1);
   TtsSession session(&engine);
   std::string error;
   CHECK(session.open(open_params(), error) == diis::tts::OpenResult::Ok);
@@ -486,8 +492,10 @@ TEST(non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue) {
   FrameRing consumer(ring.region, 16);
   CHECK(session.attach_ring(std::move(ring), 16, 1, error));
   CHECK(session.speak(segment("f1", std::string(40, 'a'), true), error) == SpeakResult::Accepted);
-  CHECK(session.speak(segment("f2", std::string(40, 'b'), true), error) == SpeakResult::Accepted);
   session.start_pending_job();
+  CHECK(engine.waitSinkFaultParked(5000));
+  CHECK(session.speak(segment("f2", std::string(40, 'b'), true), error) == SpeakResult::Accepted);
+  engine.releaseSinkFault();
   CHECK(wait_until([&] { return session.stats().error_count >= 1; }));
   std::this_thread::sleep_for(std::chrono::milliseconds(60));
 

@@ -1,6 +1,6 @@
 # P6 AEC 与 Barge-in — Implementation Log
 
-> 文档版本 0.3.4 ｜ 状态：In Progress ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.0 ｜ 状态：Pending Acceptance（实施完成，送签待负责人签字） ｜ 更新：2026-12-27 ｜ [索引](../../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[元数据](#元数据) · [记录](#记录) · [P6-V8](#p6-v8-77barge-in-端到端-harness-cli外部回采与目标机-e4-阻塞)
 
@@ -30,7 +30,7 @@
 | 关联任务 | P6.1; P6.2; P6.3; P6.4; P6.5 |
 | 关联 ADR | 见 [ADR 索引](../../adr/ADR-INDEX.md) |
 | 关联测试 | TEST-BRG-001, TEST-BRG-002, TEST-BRG-003, TEST-BRG-004, TEST-BRG-005, TEST-BRG-006, TEST-BRG-007, TEST-BRG-008, TEST-BRG-009, TEST-BRG-010 |
-| 相关 Commit | 见下方「记录」表（切片逐条追加） |
+| 相关 Commit | 见下方「记录」表（切片逐条追加）；收尾基线 `18290af`（`p6/aec-bargein`），#80 本地提交（未 push） |
 
 ## 记录
 
@@ -231,3 +231,17 @@
 5. **E3 实测结果（详见 EV-BRG-SIM-002）**：001 `SIM_PASS`（3×600 s 有效 1800.176 s，每轮误打断 0，armed 2.19–2.29 s，播放窗内 disc 0）；002 `SIM_FAIL`（50/50 有效，漏检 0，检测延迟 p50 270.706 / p95 **320.932** ms > 300 ms 冻结线，8/50 慢例；阈值未放宽）；010 `SIM_PASS`（报告完整，60/60 格有效，漏检 1 = 1.67%，漏检格 barge-true-01 low@2.0m；延迟 p50 299.997 / p95 449.463 ms；报告项无 PASS 阈值）；**009 未完成（NOT RUN/阻塞）**：时间预算内未收口 ≥7200 s，部分 raw 留持久盘 `009-20261227-100853`（23 段），无 `sim-009.json`、不产生 009 结论；实测阻塞为长跑仿真重连在播放窗内触发 `disc/reference_gap→reset`（单代次参考不可恢复、AEC 卡 DEGRADED）与每段自动停止重启导致墙钟约 2×（7200 s 需 ~4 h），待主 agent 续跑前修复重连竞态。
 6. **外部环境事件**：测量期间只读观测到物理默认音量被本机外部手动调整（非 DIIS）：sink 0.06→0.76、source 0.50→0.44→0.33；默认路由/外模块集合不变、残留 0。`010-20261227-100401` 的 `governance.device_volumes_unchanged=false` 为外部漂移观测（脚本原样 exit 1），虚拟回路测量不受影响；DIIS 未写任何音量/持久音频配置。
 7. **验证**：`tests/python/test_brg_e4_sim.py` 新增仿真 v10 未放宽/扩展 case/播放窗 disc/synthetic 仿真分支/SPL 仿真标记等单测（共 20+ 例）、`tests/unit/zh-barge-sim-gen.test.ts` 新增 002/010 扩展 take/SPL 映射/scalePcmS16（9 例）、native `diis_aec_reference_tests` 7/7 与 `diis_barge_in_tests` 15/15；`npm run check` 与 `.venv/bin/python scripts/validate.py` 全绿；无音频/PCM 入库，设备状态 token 未改。
+
+## P6-V11（#80）：全量回归、测试报告与送签收口
+
+| 日期 | 任务 | 文件 | 原因 | 影响 | Commit |
+|---|---|---|---|---|---|
+| 2026-12-27 | **P6-V11（#80）**：全量回归（check / native 默认与 model-services / PipeWire+AEC ON 临时构建 / contract / 仿真单测 / zh-barge `--simulation` verify / validate）、`lifecycle/P6/{00,01,02,03,04,05,06}` 收口、`docs/13` EV 引用与 OQ-07/08/11 更新、`docs/11` 与矩阵 TEST-BRG-004/005/006 回填 PASS（E3）并新建 EV-BRG-004/005/006、`evidence/p6/README.md` 索引、送签稿 05 Pending、P7 交接 06、finalize + validate | `lifecycle/P6/{00,01,02,03,04,05,06}`、`docs/13-EVIDENCE-LEDGER-AND-OPEN-QUESTIONS.md`、`docs/11-ACCEPTANCE-TEST-SPECIFICATION.md`、`tests/acceptance-test-matrix.md`、`evidence/p6/{EV-BRG-004,EV-BRG-005,EV-BRG-006,README}.md`、`native/services/tts-ltvox/tests/tts_tests.cpp`（回归期测试确定性同步） | 工单 #80 Acceptance：全量回归真实记录、E3 测试状态与证据回填、OQ-07/OQ-08/OQ-11 口径收口、送签材料 Pending（不自批、不改状态镜像、不 push）、P7 交接 | E3 `TEST-BRG-004/005/006` **PASS**（EV-BRG-004/005/006，CI 自动化）；E4 设备项 `TEST-BRG-003/007/008` 保持 **BLOCKED**、`TEST-BRG-001/002/009/010` 保持 **PLANNED / NOT RUN**（DEC-P6-013 仿真替代实录，E3 仿真 EV-BRG-SIM-001/002 仅补充参考，不冒充 E4）；`docs/13` OQ-07 仍归负责人关闭裁决、OQ-08 登记 NOT COVERED 保持 Open、OQ-11 保持 Open（无 E4 实测值）；状态镜像四文件未改完成态；`05-PHASE-ACCEPTANCE.md` 为 **Pending（待负责人签字）** | 见 #80 本地提交（未 push） |
+
+### P6-V11 偏差与决策
+
+1. **E3 004/005/006 回填口径**：P6-V1 登记「TEST-BRG-004/005/006 回填由收尾切片统一处理」；本次核对 `docs/11`/矩阵原为 `PLANNED`、`evidence/p6/EV-BRG-004/005/006.md` 未建。按 docs/11 判据环境（CI/开发机、`设备测试要求=不要求`）与 `docs/23` 分道（E3/CI），以实际通过的 `diis_aec_tests` 9/9（`test_brg_004/005/006_*`）、`diis_barge_in_tests` 15/15（缺口期保持 ARMED/零自动打断、UNAVAILABLE 零自动打断+显式停止、reset 旧代拒绝/新代重武装、provider 旧代证据拒绝）、`diis_aec_reference_tests` 7/7（参考缺口阈值/断流/不连续/reset/漂移、旧代参考作废/stale 写出拒收）建立 **EV-BRG-004/005/006** 证据记录并回填 `docs/11`/矩阵为 **PASS（E3）**、`docs/13` 台账行；不新建无证据骨架，不把 E4 项改 PASS。
+2. **E4 未执行与 DEC-P6-013**：负责人 2026-12-27 裁决「实际录制不便，用软件模拟」；E4 设备项未经负责人实录与目标机实测，本次**未执行任何设备测量**，`TEST-BRG-003/007/008` 保持 `BLOCKED`、`001/002/009/010` 保持 `PLANNED / NOT RUN`；E3 仿真数字仅登记于 EV-BRG-SIM-001/002 与 03 报告补充段，不进入 E4 验收表。002 仿真 p95=320.932 ms>300 ms 如实 `SIM_FAIL`（阈值未放宽），009 仿真未完成（NOT RUN/阻塞、无结论）。
+3. **回归期测试确定性同步（非判据/实现语义变化）**：全量回归中 `diis_tts_tests::non_cancel_sink_fault_maps_to_unavailable_and_stops_the_queue` 在并发构建负载下失败一次（`session.speak(f2)` 返回非 Accepted）。根因：`attach_ring()` 即启动 worker，若 worker 在 `speak(f2)` 前已把 f1 跑到注入 `-15`，会话合法进入 FAILED，f2 被拒；原测试假定 f1/f2 必先入队。修复：该用例在 f1 首个 Sink 回调停驻（`armSinkHoldAtCallback(0)` + `armSinkFaultHold(-1)`），`waitSinkFaultParked` 后再提交 f2 并 `releaseSinkFault()`，使两段提交严格先于终态故障；所有既有行为断言未改/未删。属 DEC-P6-001 根因修复同族的测试确定性同步，不新增 DEC 编号；修复后 `diis_tts_tests` 48 例连跑 3 次 0 失败、`npm run test:contract` 126 pass/6 skipped/0 fail。
+4. **状态镜像与签字边界**：`lifecycle/P6/00` 状态标 `Pending Acceptance`；`README.md`/`docs/14`/`AGENTS.md`/`docs/10` 的规范状态行保持「P0–P5 已通过；P6–P13 未开始」不动（P6 未签字不得提前镜像完成态）；`docs/16` P06 行不改；未自批 APPROVED、未关闭 #69/#7、未 push。
+5. **验证**：`npm run check`（lint/lint:python/typecheck/test:unit 36/36/test:python 126 tests OK skipped=7/validate TOTAL_FAIL 0）、`npm run test:native` 18/18、`npm run test:native:model-services` 21/21（`diis_tts_tests` 48 例 0 失败）、临时 Build `DIIS_BUILD_PIPEWIRE_BACKEND=ON DIIS_BUILD_AEC=ON` `ctest` 19/19（含 `diis_aec_apm_tests`，构建后删除临时目录）、`npm run test:contract` 132 tests（126 pass/6 skipped/0 fail，ctest 21/21 + guard 无孤儿服务）、`npm run test:contract:playback` 5/5、`.venv/bin/python -m unittest tests.python.test_brg_e4_sim` 19/19、`zh-barge-verify.py --simulation` TOTAL_FAIL 0、`.venv/bin/python scripts/validate.py` TOTAL_FAIL 0；目标机 E4 未执行（原因 DEC-P6-013）。

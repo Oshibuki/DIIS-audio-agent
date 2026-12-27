@@ -48,9 +48,9 @@
 | TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | [EV-BRG-001](../evidence/p6/EV-BRG-001.md)（骨架；Phase A 驱动/冻结已备，未测）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
 | TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | [EV-BRG-002](../evidence/p6/EV-BRG-002.md)（骨架；Phase A 驱动/冻结已备，未测）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
 | TEST-BRG-003 | P6 | AEC Unavailable | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
-| TEST-BRG-004 | P6 | Reference Gap | 否 | PLANNED | — |
-| TEST-BRG-005 | P6 | Near-end Unknown | 否 | PLANNED | — |
-| TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PLANNED | — |
+| TEST-BRG-004 | P6 | Reference Gap | 否 | PASS | [EV-BRG-004](../evidence/p6/EV-BRG-004.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
+| TEST-BRG-005 | P6 | Near-end Unknown | 否 | PASS | [EV-BRG-005](../evidence/p6/EV-BRG-005.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`） |
+| TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PASS | [EV-BRG-006](../evidence/p6/EV-BRG-006.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
 | TEST-BRG-007 | P6 | Stop Accepted | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
 | TEST-BRG-008 | P6 | Physical Silence | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
 | TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
