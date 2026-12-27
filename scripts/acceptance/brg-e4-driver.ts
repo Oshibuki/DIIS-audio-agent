@@ -293,6 +293,16 @@ function loadFreeze(path?: string): Freeze {
   return { ...freeze, ...data, thresholds: { ...freeze.thresholds, ...(data.thresholds ?? {}) } };
 }
 
+/** 001/002/009/010 inherit the formal v10 freeze unchanged (DEC-P6-008/009/010). */
+function inheritFormalV10(freeze: Freeze): Freeze {
+  if (freeze.v10) return freeze;
+  const formalPath = join(ROOT, "evidence", "p6", "brg-e4-freeze.json");
+  if (!existsSync(formalPath)) return freeze;
+  const formal = JSON.parse(readFileSync(formalPath, "utf8")) as Partial<Freeze>;
+  if (formal.v10) freeze.v10 = formal.v10;
+  return freeze;
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
 }
@@ -644,24 +654,42 @@ async function relinkPwPlayToSink(targetSink: string, logPath: string): Promise<
   // `pw-play --target=0` never auto-links, so the physical default Sink is not
   // touched. Link OUR transient pw-play stream ports to the simulated mic sink
   // as soon as they appear (same own-stream relink discipline as
-  // tts-playback-selftest.sh / brg-e4-sim-relink.py).
+  // tts-playback-selftest.sh / brg-e4-sim-relink.py). Mono zh-barge WAVs expose
+  // `pw-play:output_MONO`; stereo fixtures expose output_FL/output_FR.
   const deadline = Date.now() + 1500;
+  let sourcePorts: string[] = [];
   for (;;) {
     const listed = spawnSync("pw-link", ["-o"], { encoding: "utf8", timeout: 1000 });
     const ports = new Set((listed.stdout ?? "").split("\n").map((line) => line.trim()));
-    if (ports.has("pw-play:output_FL") && ports.has("pw-play:output_FR")) break;
+    if (ports.has("pw-play:output_FL") && ports.has("pw-play:output_FR")) {
+      sourcePorts = ["pw-play:output_FL", "pw-play:output_FR"];
+      break;
+    }
+    if (ports.has("pw-play:output_MONO")) {
+      sourcePorts = ["pw-play:output_MONO"];
+      break;
+    }
     if (Date.now() > deadline) throw new Error("pw-play output ports did not appear");
     await sleep(2);
   }
-  for (const ch of ["FL", "FR"]) {
-    const result = spawnSync("pw-link", [`pw-play:output_${ch}`, `${targetSink}:playback_${ch}`],
+  const links: Array<[string, string]> = sourcePorts.length === 1
+    ? [
+      ["pw-play:output_MONO", `${targetSink}:playback_FL`],
+      ["pw-play:output_MONO", `${targetSink}:playback_FR`],
+    ]
+    : [
+      ["pw-play:output_FL", `${targetSink}:playback_FL`],
+      ["pw-play:output_FR", `${targetSink}:playback_FR`],
+    ];
+  for (const [outPort, inPort] of links) {
+    const result = spawnSync("pw-link", [outPort, inPort],
       { encoding: "utf8", timeout: 1000 });
     if (result.status !== 0) {
-      throw new Error(`pw-link pw-play:output_${ch} -> ${targetSink}:playback_${ch} failed: `
+      throw new Error(`pw-link ${outPort} -> ${inPort} failed: `
         + `${result.stderr ?? ""}`.trim());
     }
   }
-  appendFileSync(logPath, `sim-relink pw-play -> ${targetSink}:playback_{FL,FR}\n`);
+  appendFileSync(logPath, `sim-relink pw-play ${sourcePorts.join(",")} -> ${targetSink}:playback_{FL,FR}\n`);
 }
 
 async function playWav(wavPath: string, logPath: string, timeoutMs: number,
@@ -1069,8 +1097,14 @@ async function startContinuousSession(a: Args, f: Freeze, socketRoot: string, pr
   const dir = join(a.outDir, prefix);
   mkdirSync(dir, { recursive: true });
   const sock = join(socketRoot, `${id}.sock`);
+  // A near-end speech/interference clip keeps sounding after an automatic
+  // stop until the clip file ends (up to ~3 s in zh-barge); wait long enough
+  // for the external loopback to confirm physical silence instead of exiting
+  // with silence_timeout. This is a drain wait, not a frozen latency threshold
+  // (007/008 prime-stop trials keep the default 2 s).
   const extra = [
     "--max-seconds", String(maxSeconds), "--min-near-end-ms", String(minNearEndMs),
+    "--silence-timeout-ms", "6000",
     ...ttsHarnessArgs(tts, pcmPath),
   ];
   const args = harnessArgs(a, f, sock, dir, "continuous", 0, `tx-brg-${id}`, extra, "apm");
@@ -1369,7 +1403,7 @@ async function run002(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     capture_source: a.captureSource,
     aec: v10.aec,
     corpus_root_basename: basename(a.corpusRoot),
-    takes_manifest_kind: "recorded",
+    takes_manifest_kind: a.simulation ? "simulation" : "recorded",
     playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     trials,
@@ -1416,7 +1450,7 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
   let loopRound = 0;
   let clipIndexInRound = 0;
   try {
-    while (accumulated < targetSeconds && segNo < 200) {
+    while (accumulated < targetSeconds && segNo < 5000) {
       segNo += 1;
       const id = `s${String(segNo).padStart(2, "0")}`;
       const prefix = `segments/${id}`;
@@ -1501,7 +1535,7 @@ async function run009(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     capture_source: a.captureSource,
     aec: v10.aec,
     corpus_root_basename: basename(a.corpusRoot),
-    takes_manifest_kind: "recorded",
+    takes_manifest_kind: a.simulation ? "simulation" : "recorded",
     target_seconds: targetSeconds,
     playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
@@ -1581,7 +1615,7 @@ async function run010(a: Args, f: Freeze, v10: V10Freeze): Promise<number> {
     capture_source: a.captureSource,
     aec: v10.aec,
     corpus_root_basename: basename(a.corpusRoot),
-    takes_manifest_kind: "recorded",
+    takes_manifest_kind: a.simulation ? "simulation" : "recorded",
     playback_material_artifact: material.meta,
     raw_dir_basename: basename(a.outDir),
     spl,
@@ -1607,7 +1641,9 @@ async function main(): Promise<number> {
   const args = parseArgs(argv);
   mkdirSync(args.outDir, { recursive: true });
   mkdirSync(args.summaryDir, { recursive: true });
-  const freeze = loadFreeze(args.freezePath);
+  const freeze = args.simulation
+    ? inheritFormalV10(loadFreeze(args.freezePath))
+    : loadFreeze(args.freezePath);
   console.log(`P6-V10/V8 ${args.simulation ? "E3-sim" : "E4"} driver case=${args.caseName} `
     + `out=${basename(args.outDir)} sink=${args.sink} capture=${args.captureSource}`);
   if (args.caseName === "001") return await run001(args, freeze, requireV10(freeze));

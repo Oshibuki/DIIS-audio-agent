@@ -788,6 +788,13 @@ int main(int argc, char** argv) {
   engine_cfg.near_end.energy_exit_dbfs = opts.energy_exit_dbfs;
   engine_cfg.gap.max_missing_frames = opts.gap_max_missing_frames;
   BargeInEngine engine(*provider, tap, engine_cfg);
+  // Before sink.start() the capture stream only collects the pre-playback
+  // broadband-RMS baseline; no reference write-out is expected yet (docs/22
+  // rule 1 "startup zero window"). Mark playback idle so the first capture
+  // discontinuity / missing-reference frames cannot raise a false reference
+  // gap that would immediately trigger reset(reverse_generation+1) and leave
+  // the single-generation continuous playback without a valid reference.
+  engine.setPlaybackIdle(true);
   control.set_aec_observation("UNAVAILABLE", "UNKNOWN", false, 0);
 
   // ---- playback sink ----
@@ -942,6 +949,7 @@ int main(int argc, char** argv) {
     accepted_ns = receipt.accepted_ns;
     stop_source = source;
     if (explicit_path) engine.onExplicitStopAccepted(receipt.accepted_ns);
+    engine.setPlaybackIdle(true);
     if (silence_monitor) silence_monitor->arm(receipt.accepted_ns);
     emit_line("{\"event\":\"stop_accepted\",\"t_ns\":" + std::to_string(accepted_ns) +
               ",\"source\":\"" + json_escape(source) + "\",\"staged_at_stop\":" +
@@ -1093,6 +1101,7 @@ int main(int argc, char** argv) {
         sink.start();
         sink_started = true;
         playback_started_ns = steady_ns();
+        engine.setPlaybackIdle(false);
         engine.beginPlayback(playback_started_ns);
         control.set_playing(true);
         if (!loopback_enabled) {

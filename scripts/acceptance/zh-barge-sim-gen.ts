@@ -2,13 +2,19 @@
 /**
  * P6 software-simulation zh-barge corpus generator (DEC-P6-013, E3 only).
  *
- * Generates 40 takes on the persistent disk under
+ * Generates the E3 simulation corpus on the persistent disk under
  *   ${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim/
  * (never /tmp, never committed audio):
- *   * barge-true (20): real ltvox TTS via src/tts TtsServiceProvider
- *     (diis-tts-ltvox-service, engine=ltvox, 48 kHz mono s16le);
- *   * barge-nonvoice (10) + barge-bg (10): deterministic synthetic signals
- *     (cough/keyboard/cup_clink/door/background_voice/tv) seeded from --seed.
+ *   * base 40 takes: barge-true (20) real ltvox TTS via src/tts
+ *     TtsServiceProvider (diis-tts-ltvox-service, engine=ltvox, 48 kHz mono
+ *     s16le); barge-nonvoice (10) + barge-bg (10) deterministic synthetic
+ *     signals (cough/keyboard/cup_clink/door/background_voice/tv);
+ *   * 002 extra 30 takes: barge-true take02 (20) + take03 (01..10), simulation
+ *     copies of the take01 PCM (no distinct human re-recording exists in E3);
+ *   * 010 60 condition takes: 10 sentences x 6 conditions (low/medium/high x
+ *     0.5 m/2.0 m), deterministic dB scaling of the take01 PCM (-12/-6/0 dB
+ *     volume, 0/-6 dB distance); writes 010-spl-sim.json with the
+ *     simulation-equivalent dB SPL mapping (not a sound-level-meter reading).
  *
  * Writes takes.json (manifest_kind=simulation) carrying simulation=true,
  * evidence_level=E3, formal_e4=false, tts_synthesis_allowed=true (actual),
@@ -98,6 +104,98 @@ export function planSimulationItems(checklist: Checklist): SimulationPlanItem[] 
 export function simTakeFile(item: { id: string; subset: string }, take = "take01"): string {
   const number = item.id.slice(item.id.lastIndexOf("-") + 1);
   return `${item.subset}-${number}-${take}.wav`;
+}
+
+export const SIM_010_SENTENCES = [
+  "barge-true-01", "barge-true-03", "barge-true-05", "barge-true-08", "barge-true-10",
+  "barge-true-12", "barge-true-13", "barge-true-15", "barge-true-17", "barge-true-20",
+];
+
+export interface Sim010Condition {
+  volume: "low" | "medium" | "high";
+  distance_m: number;
+  take: string;
+  gain_db: number;
+  spl_db: number;
+}
+
+export const SIM_010_CONDITIONS: Sim010Condition[] = [
+  { volume: "low", distance_m: 0.5, take: "low-0p5", gain_db: -12, spl_db: 52 },
+  { volume: "low", distance_m: 2, take: "low-2", gain_db: -18, spl_db: 46 },
+  { volume: "medium", distance_m: 0.5, take: "med-0p5", gain_db: -6, spl_db: 58 },
+  { volume: "medium", distance_m: 2, take: "med-2", gain_db: -12, spl_db: 52 },
+  { volume: "high", distance_m: 0.5, take: "high-0p5", gain_db: 0, spl_db: 64 },
+  { volume: "high", distance_m: 2, take: "high-2", gain_db: -6, spl_db: 58 },
+];
+
+export interface SimExtraTakePlan {
+  kind: "002" | "010";
+  id: string;
+  subset: "barge-true";
+  take: string;
+  gain_db: number;
+  volume: "low" | "medium" | "high" | "n/a";
+  distance_m: number | null;
+}
+
+/** Extra simulation takes for the frozen 002 schedule and 010 matrix (DEC-P6-014). */
+export function planExtraSimulationTakes(): SimExtraTakePlan[] {
+  const trueIds = Array.from({ length: 20 }, (_, i) => `barge-true-${String(i + 1).padStart(2, "0")}`);
+  const out: SimExtraTakePlan[] = [];
+  for (const id of trueIds) {
+    out.push({
+      kind: "002", id, subset: "barge-true", take: "take02",
+      gain_db: 0, volume: "n/a", distance_m: null,
+    });
+  }
+  for (const id of trueIds.slice(0, 10)) {
+    out.push({
+      kind: "002", id, subset: "barge-true", take: "take03",
+      gain_db: 0, volume: "n/a", distance_m: null,
+    });
+  }
+  for (const id of SIM_010_SENTENCES) {
+    for (const cond of SIM_010_CONDITIONS) {
+      out.push({
+        kind: "010", id, subset: "barge-true", take: cond.take,
+        gain_db: cond.gain_db, volume: cond.volume, distance_m: cond.distance_m,
+      });
+    }
+  }
+  return out;
+}
+
+/** Deterministic s16le gain scaling used for the 010 simulation condition takes. */
+export function scalePcmS16(pcm: Buffer, gainDb: number): Buffer {
+  if (gainDb === 0) return Buffer.from(pcm);
+  if (pcm.byteLength % 2 !== 0) throw new Error("s16le PCM must be even-length");
+  const factor = 10 ** (gainDb / 20);
+  const out = Buffer.alloc(pcm.byteLength);
+  for (let i = 0; i < pcm.byteLength; i += 2) {
+    const value = Math.round(pcm.readInt16LE(i) * factor);
+    out.writeInt16LE(Math.max(-32768, Math.min(32767, value)), i);
+  }
+  return out;
+}
+
+/** Simulation-equivalent 6-condition dB SPL manifest (not a meter measurement). */
+export function sim010SplManifest(): Record<string, unknown> {
+  return {
+    schema: "diis.brg-e4-sim-spl.v1",
+    dec: "DEC-P6-014",
+    simulation: true,
+    evidence_level: "E3-sim",
+    formal_e4: false,
+    note: "Simulation-equivalent dB SPL derived from the synthetic near-end condition gain "
+      + "(reference high@0.5m = 64.0 dB SPL; low/medium/high = -12/-6/0 dB; "
+      + "2.0m vs 0.5m = -6 dB). NOT a sound-level-meter measurement.",
+    conditions: SIM_010_CONDITIONS.map((cond) => ({
+      volume: cond.volume,
+      distance_m: cond.distance_m,
+      spl_db: cond.spl_db,
+      gain_db: cond.gain_db,
+    })),
+  };
 }
 
 export function encodeWavS16leMono(pcm: Buffer, sampleRate: number): Buffer {
@@ -374,6 +472,13 @@ export function buildSimulationMeta(input: {
         pad_tail_ms: 100,
         min_duration_ms: 2000,
       },
+      extra_takes: {
+        dec: "DEC-P6-014",
+        barge_true_take02: "copy of take01 PCM for barge-true-01..20 (simulation; no distinct human take)",
+        barge_true_take03: "copy of take01 PCM for barge-true-01..10 (simulation; no distinct human take)",
+        conditions_010: "deterministic dB scaling of take01 PCM; low/medium/high = -12/-6/0 dB, 0.5m/2.0m = 0/-6 dB",
+        spl_equivalence: "010-spl-sim.json (simulation-equivalent dB SPL; not sound-level-meter measured)",
+      },
     },
   };
 }
@@ -524,6 +629,36 @@ async function main(): Promise<number> {
     });
     counts[item.subset] = (counts[item.subset] ?? 0) + 1;
   }
+  const itemById = new Map(plan.map(({ item }) => [item.id, item]));
+  for (const spec of planExtraSimulationTakes()) {
+    const item = itemById.get(spec.id);
+    const basePcm = pcmById.get(spec.id);
+    if (!item || !basePcm) throw new Error(`missing base take for extra ${spec.id}:${spec.take}`);
+    const pcm = scalePcmS16(basePcm, spec.gain_db);
+    const file = simTakeFile(item, spec.take);
+    const wav = encodeWavS16leMono(pcm, args.sampleRate);
+    writeFileAtomic(join(outRoot, file), wav);
+    takes.push({
+      id: item.id,
+      subset: item.subset,
+      category: item.category,
+      text: item.text,
+      cue: item.cue,
+      take: spec.take,
+      file,
+      duration_ms: Math.round(((pcm.byteLength / 2) * 1000) / args.sampleRate),
+      sha256: createHash("sha256").update(wav).digest("hex"),
+      bytes: wav.byteLength,
+      sample_rate: args.sampleRate,
+      channels: 1,
+      format: "s16le",
+      synthetic: true,
+      capture: spec.kind === "010"
+        ? { ...capture, distance_m: spec.distance_m, volume: spec.volume }
+        : capture,
+    });
+    counts[item.subset] = (counts[item.subset] ?? 0) + 1;
+  }
 
   const simulation = buildSimulationMeta({
     seed: args.seed,
@@ -545,8 +680,8 @@ async function main(): Promise<number> {
       placement: "simulated near-end injection (linear digital loopback, no room acoustics)",
       playback_sink: "diis-sim-playback",
       capture_source: "diis-sim-mic.monitor",
-      distances_m: [0.0],
-      volume_levels: ["n/a"],
+      distances_m: [0.0, 0.5, 2.0],
+      volume_levels: ["n/a", "low", "medium", "high"],
       batch_id: `zh-barge-sim-${generatedOn}`,
       notes: "E3 software-simulation corpus (DEC-P6-013); not human-recorded, not E4",
     },
@@ -555,6 +690,8 @@ async function main(): Promise<number> {
     summary: { total: takes.length, per_subset: counts, synthetic: true },
   };
   writeFileAtomic(join(outRoot, "takes.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileAtomic(join(outRoot, "010-spl-sim.json"),
+    `${JSON.stringify(sim010SplManifest(), null, 2)}\n`);
   console.log(`[zh-barge-sim] wrote ${takes.length} takes to ${outRoot} `
     + `(tts=${trueItems.length}, service=${basename(serviceBinBasename)}, `
     + `seed=${args.seed}, version=${SIM_GENERATOR_VERSION})`);

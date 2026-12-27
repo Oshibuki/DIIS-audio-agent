@@ -9,6 +9,19 @@
   "formal_e4": false,
   "scope": "software-simulated acoustic loop (PipeWire null-sinks + module-loopback + scripted near-end injection); E3 evidence only, never an E4 PASS; device thresholds unchanged",
   "note": "Simulation-only calibration parameters live here, separate from evidence/p6/brg-e4-freeze.json (formal E4 freeze untouched). recorded_at is earlier than any simulation data. Thresholds/sample sizes are copied unchanged from the formal freeze (no relaxation).",
+  "v10_source": "inherited unchanged from evidence/p6/brg-e4-freeze.json v10 (DEC-P6-008/009/010) by the simulation driver/analyzer; never copied or widened in this file",
+  "extension_dec": "DEC-P6-014",
+  "extension": {
+    "recorded_at": "2026-12-27T09:04:42+08:00",
+    "recorded_before_sim_data": true,
+    "scope": "E3 software simulation for 001/002/009/010 (DEC-P6-014): formal v10 thresholds/sample sizes inherited unchanged; derived simulation takes for the frozen 002 schedule (take02/take03 = simulation copies of take01 PCM) and 010 matrix (10 sentences x 6 conditions = deterministic dB scaling of take01 PCM: low/medium/high = -12/-6/0 dB, 0.5m/2.0m = 0/-6 dB); 010-spl-sim.json = simulation-equivalent dB SPL (high@0.5m = 64.0 dB reference, not a sound-level-meter measurement)",
+    "corpus_extension": {
+      "take02": "barge-true-01..20 copy of take01 PCM",
+      "take03": "barge-true-01..10 copy of take01 PCM",
+      "010_conditions": ["low-0p5", "low-2", "med-0p5", "med-2", "high-0p5", "high-2"],
+      "spl_manifest_basename": "010-spl-sim.json"
+    }
+  },
   "simulation": {
     "schema": "diis.brg-e4-sim.v1",
     "evidence_level": "E3",

@@ -8,9 +8,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
-  DEFAULT_SIM_SEED, SIM_GENERATOR_VERSION, assertPersistentSimRoot, buildSimulationMeta,
-  defaultSimCorpusRoot, encodeWavS16leMono, padPcmMono, planSimulationItems, simTakeFile,
-  syntheticSignalPcm,
+  DEFAULT_SIM_SEED, SIM_010_CONDITIONS, SIM_010_SENTENCES, SIM_GENERATOR_VERSION,
+  assertPersistentSimRoot, buildSimulationMeta, defaultSimCorpusRoot, encodeWavS16leMono,
+  padPcmMono, planExtraSimulationTakes, planSimulationItems, scalePcmS16, sim010SplManifest,
+  simTakeFile, syntheticSignalPcm,
 } from "../../scripts/acceptance/zh-barge-sim-gen.ts";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
@@ -123,4 +124,80 @@ test("buildSimulationMeta marks E3 simulation facts (never formal E4)", () => {
   assert.equal(params.barge_true !== undefined, true);
   assert.equal(params.barge_nonvoice !== undefined, true);
   assert.equal(params.barge_bg !== undefined, true);
+});
+
+
+test("planExtraSimulationTakes covers the frozen 002 schedule and 010 matrix", () => {
+  const freeze = JSON.parse(
+    readFileSync(join(REPO_ROOT, "evidence", "p6", "brg-e4-freeze.json"), "utf8"),
+  ) as {
+    v10: {
+      samples: {
+        "BRG-002": { schedule: Array<{ id: string; take: string }> };
+        "BRG-010": {
+          sentences: string[];
+          conditions: Array<{ volume: string; distance_m: number; take: string }>;
+        };
+      };
+    };
+  };
+  const extras = planExtraSimulationTakes();
+  const sched = freeze.v10.samples["BRG-002"].schedule;
+  const schedPairs = new Set(sched.map((s) => `${s.id}:${s.take}`));
+  const take01Pairs = new Set(sched.filter((s) => s.take === "take01")
+    .map((s) => `${s.id}:${s.take}`));
+  const schedExtraPairs = new Set([...schedPairs].filter((p) => !take01Pairs.has(p)));
+  const extra002 = extras.filter((x) => x.kind === "002");
+  assert.equal(extra002.length, 30);
+  assert.deepEqual(new Set(extra002.map((x) => `${x.id}:${x.take}`)), schedExtraPairs);
+
+  const s10 = freeze.v10.samples["BRG-010"];
+  const conditions = s10.conditions.map((c) => `${c.volume}@${c.distance_m}=${c.take}`);
+  assert.deepEqual(
+    SIM_010_CONDITIONS.map((c) => `${c.volume}@${c.distance_m}=${c.take}`),
+    conditions,
+  );
+  assert.deepEqual(SIM_010_SENTENCES, s10.sentences);
+  const extra010 = extras.filter((x) => x.kind === "010");
+  assert.equal(extra010.length, 60);
+  assert.equal(new Set(extra010.map((x) => `${x.id}:${x.take}`)).size, 60);
+  for (const item of extra010) {
+    const cond = SIM_010_CONDITIONS.find((c) => c.take === item.take);
+    assert.ok(cond, `unknown take ${item.take}`);
+    assert.equal(item.gain_db, cond.gain_db);
+    assert.equal(item.volume, cond.volume);
+    assert.equal(item.distance_m, cond.distance_m);
+  }
+});
+
+test("scalePcmS16 applies deterministic dB gains and clamps", () => {
+  const pcm = Buffer.alloc(8);
+  pcm.writeInt16LE(10000, 0);
+  pcm.writeInt16LE(-10000, 2);
+  pcm.writeInt16LE(32767, 4);
+  pcm.writeInt16LE(0, 6);
+  assert.deepEqual(scalePcmS16(pcm, 0), pcm);
+  const reduced = scalePcmS16(pcm, -20);
+  assert.equal(reduced.readInt16LE(0), 1000);
+  assert.equal(reduced.readInt16LE(2), -1000);
+  assert.equal(reduced.readInt16LE(4), 3277);
+  assert.equal(reduced.readInt16LE(6), 0);
+  const loud = scalePcmS16(pcm, 12);
+  assert.equal(loud.readInt16LE(0), 32767);
+  assert.equal(loud.readInt16LE(2), -32768);
+});
+
+test("sim010SplManifest is marked simulation/E3 and matches the README SPL mapping", () => {
+  const spl = sim010SplManifest();
+  assert.equal(spl.simulation, true);
+  assert.equal(spl.evidence_level, "E3-sim");
+  assert.equal(spl.formal_e4, false);
+  const conds = spl.conditions as Array<{ volume: string; distance_m: number; spl_db: number }>;
+  const byKey = new Map(conds.map((c) => [`${c.volume}@${c.distance_m}`, c.spl_db]));
+  assert.equal(byKey.get("low@0.5"), 52);
+  assert.equal(byKey.get("low@2"), 46);
+  assert.equal(byKey.get("medium@0.5"), 58);
+  assert.equal(byKey.get("medium@2"), 52);
+  assert.equal(byKey.get("high@0.5"), 64);
+  assert.equal(byKey.get("high@2"), 58);
 });

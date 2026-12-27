@@ -122,6 +122,8 @@
 - **首批结论（EV-BRG-SIM-001）**：003 `auto_interrupts=0`、两入口 20/20 声学夹具确证与门控 `AEC_UNAVAILABLE`（显式停止静音 99.285 ms / 97.436 ms）；007-008 30 次（三档水位各 10 次）Stop Accepted p95=0.975 ms（≤50 ms 线）、Physical Silence p95=104.427 ms（≤250 ms 线）；smoke 音调 −34.63 dBFS / 静音 −120.0 dBFS。均为 **E3 仿真数字**，仅证明仿真管线可复现与阈值沿用，不替代 E4。
 - **局限**：线性数字回路无房间声学/扬声器麦克风非线性/时钟漂移/环境噪声；近端为 TTS 或合成信号（非真人）；007/008 静音延迟含数字回路缓冲；结论不得与 E4 物理实测混比。
 
+- **扩展（DEC-P6-014，E3，非 E4）**：`scripts/acceptance/brg-e4-sim.sh --case 001|002|003|007-008|009|010|smoke|all`（参数 `--corpus-root`/`--takes`/`--spl-json`/`--tts-service-bin`/`--tts-model-dir`/`--tts-pcm-dir`/`--trials-per-level`，亦 `npm run eval:brg:sim -- --case …`）。001/002/009/010 复用同一虚拟声学回路与真实 ltvox TTS 播放素材（`v10.tts_playback`），正式 v10 阈值/样本量/仪器从 `evidence/p6/brg-e4-freeze.json` **原样继承**（仿真 freeze 不复制、不放宽）；`zh-barge-sim` 扩至 130 takes（002 `take02`/`take03` = `take01` PCM 仿真副本；010 10 句×6 条件 = `take01` PCM 确定性 dB 缩放 −12/−6/0 dB × 0/−6 dB，`010-spl-sim.json` 为仿真等效 dB SPL、非声级计实测）。仿真链路同步修复：harness 在 `sink.start()` 前沿用小空闲窗（起播 `setPlaybackIdle(false)`、停止 `true`）以避免启动参考断流误触发 reset；`aec_reference_gap` 的 idle 仅由显式 `set_playback_idle(false)` 结束并重置参考锚点；单声道 `pw-play:output_MONO` 自有端口 relink；连续段静音确认等待 6 s（不改 007/008 prime-stop 默认 2 s）；连续段采集断点仅统计播放窗内（预播放流初始化/自有流 relink 不计）。结果见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) 与 `evidence/p6/sim-{001,002,009,010}.json`；状态 token 不变（001/002/009/010 仍 PLANNED / NOT RUN，均非 E4）。
+
 ## NOT COVERED 登记
 
 

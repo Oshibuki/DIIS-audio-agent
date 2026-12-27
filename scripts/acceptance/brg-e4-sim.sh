@@ -18,8 +18,10 @@
 # disk; the repository receives only the small E3 summary JSON.
 #
 # Usage:
-#   scripts/acceptance/brg-e4-sim.sh --case 003|007-008|smoke \
-#       [--out-dir DIR] [--summary-dir DIR] [--freeze FILE] [--trials-per-level N]
+#   scripts/acceptance/brg-e4-sim.sh --case 001|002|003|007-008|009|010|smoke|all \
+#       [--out-dir DIR] [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] \
+#       [--build-dir DIR] [--trials-per-level N] [--corpus-root DIR] [--takes FILE] \
+#       [--spl-json FILE] [--tts-service-bin BIN] [--tts-model-dir DIR] [--tts-pcm-dir DIR]
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -32,6 +34,12 @@ FORMAL_FREEZE="evidence/p6/brg-e4-freeze.json"
 BUILD="${DIIS_BRG_BUILD:-build/native-brg}"
 HARNESS=""
 TRIALS_PER_LEVEL=""
+CORPUS_ROOT=""
+TAKES=""
+SPL_JSON=""
+TTS_SERVICE_BIN=""
+TTS_MODEL_DIR=""
+TTS_PCM_DIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --case) CASE="$2"; shift 2;;
@@ -41,16 +49,63 @@ while [ $# -gt 0 ]; do
     --harness-bin) HARNESS="$2"; shift 2;;
     --build-dir) BUILD="$2"; shift 2;;
     --trials-per-level) TRIALS_PER_LEVEL="$2"; shift 2;;
+    --corpus-root) CORPUS_ROOT="$2"; shift 2;;
+    --takes) TAKES="$2"; shift 2;;
+    --spl-json) SPL_JSON="$2"; shift 2;;
+    --tts-service-bin) TTS_SERVICE_BIN="$2"; shift 2;;
+    --tts-model-dir) TTS_MODEL_DIR="$2"; shift 2;;
+    --tts-pcm-dir) TTS_PCM_DIR="$2"; shift 2;;
     -h|--help)
-      echo "usage: scripts/acceptance/brg-e4-sim.sh --case 003|007-008|smoke [--out-dir DIR] [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N]"
+      echo "usage: scripts/acceptance/brg-e4-sim.sh --case 001|002|003|007-008|009|010|smoke|all [--out-dir DIR] [--summary-dir DIR] [--freeze FILE] [--harness-bin BIN] [--build-dir DIR] [--trials-per-level N] [--corpus-root DIR] [--takes FILE] [--spl-json FILE] [--tts-service-bin BIN] [--tts-model-dir DIR] [--tts-pcm-dir DIR]"
       exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
 case "$CASE" in
-  003|007-008|smoke) ;;
-  *) echo "--case 003|007-008|smoke required (E3 software simulation)" >&2; exit 2;;
+  001|002|003|007-008|009|010|smoke|all) ;;
+  *) echo "--case 001|002|003|007-008|009|010|smoke|all required (E3 software simulation)" >&2; exit 2;;
 esac
+
+if [ "$CASE" = "all" ]; then
+  ALL_RC=0
+  for one_case in 003 007-008 001 002 010 009; do
+    args=(--case "$one_case" --summary-dir "$SUMMARY_DIR" --freeze "$FREEZE"
+      --build-dir "$BUILD")
+    [ -n "$OUT" ] && args+=(--out-dir "$OUT/$one_case")
+    [ -n "$HARNESS" ] && args+=(--harness-bin "$HARNESS")
+    [ -n "$TRIALS_PER_LEVEL" ] && args+=(--trials-per-level "$TRIALS_PER_LEVEL")
+    [ -n "$CORPUS_ROOT" ] && args+=(--corpus-root "$CORPUS_ROOT")
+    [ -n "$TAKES" ] && args+=(--takes "$TAKES")
+    [ -n "$SPL_JSON" ] && args+=(--spl-json "$SPL_JSON")
+    [ -n "$TTS_SERVICE_BIN" ] && args+=(--tts-service-bin "$TTS_SERVICE_BIN")
+    [ -n "$TTS_MODEL_DIR" ] && args+=(--tts-model-dir "$TTS_MODEL_DIR")
+    [ -n "$TTS_PCM_DIR" ] && args+=(--tts-pcm-dir "$TTS_PCM_DIR")
+    echo "== sim all: case=$one_case"
+    "$ROOT/scripts/acceptance/brg-e4-sim.sh" "${args[@]}" || { ALL_RC=$?; break; }
+  done
+  exit "$ALL_RC"
+fi
+
+DATA_BASE="${XDG_DATA_HOME:-$HOME/.local/share}"
+case "$CASE" in
+  001|002|009|010)
+    [ -n "$CORPUS_ROOT" ] || CORPUS_ROOT="$DATA_BASE/diis/corpus/zh-barge-sim"
+    [ -n "$TAKES" ] || TAKES="$CORPUS_ROOT/takes.json"
+    [ -n "$TTS_SERVICE_BIN" ] || TTS_SERVICE_BIN="build/native-ltvox/services/tts-ltvox/diis-tts-ltvox-service"
+    [ -n "$TTS_PCM_DIR" ] || TTS_PCM_DIR="$DATA_BASE/diis/corpus/brg-playback-tts"
+    if [ "$CASE" = "010" ] && [ -z "$SPL_JSON" ]; then
+      SPL_JSON="$CORPUS_ROOT/010-spl-sim.json"
+    fi
+    [ -x "$TTS_SERVICE_BIN" ] || {
+      echo "missing TTS service binary $TTS_SERVICE_BIN (or pass --tts-service-bin)" >&2; exit 2; }
+    [ -f "$TAKES" ] || { echo "missing simulation takes manifest $TAKES (or pass --takes)" >&2; exit 2; }
+    [ -d "$CORPUS_ROOT" ] || { echo "missing simulation corpus root $CORPUS_ROOT" >&2; exit 2; }
+    ;;
+esac
+if [ "$CASE" = "010" ]; then
+  [ -f "$SPL_JSON" ] || {
+    echo "missing simulation SPL manifest $SPL_JSON (or pass --spl-json)" >&2; exit 2; }
+fi
 [ -n "$HARNESS" ] || HARNESS="$BUILD/audio-worker/diis_barge_in_harness"
 [ -x "$HARNESS" ] || {
   echo "missing harness binary $HARNESS" >&2
@@ -158,6 +213,11 @@ TONE_LEVEL="$(json_field tone_level)"
   echo "sim_capture_source: $CAPTURE_SOURCE"
   echo "sim_loopback_latency_msec: $LATENCY_MS"
   echo "sim_echo_path_gain: $GAIN (applied to source level; playback_tone_level=$TONE_LEVEL)"
+  [ -n "$CORPUS_ROOT" ] && echo "sim_corpus_root: $CORPUS_ROOT"
+  [ -n "$TAKES" ] && echo "sim_takes: $TAKES"
+  [ -n "$SPL_JSON" ] && echo "sim_spl_json: $SPL_JSON"
+  [ -n "$TTS_SERVICE_BIN" ] && echo "tts_service_bin: $TTS_SERVICE_BIN"
+  [ -n "$TTS_MODEL_DIR" ] && echo "tts_model_dir: $TTS_MODEL_DIR"
   echo "pre_default_sink_node: $PRE_SINK"
   echo "pre_default_source_node: $PRE_SOURCE"
   echo "pre_sink_volume_readonly: $PRE_SINK_VOL"
@@ -229,6 +289,12 @@ DRIVER_ARGS=(--case "$CASE" --simulation --out-dir "$OUT" --summary-dir "$OUT"
   --freeze "$FREEZE" --harness-bin "$HARNESS"
   --sink "$PLAYBACK_SINK" --capture-source "$CAPTURE_SOURCE")
 [ -n "$TRIALS_PER_LEVEL" ] && DRIVER_ARGS+=(--trials-per-level "$TRIALS_PER_LEVEL")
+[ -n "$CORPUS_ROOT" ] && DRIVER_ARGS+=(--corpus-root "$CORPUS_ROOT")
+[ -n "$TAKES" ] && DRIVER_ARGS+=(--takes "$TAKES")
+[ -n "$SPL_JSON" ] && DRIVER_ARGS+=(--spl-json "$SPL_JSON")
+[ -n "$TTS_SERVICE_BIN" ] && DRIVER_ARGS+=(--tts-service-bin "$TTS_SERVICE_BIN")
+[ -n "$TTS_MODEL_DIR" ] && DRIVER_ARGS+=(--tts-model-dir "$TTS_MODEL_DIR")
+[ -n "$TTS_PCM_DIR" ] && DRIVER_ARGS+=(--tts-pcm-dir "$TTS_PCM_DIR")
 echo "== sim driver case=$CASE (E3-sim; sink=$PLAYBACK_SINK capture=$CAPTURE_SOURCE)"
 set +e
 node --experimental-strip-types scripts/acceptance/brg-e4-driver.ts "${DRIVER_ARGS[@]}"
@@ -299,8 +365,12 @@ cat > "$OUT/governance/governance.json" <<EOF
 EOF
 
 case "$CASE" in
+  001) driver_json="$OUT/EV-BRG-001-driver.json";;
+  002) driver_json="$OUT/EV-BRG-002-driver.json";;
   003) driver_json="$OUT/EV-BRG-003-driver.json";;
   007-008) driver_json="$OUT/EV-BRG-007-008-driver.json";;
+  009) driver_json="$OUT/EV-BRG-009-driver.json";;
+  010) driver_json="$OUT/EV-BRG-010-driver.json";;
   smoke) driver_json="$OUT/EV-BRG-SMOKE-driver.json";;
 esac
 SUMMARY_OUT="$SUMMARY_DIR/sim-$CASE.json"

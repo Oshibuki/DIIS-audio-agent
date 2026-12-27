@@ -30,6 +30,14 @@ SIM_STIMULUS_SOURCE_NOTE = (
 )
 
 # Formal frozen values (evidence/p6/brg-e4-freeze.json, DEC-P6-005 rev 2).
+EXPECTED_V10 = {
+    "001": {"interruptions_per_10min_max": 1},
+    "002": {"miss_rate_max": 0.1, "p95_ms_max": 300.0},
+    "009": {"min_playback_seconds": 7200, "bin_seconds": 1800,
+            "interference_items": 20},
+    "010": {"cells_total": 60, "sentences": 10, "conditions": 6},
+}
+
 EXPECTED_LOCKED = {
     "playback_tone_hz": 4000.0,
     "playback_tone_level": 0.9,
@@ -61,7 +69,18 @@ EXPECTED_LOCKED = {
 def load_sim_freeze(path=None):
     if path is None:
         path = Path(__file__).resolve().parents[2] / "evidence" / "p6" / "brg-e4-sim-freeze.json"
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    freeze = json.loads(Path(path).read_text(encoding="utf-8"))
+    # 001/002/009/010 require the frozen v10 block. It is inherited unchanged
+    # from the formal freeze (DEC-P6-008/009/010); the simulation freeze never
+    # carries its own copy that could drift or widen thresholds/sample sizes.
+    if not isinstance(freeze.get("v10"), dict):
+        formal_path = (Path(__file__).resolve().parents[2]
+                       / "evidence" / "p6" / "brg-e4-freeze.json")
+        if formal_path.is_file():
+            formal = json.loads(formal_path.read_text(encoding="utf-8"))
+            if isinstance(formal.get("v10"), dict):
+                freeze["v10"] = copy.deepcopy(formal["v10"])
+    return freeze
 
 
 def _check_add(checks, name, ok, detail=""):
@@ -155,15 +174,64 @@ def validate_sim_freeze(freeze, formal_freeze=None):
     _check_add(checks, "sim-source-attenuation-equivalence", tone_equiv,
                f"tone_level={freeze.get('playback_tone_level')!r} "
                f"formal_level={locked['playback_tone_level']!r} gain={gain!r}")
+    v10 = freeze.get("v10") if isinstance(freeze.get("v10"), dict) else {}
+    v10_thr = v10.get("thresholds") if isinstance(v10.get("thresholds"), dict) else {}
+    v10_samples = v10.get("samples") if isinstance(v10.get("samples"), dict) else {}
+    t1 = v10_thr.get("BRG-001") if isinstance(v10_thr.get("BRG-001"), dict) else {}
+    t2 = v10_thr.get("BRG-002") if isinstance(v10_thr.get("BRG-002"), dict) else {}
+    t9 = v10_thr.get("BRG-009") if isinstance(v10_thr.get("BRG-009"), dict) else {}
+    t10 = v10_thr.get("BRG-010") if isinstance(v10_thr.get("BRG-010"), dict) else {}
+    s1 = v10_samples.get("BRG-001") if isinstance(v10_samples.get("BRG-001"), dict) else {}
+    s2 = v10_samples.get("BRG-002") if isinstance(v10_samples.get("BRG-002"), dict) else {}
+    s9 = v10_samples.get("BRG-009") if isinstance(v10_samples.get("BRG-009"), dict) else {}
+    s10 = v10_samples.get("BRG-010") if isinstance(v10_samples.get("BRG-010"), dict) else {}
+    sched = s2.get("schedule") if isinstance(s2.get("schedule"), list) else []
+    sentences = s10.get("sentences") if isinstance(s10.get("sentences"), list) else []
+    conditions = s10.get("conditions") if isinstance(s10.get("conditions"), list) else []
+    v10_ok = (
+        v10.get("recorded_before_formal_data") is True
+        and t1.get("interruptions_per_10min_max") == EXPECTED_V10["001"]["interruptions_per_10min_max"]
+        and t2.get("miss_rate_max") == EXPECTED_V10["002"]["miss_rate_max"]
+        and t2.get("p95_ms_max") == EXPECTED_V10["002"]["p95_ms_max"]
+        and t9.get("report_only") is True and t9.get("pass_threshold") is None
+        and t10.get("report_only") is True and t10.get("pass_threshold") is None
+        and t10.get("cells_total") == EXPECTED_V10["010"]["cells_total"]
+        and s1.get("rounds") == 3 and s1.get("round_seconds") == 600
+        and s2.get("interruptions") == 50 and len(sched) == 50
+        and len({(x.get("id"), x.get("take")) for x in sched
+                 if isinstance(x, dict)}) == 50
+        and s9.get("min_playback_seconds") == EXPECTED_V10["009"]["min_playback_seconds"]
+        and s9.get("bin_seconds") == EXPECTED_V10["009"]["bin_seconds"]
+        and s9.get("interference_items") == EXPECTED_V10["009"]["interference_items"]
+        and s10.get("cells_total") == EXPECTED_V10["010"]["cells_total"]
+        and len(sentences) == EXPECTED_V10["010"]["sentences"]
+        and len(conditions) == EXPECTED_V10["010"]["conditions"]
+        and len({(x.get("volume"), round(float(x.get("distance_m", 0.0)), 3))
+                 for x in conditions if isinstance(x, dict)}) == 6
+    )
+    _check_add(checks, "sim-v10-thresholds-samples-not-widened", v10_ok,
+               f"001={t1.get('interruptions_per_10min_max')} "
+               f"002=({t2.get('miss_rate_max')},{t2.get('p95_ms_max')}) "
+               f"009_min_s={s9.get('min_playback_seconds')} "
+               f"010_cells={s10.get('cells_total')} schedule={len(sched)}")
     if isinstance(formal_freeze, dict):
+        formal_v10 = formal_freeze.get("v10") if isinstance(formal_freeze.get("v10"), dict) else {}
         same = freeze.get("thresholds") == formal_freeze.get("thresholds")
         for key in ("external_loopback_threshold_dbfs", "tone_present_dbfs",
                     "silence_hold_ms", "stimulus_present_dbfs", "stimulus_duration_ms",
                     "stimulus_gap_ms", "trials_per_level", "interruptions_per_session",
                     "levels"):
             same = same and freeze.get(key) == formal_freeze.get(key)
-        _check_add(checks, "sim-formal-freeze-unchanged", same,
-                   "simulation freeze must not alter formal threshold/instrument values")
+        v10_same = bool(v10) and all(
+            v10.get(key) == formal_v10.get(key)
+            for key in ("thresholds", "samples", "tts_playback", "aec",
+                        "min_near_end_ms", "energy_enter_dbfs", "energy_exit_dbfs",
+                        "gap_max_missing_frames", "convergence_timeout_ms",
+                        "max_observation_gap_ms", "stimulus")
+        )
+        _check_add(checks, "sim-formal-freeze-unchanged", same and v10_same,
+                   "simulation freeze must not alter formal threshold/instrument values "
+                   f"(top={same} v10_same={v10_same})")
     return checks
 
 
@@ -185,6 +253,8 @@ def _freeze_payload(freeze):
         "near_end_sink": sim.get("near_end_sink"),
         "corpus_root_convention": sim.get("corpus_root_convention"),
         "raw_root_convention": sim.get("raw_root_convention"),
+        "v10_source": freeze.get("v10_source"),
+        "extension_dec": freeze.get("extension_dec"),
     }
 
 
@@ -222,6 +292,26 @@ def adapt_simulation_summary(summary, freeze, case, formal_freeze=None):
         measurement["external_loopback"] = (
             "diis-sim-mic.monitor (capture stream in the software-simulated loop)")
         measurement["path"] = "software-simulated acoustic loop (null-sinks + module-loopback)"
+    elif case in ("001", "002", "009", "010"):
+        measurement["path"] = "software-simulated acoustic loop (null-sinks + module-loopback)"
+        measurement["near_end"] = (
+            "pw-play --target=0 + own-stream pw-link -> diis-sim-mic (simulated corpus takes)")
+        if case in ("002", "010"):
+            stim = measurement.get("stimulus")
+            if isinstance(stim, dict):
+                stim["source"] = SIM_STIMULUS_SOURCE_NOTE
+        if case == "001":
+            measurement["playback_material"] = (
+                "real ltvox TTS synthesis (LtVox via src/tts, 48 kHz mono s16le PCM from the "
+                "frozen v10.tts_playback manifest) looped by diis-barge-in-harness --pcm in the "
+                "software-simulated loop (E3, not the physical default Sink)")
+            measurement["playback_material_source"] = (
+                "real ltvox TTS playback PCM from frozen v10.tts_playback looped by the harness "
+                "in the software-simulated loop")
+        if case == "009":
+            measurement["interference_source"] = (
+                "zh-barge-sim simulation corpus (barge-nonvoice / barge-bg, synthetic=true) "
+                "looped through diis-sim-mic")
     manual = out.get("manual_review")
     if isinstance(manual, dict):
         manual = dict(manual)
@@ -237,8 +327,12 @@ def adapt_simulation_summary(summary, freeze, case, formal_freeze=None):
     sim_ok = all(c["ok"] for c in checks) and all(c["ok"] for c in existing)
     if case == "smoke":
         out["verdict"] = "SIM_INFO" if sim_ok else "SIM_FAIL"
+    elif case in ("009", "010"):
+        out["sim_report_complete"] = raw_verdict == "REPORT"
+        out["verdict"] = "SIM_PASS" if (raw_verdict == "REPORT" and sim_ok) else "SIM_FAIL"
     else:
         out["verdict"] = "SIM_PASS" if (raw_verdict == "PASS" and sim_ok) else "SIM_FAIL"
+    out["sim_pass"] = out["verdict"] == "SIM_PASS"
     return out
 
 

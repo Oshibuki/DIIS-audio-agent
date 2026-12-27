@@ -15,6 +15,7 @@
 | [EV-BRG-BUILD-001](EV-BRG-BUILD-001.md) | E4（构建/ON 冒烟）+ E3（合成信号单测） | P6-V3 #72（非 TEST ID） | WebRTC APM 路线 A 源码构建、许可证/版本登记、`DIIS_BUILD_AEC` 开关与进程内适配器 |
 | [EV-BRG-HARNESS-001](EV-BRG-HARNESS-001.md) | E3（CI/开发机自动化；不含 E4 数字） | P6-V8 #77（非 TEST ID） | barge-in harness CLI、外部回采静音检测器、E4 驱动/分析脚本与运行隔离纪律 |
 | [EV-BRG-SIM-001](EV-BRG-SIM-001.md) | **E3 软件仿真（非 E4）** | TEST-BRG-003/007-008 仿真（DEC-P6-013，#79 后续） | 虚拟声学回路（null-sink + module-loopback + 自有流重连 + `pw-play --target=0`）；仿真 freeze 与语料 `zh-barge-sim`；003 自动打断=0、007-008 p95=0.975/104.427 ms；**不改变设备项 BLOCKED/PLANNED 状态** |
+| [EV-BRG-SIM-002](EV-BRG-SIM-002.md) | **E3 软件仿真（非 E4）** | TEST-BRG-001/002/009/010 仿真（DEC-P6-013/014，#79 后续） | 扩展仿真 001/002/009/010：001 3×600 s 误打断 0（SIM_PASS）；002 漏检 0 但 p95 320.932 ms>300 ms（SIM_FAIL，阈值未放宽）；010 60 格有效漏检 1 格（SIM_PASS 报告完整，SPL 为仿真等效）；009 未完成（NOT RUN/阻塞，部分 raw 留持久盘、无 sim-009.json，待续跑）；**不改变 001/002/009/010 的 PLANNED/NOT RUN 状态** |
 | [EV-BRG-003](EV-BRG-003.md) | **BLOCKED**（E4 待测） | TEST-BRG-003 | 默认 Sink 用户音量被外部下调至 0.01，外部回采探测不可分；两次尝试作废不记分；待 V10 #79 时间窗重跑 |
 | [EV-BRG-007](EV-BRG-007.md) | **BLOCKED**（E4 待测） | TEST-BRG-007 | 同环境阻塞；阈值 50 ms 冻结未放宽；≥30 次同批驱动/检查已备；待 V10 时间窗重跑 |
 | [EV-BRG-008](EV-BRG-008.md) | **BLOCKED**（E4 待测） | TEST-BRG-008 | 同环境阻塞；阈值 250 ms 冻结未放宽；外部回采静音检测/fast-drain/独立复核已备；待 V10 时间窗重跑 |

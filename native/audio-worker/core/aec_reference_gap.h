@@ -37,7 +37,8 @@ struct ReferenceGapConfig {
 // stays true on further capture frames until a reference write-out resumes,
 // then clears immediately. `set_playback_idle(true)` suspends dropout/drift
 // accounting during expected EOS / startup-zero windows without clearing an
-// already-raised gap.
+// already-raised gap; reference writes do not leave idle (only
+// `set_playback_idle(false)` does, restarting missing-frame/drift anchors).
 //
 // Threading: plain single-threaded control from the AEC process loop (the
 // adapter drains the tap and processes capture frames in the same loop).

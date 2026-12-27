@@ -16,10 +16,10 @@ void ReferenceGapDetector::on_reference_written(const ReferenceFrame& frame) {
   have_reference_ = true;
   last_reference_written_ns_ = frame.written_ns;
   missing_capture_frames_ = 0;
-  if (idle_) {
-    idle_ = false;
-    have_lag_anchor_ = false;
-  }
+  // A reference write while idle must not leave the idle window on its own:
+  // the sink can write a few frames before start() while the harness is still
+  // collecting the pre-playback baseline. Only set_playback_idle(false) ends
+  // the startup/EOS window (and then restarts timing from a fresh reference).
   if (gap_) have_lag_anchor_ = false;
   gap_ = false;
 }
@@ -76,6 +76,9 @@ void ReferenceGapDetector::set_playback_idle(bool idle) {
   idle_ = idle;
   missing_capture_frames_ = 0;
   have_lag_anchor_ = false;
+  // Drop any pre-idle reference timestamp so post-idle drift is anchored to the
+  // first reference write of the active playback window.
+  have_reference_ = false;
 }
 
 }  // namespace diis::audio
