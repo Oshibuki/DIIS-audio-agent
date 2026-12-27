@@ -544,8 +544,8 @@
 | 量化通过条件 | 自动打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15 + `diis_aec_reference_tests` 7/7，缺口期逐帧 `interrupt=false`/`REFERENCE_GAP`/`auto_stops=0`；见 lifecycle/P6/03 与 EV-BRG-004） |
+| Evidence ID | [EV-BRG-004](../evidence/p6/EV-BRG-004.md) |
 
 ### TEST-BRG-005 Near-end Unknown
 
@@ -559,8 +559,8 @@
 | 量化通过条件 | 打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15，`near_end=UNKNOWN`/`health=UNAVAILABLE` 均 `interrupt=false` 且 reason 精确匹配；见 lifecycle/P6/03 与 EV-BRG-005） |
+| Evidence ID | [EV-BRG-005](../evidence/p6/EV-BRG-005.md) |
 
 ### TEST-BRG-006 Reverse Generation Mismatch
 
@@ -574,8 +574,8 @@
 | 量化通过条件 | 打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15 + `diis_aec_reference_tests` 7/7，reset 后旧代证据 `interrupt=false`/`REVERSE_GENERATION_MISMATCH` 且旧代不进账本；见 lifecycle/P6/03 与 EV-BRG-006） |
+| Evidence ID | [EV-BRG-006](../evidence/p6/EV-BRG-006.md) |
 
 ### TEST-BRG-007 Stop Accepted
 
