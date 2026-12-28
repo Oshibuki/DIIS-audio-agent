@@ -10,9 +10,9 @@
 #include <cstring>
 #include <memory>
 #include <thread>
-#include <vector>
 
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "playback_controller.h"
 #include "playback_driver.h"
 #include "test_framework.h"
@@ -23,13 +23,9 @@ using namespace std::chrono_literals;
 namespace {
 
 struct Staging {
-  std::vector<std::uint8_t> region;
+  FrameRingRegion region;
   FrameRing ring;
-  Staging()
-      : region(FrameRing::required_bytes(kPlaybackRingFrames)),
-        ring(region.data(), kPlaybackRingFrames) {
-    FrameRing::init_region(region.data(), kPlaybackRingFrames);
-  }
+  Staging() : region(kPlaybackRingFrames), ring(region.data(), kPlaybackRingFrames) {}
 };
 
 std::array<std::uint8_t, kFramePayloadBytes> make_frame(std::uint8_t marker) {
@@ -67,6 +63,13 @@ void drain(PlaybackSinkCore& core, std::uint64_t& emitted) {
 }
 
 }  // namespace
+
+TEST(staging_storage_aligns_control_and_slots) {
+  Staging st;
+  const auto base = reinterpret_cast<std::uintptr_t>(st.region.data());
+  CHECK_EQ(base % alignof(RingControl), 0u);
+  CHECK_EQ((base + sizeof(RingControl)) % alignof(FrameSlot), 0u);
+}
 
 TEST(waterline_gate_holds_waterline_and_never_drops) {
   Staging st;

@@ -1111,6 +1111,7 @@ TEST(end_closes_submit_window_and_is_idempotent) {
 
   CHECK(session.speak(segment("before", std::string(20, 'b'), true), error) ==
         SpeakResult::Accepted);
+  session.start_pending_job();  // Mirror the worker wake after tts.speak_accepted.
   CHECK(session.end(error) == EndResult::Ok);
   CHECK(session.end(error) == EndResult::Ok);  // idempotent
   CHECK_EQ(session.stats().end_count, std::uint64_t{1});

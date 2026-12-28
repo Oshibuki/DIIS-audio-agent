@@ -73,6 +73,7 @@
 #include "barge_in_pcm.h"
 #include "constants.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "handshake.h"
 #include "json_lite.h"
 #include "loopback_silence_monitor.h"
@@ -748,9 +749,7 @@ int main(int argc, char** argv) {
   }
 
   // ---- frozen P3/P5/P6 core composition ----
-  std::vector<std::uint8_t> region(
-      FrameRing::required_bytes(diis::audio::kPlaybackRingFrames));
-  FrameRing::init_region(region.data(), diis::audio::kPlaybackRingFrames);
+  diis::audio::FrameRingRegion region(diis::audio::kPlaybackRingFrames);
   FrameRing staging(region.data(), diis::audio::kPlaybackRingFrames);
   PlaybackController controller(staging);
   std::atomic<std::uint64_t> playback_generation{1};

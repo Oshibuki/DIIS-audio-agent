@@ -11,7 +11,6 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
-#include <vector>
 
 #include "aec_decision.h"
 #include "aec_near_end.h"
@@ -23,6 +22,7 @@
 #include "constants.h"
 #include "fake_aec_provider.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "playback_control.h"
 #include "playback_controller.h"
 #include "playback_drain_gate.h"
@@ -69,7 +69,7 @@ AecObservation obs(AecHealth health, NearEnd near_end,
 }
 
 struct EngineHarness {
-  std::vector<std::uint8_t> region;
+  FrameRingRegion region;
   FrameRing ring;
   PlaybackController controller;
   std::atomic<std::uint64_t> generation{1};
@@ -83,7 +83,7 @@ struct EngineHarness {
 
   explicit EngineHarness(BargeInEngineConfig config = {},
                          std::uint64_t start_generation = 1)
-      : region(FrameRing::required_bytes(kPlaybackRingFrames)),
+      : region(kPlaybackRingFrames),
         ring(region.data(), kPlaybackRingFrames),
         controller(ring),
         generation(start_generation),
@@ -93,7 +93,6 @@ struct EngineHarness {
         engine(provider, tap, config),
         control("tx-e2e", "s1", 0),
         gate(controller, core) {
-    FrameRing::init_region(region.data(), kPlaybackRingFrames);
     tap.attach(core);
   }
 };

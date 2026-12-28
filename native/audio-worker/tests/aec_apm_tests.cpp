@@ -28,6 +28,7 @@
 #include "barge_in_engine.h"
 #include "constants.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "playback_controller.h"
 #include "playback_driver.h"
 #include "test_framework.h"
@@ -442,7 +443,7 @@ TEST(apm_provider_near_end_fusion_covers_four_values) {
 namespace {
 
 struct ApmEngineRig {
-  std::vector<std::uint8_t> region;
+  FrameRingRegion region;
   FrameRing ring;
   PlaybackController controller;
   std::atomic<std::uint64_t> generation{1};
@@ -454,13 +455,12 @@ struct ApmEngineRig {
   int auto_stops = 0;
 
   ApmEngineRig()
-      : region(FrameRing::required_bytes(kPlaybackRingFrames)),
+      : region(kPlaybackRingFrames),
         ring(region.data(), kPlaybackRingFrames),
         controller(ring),
         submitter(controller, ring, generation),
         core(ring, generation),
         tap(generation, AecReferenceTapConfig{.enabled = true}) {
-    FrameRing::init_region(region.data(), kPlaybackRingFrames);
     tap.attach(core);
     std::string error;
     provider = ApmAecProvider::create(ApmAecConfig{}, &error);

@@ -51,6 +51,7 @@
 
 #include "constants.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "pipewire_playback_sink.h"
 #include "playback_controller.h"
 #include "playback_driver.h"
@@ -216,9 +217,7 @@ int main(int argc, char** argv) {
 
   const auto t_start = Clock::now();
 
-  std::vector<std::uint8_t> region(
-      diis::audio::FrameRing::required_bytes(diis::audio::kPlaybackRingFrames));
-  diis::audio::FrameRing::init_region(region.data(), diis::audio::kPlaybackRingFrames);
+  diis::audio::FrameRingRegion region(diis::audio::kPlaybackRingFrames);
   diis::audio::FrameRing staging(region.data(), diis::audio::kPlaybackRingFrames);
   diis::audio::PlaybackController controller(staging);
   std::atomic<std::uint64_t> playback_generation{1};

@@ -17,6 +17,7 @@
 #include "aec_reference_gap.h"
 #include "aec_reference_tap.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "playback_controller.h"
 #include "playback_driver.h"
 #include "test_framework.h"
@@ -27,13 +28,9 @@ using namespace std::chrono_literals;
 namespace {
 
 struct Staging {
-  std::vector<std::uint8_t> region;
+  FrameRingRegion region;
   FrameRing ring;
-  Staging()
-      : region(FrameRing::required_bytes(kPlaybackRingFrames)),
-        ring(region.data(), kPlaybackRingFrames) {
-    FrameRing::init_region(region.data(), kPlaybackRingFrames);
-  }
+  Staging() : region(kPlaybackRingFrames), ring(region.data(), kPlaybackRingFrames) {}
 };
 
 // Deterministic per-frame payload: every byte is tagged by frame index so any

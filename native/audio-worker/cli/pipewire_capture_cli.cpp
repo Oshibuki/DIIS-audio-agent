@@ -9,11 +9,11 @@
 #include <fstream>
 #include <string>
 #include <thread>
-#include <vector>
 
 #include "capture_pipeline.h"
 #include "constants.h"
 #include "frame_ring.h"
+#include "frame_ring_region.h"
 #include "pipewire_device_backend.h"
 
 namespace {
@@ -84,10 +84,7 @@ int main(int argc, char** argv) {
     return 3;
   }
 
-  const std::size_t region_bytes = diis::audio::FrameRing::required_bytes(
-      diis::audio::kCaptureRingFrames);
-  std::vector<std::uint8_t> region(region_bytes);
-  diis::audio::FrameRing::init_region(region.data(), diis::audio::kCaptureRingFrames);
+  diis::audio::FrameRingRegion region(diis::audio::kCaptureRingFrames);
   diis::audio::FrameRing ring(region.data(), diis::audio::kCaptureRingFrames);
   diis::audio::CapturePipeline pipeline(backend, ring);
 
