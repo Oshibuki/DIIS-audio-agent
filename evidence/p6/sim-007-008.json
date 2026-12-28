@@ -1,0 +1,1588 @@
+{
+  "test": "TEST-BRG-007/008",
+  "env_level": "E3-sim",
+  "case": "007-008",
+  "smoke": false,
+  "claims_pass": false,
+  "thresholds": {
+    "BRG-003": {
+      "auto_interrupts_max": 0
+    },
+    "BRG-007": {
+      "p95_ms_max": 50.0,
+      "proposed_p95_ms_max": 50.0
+    },
+    "BRG-008": {
+      "p95_ms_max": 250.0,
+      "proposed_p95_ms_max": 250.0
+    }
+  },
+  "frozen_at": "2026-12-27T08:47:35+08:00",
+  "freeze_dec": "DEC-P6-013",
+  "measurement": {
+    "playback_tone_hz": 4000.0,
+    "external_loopback_threshold_dbfs": -54.0,
+    "silence_hold_ms": 50,
+    "levels": [
+      {
+        "name": "low",
+        "prime_frames": 40
+      },
+      {
+        "name": "mid",
+        "prime_frames": 110
+      },
+      {
+        "name": "high",
+        "prime_frames": 195
+      }
+    ],
+    "simulation": {
+      "schema": "diis.brg-e4-sim.v1",
+      "evidence_level": "E3",
+      "formal_e4": false,
+      "playback_sink": "diis-sim-playback",
+      "mic_sink": "diis-sim-mic",
+      "capture_source": "diis-sim-mic.monitor",
+      "loopback_source": "diis-sim-playback.monitor",
+      "loopback_sink": "diis-sim-mic",
+      "loopback_latency_msec": 5,
+      "echo_path_gain": 0.25,
+      "echo_path_gain_db": -12.04,
+      "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+      "near_end_sink": "diis-sim-mic",
+      "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+      "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+    },
+    "external_loopback": "diis-sim-mic.monitor (capture stream in the software-simulated loop)",
+    "path": "software-simulated acoustic loop (null-sinks + module-loopback)"
+  },
+  "n_trials": 30,
+  "per_level_counts": {
+    "low": 10,
+    "mid": 10,
+    "high": 10
+  },
+  "stop_accepted_latency_ms": {
+    "count": 30,
+    "mean": 0.898,
+    "min": 0.548,
+    "max": 0.991,
+    "p50": 0.923,
+    "p95": 0.975
+  },
+  "physical_silence_latency_ms": {
+    "count": 30,
+    "mean": 81.556,
+    "min": 65.581,
+    "max": 105.115,
+    "p50": 82.613,
+    "p95": 104.427
+  },
+  "physical_silence_onset_latency_ms": {
+    "count": 30,
+    "mean": 41.557,
+    "min": 25.605,
+    "max": 65.13,
+    "p50": 42.611,
+    "p95": 64.455
+  },
+  "manual_review": {
+    "status": "pending_owner",
+    "note": "E3 software-simulation evidence: formal E4 owner listening review is not applicable; formal device runs remain separate and unchanged",
+    "sample": [
+      {
+        "trial_id": "t01-low-1",
+        "level": "low",
+        "loopback_wav": {
+          "bytes": 51884,
+          "sha256": "55f0601a3ed76b88bd2357e745ceae33224522949376ce58529731f14e634e6d"
+        },
+        "accepted_latency_ms": 0.692,
+        "silence_latency_ms": 73.717
+      },
+      {
+        "trial_id": "t02-mid-1",
+        "level": "mid",
+        "loopback_wav": {
+          "bytes": 55724,
+          "sha256": "91e1d3cb84ab8fe6afad2ad156830796fbc0d18a63fe26db203764a1ab540f7d"
+        },
+        "accepted_latency_ms": 0.903,
+        "silence_latency_ms": 92.06
+      },
+      {
+        "trial_id": "t03-high-1",
+        "level": "high",
+        "loopback_wav": {
+          "bytes": 55724,
+          "sha256": "ac191cd3ebaa968a72f51f2aa4eea794120c963c68a75835e1fb31b84daa69f2"
+        },
+        "accepted_latency_ms": 0.929,
+        "silence_latency_ms": 94.12
+      },
+      {
+        "trial_id": "t26-mid-9",
+        "level": "mid",
+        "loopback_wav": {
+          "bytes": 51884,
+          "sha256": "6fa6f8bdc6d970379efc0aec828ae2abbfb49e0556859da98c2eb004fa3ff595"
+        },
+        "accepted_latency_ms": 0.881,
+        "silence_latency_ms": 105.115
+      }
+    ]
+  },
+  "trials": [
+    {
+      "id": "t01-low-1",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.692,
+      "sent_ns": "46575095209392",
+      "accepted_ns": "46575095900964",
+      "received_ns": "46575096242737",
+      "client_receipt_after_accepted_ms": 0.342,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46575129614329,
+        "confirmed_ns": 46575169617951,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 73.717,
+      "silence_onset_latency_ms": 33.713,
+      "silence_confirmed_ns": "46575169617951",
+      "silence_onset_ns": "46575129614329",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46575104283540,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "55f0601a3ed76b88bd2357e745ceae33224522949376ce58529731f14e634e6d"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t02-mid-1",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.903,
+      "sent_ns": "46575506643013",
+      "accepted_ns": "46575507545666",
+      "received_ns": "46575507767267",
+      "client_receipt_after_accepted_ms": 0.222,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46575559574877,
+        "confirmed_ns": 46575599605820,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 92.06,
+      "silence_onset_latency_ms": 52.029,
+      "silence_confirmed_ns": "46575599605820",
+      "silence_onset_ns": "46575559574877",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46575542259655,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 55724,
+        "sha256": "91e1d3cb84ab8fe6afad2ad156830796fbc0d18a63fe26db203764a1ab540f7d"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t03-high-1",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.929,
+      "sent_ns": "46575937618192",
+      "accepted_ns": "46575938547534",
+      "received_ns": "46575938703864",
+      "client_receipt_after_accepted_ms": 0.156,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46575992662841,
+        "confirmed_ns": 46576032667506,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 94.12,
+      "silence_onset_latency_ms": 54.115,
+      "silence_confirmed_ns": "46576032667506",
+      "silence_onset_ns": "46575992662841",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46575972706745,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 55724,
+        "sha256": "ac191cd3ebaa968a72f51f2aa4eea794120c963c68a75835e1fb31b84daa69f2"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t04-low-2",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.877,
+      "sent_ns": "46576371097030",
+      "accepted_ns": "46576371974146",
+      "received_ns": "46576372119686",
+      "client_receipt_after_accepted_ms": 0.146,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46576409267335,
+        "confirmed_ns": 46576449322533,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 77.348,
+      "silence_onset_latency_ms": 37.293,
+      "silence_confirmed_ns": "46576449322533",
+      "silence_onset_ns": "46576409267335",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46576389272126,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "e5b14da13914a98dd32a6df4b044321e1945f7cb550ea979ea264b21806318e4"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t05-mid-2",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.897,
+      "sent_ns": "46576789651578",
+      "accepted_ns": "46576790548761",
+      "received_ns": "46576790797342",
+      "client_receipt_after_accepted_ms": 0.249,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46576843858485,
+        "confirmed_ns": 46576883882125,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 93.333,
+      "silence_onset_latency_ms": 53.31,
+      "silence_confirmed_ns": "46576883882125",
+      "silence_onset_ns": "46576843858485",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46576827869812,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "7c417c3345960a0c9c5c9d76e0dc7d08d22478a0251cc46846cec3a0ea2fd204"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t06-high-2",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.893,
+      "sent_ns": "46577222086062",
+      "accepted_ns": "46577222979107",
+      "received_ns": "46577223097887",
+      "client_receipt_after_accepted_ms": 0.119,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46577276227247,
+        "confirmed_ns": 46577316211493,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 93.232,
+      "silence_onset_latency_ms": 53.248,
+      "silence_confirmed_ns": "46577316211493",
+      "silence_onset_ns": "46577276227247",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46577257572602,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "7097937ba474e3d24dad214f263a2968a668501123c325540f9c5172a6d46d67"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t07-low-3",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.899,
+      "sent_ns": "46577652808521",
+      "accepted_ns": "46577653707838",
+      "received_ns": "46577653978379",
+      "client_receipt_after_accepted_ms": 0.271,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46577688008581,
+        "confirmed_ns": 46577728008346,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 74.301,
+      "silence_onset_latency_ms": 34.301,
+      "silence_confirmed_ns": "46577728008346",
+      "silence_onset_ns": "46577688008581",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46577668015115,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "002eaaf2ade07b4b71b180b73a075d3f881699e37057a39dbc4ae78793f4f3b2"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t08-mid-3",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.961,
+      "sent_ns": "46578051342924",
+      "accepted_ns": "46578052303444",
+      "received_ns": "46578052471706",
+      "client_receipt_after_accepted_ms": 0.168,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46578078686723,
+        "confirmed_ns": 46578118678513,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 66.375,
+      "silence_onset_latency_ms": 26.383,
+      "silence_confirmed_ns": "46578118678513",
+      "silence_onset_ns": "46578078686723",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 102,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46578053347750,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "00f34f7a694daaf036379edc41c038fd8c0dee9c0fd833514ed9290baedeb1ab"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t09-high-3",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.935,
+      "sent_ns": "46578443226940",
+      "accepted_ns": "46578444161943",
+      "received_ns": "46578444283709",
+      "client_receipt_after_accepted_ms": 0.122,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46578469766809,
+        "confirmed_ns": 46578509742530,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 65.581,
+      "silence_onset_latency_ms": 25.605,
+      "silence_confirmed_ns": "46578509742530",
+      "silence_onset_ns": "46578469766809",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 187,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46578444444617,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "b044847131571fc7f89d5ed50f9ca8a4a8a2a6ba8644dff7702a7503463ddb3c"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t10-low-4",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.859,
+      "sent_ns": "46578849161107",
+      "accepted_ns": "46578850019789",
+      "received_ns": "46578850169977",
+      "client_receipt_after_accepted_ms": 0.15,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46578883840472,
+        "confirmed_ns": 46578923844004,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 73.824,
+      "silence_onset_latency_ms": 33.821,
+      "silence_confirmed_ns": "46578923844004",
+      "silence_onset_ns": "46578883840472",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46578863825406,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "fb4672e76d3f88c18b486422d9edb19528e9042ff9f63b6ad721307c8fbaf21e"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t11-mid-4",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.915,
+      "sent_ns": "46579264756841",
+      "accepted_ns": "46579265671747",
+      "received_ns": "46579265833717",
+      "client_receipt_after_accepted_ms": 0.162,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46579297551002,
+        "confirmed_ns": 46579337567528,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 71.896,
+      "silence_onset_latency_ms": 31.879,
+      "silence_confirmed_ns": "46579337567528",
+      "silence_onset_ns": "46579297551002",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46579274915138,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "8b9b6c79e937e3a7fef7d4a8e1961e98b444352238aa04e42c734f4df275550f"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t12-high-4",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.927,
+      "sent_ns": "46579689134581",
+      "accepted_ns": "46579690061509",
+      "received_ns": "46579690388535",
+      "client_receipt_after_accepted_ms": 0.327,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46579717023500,
+        "confirmed_ns": 46579757029437,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 66.968,
+      "silence_onset_latency_ms": 26.962,
+      "silence_confirmed_ns": "46579757029437",
+      "silence_onset_ns": "46579717023500",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46579699725430,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 49964,
+        "sha256": "7b6aeb909780a57a0192f1a724279a2c4b6f9bd73b0ac3bf758b7943c7830ef0"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t13-low-5",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.985,
+      "sent_ns": "46580085433870",
+      "accepted_ns": "46580086418485",
+      "received_ns": "46580086579203",
+      "client_receipt_after_accepted_ms": 0.161,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46580112908431,
+        "confirmed_ns": 46580152881938,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 66.463,
+      "silence_onset_latency_ms": 26.49,
+      "silence_confirmed_ns": "46580152881938",
+      "silence_onset_ns": "46580112908431",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 32,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46580087547798,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "eaf03062abc2001d1ca08147350f0926d4ddb18c45b72f23df2d301c216b89f2"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t14-mid-5",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.919,
+      "sent_ns": "46580477308779",
+      "accepted_ns": "46580478228143",
+      "received_ns": "46580478419107",
+      "client_receipt_after_accepted_ms": 0.191,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46580523155632,
+        "confirmed_ns": 46580563149045,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 84.921,
+      "silence_onset_latency_ms": 44.927,
+      "silence_confirmed_ns": "46580563149045",
+      "silence_onset_ns": "46580523155632",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 102,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46580499187459,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "b1d4aa633715b6127fc26bb66a8fb4606d102c3a1194852e11e408194a2940c6"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t15-high-5",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.548,
+      "sent_ns": "46580891611927",
+      "accepted_ns": "46580892160022",
+      "received_ns": "46580892402732",
+      "client_receipt_after_accepted_ms": 0.243,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46580956991852,
+        "confirmed_ns": 46580996971590,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 104.812,
+      "silence_onset_latency_ms": 64.832,
+      "silence_confirmed_ns": "46580996971590",
+      "silence_onset_ns": "46580956991852",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46580934365476,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "a1dcf3f8016bc19c79a82b31b448e6f05a5ce520244c97f71b29f6657beb3305"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t16-low-6",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.823,
+      "sent_ns": "46581321825693",
+      "accepted_ns": "46581322649099",
+      "received_ns": "46581322833992",
+      "client_receipt_after_accepted_ms": 0.185,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46581366633639,
+        "confirmed_ns": 46581406622625,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 83.974,
+      "silence_onset_latency_ms": 43.985,
+      "silence_confirmed_ns": "46581406622625",
+      "silence_onset_ns": "46581366633639",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46581342636714,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "5e7e0da73f3eaa48a9901de160030aafd3f37a553d8e812de931ef7ea8549ea8"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t17-mid-6",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.991,
+      "sent_ns": "46581726333385",
+      "accepted_ns": "46581727324111",
+      "received_ns": "46581727442591",
+      "client_receipt_after_accepted_ms": 0.118,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46581755539826,
+        "confirmed_ns": 46581795569998,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 68.246,
+      "silence_onset_latency_ms": 28.216,
+      "silence_confirmed_ns": "46581795569998",
+      "silence_onset_ns": "46581755539826",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 102,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46581730211352,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "1bf83b3896ec74257d54d10b06e0caefd5dfe99c50e53a8d720f149f95bc4890"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t18-high-6",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.959,
+      "sent_ns": "46582116520736",
+      "accepted_ns": "46582117479854",
+      "received_ns": "46582117565382",
+      "client_receipt_after_accepted_ms": 0.086,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46582145441347,
+        "confirmed_ns": 46582185414984,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 67.935,
+      "silence_onset_latency_ms": 27.961,
+      "silence_confirmed_ns": "46582185414984",
+      "silence_onset_ns": "46582145441347",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 187,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46582120122001,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "78d76d13ed1ebb6511187ab7d70f03281f539a3c6d1e7253e1af33b4f5378057"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t19-low-7",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.83,
+      "sent_ns": "46582510215447",
+      "accepted_ns": "46582511045816",
+      "received_ns": "46582511230258",
+      "client_receipt_after_accepted_ms": 0.184,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46582556766705,
+        "confirmed_ns": 46582596770919,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 85.725,
+      "silence_onset_latency_ms": 45.721,
+      "silence_confirmed_ns": "46582596770919",
+      "silence_onset_ns": "46582556766705",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46582532760532,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "4d08fa60ee3d3ae9826b2f7c42f0737c0ac2ef321a188639d0608a05294f050f"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t20-mid-7",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.963,
+      "sent_ns": "46582925802013",
+      "accepted_ns": "46582926765238",
+      "received_ns": "46582926853462",
+      "client_receipt_after_accepted_ms": 0.088,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46582952491719,
+        "confirmed_ns": 46582992512133,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 65.747,
+      "silence_onset_latency_ms": 25.726,
+      "silence_confirmed_ns": "46582992512133",
+      "silence_onset_ns": "46582952491719",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 102,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46582927151654,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 44204,
+        "sha256": "878e4204728eea4155225d0fab474f1c5ee07b014acfd5d6dccdd47f50fb2a01"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t21-high-7",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.946,
+      "sent_ns": "46583320590281",
+      "accepted_ns": "46583321536164",
+      "received_ns": "46583321642671",
+      "client_receipt_after_accepted_ms": 0.107,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46583364999088,
+        "confirmed_ns": 46583404993794,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 83.458,
+      "silence_onset_latency_ms": 43.463,
+      "silence_confirmed_ns": "46583404993794",
+      "silence_onset_ns": "46583364999088",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 187,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46583341047647,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "6c90f5f1100119458bb58609f8a5abe8489a6feffe4b64ae0519e49d4a235c7e"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t22-low-8",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.954,
+      "sent_ns": "46583733508300",
+      "accepted_ns": "46583734462719",
+      "received_ns": "46583734589685",
+      "client_receipt_after_accepted_ms": 0.127,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46583777930482,
+        "confirmed_ns": 46583817926130,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 83.463,
+      "silence_onset_latency_ms": 43.468,
+      "silence_confirmed_ns": "46583817926130",
+      "silence_onset_ns": "46583777930482",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46583753918929,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "4f767fee8af8fc8926e49adc1a7631b211c6cde7fa262eda62d8fe7f7fa337be"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t23-mid-8",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.928,
+      "sent_ns": "46584147584927",
+      "accepted_ns": "46584148513288",
+      "received_ns": "46584148620717",
+      "client_receipt_after_accepted_ms": 0.107,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46584192510492,
+        "confirmed_ns": 46584232487926,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 83.975,
+      "silence_onset_latency_ms": 43.997,
+      "silence_confirmed_ns": "46584232487926",
+      "silence_onset_ns": "46584192510492",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46584168519066,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "7f64645703d34e8ac7b5a9211b8ba2440182edd36d529495f932910e226f01a8"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t24-high-8",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.939,
+      "sent_ns": "46584573089183",
+      "accepted_ns": "46584574028144",
+      "received_ns": "46584574128420",
+      "client_receipt_after_accepted_ms": 0.1,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46584611776456,
+        "confirmed_ns": 46584651769509,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 77.741,
+      "silence_onset_latency_ms": 37.748,
+      "silence_confirmed_ns": "46584651769509",
+      "silence_onset_ns": "46584611776456",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46584590566826,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "817bba97f7a10e8f141deea9e23f0e651ba302178b6b3d63625179a7d63a624a"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t25-low-9",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.865,
+      "sent_ns": "46584982682010",
+      "accepted_ns": "46584983546632",
+      "received_ns": "46584983708963",
+      "client_receipt_after_accepted_ms": 0.162,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46585040850889,
+        "confirmed_ns": 46585080848040,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 97.301,
+      "silence_onset_latency_ms": 57.304,
+      "silence_confirmed_ns": "46585080848040",
+      "silence_onset_ns": "46585040850889",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 28,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46585020849449,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "4a0606eda8223280d39f9de7f9d49f243c83cb6d03e36c4c65b9a313af891de9"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t26-mid-9",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.881,
+      "sent_ns": "46585406451782",
+      "accepted_ns": "46585407332413",
+      "received_ns": "46585407518438",
+      "client_receipt_after_accepted_ms": 0.186,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46585472462455,
+        "confirmed_ns": 46585512447513,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 105.115,
+      "silence_onset_latency_ms": 65.13,
+      "silence_confirmed_ns": "46585512447513",
+      "silence_onset_ns": "46585472462455",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46585449833876,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "6fa6f8bdc6d970379efc0aec828ae2abbfb49e0556859da98c2eb004fa3ff595"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t27-high-9",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.883,
+      "sent_ns": "46585848804104",
+      "accepted_ns": "46585849686699",
+      "received_ns": "46585849849391",
+      "client_receipt_after_accepted_ms": 0.163,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46585885550739,
+        "confirmed_ns": 46585925568168,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 75.881,
+      "silence_onset_latency_ms": 35.864,
+      "silence_confirmed_ns": "46585925568168",
+      "silence_onset_ns": "46585885550739",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46585862914485,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "04e98889792b9e5cd7727db7e1a7aed69e5faad57b98cdfd4906ec1b930f3052"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t28-low-10",
+      "level": "low",
+      "prime_frames": 40,
+      "accepted_latency_ms": 0.928,
+      "sent_ns": "46586257262878",
+      "accepted_ns": "46586258190687",
+      "received_ns": "46586258455318",
+      "client_receipt_after_accepted_ms": 0.265,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46586300973040,
+        "confirmed_ns": 46586340980399,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 82.79,
+      "silence_onset_latency_ms": 42.782,
+      "silence_confirmed_ns": "46586340980399",
+      "silence_onset_ns": "46586300973040",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 8,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 40,
+        "written_frames": 8,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 32,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46586276970644,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "e4f6c7b4ebadc8c81fcd5dba65b1c77ac56fca124397b19b064c87782a766700"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t29-mid-10",
+      "level": "mid",
+      "prime_frames": 110,
+      "accepted_latency_ms": 0.961,
+      "sent_ns": "46586666899204",
+      "accepted_ns": "46586667860676",
+      "received_ns": "46586667994734",
+      "client_receipt_after_accepted_ms": 0.134,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46586710300874,
+        "confirmed_ns": 46586750296412,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 82.436,
+      "silence_onset_latency_ms": 42.44,
+      "silence_confirmed_ns": "46586750296412",
+      "silence_onset_ns": "46586710300874",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 110,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 98,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46586686305722,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 48044,
+        "sha256": "72ba8fe4d3eb3f6945cea55d7ed0ee01ff0c86178fb3d906aab62e75df515e19"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "id": "t30-high-10",
+      "level": "high",
+      "prime_frames": 195,
+      "accepted_latency_ms": 0.96,
+      "sent_ns": "46587080989205",
+      "accepted_ns": "46587081949334",
+      "received_ns": "46587082122024",
+      "client_receipt_after_accepted_ms": 0.173,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46587145944723,
+        "confirmed_ns": 46587185906658,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "silence_latency_ms": 103.957,
+      "silence_onset_latency_ms": 63.995,
+      "silence_confirmed_ns": "46587185906658",
+      "silence_onset_ns": "46587145944723",
+      "silence_quiet_frames": 5,
+      "silence_breaks": 0,
+      "ledger_rows": 12,
+      "ledger_cursor_violations": 0,
+      "ledger_identity": {
+        "submitted_frames": 195,
+        "written_frames": 12,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 183,
+        "drain_zero_frames": 6,
+        "drain_complete_ns": 46587123310292,
+        "ok": true
+      },
+      "loopback_wav": {
+        "bytes": 51884,
+        "sha256": "c5efc6bb0358847b5fce9e8e645e4c585578ccd34fcc9cd037d737bd4e738d95"
+      },
+      "checks_summary": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    }
+  ],
+  "checks_summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "failed_checks": [],
+  "verdict": "SIM_PASS",
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "simulation": true,
+  "simulation_freeze_dec": "DEC-P6-013",
+  "simulation_freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+  "simulation_params": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+  },
+  "verdict_raw": "PASS",
+  "claims_e4_pass": false,
+  "sim_pass": true,
+  "sim_checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    }
+  ],
+  "governance": {
+    "case": "007-008",
+    "simulation": true,
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "freeze_dec": "DEC-P6-013",
+    "freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+    "out_dir_basename": "007-008-20261227-085402",
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "playback_tone_level": 0.225,
+    "default_sink_unchanged": true,
+    "default_source_unchanged": true,
+    "restored_on_drift": false,
+    "device_volumes_unchanged": true,
+    "foreign_modules_unchanged": true,
+    "residual_own_modules": 0,
+    "residual_sim_nodes": 0,
+    "residual_harness_procs": 0,
+    "driver_rc": 0
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
+}

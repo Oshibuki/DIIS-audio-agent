@@ -1,6 +1,6 @@
 # 验收测试矩阵
 
-> 文档版本 0.4.2 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.4.3 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -38,23 +38,23 @@
 | TEST-ASR-007 | P4 | Release | 否 | PASS | [EV-ASR-007](../evidence/asr/EV-ASR-007.md) |
 | TEST-ASR-008 | P4 | Reset | 否 | PASS | [EV-ASR-008](../evidence/asr/EV-ASR-008.md) |
 | TEST-ASR-009 | P4 | ASR 切换契约 | 是 | PASS | [EV-ASR-015](../evidence/asr/EV-ASR-015.md) |
-| TEST-TTS-001 | P5 | Streaming | 是 | PLANNED | — |
-| TEST-TTS-002 | P5 | Staging Buffer | 是 | PLANNED | — |
-| TEST-TTS-003 | P5 | Revision | 否 | PLANNED | — |
-| TEST-TTS-004 | P5 | Submitted Frontier | 是 | PLANNED | — |
-| TEST-TTS-005 | P5 | Cancel | 否 | PLANNED | — |
-| TEST-TTS-006 | P5 | Audio Format | 是 | PLANNED | — |
-| TEST-TTS-007 | P5 | TTS 切换 | 是 | PLANNED | — |
-| TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | — |
-| TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | — |
-| TEST-BRG-003 | P6 | AEC Unavailable | 是 | PLANNED | — |
-| TEST-BRG-004 | P6 | Reference Gap | 否 | PLANNED | — |
-| TEST-BRG-005 | P6 | Near-end Unknown | 否 | PLANNED | — |
-| TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PLANNED | — |
-| TEST-BRG-007 | P6 | Stop Accepted | 是 | PLANNED | — |
-| TEST-BRG-008 | P6 | Physical Silence | 是 | PLANNED | — |
-| TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | — |
-| TEST-BRG-010 | P6 | Missed Interruption Rate | 是 | PLANNED | — |
+| TEST-TTS-001 | P5 | Streaming | 是 | PASS | [EV-TTS-003](../evidence/tts/EV-TTS-003.md)（E4 目标机全链真引擎实播，#63 P5-V8，评审修复轮 2026-12-26 17:17 同冻结阈值重跑（P1-8 补 docs/21 必含列）；阈值 p95≤1.0 s 于跑分前 14:22:47 由 Proposed 冻结生效（DEC-P5-005 一次性窗口），跑后禁放宽；N=30 样本 p50=3.33 ms、p95=4.96 ms，`service_first_chunk_ms` p50=3.21/p95=4.85 ms、在线 RTF 均值 0.0092、服务 PSS 峰值 5,187 kB/RSS HWM 8,412 kB（112.08 s/1,120 条 /proc 采样），首包口径=客户端 speak→首个非空 audio 事件） |
+| TEST-TTS-002 | P5 | Staging Buffer | 是 | PASS | [EV-TTS-005](../evidence/tts/EV-TTS-005.md)（E4 目标机真引擎实播，#64 P5-V9；DEC-P5-004 修订口径：快合成=自然速度单段+多段连发两形态，`peak_staged` 200/200/18 ≤200 帧（≤2.0 s）、`dropped=0` 三场景全硬线、播放欠载=0 仅对快合成设硬线；慢合成 0.5x 受控 pace 欠载 676 帧如实记录不设零判） |
+| TEST-TTS-003 | P5 | Revision | 否 | PASS | [EV-TTS-010](../evidence/tts/EV-TTS-010.md)（E3 自动化：ctest `diis_tts_tests` 30 例全过 + 契约 `tts-conformance.ts` TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；证据记录已随 #68 落 `docs/13` 台账。口径细化：仅未发 audio 前允许替换） |
+| TEST-TTS-004 | P5 | Submitted Frontier | 是 | PASS | [EV-TTS-006](../evidence/tts/EV-TTS-006.md)（E4 目标机真引擎实播，#64 P5-V9；harness native 接缝 ~5 ms 节奏连续采样 2,518 次（逐采样 JSONL 导出，非人工估算）：已消费≤已提交、两前沿单调不减、账本不越已 stage 边界，违例=0） |
+| TEST-TTS-005 | P5 | Cancel | 否 | PASS | [EV-TTS-009](../evidence/tts/EV-TTS-009.md)（E3 自动化：ctest `diis_tts_tests` 39/39（P5-V3 新增取消与 `-15` 三态 9 例，注入停驻使交错确定）；契约 `tts-conformance.ts` 双路径三例（Mock 与真实 `diis-tts-ltvox-service` 子进程同一套断言：cancel resolve 后后续块=0 且后续 TtsEvent=0 并无 UNAVAILABLE、在途 revision 中止不误触发 CANCELLED、end() 排空已接受队列后才关闭事件流） + 真实侧五例（`-15` 三态各有确定终态：cancel 后 / cancel 前一刻 / 非 cancel；在途 revision 中止复用同一个 `-15` 却不进 CANCELLED；客户端非取消 `-15` 上报唯一 error、取消竞态零 error；cancel 回收独占子进程与 0700 临时目录；AbortSignal 与 cancel 同路径且重复触发不抛），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；证据记录已随 #68 落 `docs/13` 台账。判据收紧 DEC-P5-005：cancel 后零 TtsEvent 与 -15 映射） |
+| TEST-TTS-006 | P5 | Audio Format | 是 | PASS | [EV-TTS-004](../evidence/tts/EV-TTS-004.md)（E4 真引擎 24k/48k 各一例协商+服务出口重采样+harness 实播，#63 P5-V8；时长误差两路 0.0000%≤1%；无变速由引擎确定性探针（sha256 逐字节一致）、包络相关 0.9994/1.0 与参考 ASR 三路一致证明；无杂音客观代理全绿，主观听感受用户音量 ~5% 限制留人工复核位） |
+| TEST-TTS-007 | P5 | TTS 切换 | 是 | PASS | [EV-TTS-007](../evidence/tts/EV-TTS-007.md)（E4 目标机，#65 P5-V10，评审修复轮 P0-1 重跑 2026-12-26 17:19；Q18 口径：两个独立 OS 进程 LtVox session（ltvox-01/ltvox-02）段边界切换，按 `pw_stream` 逐帧**设备写出时刻**账本（`wts_ns` 写出墙钟+写游标区间）判新旧代写出时间窗交集重叠样本=0、逐行新代首写出后旧代写出样本=0（基线/切换中 cancel/切换中 kill -9 三轮均 0，86 项机器检查全真），旧代切换后零输出（`submitted=账本+discarded` 恒等 + 写出游标稠密核对，被丢弃帧不占设备位置），不使用 `explicit_stop`；无孤儿进程/临时目录零残留；段边界无双重发声听测留人工复核位，机器判定以写出时刻账本为准；旧口径证据保留于 raw/superseded-20261226/） |
+| TEST-BRG-001 | P6 | Pure Echo | 是 | PLANNED | [EV-BRG-001](../evidence/p6/EV-BRG-001.md)（骨架；Phase A 驱动/冻结已备，未测）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-002 | P6 | Near-end Speech | 是 | PLANNED | [EV-BRG-002](../evidence/p6/EV-BRG-002.md)（骨架；Phase A 驱动/冻结已备，未测）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-003 | P6 | AEC Unavailable | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-004 | P6 | Reference Gap | 否 | PASS | [EV-BRG-004](../evidence/p6/EV-BRG-004.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
+| TEST-BRG-005 | P6 | Near-end Unknown | 否 | PASS | [EV-BRG-005](../evidence/p6/EV-BRG-005.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`） |
+| TEST-BRG-006 | P6 | Reverse Generation Mismatch | 否 | PASS | [EV-BRG-006](../evidence/p6/EV-BRG-006.md)（E3，CI；`diis_aec_tests`/`diis_barge_in_tests`/`diis_aec_reference_tests`） |
+| TEST-BRG-007 | P6 | Stop Accepted | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-008 | P6 | Physical Silence | 是 | BLOCKED | 另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md)（E3 软件仿真，非 E4） |
+| TEST-BRG-009 | P6 | False Interruption Rate | 是 | PLANNED | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真 009 报告完整：7200.609 s、1739 次误打断=869.43 次/小时、123 完整干扰循环，非 E4） |
+| TEST-BRG-010 | P6 | Missed Interruption Rate | 是 | PLANNED | [EV-BRG-010](../evidence/p6/EV-BRG-010.md)（骨架；Phase A 驱动/冻结已备，未测；统计报告项）；另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md)（E3 软件仿真，非 E4） |
 | TEST-DLV-001 | P7 | Heard | 是 | PLANNED | — |
 | TEST-DLV-002 | P7 | Uncertain | 是 | PLANNED | — |
 | TEST-DLV-003 | P7 | Unheard | 否 | PLANNED | — |

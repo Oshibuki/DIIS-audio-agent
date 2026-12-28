@@ -1,10 +1,10 @@
 # 验收测试规范
 
-> 文档版本 0.6.1 ｜ 状态：Draft ｜ 更新：2026-12-25 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.2 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[通用约定](#通用约定) · [Contract](#contract) · [Audio](#audio) · [ASR](#asr) · [TTS](#tts) · [Barge-in](#barge-in) · [Delivery](#delivery) · [Gemini](#gemini) · [Provider Switching](#provider-switching) · [Agent](#agent) · [Resource](#resource) · [Security](#security)
 
-状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕），其余全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
+状态只能是 PLANNED、NOT RUN、BLOCKED、FAIL、PASS。当前 **P2 `TEST-CON-001..008` 已 PASS（E3 自动化测试，证据见 EV-CON-004..011）**；P3 `TEST-AUD-001..006` 已全部 PASS（`TEST-AUD-004` 按 ADR-017 Profile V 判 PASS，`Profile U physical USB: NOT COVERED`，证据见 EV-AUD-001..006）；P4-V2 的 `TEST-ASR-005`/`TEST-ASR-007`/`TEST-ASR-008` 已 PASS（E3，证据见 EV-ASR-005/007/008）；P4-V3 的 `TEST-ASR-006` 已 PASS（E3，证据见 EV-ASR-006）；P4-V9 的 `TEST-ASR-001`/`002`/`003`/`009` 已 PASS（E4，证据见 EV-ASR-011/012/013/015），`TEST-ASR-004` 按 DEC-P4-015 修订口径（首字不劣化：有/无 prime 30/30 final 与 partial 一致、delta=0）判 **PASS**（E4，EV-ASR-014；原字面口径首字一致率 0.600 的 FAIL 事实与根因留痕）；**P5（TTS Provider）七项全 PASS（#68 全量回归后口径）**：`TEST-TTS-001`/`002`/`004`/`006`/`007` 已 PASS（E4 目标机实测，证据见 EV-TTS-003/005/006/004/007；001 阈值 p95≤1.0 s 正式跑分前按 DEC-P5-005/007 一次性窗口冻结；002/004 按 DEC-P5-004 修订口径；007 按 P0-1 设备写出时刻口径重跑，DEC-P5-008）；`TEST-TTS-003`（P5-V2 #57：ctest `diis_tts_tests` 段队列/revision 6 例 + 契约 `tts-conformance.ts` 五例 Mock/真实双路径 + `tts-real-service.test.ts` 真实裸控制面 revision 窗口，证据 [EV-TTS-010](../evidence/tts/EV-TTS-010.md)）与 `TEST-TTS-005`（P5-V3 #58：ctest 取消与 `-15` 三态 9 例 + 契约双路径三例与真实侧五例，`FakeTtsEngine` 注入停驻把「Sink 回调返回 vs `cancel()`」的交错窗口变成可控窗口，证据 [EV-TTS-009](../evidence/tts/EV-TTS-009.md)）已 PASS（E3 自动化，`设备测试要求` 不要求，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`）；P5 门禁送签中（[05-PHASE-ACCEPTANCE.md](../lifecycle/P5/05-PHASE-ACCEPTANCE.md)，Pending）；P6–P13 全部为 PLANNED。P4-V3 的引擎崩溃重连仅有行为断言补充（EV-ASR-006-RECOVERY），**不冒充任何 TEST 通过**。Mock 冒烟（SMOKE-*）不计入验收。阈值标 Proposed 的须在对应阶段实测前冻结；冻结后如需修订，须项目负责人签字并记入阶段 DEC 留痕（如 `TEST-ASR-004` 的 DEC-P4-015），不得为实现通过而自行放宽。
 
 ## 通用约定
 
@@ -389,11 +389,11 @@
 | 环境 | 目标设备（P5） |
 | 操作步骤 | 逐段 speak |
 | 预期结果 | 边合成边播 |
-| 量化通过条件 | 记录首包延迟 p50/p95 |
+| 量化通过条件 | 记录首包 p50/p95；p95≤1.0 s（Frozen：2026-12-26T14:22:47+08:00 正式 E4 跑分前按 DEC-P5-005 一次性窗口冻结生效，保留 Proposed 值未调整，跑后禁放宽） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V8 #63，评审修复轮 P1-8 同冻结阈值重跑；目标机全链真引擎实播 N=30，p50=3.33 ms、p95=4.96 ms，docs/21 表 2 必含列已补齐（`service_first_chunk_ms`/在线 RTF/PSS 峰值/RSS HWM/采样时长与条数），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | [EV-TTS-003](../evidence/tts/EV-TTS-003.md) |
 
 ### TEST-TTS-002 Staging Buffer
 
@@ -403,12 +403,12 @@
 | 前置条件 | 慢/快合成 |
 | 环境 | 目标设备（P5） |
 | 操作步骤 | 观察缓冲 |
-| 预期结果 | 有界不欠载 |
-| 量化通过条件 | 缓冲≤2 s，欠载次数记录 |
+| 预期结果 | 有界、不丢样本（快合成无欠载） |
+| 量化通过条件 | 缓冲≤2 s（逻辑水位≤200 帧）且 dropped=0；快合成欠载=0，慢合成欠载如实记录不设零判（DEC-P5-004） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V9 #64；快合成自然速度+多段连发 `peak_staged=200`、`dropped=0`、欠载=0，慢合成 0.5x 受控 pace `peak_staged=18`、`dropped=0`、欠载 676 帧如实记录不设零判） |
+| Evidence ID | [EV-TTS-005](../evidence/tts/EV-TTS-005.md) |
 
 ### TEST-TTS-003 Revision
 
@@ -419,11 +419,11 @@
 | 环境 | CI/开发机（P5） |
 | 操作步骤 | 发新 revision |
 | 预期结果 | 旧音频丢弃 |
-| 量化通过条件 | 旧 revision 提交数=0 |
+| 量化通过条件 | 旧 revision 提交数=0（未发出 audio 前才允许替换，已发 audio 后改 revision 拒绝） |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P5-V2 #57；ctest `diis_tts_tests` 30 例全过 + 契约 TEST-TTS-003 五例，判据记录见 `lifecycle/P5/03-TEST-REPORT.md`；#68 全量回归复跑全绿） |
+| Evidence ID | [EV-TTS-010](../evidence/tts/EV-TTS-010.md)（E3 自动化，随 #68 台账登记） |
 
 ### TEST-TTS-004 Submitted Frontier
 
@@ -437,8 +437,8 @@
 | 量化通过条件 | 违例=0 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V9 #64；harness native 接缝 ~5 ms 连续采样 2,518 次，已消费≤已提交、单调不减、不越已 stage 边界，违例=0） |
+| Evidence ID | [EV-TTS-006](../evidence/tts/EV-TTS-006.md) |
 
 ### TEST-TTS-005 Cancel
 
@@ -448,12 +448,12 @@
 | 前置条件 | 合成中 |
 | 环境 | CI/开发机（P5） |
 | 操作步骤 | cancel |
-| 预期结果 | 零后续块 |
-| 量化通过条件 | 后续块=0 |
+| 预期结果 | 零后续块与零后续事件 |
+| 量化通过条件 | cancel resolve 后后续块与 TtsEvent=0；正常取消 -15 不映射 UNAVAILABLE（DEC-P5-005） |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，P5-V3 #58；ctest `diis_tts_tests` 39/39（P5-V3 新增取消与 `-15` 三态 9 例，注入停驻使交错确定）；契约 `tts-conformance.ts` 双路径三例（Mock 与真实 `diis-tts-ltvox-service` 子进程同一套断言：cancel resolve 后后续块=0 且后续 TtsEvent=0 并无 UNAVAILABLE、在途 revision 中止不误触发 CANCELLED、end() 排空已接受队列后才关闭事件流） + 真实侧五例（`-15` 三态各有确定终态：cancel 后 / cancel 前一刻 / 非 cancel；在途 revision 中止复用同一个 `-15` 却不进 CANCELLED；客户端非取消 `-15` 上报唯一 error、取消竞态零 error；cancel 回收独占子进程与 0700 临时目录；AbortSignal 与 cancel 同路径且重复触发不抛），判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | [EV-TTS-009](../evidence/tts/EV-TTS-009.md)（E3 自动化，随 #68 台账登记） |
 
 ### TEST-TTS-006 Audio Format
 
@@ -467,8 +467,8 @@
 | 量化通过条件 | 时长误差≤1% |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V8 #63；24k/48k 各一例协商+重采样+实播，时长误差两路 0.0000%，无变速与无杂音判据记录见 `lifecycle/P5/03-TEST-REPORT.md`） |
+| Evidence ID | [EV-TTS-004](../evidence/tts/EV-TTS-004.md) |
 
 ### TEST-TTS-007 TTS 切换
 
@@ -479,11 +479,11 @@
 | 环境 | 目标设备（P5） |
 | 操作步骤 | 段边界切换 |
 | 预期结果 | 无重叠播放 |
-| 量化通过条件 | 重叠样本=0 |
+| 量化通过条件 | 重叠样本=0（新旧代**设备写出墙钟窗口**交集折算 48 kHz 样本数；harness `pw_stream` 逐帧写出时刻账本 `wts_ns`+写游标区间核对，P0-1 修正口径，非提交侧区间；逐行新代首写出后旧代写出样本亦须=0） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E4，P5-V10 #65，评审修复轮 P0-1 重跑；双独立 OS 进程 LtVox session 段边界切换，`pw_stream` 逐帧写出时刻账本判新旧代写出墙钟窗口重叠样本=0 且逐行新代首写出后旧代写出样本=0（含切换中 cancel 与 kill -9 注入两轮，86 项 checks 全真），旧代零输出经 `submitted=账本+discarded` 恒等与写出游标稠密核对，未使用 `explicit_stop`；无进程/临时目录泄漏） |
+| Evidence ID | [EV-TTS-007](../evidence/tts/EV-TTS-007.md) |
 
 ## Barge-in
 
@@ -499,8 +499,8 @@
 | 量化通过条件 | 误打断≤1 次/10 min（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PLANNED（Phase A 驱动/冻结已备，未测；待负责人时间窗 Phase B E4 实测，见 lifecycle/P6/03 与 EV-BRG-001 骨架） |
+| Evidence ID | [EV-BRG-001](../evidence/p6/EV-BRG-001.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-002 Near-end Speech
 
@@ -514,8 +514,8 @@
 | 量化通过条件 | 漏检率≤10%，检测 p95≤300 ms（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PLANNED（Phase A 驱动/冻结与 50 条 take 清单已备，未测；待语料实录与负责人时间窗 Phase B E4 实测，见 lifecycle/P6/03 与 EV-BRG-002 骨架） |
+| Evidence ID | [EV-BRG-002](../evidence/p6/EV-BRG-002.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-003 AEC Unavailable
 
@@ -529,8 +529,8 @@
 | 量化通过条件 | 自动打断=0；显式停止有效 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：默认 Sink 用户音量被外部下调至 0.01，外部回采 4 kHz 探测 −60.65 dBFS 与底噪 −61.4 dBFS 不可分；主 agent 裁决不临时调高音量；待 V10 #79 负责人时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-003.md`） |
+| Evidence ID | —（另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-004 Reference Gap
 
@@ -544,8 +544,8 @@
 | 量化通过条件 | 自动打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15 + `diis_aec_reference_tests` 7/7，缺口期逐帧 `interrupt=false`/`REFERENCE_GAP`/`auto_stops=0`；见 lifecycle/P6/03 与 EV-BRG-004） |
+| Evidence ID | [EV-BRG-004](../evidence/p6/EV-BRG-004.md) |
 
 ### TEST-BRG-005 Near-end Unknown
 
@@ -559,8 +559,8 @@
 | 量化通过条件 | 打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15，`near_end=UNKNOWN`/`health=UNAVAILABLE` 均 `interrupt=false` 且 reason 精确匹配；见 lifecycle/P6/03 与 EV-BRG-005） |
+| Evidence ID | [EV-BRG-005](../evidence/p6/EV-BRG-005.md) |
 
 ### TEST-BRG-006 Reverse Generation Mismatch
 
@@ -574,8 +574,8 @@
 | 量化通过条件 | 打断=0 |
 | 自动化方式 | 自动化测试（CI） |
 | 设备测试要求 | 不要求 |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PASS（E3，CI；#80 收尾回填：ctest `diis_aec_tests` 9/9 + `diis_barge_in_tests` 15/15 + `diis_aec_reference_tests` 7/7，reset 后旧代证据 `interrupt=false`/`REVERSE_GENERATION_MISMATCH` 且旧代不进账本；见 lifecycle/P6/03 与 EV-BRG-006） |
+| Evidence ID | [EV-BRG-006](../evidence/p6/EV-BRG-006.md) |
 
 ### TEST-BRG-007 Stop Accepted
 
@@ -589,8 +589,8 @@
 | 量化通过条件 | p95≤50 ms（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：同 TEST-BRG-003 环境音量阻塞；阈值 50 ms 已按 docs/23 Q10 冻结于 DEC-P6-005/`evidence/p6/brg-e4-freeze.json` 未放宽；待 V10 #79 时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-007.md`） |
+| Evidence ID | —（另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-008 Physical Silence
 
@@ -604,8 +604,8 @@
 | 量化通过条件 | p95≤250 ms（Proposed） |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | BLOCKED（E4 待测：同 TEST-BRG-003 环境音量阻塞；阈值 250 ms 已按 docs/23 Q10 冻结于 DEC-P6-005/`evidence/p6/brg-e4-freeze.json` 未放宽；待 V10 #79 时间窗重跑；见 `lifecycle/P6/03` 与 `evidence/p6/EV-BRG-008.md`） |
+| Evidence ID | —（另见 [EV-BRG-SIM-001](../evidence/p6/EV-BRG-SIM-001.md) E3 软件仿真，非 E4） |
 
 ### TEST-BRG-009 False Interruption Rate
 
@@ -619,8 +619,8 @@
 | 量化通过条件 | 报告次数/小时与样本量 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PLANNED（统计报告项；Phase A 报告格式/样本量冻结与驱动已备，未测；待负责人时间窗 Phase B 实测，见 lifecycle/P6/03 与 EV-BRG-009 骨架） |
+| Evidence ID | [EV-BRG-009](../evidence/p6/EV-BRG-009.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真 009 报告完整：7200.609 s、1739 次误打断=869.43 次/小时、123 完整干扰循环，非 E4） |
 
 ### TEST-BRG-010 Missed Interruption Rate
 
@@ -634,8 +634,8 @@
 | 量化通过条件 | 报告漏检/总数 |
 | 自动化方式 | 脚本采集指标，人工复核证据 |
 | 设备测试要求 | 必须（E4） |
-| 结果状态 | PLANNED |
-| Evidence ID | 待分配 |
+| 结果状态 | PLANNED（统计报告项；Phase A 报告格式/样本量冻结、60 格驱动与 6 条件录音/SPL 指引已备，未测；待负责人时间窗 Phase B 实测，见 lifecycle/P6/03 与 EV-BRG-010 骨架） |
+| Evidence ID | [EV-BRG-010](../evidence/p6/EV-BRG-010.md)（另见 [EV-BRG-SIM-002](../evidence/p6/EV-BRG-SIM-002.md) E3 软件仿真，非 E4） |
 
 ## Delivery
 

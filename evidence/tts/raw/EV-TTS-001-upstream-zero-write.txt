@@ -1,0 +1,4 @@
+== upstream git status --porcelain (before ON build & E4) ==
+== upstream git status --porcelain (after) ==
+== upstream HEAD ==
+811d669b07eebcf96c9ad2b72fa022823eeef1c5

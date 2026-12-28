@@ -1,0 +1,8 @@
+ltvox: upstream LtVox ESP32-C3 engine Apache-2.0 (lotsbiss and contributors), pinned commit 811d669b07eebcf96c9ad2b72fa022823eeef1c5
+ltvox: workspace 94624 bytes from ch8_voice_bytes() (16-byte aligned, single synthesis worker); resident model blobs 867820 + 135792 + 1278993 bytes
+ltvox-selfcheck: upstream Apache-2.0 engine @ pin 811d669b07eebcf96c9ad2b72fa022823eeef1c5 (read-only checkout)
+ch8_voice_bytes=94624 ch8_sample_rate=16000
+voice=1 style=1 rc=0 sink_calls=411 samples=82200 bytes=82200 pcm=build/evidence-ltvox/selfcheck-01.raw samples_eq=1
+voice=2 style=1 rc=0 sink_calls=414 samples=82800 bytes=82800 pcm=build/evidence-ltvox/selfcheck-02.raw samples_eq=1
+voice=3 style=1 rc=0 sink_calls=464 samples=92800 bytes=92800 pcm=build/evidence-ltvox/selfcheck-03.raw samples_eq=1
+SELF_CHECK=OK voices=3 format=16000/mono/s16le

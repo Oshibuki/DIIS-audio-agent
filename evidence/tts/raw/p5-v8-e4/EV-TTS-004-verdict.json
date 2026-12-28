@@ -1,0 +1,151 @@
+{
+  "baseline_16k": {
+    "duration_s": 5.6375,
+    "first_audio_ms": 6.3,
+    "pcm_samples": 90200,
+    "pcm_sha256": "d49de936cb87ce8a009110ea2c7ac5f8f03d569d44b01af0346ce54c22101d07",
+    "wav_file": "e4-006-16k-run1.wav"
+  },
+  "checks": {
+    "24k_asr_cer_within_reference_band": true,
+    "24k_duration_err<=1%": true,
+    "24k_envelope_corr>=0.8": true,
+    "24k_harness_clean_exit": true,
+    "24k_negotiated_format_ok": true,
+    "24k_playback_dropped==0": true,
+    "24k_playback_output>0": true,
+    "24k_segment_done": true,
+    "48k_asr_cer_within_reference_band": true,
+    "48k_duration_err<=1%": true,
+    "48k_envelope_corr>=0.8": true,
+    "48k_harness_clean_exit": true,
+    "48k_negotiated_format_ok": true,
+    "48k_playback_dropped==0": true,
+    "48k_playback_output>0": true,
+    "48k_segment_done": true,
+    "all_phases_present": true,
+    "driver_rc==0": true,
+    "engine_determinism_same_samples": true,
+    "no_clipping_all_phases": true
+  },
+  "computed_at": "2026-12-26T14:29:22+08:00",
+  "content": {
+    "24k": {
+      "envelope_vs_16k_baseline": {
+        "best_lag_blocks_50ms": 0,
+        "duration_ratio_back_to_16k": 1.0,
+        "pearson_r": 0.9994
+      },
+      "pcm": {
+        "clipped_samples": 0,
+        "longest_zero_run_ms": 3.7,
+        "peak_abs": 14198,
+        "rms": 2240.4,
+        "rms_full_scale": 0.0684,
+        "samples": 135300
+      }
+    },
+    "48k": {
+      "envelope_vs_16k_baseline": {
+        "best_lag_blocks_50ms": 0,
+        "duration_ratio_back_to_16k": 1.0,
+        "pearson_r": 1.0
+      },
+      "pcm": {
+        "clipped_samples": 0,
+        "longest_zero_run_ms": 3.6,
+        "peak_abs": 14320,
+        "rms": 2240.4,
+        "rms_full_scale": 0.0684,
+        "samples": 270600
+      }
+    }
+  },
+  "duration_criterion": "|duration(rate output) - duration(same-text 16k raw)| / 16k <= 1% (docs/11)",
+  "engine_determinism_probe": {
+    "same_sample_count": true,
+    "same_sha256": true
+  },
+  "env_level": "E4",
+  "failed_checks": [],
+  "listening_check": {
+    "objective_proxies": "clipped=0、最长静音段、包络相关、参考 ASR 可懂度（见 content/reference_asr）",
+    "reason": "本机唯一物理播放设备用户音量 ~2%（既有用户设置，不改写）；主观听感/无杂音判定留人工复核位",
+    "status": "manual-review-required"
+  },
+  "notes": "24k/48k 均经真服务出口重采样 + harness 实播物理默认 Sink；E3/Fake 数字未混入。参考 ASR 仅证明可懂内容不随重采样崩坏（无变速），不作音质判据（docs/21）。",
+  "rates": {
+    "24k": {
+      "audio_chunks": 141,
+      "baseline_16k_samples": 90200,
+      "baseline_duration_s": 5.6375,
+      "duration_error_pct": 0.0,
+      "duration_s": 5.6375,
+      "expected_samples_formula_ceil_N16L_over_M": 135300,
+      "first_audio_ms": 5.08,
+      "formula_exact": true,
+      "harness": {
+        "exit": "exited:0",
+        "frontier_violations": 0,
+        "output_frames": 564,
+        "peak_staged_frames": 200,
+        "ring_dropped": 0,
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "underrun_frames": 0
+      },
+      "pcm_samples": 135300,
+      "rate": 24000,
+      "wav_file": "e4-006-24k.wav"
+    },
+    "48k": {
+      "audio_chunks": 282,
+      "baseline_16k_samples": 90200,
+      "baseline_duration_s": 5.6375,
+      "duration_error_pct": 0.0,
+      "duration_s": 5.6375,
+      "expected_samples_formula_ceil_N16L_over_M": 270600,
+      "first_audio_ms": 4.66,
+      "formula_exact": true,
+      "harness": {
+        "exit": "exited:0",
+        "frontier_violations": 0,
+        "output_frames": 564,
+        "peak_staged_frames": 200,
+        "ring_dropped": 0,
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "underrun_frames": 0
+      },
+      "pcm_samples": 270600,
+      "rate": 48000,
+      "wav_file": "e4-006-48k.wav"
+    }
+  },
+  "reference_asr": {
+    "build_masked": "<HOME>/CodeBuddy/DIIS-audio-agent/build/native-sherpa",
+    "chain": "diis-asr-service --engine sherpa + harness offline (P4 accepted)",
+    "disclaimer": "CER 仅作可懂度参考（裁判 ASR 误差底噪），不作音质 PASS/FAIL（docs/21 §原则3）",
+    "model": "bilingual-zh-en-int8",
+    "results": {
+      "24k": {
+        "cer": 0.0357,
+        "hyp": "这家面馆的牛肉面分量很足两个人点一晚就够了再多点反而浪费"
+      },
+      "48k": {
+        "cer": 0.0357,
+        "hyp": "这家面馆的牛肉面分量很足两个人点一晚就够了再多点反而浪费"
+      },
+      "baseline16k": {
+        "cer": 0.0357,
+        "hyp": "这家面馆的牛肉面分量很足两个人点一晚就够了再多点反而浪费"
+      }
+    }
+  },
+  "run_started_at": "2026-12-26T06:25:09.354Z",
+  "style": 1,
+  "test_id": "TEST-TTS-006",
+  "text": "这家面馆的牛肉面分量很足，两个人点一碗就够了，再多点反而浪费。",
+  "text_chars": 31,
+  "text_id_arg": "tts-base-012",
+  "verdict": "PASS",
+  "voice_id": "ltvox-01"
+}

@@ -1,0 +1,17 @@
+{
+  "authority": "DEC-P5-005（一次性调整冻结窗口：首轮 smoke 后、正式 E4 跑分前；跑分后绝不放宽）",
+  "frozen_at": "2026-12-26T14:22:47+08:00",
+  "metric": "first_audio_ms p95 (speak -> first non-empty TtsEvent.audio, real TS client)",
+  "no_widening_clause": "正式跑分已开始记录后，任何不达标一律判 FAIL，禁止放宽（docs/21 §阈值冻结纪律）",
+  "p95_first_audio_ms_max": 1000.0,
+  "proposed_p95_first_audio_ms_max": 1000.0,
+  "proposed_value": "p95 <= 1.0 s",
+  "recorded_by": "P5-V8 #63 (ImplP5V8)",
+  "smoke": {
+    "adjustment": "无（保留 Proposed 值 1.0 s 原样冻结）",
+    "observed": "首轮 smoke N=6（非正式样本，不入库不计数）：全部样本 first_audio_ms 2.31-3.64 ms，p95=3.6 ms",
+    "performed_at_or_before": "2026-12-26T14:22:47+08:00"
+  },
+  "status": "Proposed -> Frozen (生效)",
+  "test_id": "TEST-TTS-001"
+}

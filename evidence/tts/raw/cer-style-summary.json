@@ -1,0 +1,359 @@
+{
+  "candidates": {
+    "ltvox-01-style0": {
+      "asr_wall_seconds": 48.4,
+      "cer": {
+        "max": 0.5,
+        "mean": 0.1445,
+        "median": 0.1176,
+        "p95": 0.3757
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.111,
+          "median": 0.0976,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.5,
+          "mean": 0.2218,
+          "median": 0.2,
+          "n": 30
+        },
+        "num": {
+          "max": 0.4444,
+          "mean": 0.0969,
+          "median": 0.0769,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3333,
+          "mean": 0.1485,
+          "median": 0.1291,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-01-style2": {
+      "asr_wall_seconds": 49.7,
+      "cer": {
+        "max": 0.4667,
+        "mean": 0.1139,
+        "median": 0.0702,
+        "p95": 0.2941
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.2857,
+          "mean": 0.0701,
+          "median": 0.0541,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.3889,
+          "mean": 0.1706,
+          "median": 0.2,
+          "n": 30
+        },
+        "num": {
+          "max": 0.4444,
+          "mean": 0.0708,
+          "median": 0.0526,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.4667,
+          "mean": 0.1442,
+          "median": 0.1082,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-01-style3": {
+      "asr_wall_seconds": 48.5,
+      "cer": {
+        "max": 0.5,
+        "mean": 0.1429,
+        "median": 0.1176,
+        "p95": 0.3777
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.1096,
+          "median": 0.0976,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.5,
+          "mean": 0.2171,
+          "median": 0.2,
+          "n": 30
+        },
+        "num": {
+          "max": 0.4444,
+          "mean": 0.0964,
+          "median": 0.0909,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3333,
+          "mean": 0.1483,
+          "median": 0.134,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-02-style0": {
+      "asr_wall_seconds": 48.9,
+      "cer": {
+        "max": 0.5,
+        "mean": 0.1269,
+        "median": 0.0976,
+        "p95": 0.354
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.0914,
+          "median": 0.0625,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.4444,
+          "mean": 0.1895,
+          "median": 0.1765,
+          "n": 30
+        },
+        "num": {
+          "max": 0.2778,
+          "mean": 0.0709,
+          "median": 0.0513,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.5,
+          "mean": 0.1557,
+          "median": 0.1623,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-02-style2": {
+      "asr_wall_seconds": 49.8,
+      "cer": {
+        "max": 0.5,
+        "mean": 0.1216,
+        "median": 0.1111,
+        "p95": 0.3343
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.2105,
+          "mean": 0.0794,
+          "median": 0.0691,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.5,
+          "mean": 0.1648,
+          "median": 0.1333,
+          "n": 30
+        },
+        "num": {
+          "max": 0.3529,
+          "mean": 0.0933,
+          "median": 0.0572,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.4118,
+          "mean": 0.1487,
+          "median": 0.1338,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-02-style3": {
+      "asr_wall_seconds": 48.4,
+      "cer": {
+        "max": 0.5625,
+        "mean": 0.157,
+        "median": 0.1291,
+        "p95": 0.4006
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.1123,
+          "median": 0.1036,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.5294,
+          "mean": 0.1869,
+          "median": 0.1464,
+          "n": 30
+        },
+        "num": {
+          "max": 0.35,
+          "mean": 0.1139,
+          "median": 0.1027,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.5625,
+          "mean": 0.2151,
+          "median": 0.182,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-03-style0": {
+      "asr_wall_seconds": 51.2,
+      "cer": {
+        "max": 0.3889,
+        "mean": 0.1096,
+        "median": 0.1,
+        "p95": 0.2681
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.2667,
+          "mean": 0.0877,
+          "median": 0.0667,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.3889,
+          "mean": 0.155,
+          "median": 0.1464,
+          "n": 30
+        },
+        "num": {
+          "max": 0.3529,
+          "mean": 0.0705,
+          "median": 0.0541,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3333,
+          "mean": 0.1254,
+          "median": 0.1082,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-03-style2": {
+      "asr_wall_seconds": 52.6,
+      "cer": {
+        "max": 0.4,
+        "mean": 0.1164,
+        "median": 0.1,
+        "p95": 0.3333
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.375,
+          "mean": 0.0916,
+          "median": 0.0628,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.4,
+          "mean": 0.1818,
+          "median": 0.1558,
+          "n": 30
+        },
+        "num": {
+          "max": 0.2222,
+          "mean": 0.0624,
+          "median": 0.0526,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3125,
+          "mean": 0.1296,
+          "median": 0.1176,
+          "n": 30
+        }
+      },
+      "items": 120
+    },
+    "ltvox-03-style3": {
+      "asr_wall_seconds": 50.8,
+      "cer": {
+        "max": 0.5,
+        "mean": 0.124,
+        "median": 0.1165,
+        "p95": 0.3333
+      },
+      "cer_by_subset": {
+        "base": {
+          "max": 0.5,
+          "mean": 0.1037,
+          "median": 0.0786,
+          "n": 30
+        },
+        "mix": {
+          "max": 0.4444,
+          "mean": 0.177,
+          "median": 0.2,
+          "n": 30
+        },
+        "num": {
+          "max": 0.2632,
+          "mean": 0.0887,
+          "median": 0.0556,
+          "n": 30
+        },
+        "proper": {
+          "max": 0.3333,
+          "mean": 0.1266,
+          "median": 0.1144,
+          "n": 30
+        }
+      },
+      "items": 120
+    }
+  },
+  "common": {
+    "asr": {
+      "build": "build/native-sherpa (P4 accepted binaries)",
+      "chain": "diis-asr-service --engine sherpa + diis-asr-harness --pace offline",
+      "model": "bilingual-zh-en-int8",
+      "model_dir_masked": "<ASR_MODEL_DIR>",
+      "num_threads": 2,
+      "rtf_mode": "offline"
+    },
+    "audio_unify": {
+      "ffmpeg": {
+        "sha256": "d952f7d3847942d3d280a6b5f61577b390dc8a7f743cae4e47f0410220f689b3",
+        "version": "ffmpeg version N-129219-g359c825152-20261122 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ltvox": "copy (native)",
+      "melotts": "ffmpeg -ac 1 -ar 16000 -c:a pcm_s16le",
+      "note": "CER runs on pre-loudness-normalization audio only (docs/21).",
+      "output_dir_masked": "<EVAL_ROOT>/asr16k/<candidate>/",
+      "target": "16 kHz mono s16le"
+    },
+    "corpus_sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
+    "disclaimer": "参考 CER 仅作同清单（同一 corpus_sha256）候选间相对比较与整句崩坏筛查；裁判 ASR 存在自身误差底噪，数字不作为音质 PASS/FAIL 判据、不写入验收标准（docs/21 §原则3）。",
+    "generated_on": "2026-12-26",
+    "scoring": {
+      "digits": "keep",
+      "metrics": "scripts/acceptance/asr_metrics.py (cer, (S+D+I)/N)",
+      "metrics_sha256": "d6558024eb9b0983128050235b0fe3ade05b5296c837f9afbdf63153b08d6799",
+      "normalizer": "scripts/acceptance/asr_normalize.py",
+      "normalizer_sha256": "4a7e4abbb2dc3fd2efde369e400f745d165fdec2c798f92073428347523e0dc1"
+    }
+  }
+}

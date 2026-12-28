@@ -1,12 +1,12 @@
 # Roadmap 与 WBS
 
-> 文档版本 0.4.1 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.6.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[总览](#总览) · [P0 项目基线与只读调查](#p0-项目基线与只读调查) · [P1 架构和接口冻结](#p1-架构和接口冻结) · [P2 Contract 与 Mock](#p2-contract-与-mock) · [P3 Linux Audio POC](#p3-linux-audio-poc) · [P4 ASR Provider](#p4-asr-provider) · [P5 TTS Provider](#p5-tts-provider) · [P6 AEC 与 Barge-in](#p6-aec-与-barge-in) · [P7 Playback 与 Delivery](#p7-playback-与-delivery) · [P8 Conversation Orchestrator](#p8-conversation-orchestrator) · [P9 Gemini Live Adapter](#p9-gemini-live-adapter) · [P10 Provider Switching](#p10-provider-switching) · [P11 Agent Gateway](#p11-agent-gateway) · [P12 性能和稳定性](#p12-性能和稳定性) · [P13 发布验收](#p13-发布验收)
 
 阶段按下方依赖表实施门禁，验收逐阶段进行（含 Documentation Gate 与人工签字）；前置未通过不得开始依赖它的实现（例外须书面批准并记入偏差）。按 ADR-012，`P4` 与 `P5` 在 `P3` 验收后可并行推进，无其他相互依赖的阶段亦可并行。当前阶段状态见下方规范行与状态表（各状态镜像文件须逐字同步，见 [docs/15 阶段状态同步](15-DOCUMENT-LIFECYCLE-MANAGEMENT.md)）。生成脚本已归档至 `scripts/bootstrap/generate.py` 并加防误跑保护，本文直接维护。
 
-> 当前阶段状态：P0、P1、P2、P3、P4 已通过；P5 待开工（需先出规格并独立门禁签字）；P6–P13 未开始。
+> 当前阶段状态：P0、P1、P2、P3、P4、P5、P6 已通过；P7–P13 未开始。
 
 设计评审后的整体开发路线、并行计划与行动清单见 [《DIIS 0.3 开发路线与行动纲要》](16-DEVELOPMENT-ROADMAP-AND-ACTION-PLAN.md)。
 
@@ -27,8 +27,8 @@ flowchart LR
 | P2 | Contract 与 Mock | P1 | 已通过 |
 | P3 | Linux Audio POC | P2 | 已通过 |
 | P4 | ASR Provider | P3 | 已通过（2026-12-26 人工签字；`TEST-ASR-001..009` 全 PASS，E3+E4） |
-| P5 | TTS Provider | P3 | 待开工（需先出规格并独立门禁签字） |
-| P6 | AEC 与 Barge-in | P4, P5 | 未开始 |
+| P5 | TTS Provider | P3 | 已通过（13 切片完成、全量回归全 PASS、两轴评审修复闭合；2026-12-26 人工签字独立门禁，签字记录见 [lifecycle/P5/05](../lifecycle/P5/05-PHASE-ACCEPTANCE.md)；`p5/tts-provider` 已推送，合并 `main` 走 PR） |
+| P6 | AEC 与 Barge-in | P4, P5 | 已通过（2026-12-27 人工签字独立门禁，APPROVED；E3 `TEST-BRG-004/005/006` PASS、E4 设备项按 DEC-P6-013 保持 BLOCKED/PLANNED 并以 E3 仿真补充证据披露；签字记录见 [lifecycle/P6/05](../lifecycle/P6/05-PHASE-ACCEPTANCE.md)；`p6/aec-bargein` 已推送，合并 `main` 走 PR） |
 | P7 | Playback 与 Delivery | P6 | 未开始 |
 | P8 | Conversation Orchestrator | P7 | 未开始 |
 | P9 | Gemini Live Adapter | P8 | 未开始 |
@@ -122,16 +122,16 @@ flowchart LR
 | 项 | 内容 |
 |---|---|
 | Goal | 流式合成可替换 |
-| Inputs | P0 对 Chotu 的审计 |
+| Inputs | P0 对 Chotu 的审计；上游 LtVox `811d669`（Apache-2.0，固定权重）；P2 冻结 TTS 契约；入口裁决见 [lifecycle/P5/01](../lifecycle/P5/01-INPUT-AND-DEPENDENCIES.md)；spec issue #55 |
 | Dependencies | P3 |
-| Tasks (WBS) | P5.1 TTS Adapter（Chotu 仅经外部适配，不改其仓库）；P5.2 流式输出与重采样；P5.3 音色配置；P5.4 音质与首包评估 |
-| Deliverables | TTS Adapter；流式音频输出；音色配置；格式转换；TTS Test Report |
-| Risks | 许可证；首包过慢 |
-| Acceptance Criteria | TEST-TTS-001..007 PASS |
-| Automated Tests | 契约测试 |
-| Device Tests | 听测与首包实测 |
-| Exit Criteria | 验收条件全部满足且 Documentation Gate 通过 |
-| Handoff | [P5 Handoff](../lifecycle/P5/06-NEXT-PHASE-HANDOFF.md) |
+| Tasks (WBS) | P5.1 TTS Adapter（`diis-tts-ltvox-service` 独立进程、上游只读引用自有桥接，不改 kit 仓库）；P5.2 流式输出与重采样；P5.3 声线配置（3 固定声线 + style，语速 `rate` 仅 `1.0` 记偏差 DEC-P5-001）；P5.4 音质与首包评估（含第二真实候选 MeloTTS 离线同集对比） |
+| Deliverables | TTS Adapter；流式音频输出；声线配置；格式转换；TTS Test Report；TTS Provider 设计与音质评估规范（[docs/20](20-TTS-PROVIDER-DESIGN.md)、[docs/21](21-CHINESE-TTS-QUALITY-SPEC.md)） |
+| Risks | 许可证（AISHELL-3 非商业研究限制）；首包过慢；上游非重入（RK-13）；P3 无 PipeWire 输出消费者（由 P5 补齐） |
+| Acceptance Criteria | TEST-TTS-001..007 PASS（判据按 DEC-P5-004/DEC-P5-005 收紧，独立门禁签字） |
+| Automated Tests | 契约测试（`FakeTtsEngine` + `MockTtsProvider` 共用断言，`DIIS_BUILD_LTVOX_TTS` 默认 OFF；003/005 为 E3） |
+| Device Tests | 听测与首包实测（001/002/004/006/007 须目标机 E4；MeloTTS 离线对比与盲听 MOS 按 `docs/21`） |
+| Exit Criteria | 验收条件全部满足且 Documentation Gate 十三项通过并经独立人工签字（P6 入口要求 P4 与 P5 均签字通过） |
+| Handoff | [P5 Handoff](../lifecycle/P5/06-NEXT-PHASE-HANDOFF.md)（待 P5 验收后生效） |
 
 ## P6 AEC 与 Barge-in
 

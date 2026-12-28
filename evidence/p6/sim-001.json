@@ -1,0 +1,356 @@
+{
+  "test": "TEST-BRG-001",
+  "env_level": "E3-sim",
+  "case": "001",
+  "claims_pass": false,
+  "frozen_at": "2026-12-27T00:26:02+08:00",
+  "freeze_dec": "DEC-P6-008",
+  "thresholds": {
+    "BRG-001": {
+      "interruptions_per_10min_max": 1,
+      "proposed_interruptions_per_10min_max": 1
+    }
+  },
+  "samples": {
+    "rounds": 3,
+    "round_seconds": 600,
+    "restart_segment_on_auto_stop": true,
+    "playback_material": "real TTS synthesis (LtVox via src/tts) 48 kHz mono s16le PCM from the frozen text manifest, looped by diis-barge-in-harness --pcm through the physical default Sink (DEC-P6-010)"
+  },
+  "measurement": {
+    "aec": "apm",
+    "convergence_timeout_ms": 10000,
+    "max_observation_gap_ms": 500,
+    "playback_material": "real ltvox TTS synthesis (LtVox via src/tts, 48 kHz mono s16le PCM from the frozen v10.tts_playback manifest) looped by diis-barge-in-harness --pcm in the software-simulated loop (E3, not the physical default Sink)",
+    "restart_segment_on_auto_stop": true,
+    "simulation": {
+      "schema": "diis.brg-e4-sim.v1",
+      "evidence_level": "E3",
+      "formal_e4": false,
+      "playback_sink": "diis-sim-playback",
+      "mic_sink": "diis-sim-mic",
+      "capture_source": "diis-sim-mic.monitor",
+      "loopback_source": "diis-sim-playback.monitor",
+      "loopback_sink": "diis-sim-mic",
+      "loopback_latency_msec": 5,
+      "echo_path_gain": 0.25,
+      "echo_path_gain_db": -12.04,
+      "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+      "near_end_sink": "diis-sim-mic",
+      "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+      "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim",
+      "v10_source": "inherited unchanged from evidence/p6/brg-e4-freeze.json v10 (DEC-P6-008/009/010) by the simulation driver/analyzer; never copied or widened in this file",
+      "extension_dec": "DEC-P6-014"
+    },
+    "path": "software-simulated acoustic loop (null-sinks + module-loopback)",
+    "near_end": "pw-play --target=0 + own-stream pw-link -> diis-sim-mic (simulated corpus takes)",
+    "playback_material_source": "real ltvox TTS playback PCM from frozen v10.tts_playback looped by the harness in the software-simulated loop"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "target_seconds": 600.0,
+      "active_seconds": 600.07,
+      "segments": [
+        {
+          "id": "r1-s1",
+          "round": null,
+          "active_seconds": 600.07,
+          "playback_started_ns": "47867794996268",
+          "accepted_ns": "48467865042004",
+          "stop_source": "non_voice_confirmation",
+          "interrupts": 0,
+          "auto_stops": 0,
+          "reason_counts": {
+            "AEC_NOT_CONVERGED": 218,
+            "NO_NEAR_END": 59596,
+            "NEAR_END_UNKNOWN": 149,
+            "TOO_SHORT": 39
+          },
+          "interrupt_reason_counts": {},
+          "interrupt_events": [],
+          "frames": 60029,
+          "playback_frames": 60002,
+          "max_gap_ms": 29.337,
+          "disc_frames": 0,
+          "prestart_disc_frames": 2,
+          "armed_after_ms": 2188.369,
+          "converged_playback_fraction": 0.9964,
+          "ledger_rows": 60019,
+          "loopback_wav": {
+            "bytes": 115255724,
+            "sha256": "e8c2e4f1a4e2172872c4fcf7db04070704a4d41c8a857fd559a454fbffdcd671"
+          },
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
+          "ok": true
+        }
+      ],
+      "interruptions": 0,
+      "interrupts_per_10min": 0.0,
+      "interrupt_reason_counts": {},
+      "reason_counts": {
+        "AEC_NOT_CONVERGED": 218,
+        "NO_NEAR_END": 59596,
+        "NEAR_END_UNKNOWN": 149,
+        "TOO_SHORT": 39
+      },
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true,
+      "verdict": "PASS"
+    },
+    {
+      "round": 2,
+      "target_seconds": 600.0,
+      "active_seconds": 600.066,
+      "segments": [
+        {
+          "id": "r2-s1",
+          "round": null,
+          "active_seconds": 600.066,
+          "playback_started_ns": "48468405147348",
+          "accepted_ns": "49068470660908",
+          "stop_source": "non_voice_confirmation",
+          "interrupts": 0,
+          "auto_stops": 0,
+          "reason_counts": {
+            "AEC_NOT_CONVERGED": 219,
+            "NO_NEAR_END": 59778,
+            "NEAR_END_UNKNOWN": 6,
+            "TOO_SHORT": 3
+          },
+          "interrupt_reason_counts": {},
+          "interrupt_events": [],
+          "frames": 60032,
+          "playback_frames": 60006,
+          "max_gap_ms": 22.964,
+          "disc_frames": 0,
+          "prestart_disc_frames": 1,
+          "armed_after_ms": 2198.049,
+          "converged_playback_fraction": 0.9964,
+          "ledger_rows": 60023,
+          "loopback_wav": {
+            "bytes": 115261484,
+            "sha256": "d969cada3f73d17406b9f4df09aa908393c990223fe1f12799b1b6355e60fa93"
+          },
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
+          "ok": true
+        }
+      ],
+      "interruptions": 0,
+      "interrupts_per_10min": 0.0,
+      "interrupt_reason_counts": {},
+      "reason_counts": {
+        "AEC_NOT_CONVERGED": 219,
+        "NO_NEAR_END": 59778,
+        "NEAR_END_UNKNOWN": 6,
+        "TOO_SHORT": 3
+      },
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true,
+      "verdict": "PASS"
+    },
+    {
+      "round": 3,
+      "target_seconds": 600.0,
+      "active_seconds": 600.04,
+      "segments": [
+        {
+          "id": "r3-s1",
+          "round": null,
+          "active_seconds": 600.04,
+          "playback_started_ns": "49069020223823",
+          "accepted_ns": "49669060411448",
+          "stop_source": "non_voice_confirmation",
+          "interrupts": 0,
+          "auto_stops": 0,
+          "reason_counts": {
+            "AEC_NOT_CONVERGED": 228,
+            "NO_NEAR_END": 59675,
+            "NEAR_END_UNKNOWN": 57,
+            "TOO_SHORT": 43
+          },
+          "interrupt_reason_counts": {},
+          "interrupt_events": [],
+          "frames": 60030,
+          "playback_frames": 60003,
+          "max_gap_ms": 28.077,
+          "disc_frames": 0,
+          "prestart_disc_frames": 2,
+          "armed_after_ms": 2288.72,
+          "converged_playback_fraction": 0.9962,
+          "ledger_rows": 60019,
+          "loopback_wav": {
+            "bytes": 115257644,
+            "sha256": "085277f9db252dc2dec072431caa1f449926f949eeeca35ee79923d222c1633a"
+          },
+          "checks_summary": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "failed_checks": [],
+          "ok": true
+        }
+      ],
+      "interruptions": 0,
+      "interrupts_per_10min": 0.0,
+      "interrupt_reason_counts": {},
+      "reason_counts": {
+        "AEC_NOT_CONVERGED": 228,
+        "NO_NEAR_END": 59675,
+        "NEAR_END_UNKNOWN": 57,
+        "TOO_SHORT": 43
+      },
+      "checks_summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true,
+      "verdict": "PASS"
+    }
+  ],
+  "totals": {
+    "total_interruptions": 0,
+    "total_active_seconds": 1800.176,
+    "note": "per-round verdict is 0/1 within each independent 10 min round; cross-round numbers are informational only"
+  },
+  "manual_review": {
+    "status": "pending_owner",
+    "note": "E3 software-simulation evidence: formal E4 owner listening review is not applicable; formal device runs remain separate and unchanged",
+    "events": []
+  },
+  "checks_summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "failed_checks": [],
+  "verdict": "SIM_PASS",
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "simulation": true,
+  "simulation_freeze_dec": "DEC-P6-013",
+  "simulation_freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+  "simulation_params": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim",
+    "v10_source": "inherited unchanged from evidence/p6/brg-e4-freeze.json v10 (DEC-P6-008/009/010) by the simulation driver/analyzer; never copied or widened in this file",
+    "extension_dec": "DEC-P6-014"
+  },
+  "verdict_raw": "PASS",
+  "claims_e4_pass": false,
+  "sim_pass": true,
+  "sim_checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    },
+    {
+      "name": "sim-v10-thresholds-samples-not-widened",
+      "ok": true,
+      "detail": "001=1 002=(0.1,300.0) 009_min_s=7200 010_cells=60 schedule=50"
+    },
+    {
+      "name": "sim-formal-freeze-unchanged",
+      "ok": true,
+      "detail": "simulation freeze must not alter formal threshold/instrument values (top=True v10_same=True)"
+    }
+  ],
+  "governance": {
+    "case": "001",
+    "simulation": true,
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "freeze_dec": "DEC-P6-013",
+    "freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+    "out_dir_basename": "001-20261227-091534",
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "playback_tone_level": 0.225,
+    "default_sink_unchanged": true,
+    "default_source_unchanged": true,
+    "restored_on_drift": false,
+    "device_volumes_unchanged": true,
+    "foreign_modules_unchanged": true,
+    "residual_own_modules": 0,
+    "residual_sim_nodes": 0,
+    "residual_harness_procs": 0,
+    "driver_rc": 0
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
+}

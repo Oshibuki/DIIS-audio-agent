@@ -1,0 +1,135 @@
+{
+  "lane": "ltvox service-exit sample-rate matrix (P2-11, #66)",
+  "corpus_sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
+  "style": 1,
+  "generated_on": "2026-12-26",
+  "rates": {
+    "ltvox-01@16000": {
+      "manifest": "evidence/tts/raw/ltvox-01-svc16000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 437.874,
+        "synth_seconds": 4.197,
+        "mean_rtf": 0.00959,
+        "duration_error_max": null,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-01@24000": {
+      "manifest": "evidence/tts/raw/ltvox-01-svc24000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 437.874,
+        "synth_seconds": 4.619,
+        "mean_rtf": 0.01055,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-01@48000": {
+      "manifest": "evidence/tts/raw/ltvox-01-svc48000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 437.874,
+        "synth_seconds": 4.916,
+        "mean_rtf": 0.01123,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-02@16000": {
+      "manifest": "evidence/tts/raw/ltvox-02-svc16000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 434.518,
+        "synth_seconds": 4.17,
+        "mean_rtf": 0.0096,
+        "duration_error_max": null,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-02@24000": {
+      "manifest": "evidence/tts/raw/ltvox-02-svc24000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 434.518,
+        "synth_seconds": 4.534,
+        "mean_rtf": 0.01044,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-02@48000": {
+      "manifest": "evidence/tts/raw/ltvox-02-svc48000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 434.518,
+        "synth_seconds": 4.88,
+        "mean_rtf": 0.01123,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-03@16000": {
+      "manifest": "evidence/tts/raw/ltvox-03-svc16000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 513.641,
+        "synth_seconds": 4.833,
+        "mean_rtf": 0.00941,
+        "duration_error_max": null,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-03@24000": {
+      "manifest": "evidence/tts/raw/ltvox-03-svc24000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 513.641,
+        "synth_seconds": 5.344,
+        "mean_rtf": 0.01041,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    },
+    "ltvox-03@48000": {
+      "manifest": "evidence/tts/raw/ltvox-03-svc48000-batch.json",
+      "summary": {
+        "total": 120,
+        "ok": 120,
+        "failed": 0,
+        "audio_seconds": 513.641,
+        "synth_seconds": 5.762,
+        "mean_rtf": 0.01122,
+        "duration_error_max": 0,
+        "format_violations": 0
+      },
+      "ok": true
+    }
+  },
+  "note": "CER not recomputed on the upsample lanes (deterministic resample of the same 16k synthesis; see DEC in lifecycle/P5/04)"
+}

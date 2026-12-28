@@ -1,0 +1,10 @@
+{
+  "checked_on": "2026-12-26",
+  "lexicon": "<MELO_MODEL_DIR>/lexicon.txt",
+  "lexicon_entries": 195828,
+  "lexicon_sha256": "7236884b02435ac5d10cf69b4be40a61b45aa676b5300f0e412f185748fee528",
+  "oov": [],
+  "policy": "docs/21: mix subset was authored against this lexicon; OOV words were replaced before freezing (PipeWire etc. never entered the set). LtVox letter-spelling fallback for out-of-lexicon English is disclosed in the report.",
+  "unique_words": 30,
+  "words_checked": 31
+}

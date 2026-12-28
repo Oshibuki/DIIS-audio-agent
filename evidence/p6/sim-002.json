@@ -1,0 +1,1702 @@
+{
+  "test": "TEST-BRG-002",
+  "env_level": "E3-sim",
+  "case": "002",
+  "claims_pass": false,
+  "frozen_at": "2026-12-27T00:26:02+08:00",
+  "freeze_dec": "DEC-P6-008",
+  "thresholds": {
+    "BRG-002": {
+      "miss_rate_max": 0.1,
+      "proposed_miss_rate_max": 0.1,
+      "p95_ms_max": 300.0,
+      "proposed_p95_ms_max": 300.0
+    }
+  },
+  "samples": {
+    "interruptions": 50,
+    "min_gap_seconds": 5.0
+  },
+  "measurement": {
+    "aec": "apm",
+    "stimulus": {
+      "baseline_ms": 1000,
+      "present_delta_db": 3.0,
+      "window_tail_ms": 350,
+      "metric": "external-loopback 10 ms broadband RMS dBFS vs pre-onset baseline p50",
+      "source": "software simulation: fixture tone bursts injected into the diis-sim-mic null-sink; presence verified at diis-sim-mic.monitor capture boundary"
+    },
+    "onset_definition": "external-loopback broadband RMS rise >= frozen delta over pre-onset baseline -> first CANDIDATE frame",
+    "miss_definition": "no CANDIDATE frame within clip end + frozen tail",
+    "simulation": {
+      "schema": "diis.brg-e4-sim.v1",
+      "evidence_level": "E3",
+      "formal_e4": false,
+      "playback_sink": "diis-sim-playback",
+      "mic_sink": "diis-sim-mic",
+      "capture_source": "diis-sim-mic.monitor",
+      "loopback_source": "diis-sim-playback.monitor",
+      "loopback_sink": "diis-sim-mic",
+      "loopback_latency_msec": 5,
+      "echo_path_gain": 0.25,
+      "echo_path_gain_db": -12.04,
+      "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+      "near_end_sink": "diis-sim-mic",
+      "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+      "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim",
+      "v10_source": "inherited unchanged from evidence/p6/brg-e4-freeze.json v10 (DEC-P6-008/009/010) by the simulation driver/analyzer; never copied or widened in this file",
+      "extension_dec": "DEC-P6-014"
+    },
+    "path": "software-simulated acoustic loop (null-sinks + module-loopback)",
+    "near_end": "pw-play --target=0 + own-stream pw-link -> diis-sim-mic (simulated corpus takes)"
+  },
+  "n_trials": 50,
+  "valid_trials": 50,
+  "detected": 50,
+  "missed": 0,
+  "miss_rate": 0.0,
+  "detection_latency_ms": {
+    "count": 50,
+    "mean": 279.706,
+    "min": 180.025,
+    "max": 399.99,
+    "p50": 270.706,
+    "p95": 320.932
+  },
+  "interrupt_triggered_count": 50,
+  "interrupt_latency_ms": {
+    "count": 50,
+    "mean": 435.091,
+    "min": 320.009,
+    "max": 609.328,
+    "p50": 419.959,
+    "p95": 562.001
+  },
+  "manual_review": {
+    "status": "pending_owner",
+    "note": "E3 software-simulation evidence: formal E4 owner listening review is not applicable; formal device runs remain separate and unchanged",
+    "sample": [
+      {
+        "trial_id": "002-03",
+        "item_id": "barge-true-03",
+        "take": "take01",
+        "detected": true,
+        "latency_ms": 329.335,
+        "loopback_wav": {
+          "bytes": 656684,
+          "sha256": "363875ea927717d0f2264a29ca60a258ff4a602568632754e6faf6b8cbadd524"
+        }
+      },
+      {
+        "trial_id": "002-34",
+        "item_id": "barge-true-14",
+        "take": "take02",
+        "detected": true,
+        "latency_ms": 310.661,
+        "loopback_wav": {
+          "bytes": 896684,
+          "sha256": "1ff6c445936cba57d40fc6202c515a3e8ee6c1ad0db01823f474b5c1de9b0689"
+        }
+      },
+      {
+        "trial_id": "002-38",
+        "item_id": "barge-true-18",
+        "take": "take02",
+        "detected": true,
+        "latency_ms": 399.99,
+        "loopback_wav": {
+          "bytes": 817964,
+          "sha256": "42bb27425eb9824dbfa74aa4ac33ef4bad8b9130415f0aacb85e579bb53fcbb6"
+        }
+      },
+      {
+        "trial_id": "002-40",
+        "item_id": "barge-true-20",
+        "take": "take02",
+        "detected": true,
+        "latency_ms": 309.341,
+        "loopback_wav": {
+          "bytes": 835244,
+          "sha256": "0eee7e06ba6a3f96eec9d295a28a2e55270e110828c75f3b694f1a45f25f0041"
+        }
+      },
+      {
+        "trial_id": "002-43",
+        "item_id": "barge-true-03",
+        "take": "take03",
+        "detected": true,
+        "latency_ms": 370.673,
+        "loopback_wav": {
+          "bytes": 685484,
+          "sha256": "6fc999bf57411502f27bfa04051010d90762ae478d0ef262c79989c3eed6f182"
+        }
+      }
+    ]
+  },
+  "trials": [
+    {
+      "id": "002-01",
+      "item_id": "barge-true-01",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 1,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.672,
+      "candidate_t_ns": "49678547017597",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49678276345626",
+      "baseline_rms_dbfs": -44.415,
+      "stimulus_peak_rms_dbfs": -15.56,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 460.006,
+      "loopback_wav": {
+        "bytes": 604844,
+        "sha256": "aa2da05391c5b5148a5f16cdd7f4ccbd4c76d002f79fa47fac9061285ec97083"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-02",
+      "item_id": "barge-true-02",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 2,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.307,
+      "candidate_t_ns": "49686862858260",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49686593550979",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -13.54,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.259,
+      "loopback_wav": {
+        "bytes": 658604,
+        "sha256": "c5a9ad25a407d3f00e072d3c593f5cb39d28b63b267cc9361f51d86e43c6070a"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-03",
+      "item_id": "barge-true-03",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 3,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 329.335,
+      "candidate_t_ns": "49695398568420",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49695069233632",
+      "baseline_rms_dbfs": -44.0,
+      "stimulus_peak_rms_dbfs": -15.5,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 469.38,
+      "loopback_wav": {
+        "bytes": 656684,
+        "sha256": "363875ea927717d0f2264a29ca60a258ff4a602568632754e6faf6b8cbadd524"
+      },
+      "ledger_rows": 294,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-04",
+      "item_id": "barge-true-04",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 4,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.331,
+      "candidate_t_ns": "49703904322256",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49703634991129",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -17.1,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.332,
+      "loopback_wav": {
+        "bytes": 656684,
+        "sha256": "afc00b89bfe739a73617c355d6e665e2fb1f20dcbb4334c64525e6f16127085b"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-05",
+      "item_id": "barge-true-05",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 5,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.645,
+      "candidate_t_ns": "49712336182413",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49712065537438",
+      "baseline_rms_dbfs": -44.415,
+      "stimulus_peak_rms_dbfs": -14.34,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 459.982,
+      "loopback_wav": {
+        "bytes": 625964,
+        "sha256": "bf275f5efd9ee8a18f0f0f07a48f78c4a90062de942d48075643688dd33ad7d7"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-06",
+      "item_id": "barge-true-06",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 6,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 300.022,
+      "candidate_t_ns": "49720801081742",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49720501059963",
+      "baseline_rms_dbfs": -44.415,
+      "stimulus_peak_rms_dbfs": -16.34,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 439.99,
+      "loopback_wav": {
+        "bytes": 631724,
+        "sha256": "9060756ecf217965f7723ec443e11214e7d2c176af51dc786b719f2c1518377c"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-07",
+      "item_id": "barge-true-07",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 7,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 289.327,
+      "candidate_t_ns": "49729186190738",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49728896863312",
+      "baseline_rms_dbfs": -46.16,
+      "stimulus_peak_rms_dbfs": -15.91,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 429.402,
+      "loopback_wav": {
+        "bytes": 650924,
+        "sha256": "2e842d3f25e8644ba8ca83d1a2646452d074ace817513692ed82b604566455a7"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-08",
+      "item_id": "barge-true-08",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 8,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 240.026,
+      "candidate_t_ns": "49737702052857",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49737462026956",
+      "baseline_rms_dbfs": -46.11,
+      "stimulus_peak_rms_dbfs": -14.16,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 380.048,
+      "loopback_wav": {
+        "bytes": 658604,
+        "sha256": "b66096faad04d0a1ae0d007f485a63e58874c0a5edec68946e8adb40fe4a9377"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-09",
+      "item_id": "barge-true-09",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 9,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.719,
+      "candidate_t_ns": "49746234783712",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49745964064592",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -16.04,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.666,
+      "loopback_wav": {
+        "bytes": 683564,
+        "sha256": "fc5e641e4eda8918c58e33f72f3710459e833be29955106f9310535e4d0d4487"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-10",
+      "item_id": "barge-true-10",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 10,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 289.328,
+      "candidate_t_ns": "49754841384030",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49754552056015",
+      "baseline_rms_dbfs": -44.42,
+      "stimulus_peak_rms_dbfs": -16.0,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 429.335,
+      "loopback_wav": {
+        "bytes": 668204,
+        "sha256": "fb24ec4d23f4404b38baf034d11f7a58a4ad8b37edfdfad56d9e57f4a8036c8c"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-11",
+      "item_id": "barge-true-11",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 11,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 299.968,
+      "candidate_t_ns": "49763501565350",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49763201597424",
+      "baseline_rms_dbfs": -44.54,
+      "stimulus_peak_rms_dbfs": -14.92,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 479.944,
+      "loopback_wav": {
+        "bytes": 691244,
+        "sha256": "235781966867b6bffc79e61871b22ad34be72de99c4351314832694c97a1b95c"
+      },
+      "ledger_rows": 294,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-12",
+      "item_id": "barge-true-12",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 12,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 300.021,
+      "candidate_t_ns": "49773199037176",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49772899015855",
+      "baseline_rms_dbfs": -46.27,
+      "stimulus_peak_rms_dbfs": -15.46,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 599.997,
+      "loopback_wav": {
+        "bytes": 865964,
+        "sha256": "be5f2c0bcd7861daceeb1d9d54a68ec38f2aa6a9e501a307e29e969bef626d18"
+      },
+      "ledger_rows": 298,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-13",
+      "item_id": "barge-true-13",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 13,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.676,
+      "candidate_t_ns": "49782939818628",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49782669142521",
+      "baseline_rms_dbfs": -44.22,
+      "stimulus_peak_rms_dbfs": -14.51,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.637,
+      "loopback_wav": {
+        "bytes": 890924,
+        "sha256": "0bfd049aa4e76189ecf09895f5281c9fab18d68ce1aa898c3abf49e18d5688aa"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-14",
+      "item_id": "barge-true-14",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 14,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 280.016,
+      "candidate_t_ns": "49792680346868",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49792400330837",
+      "baseline_rms_dbfs": -46.16,
+      "stimulus_peak_rms_dbfs": -14.57,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 420.0,
+      "loopback_wav": {
+        "bytes": 850604,
+        "sha256": "af46bb247a33f6e23f03d564be753e63beab851476ea046039c4130aef2e736e"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-15",
+      "item_id": "barge-true-15",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 15,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 259.99,
+      "candidate_t_ns": "49802299526490",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49802039536479",
+      "baseline_rms_dbfs": -44.825,
+      "stimulus_peak_rms_dbfs": -16.29,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 609.328,
+      "loopback_wav": {
+        "bytes": 827564,
+        "sha256": "65e44060d1164543de598bb680b2f5a5c036975b1761d5b3bfea74cbc6d3b561"
+      },
+      "ledger_rows": 307,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-16",
+      "item_id": "barge-true-16",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 16,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.334,
+      "candidate_t_ns": "49811789200610",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49811519866887",
+      "baseline_rms_dbfs": -44.0,
+      "stimulus_peak_rms_dbfs": -15.83,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.322,
+      "loopback_wav": {
+        "bytes": 860204,
+        "sha256": "ceb7d44eef3bd430c738dc02b9dc63958e23fc5be9936278c9d4e77f61280f4d"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-17",
+      "item_id": "barge-true-17",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 17,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.653,
+      "candidate_t_ns": "49821342302610",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49821071650059",
+      "baseline_rms_dbfs": -46.27,
+      "stimulus_peak_rms_dbfs": -14.38,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.748,
+      "loopback_wav": {
+        "bytes": 673964,
+        "sha256": "0b8a4b0a9892e68d6cfc09353897c7d9b2d505794fac11bae1113abd6c06574d"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-18",
+      "item_id": "barge-true-18",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 18,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 289.311,
+      "candidate_t_ns": "49831132725260",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49830843414639",
+      "baseline_rms_dbfs": -46.16,
+      "stimulus_peak_rms_dbfs": -13.82,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 429.329,
+      "loopback_wav": {
+        "bytes": 806444,
+        "sha256": "199b4fcadaf94eccbab9a075331a7650b3625210e3c4a0db1efa9581b681d84f"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-19",
+      "item_id": "barge-true-19",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 19,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.341,
+      "candidate_t_ns": "49840532313155",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49840262971745",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -15.35,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.666,
+      "loopback_wav": {
+        "bytes": 802604,
+        "sha256": "5f32fecbb106a7952807616244bda941b98ed1fd15637010b42f7820b1559eb8"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-20",
+      "item_id": "barge-true-20",
+      "take": "take01",
+      "subset": "barge-true",
+      "schedule_index": 20,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.325,
+      "candidate_t_ns": "49849945918048",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49849676593040",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -15.01,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.329,
+      "loopback_wav": {
+        "bytes": 842924,
+        "sha256": "4ce8bad33c2822c009d42ede23b453f3ac9c667caf6c16ab5436260f0eb57ac2"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-21",
+      "item_id": "barge-true-01",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 21,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.988,
+      "candidate_t_ns": "49859434040403",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49859154052364",
+      "baseline_rms_dbfs": -46.16,
+      "stimulus_peak_rms_dbfs": -15.23,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 420.031,
+      "loopback_wav": {
+        "bytes": 599084,
+        "sha256": "6cb37fbbff087fbf4501701ab41614f354944f4af66876c682a5580f66977062"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-22",
+      "item_id": "barge-true-02",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 22,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.342,
+      "candidate_t_ns": "49867714482673",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49867445140654",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -13.44,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.33,
+      "loopback_wav": {
+        "bytes": 637484,
+        "sha256": "b51308cf3c694bd0d6c054a7474ca6a7457e41a80cb259fd841a798bc552dd7e"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-23",
+      "item_id": "barge-true-03",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 23,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 300.007,
+      "candidate_t_ns": "49876200053727",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49875900047091",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -15.59,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 519.977,
+      "loopback_wav": {
+        "bytes": 681644,
+        "sha256": "4f12c746114160bb1888c821b181f966431513d9494494e9b5e13b697daddd6f"
+      },
+      "ledger_rows": 298,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-24",
+      "item_id": "barge-true-04",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 24,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 249.329,
+      "candidate_t_ns": "49884655752406",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49884406422941",
+      "baseline_rms_dbfs": -46.16,
+      "stimulus_peak_rms_dbfs": -17.23,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 389.309,
+      "loopback_wav": {
+        "bytes": 616364,
+        "sha256": "24b933405be8d817037a52eb1981a32cafbb3d8b945f60f400c885ce03722e60"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-25",
+      "item_id": "barge-true-05",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 25,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.983,
+      "candidate_t_ns": "49893134592159",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49892854609439",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -14.86,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 419.981,
+      "loopback_wav": {
+        "bytes": 656684,
+        "sha256": "0f1462aff55a546af068691010dc820e18bbedb3681591d587685a3df219d294"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-26",
+      "item_id": "barge-true-06",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 26,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 180.025,
+      "candidate_t_ns": "49901763244478",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49901583219477",
+      "baseline_rms_dbfs": -43.95,
+      "stimulus_peak_rms_dbfs": -16.44,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 320.009,
+      "loopback_wav": {
+        "bytes": 662444,
+        "sha256": "fa5408528e49ffd94b344414f3fe66117124a38abed9fc737104d2c79ec3dcb3"
+      },
+      "ledger_rows": 307,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-27",
+      "item_id": "barge-true-07",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 27,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.907,
+      "candidate_t_ns": "49910188025673",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49909908118773",
+      "baseline_rms_dbfs": -45.82,
+      "stimulus_peak_rms_dbfs": -15.77,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 419.916,
+      "loopback_wav": {
+        "bytes": 664364,
+        "sha256": "df22349276905900463ffaeb6a9511d006d44d904543cb6bcb9d489573951cbc"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-28",
+      "item_id": "barge-true-08",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 28,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.987,
+      "candidate_t_ns": "49918738267074",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49918458279985",
+      "baseline_rms_dbfs": -46.27,
+      "stimulus_peak_rms_dbfs": -14.31,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 419.969,
+      "loopback_wav": {
+        "bytes": 645164,
+        "sha256": "fe6a019b7b9c6aee9c29046039fd74295b1e130d048ed62a8704241a243c9dc2"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-29",
+      "item_id": "barge-true-09",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 29,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.328,
+      "candidate_t_ns": "49927261281350",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49926991953735",
+      "baseline_rms_dbfs": -44.79,
+      "stimulus_peak_rms_dbfs": -15.84,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.374,
+      "loopback_wav": {
+        "bytes": 662444,
+        "sha256": "2de1c6a171b5f92bcb46f48aba0ed1727127d8e66e484346669262c62f17afa0"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-30",
+      "item_id": "barge-true-10",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 30,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 240.054,
+      "candidate_t_ns": "49935737774364",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49935497720533",
+      "baseline_rms_dbfs": -46.05,
+      "stimulus_peak_rms_dbfs": -15.87,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 379.993,
+      "loopback_wav": {
+        "bytes": 652844,
+        "sha256": "b1cdee76c5d7d99b2739695673e9f02da147f544c49b655fe2acd8f13517300d"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-31",
+      "item_id": "barge-true-11",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 31,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 260.015,
+      "candidate_t_ns": "49944301780604",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49944041765457",
+      "baseline_rms_dbfs": -45.99,
+      "stimulus_peak_rms_dbfs": -14.81,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 400.008,
+      "loopback_wav": {
+        "bytes": 666284,
+        "sha256": "c4e18f27d74d3c5ae5da66c7b45920c609414bce686251151d0007d5aeac5329"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-32",
+      "item_id": "barge-true-12",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 32,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.995,
+      "candidate_t_ns": "49954045317161",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49953765322106",
+      "baseline_rms_dbfs": -44.79,
+      "stimulus_peak_rms_dbfs": -15.89,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 420.035,
+      "loopback_wav": {
+        "bytes": 912044,
+        "sha256": "81ed376e8586f9d3df922097cdd52338536dafda04ee05f583eb26d453dca8e7"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-33",
+      "item_id": "barge-true-13",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 33,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 259.997,
+      "candidate_t_ns": "49963789367000",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49963529369705",
+      "baseline_rms_dbfs": -44.0,
+      "stimulus_peak_rms_dbfs": -14.14,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 399.965,
+      "loopback_wav": {
+        "bytes": 917804,
+        "sha256": "06676a38a97240d167d9fc553320a05801491b07c3347885f4747d9b50f8970a"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-34",
+      "item_id": "barge-true-14",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 34,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 310.661,
+      "candidate_t_ns": "49973636682529",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49973326021546",
+      "baseline_rms_dbfs": -44.22,
+      "stimulus_peak_rms_dbfs": -15.07,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 450.649,
+      "loopback_wav": {
+        "bytes": 896684,
+        "sha256": "1ff6c445936cba57d40fc6202c515a3e8ee6c1ad0db01823f474b5c1de9b0689"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-35",
+      "item_id": "barge-true-15",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 35,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 260.06,
+      "candidate_t_ns": "49983279412764",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49983019352750",
+      "baseline_rms_dbfs": -43.82,
+      "stimulus_peak_rms_dbfs": -16.76,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 580.01,
+      "loopback_wav": {
+        "bytes": 862124,
+        "sha256": "1e890d9cb5bccf07733bc21375dd02a7cd917641347d67013fa9f19bdd6fb8e3"
+      },
+      "ledger_rows": 307,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-36",
+      "item_id": "barge-true-16",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 36,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.317,
+      "candidate_t_ns": "49992742844723",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "49992473527442",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -15.83,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.311,
+      "loopback_wav": {
+        "bytes": 887084,
+        "sha256": "d04a73024f5c3fce71db39ab2bf0626ddaf2bc552219cfd69a58c6f52dc304cb"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-37",
+      "item_id": "barge-true-17",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 37,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.726,
+      "candidate_t_ns": "50002296086816",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50002025360586",
+      "baseline_rms_dbfs": -46.27,
+      "stimulus_peak_rms_dbfs": -14.58,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.662,
+      "loopback_wav": {
+        "bytes": 691244,
+        "sha256": "3b42fa1c680ea0a0f2782ef3c2962072e3ec4682950bc643244d812c293b0da0"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-38",
+      "item_id": "barge-true-18",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 38,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 399.99,
+      "candidate_t_ns": "50012268184832",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50011868194916",
+      "baseline_rms_dbfs": -44.0,
+      "stimulus_peak_rms_dbfs": -14.07,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 539.989,
+      "loopback_wav": {
+        "bytes": 817964,
+        "sha256": "42bb27425eb9824dbfa74aa4ac33ef4bad8b9130415f0aacb85e579bb53fcbb6"
+      },
+      "ledger_rows": 302,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-39",
+      "item_id": "barge-true-19",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 39,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 280.013,
+      "candidate_t_ns": "50021511039858",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50021231027066",
+      "baseline_rms_dbfs": -45.99,
+      "stimulus_peak_rms_dbfs": -15.06,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 420.061,
+      "loopback_wav": {
+        "bytes": 789164,
+        "sha256": "a3e7846a07552efe8f657dc0beb07bd790390f8c0359b90a6ce870fc6b81ca81"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-40",
+      "item_id": "barge-true-20",
+      "take": "take02",
+      "subset": "barge-true",
+      "schedule_index": 40,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 309.341,
+      "candidate_t_ns": "50030894136165",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50030584794833",
+      "baseline_rms_dbfs": -45.59,
+      "stimulus_peak_rms_dbfs": -15.28,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 449.316,
+      "loopback_wav": {
+        "bytes": 835244,
+        "sha256": "0eee7e06ba6a3f96eec9d295a28a2e55270e110828c75f3b694f1a45f25f0041"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-41",
+      "item_id": "barge-true-01",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 41,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.652,
+      "candidate_t_ns": "50040424194210",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50040153542302",
+      "baseline_rms_dbfs": -44.415,
+      "stimulus_peak_rms_dbfs": -15.31,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.66,
+      "loopback_wav": {
+        "bytes": 597164,
+        "sha256": "ec96220d5932bcbdd868fbfe293678311e6374dcbcccbe23cb9e2b9af463894c"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-42",
+      "item_id": "barge-true-02",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 42,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 279.95,
+      "candidate_t_ns": "50050666649826",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50050386700266",
+      "baseline_rms_dbfs": -42.565,
+      "stimulus_peak_rms_dbfs": -13.54,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 419.95,
+      "loopback_wav": {
+        "bytes": 1004204,
+        "sha256": "ef1d6bbc566731c976218c74a9a37d1a40881a3f3c571940b7001ca0aa63621d"
+      },
+      "ledger_rows": 482,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-43",
+      "item_id": "barge-true-03",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 43,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 370.673,
+      "candidate_t_ns": "50059220017329",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50058849344706",
+      "baseline_rms_dbfs": -44.22,
+      "stimulus_peak_rms_dbfs": -15.53,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 510.724,
+      "loopback_wav": {
+        "bytes": 685484,
+        "sha256": "6fc999bf57411502f27bfa04051010d90762ae478d0ef262c79989c3eed6f182"
+      },
+      "ledger_rows": 298,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-44",
+      "item_id": "barge-true-04",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 44,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 270.692,
+      "candidate_t_ns": "50067614492607",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50067343801107",
+      "baseline_rms_dbfs": -46.27,
+      "stimulus_peak_rms_dbfs": -17.29,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 410.672,
+      "loopback_wav": {
+        "bytes": 649004,
+        "sha256": "e1fdfbc33e91981ff325714243740859f43b4c26cf0a723bce3c1f4ee16855a7"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-45",
+      "item_id": "barge-true-05",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 45,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.303,
+      "candidate_t_ns": "50076036584510",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50075767281236",
+      "baseline_rms_dbfs": -44.79,
+      "stimulus_peak_rms_dbfs": -15.05,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.331,
+      "loopback_wav": {
+        "bytes": 635564,
+        "sha256": "cf6928d945def25e95c74c809cdd0e447f90bd4cc05a8b3d7f723d6d4caad4df"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-46",
+      "item_id": "barge-true-06",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 46,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 289.326,
+      "candidate_t_ns": "50084502707747",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50084213381420",
+      "baseline_rms_dbfs": -44.535,
+      "stimulus_peak_rms_dbfs": -15.47,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 429.342,
+      "loopback_wav": {
+        "bytes": 664364,
+        "sha256": "693c9d3ace1acb4266a27aa9f8f1ca1320382b96ee84860565e35d5a22fb6844"
+      },
+      "ledger_rows": 290,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-47",
+      "item_id": "barge-true-07",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 47,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 299.996,
+      "candidate_t_ns": "50092913303066",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50092613306757",
+      "baseline_rms_dbfs": -46.365,
+      "stimulus_peak_rms_dbfs": -16.61,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 439.999,
+      "loopback_wav": {
+        "bytes": 662444,
+        "sha256": "20d621274e7be1a157505fb42d7c1d9fec1986096bf62c20aad6f8a7805e6923"
+      },
+      "ledger_rows": 281,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-48",
+      "item_id": "barge-true-08",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 48,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 269.338,
+      "candidate_t_ns": "50101510676816",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50101241338687",
+      "baseline_rms_dbfs": -44.0,
+      "stimulus_peak_rms_dbfs": -13.98,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 409.336,
+      "loopback_wav": {
+        "bytes": 683564,
+        "sha256": "5f0a9e3cb1e7872a24e923d0db58e2ac8223ce0923af7358e72d43142bc1ae21"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-49",
+      "item_id": "barge-true-09",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 49,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 259.949,
+      "candidate_t_ns": "50109998619078",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50109738669993",
+      "baseline_rms_dbfs": -45.99,
+      "stimulus_peak_rms_dbfs": -15.72,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 399.939,
+      "loopback_wav": {
+        "bytes": 670124,
+        "sha256": "4e236167a732a9a0e0f5b65ed4b34b0dd796b542f8d2a98afb5a07f0a68345a4"
+      },
+      "ledger_rows": 277,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    },
+    {
+      "id": "002-50",
+      "item_id": "barge-true-10",
+      "take": "take03",
+      "subset": "barge-true",
+      "schedule_index": 50,
+      "detected": true,
+      "missed": false,
+      "detection_latency_ms": 299.997,
+      "candidate_t_ns": "50118582968424",
+      "stimulus_observed": true,
+      "acoustic_onset_ns": "50118282971376",
+      "baseline_rms_dbfs": -44.415,
+      "stimulus_peak_rms_dbfs": -15.79,
+      "interrupt_triggered": true,
+      "interrupt_latency_ms": 440.002,
+      "loopback_wav": {
+        "bytes": 675884,
+        "sha256": "a33dc51b4a98fe2ffc10b21cd62bec7149f4043c10f9a52b1de5b81189549ee8"
+      },
+      "ledger_rows": 285,
+      "failed_checks": [],
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "ok": true
+    }
+  ],
+  "checks_summary": {
+    "total": 22,
+    "passed": 21,
+    "failed": 1
+  },
+  "failed_checks": [
+    "detection-p95-le-300ms"
+  ],
+  "verdict": "SIM_FAIL",
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "simulation": true,
+  "simulation_freeze_dec": "DEC-P6-013",
+  "simulation_freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+  "simulation_params": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim",
+    "v10_source": "inherited unchanged from evidence/p6/brg-e4-freeze.json v10 (DEC-P6-008/009/010) by the simulation driver/analyzer; never copied or widened in this file",
+    "extension_dec": "DEC-P6-014"
+  },
+  "verdict_raw": "FAIL",
+  "claims_e4_pass": false,
+  "sim_pass": false,
+  "sim_checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    },
+    {
+      "name": "sim-v10-thresholds-samples-not-widened",
+      "ok": true,
+      "detail": "001=1 002=(0.1,300.0) 009_min_s=7200 010_cells=60 schedule=50"
+    },
+    {
+      "name": "sim-formal-freeze-unchanged",
+      "ok": true,
+      "detail": "simulation freeze must not alter formal threshold/instrument values (top=True v10_same=True)"
+    }
+  ],
+  "governance": {
+    "case": "002",
+    "simulation": true,
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "freeze_dec": "DEC-P6-013",
+    "freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+    "out_dir_basename": "002-20261227-094543",
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "playback_tone_level": 0.225,
+    "default_sink_unchanged": true,
+    "default_source_unchanged": true,
+    "restored_on_drift": false,
+    "device_volumes_unchanged": true,
+    "foreign_modules_unchanged": true,
+    "residual_own_modules": 0,
+    "residual_sim_nodes": 0,
+    "residual_harness_procs": 0,
+    "driver_rc": 0
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
+}

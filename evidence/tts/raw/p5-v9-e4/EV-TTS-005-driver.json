@@ -1,0 +1,328 @@
+{
+  "test": "TEST-TTS-002",
+  "env_level": "E4",
+  "run_started_at": "2026-12-26T06:46:07.098Z",
+  "engine": "ltvox (real, pinned upstream; fake/E3 excluded)",
+  "voice_id": "ltvox-01",
+  "style": 1,
+  "negotiated_format": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "format": "s16le"
+  },
+  "playback_target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+  "waterline_frames": 200,
+  "slow_phase_pace": 0.5,
+  "corpus": {
+    "file": "tts-eval-corpus.json",
+    "sha256": "f490f03ba9c074aefb8f14aac4a83cf4d583882d851535a75f6bc5efd47d1a7c",
+    "subset": "base"
+  },
+  "phases": [
+    {
+      "phase": "fast-single",
+      "supply_pace_x_realtime": "natural (engine >>1x)",
+      "texts": [
+        {
+          "text_id": "tts-base-012",
+          "chars": 28
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "e4seg-001",
+          "text_id": "tts-base-012",
+          "text_chars": 28,
+          "speak_t_ms": 0.20403799999999706,
+          "first_audio_ms": 5.24,
+          "audio_chunks": 94,
+          "audio_bytes": 180400,
+          "segment_done_t_ms": 51.36
+        }
+      ],
+      "segments_missing_done": 0,
+      "supply": {
+        "supplied_audio_s": 0,
+        "supply_span_s": 0
+      },
+      "error_events": 0,
+      "speak_failures": 0,
+      "harness_stats": {
+        "scenario": "e4-fast-single",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "5.40386",
+        "exit": "eof",
+        "chunks": 94,
+        "stale_chunks": 0,
+        "generation_bumps": 0,
+        "submitted_frames": 564,
+        "submitted_samples": 270600,
+        "tail_frames_submitted": 1,
+        "submit_retries": 168,
+        "peak_staged_frames": 200,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 182,
+        "wait_timeouts": 168,
+        "invalid_submits": 0,
+        "output_frames": 564,
+        "output_samples": 270600,
+        "underrun_frames": 0,
+        "startup_zero_frames": 0,
+        "tail_zero_frames": 2,
+        "discarded_stale_frames": 0,
+        "frontier_samples": 707,
+        "frontier_violations": 0,
+        "last_submitted_samples": 270600,
+        "last_consumed_samples": 270600,
+        "process_cycles": 22,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_file": "events-fast-single.jsonl",
+      "frontier_log": "frontier-fast-single.jsonl",
+      "ledger_file": "ledger-fast-single.jsonl",
+      "client_stats": {
+        "received_audio_chunks": 94,
+        "received_audio_bytes": 180400,
+        "emitted_segment_done": 1,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "ring_dropped": 0
+    },
+    {
+      "phase": "fast-burst",
+      "supply_pace_x_realtime": "natural (engine >>1x)",
+      "texts": [
+        {
+          "text_id": "tts-base-001",
+          "chars": 8
+        },
+        {
+          "text_id": "tts-base-002",
+          "chars": 7
+        },
+        {
+          "text_id": "tts-base-003",
+          "chars": 12
+        },
+        {
+          "text_id": "tts-base-004",
+          "chars": 17
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "e4seg-001",
+          "text_id": "tts-base-001",
+          "text_chars": 8,
+          "speak_t_ms": 0.20522999999957392,
+          "first_audio_ms": 2.59,
+          "audio_chunks": 34,
+          "audio_bytes": 65200,
+          "segment_done_t_ms": 19.2
+        },
+        {
+          "segment_id": "e4seg-002",
+          "text_id": "tts-base-002",
+          "text_chars": 7,
+          "speak_t_ms": 0.3477339999999458,
+          "first_audio_ms": 20.92,
+          "audio_chunks": 25,
+          "audio_bytes": 47600,
+          "segment_done_t_ms": 33.25
+        },
+        {
+          "segment_id": "e4seg-003",
+          "text_id": "tts-base-003",
+          "text_chars": 12,
+          "speak_t_ms": 0.3884889999999359,
+          "first_audio_ms": 35.39,
+          "audio_chunks": 43,
+          "audio_bytes": 81200,
+          "segment_done_t_ms": 56.17
+        },
+        {
+          "segment_id": "e4seg-004",
+          "text_id": "tts-base-004",
+          "text_chars": 17,
+          "speak_t_ms": 0.43215999999938504,
+          "first_audio_ms": 58.83,
+          "audio_chunks": 57,
+          "audio_bytes": 108400,
+          "segment_done_t_ms": 86.91
+        }
+      ],
+      "segments_missing_done": 0,
+      "supply": {
+        "supplied_audio_s": 0,
+        "supply_span_s": 0
+      },
+      "error_events": 0,
+      "speak_failures": 0,
+      "harness_stats": {
+        "scenario": "e4-fast-burst",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "9.24991",
+        "exit": "eof",
+        "chunks": 159,
+        "stale_chunks": 0,
+        "generation_bumps": 0,
+        "submitted_frames": 945,
+        "submitted_samples": 453600,
+        "tail_frames_submitted": 0,
+        "submit_retries": 336,
+        "peak_staged_frames": 200,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 365,
+        "wait_timeouts": 336,
+        "invalid_submits": 0,
+        "output_frames": 945,
+        "output_samples": 453600,
+        "underrun_frames": 0,
+        "startup_zero_frames": 0,
+        "tail_zero_frames": 5,
+        "discarded_stale_frames": 0,
+        "frontier_samples": 1413,
+        "frontier_violations": 0,
+        "last_submitted_samples": 453600,
+        "last_consumed_samples": 453600,
+        "process_cycles": 37,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_file": "events-fast-burst.jsonl",
+      "frontier_log": "frontier-fast-burst.jsonl",
+      "ledger_file": "ledger-fast-burst.jsonl",
+      "client_stats": {
+        "received_audio_chunks": 159,
+        "received_audio_bytes": 302400,
+        "emitted_segment_done": 4,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "ring_dropped": 0
+    },
+    {
+      "phase": "slow-paced",
+      "supply_pace_x_realtime": 0.5,
+      "texts": [
+        {
+          "text_id": "tts-base-005",
+          "chars": 15
+        },
+        {
+          "text_id": "tts-base-006",
+          "chars": 18
+        }
+      ],
+      "segments": [
+        {
+          "segment_id": "e4seg-001",
+          "text_id": "tts-base-005",
+          "text_chars": 15,
+          "speak_t_ms": 0.06334700000115845,
+          "first_audio_ms": 3.34,
+          "audio_chunks": 53,
+          "audio_bytes": 100800,
+          "segment_done_t_ms": 30.32
+        },
+        {
+          "segment_id": "e4seg-002",
+          "text_id": "tts-base-006",
+          "text_chars": 18,
+          "speak_t_ms": 30.407560999999987,
+          "first_audio_ms": 3.44,
+          "audio_chunks": 58,
+          "audio_bytes": 110800,
+          "segment_done_t_ms": 62.17
+        }
+      ],
+      "segments_missing_done": 0,
+      "supply": {
+        "supplied_audio_s": 6.64,
+        "supply_span_s": 13.281
+      },
+      "error_events": 0,
+      "speak_failures": 0,
+      "harness_stats": {
+        "scenario": "e4-slow-paced",
+        "target_node": "alsa_output.pci-0000_03_00.6.analog-stereo",
+        "rate_in": 16000,
+        "channels_in": 1,
+        "seconds": "13.3445",
+        "exit": "eof",
+        "chunks": 111,
+        "stale_chunks": 0,
+        "generation_bumps": 0,
+        "submitted_frames": 662,
+        "submitted_samples": 317400,
+        "tail_frames_submitted": 1,
+        "submit_retries": 0,
+        "peak_staged_frames": 18,
+        "final_staged_frames": 0,
+        "ring_dropped": 0,
+        "backpressure_events": 0,
+        "wait_timeouts": 0,
+        "invalid_submits": 0,
+        "output_frames": 662,
+        "output_samples": 317400,
+        "underrun_frames": 676,
+        "startup_zero_frames": 27,
+        "tail_zero_frames": 15,
+        "discarded_stale_frames": 0,
+        "frontier_samples": 2604,
+        "frontier_violations": 0,
+        "last_submitted_samples": 317400,
+        "last_consumed_samples": 317400,
+        "process_cycles": 53,
+        "streaming_at_end": false,
+        "sink_lost_observed": false,
+        "stop_accepted": false,
+        "stop_accepted_ns": 0,
+        "staged_at_stop": 0,
+        "emitted_after_stop": 0,
+        "stale_discarded_after_stop": 0,
+        "physical_silence_claimed": false,
+        "ledger_overflow": 0
+      },
+      "harness_exit": "exited:0",
+      "events_file": "events-slow-paced.jsonl",
+      "frontier_log": "frontier-slow-paced.jsonl",
+      "ledger_file": "ledger-slow-paced.jsonl",
+      "client_stats": {
+        "received_audio_chunks": 111,
+        "received_audio_bytes": 211600,
+        "emitted_segment_done": 2,
+        "received_error_events": 0,
+        "dropped_stale_epoch_events": 0,
+        "ignored_message_count": 0
+      },
+      "ring_dropped": 0
+    }
+  ]
+}

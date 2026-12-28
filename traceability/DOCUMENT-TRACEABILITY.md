@@ -1,6 +1,6 @@
 # 文档追踪
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](../docs/00-DOCUMENT-INDEX.md)
 
 **目录**：[矩阵](#矩阵)
 
@@ -30,6 +30,8 @@
 | [adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md) | P1 起 | 架构师 | 见“状态”节 |
+| [adr/ADR-021-AEC-ENGINE-ROUTE.md](../adr/ADR-021-AEC-ENGINE-ROUTE.md) | P1 起 | 架构师 | 见“状态”节 |
 | [adr/ADR-INDEX.md](../adr/ADR-INDEX.md) | P1 起 | 架构师 | Draft |
 | [docs/00-DOCUMENT-INDEX.md](../docs/00-DOCUMENT-INDEX.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/01-PRODUCT-REQUIREMENTS.md](../docs/01-PRODUCT-REQUIREMENTS.md) | P0-P1 | 架构师/文档负责人 | Draft |
@@ -51,6 +53,10 @@
 | [docs/17-COMPATIBILITY-POLICY.md](../docs/17-COMPATIBILITY-POLICY.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/18-ASR-PROVIDER-DESIGN.md](../docs/18-ASR-PROVIDER-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [docs/19-CHINESE-ASR-TEST-SPEC.md](../docs/19-CHINESE-ASR-TEST-SPEC.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/20-TTS-PROVIDER-DESIGN.md](../docs/20-TTS-PROVIDER-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/21-CHINESE-TTS-QUALITY-SPEC.md](../docs/21-CHINESE-TTS-QUALITY-SPEC.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/22-AEC-PROTECTED-BARGE-IN-DESIGN.md](../docs/22-AEC-PROTECTED-BARGE-IN-DESIGN.md) | P0-P1 | 架构师/文档负责人 | Draft |
+| [docs/23-BARGE-IN-TEST-SPECIFICATION.md](../docs/23-BARGE-IN-TEST-SPECIFICATION.md) | P0-P1 | 架构师/文档负责人 | Draft |
 | [evidence/README.md](../evidence/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/aec/README.md](../evidence/aec/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/agent/README.md](../evidence/agent/README.md) | P0 起 | 执行者 | Draft |
@@ -101,11 +107,43 @@
 | [evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md](../evidence/p0/04-HARDWARE-CAPABILITY-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/p0/05-RISK-ASSESSMENT-REPORT.md](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/p0/06-PROJECT-BASELINE.md](../evidence/p0/06-PROJECT-BASELINE.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-001.md](../evidence/p6/EV-BRG-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-002.md](../evidence/p6/EV-BRG-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-003.md](../evidence/p6/EV-BRG-003.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-004.md](../evidence/p6/EV-BRG-004.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-005.md](../evidence/p6/EV-BRG-005.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-006.md](../evidence/p6/EV-BRG-006.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-007.md](../evidence/p6/EV-BRG-007.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-008.md](../evidence/p6/EV-BRG-008.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-009.md](../evidence/p6/EV-BRG-009.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-010.md](../evidence/p6/EV-BRG-010.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-HARNESS-001.md](../evidence/p6/EV-BRG-HARNESS-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-SIM-001.md](../evidence/p6/EV-BRG-SIM-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/EV-BRG-SIM-002.md](../evidence/p6/EV-BRG-SIM-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/README.md](../evidence/p6/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/p6/corpus/README.md](../evidence/p6/corpus/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/performance/README.md](../evidence/performance/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/provider-switching/README.md](../evidence/provider-switching/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/release/README.md](../evidence/release/README.md) | P0 起 | 执行者 | Draft |
 | [evidence/source-audit/README.md](../evidence/source-audit/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-001.md](../evidence/tts/EV-TTS-001.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-002.md](../evidence/tts/EV-TTS-002.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-003.md](../evidence/tts/EV-TTS-003.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-004.md](../evidence/tts/EV-TTS-004.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-005.md](../evidence/tts/EV-TTS-005.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-006.md](../evidence/tts/EV-TTS-006.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-007.md](../evidence/tts/EV-TTS-007.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-008.md](../evidence/tts/EV-TTS-008.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-009.md](../evidence/tts/EV-TTS-009.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/EV-TTS-010.md](../evidence/tts/EV-TTS-010.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/P5-V12-QUALITY-REPORT.md](../evidence/tts/P5-V12-QUALITY-REPORT.md) | P0 起 | 执行者 | Draft |
 | [evidence/tts/README.md](../evidence/tts/README.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/blind-mos-summary.md](../evidence/tts/blind-mos-summary.md) | P0 起 | 执行者 | Draft |
+| [evidence/tts/raw/superseded-20261226/README.md](../evidence/tts/raw/superseded-20261226/README.md) | P0 起 | 执行者 | Draft |
 | [lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md](../lifecycle/DOCUMENT-LIFECYCLE-MATRIX.md) | 每阶段 | 文档负责人 | Draft |
 | [lifecycle/P0/00-PHASE-PLAN.md](../lifecycle/P0/00-PHASE-PLAN.md) | P0 | 阶段负责人 | Planned |
 | [lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md](../lifecycle/P0/01-INPUT-AND-DEPENDENCIES.md) | P0 | 阶段负责人 | Planned |

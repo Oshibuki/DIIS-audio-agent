@@ -1,0 +1,636 @@
+{
+  "alignment": {
+    "channels": 2,
+    "clean_correlation": 0.995925,
+    "clean_lag_channel_samples": -1809,
+    "delay_channel_samples": 960,
+    "delay_ms": 20.0,
+    "derived_echo_delay_ms": 20.667,
+    "loops": 1,
+    "pilot1": {
+      "clean_end_frame": 130,
+      "clean_frame": 110,
+      "raw_end_frame": 134,
+      "raw_frame": 113
+    },
+    "pilot2": {
+      "clean_frame": 2388,
+      "clean_lag_samples": -1809,
+      "correlation": 0.99601,
+      "drift_samples_vs_pilot1": 0,
+      "found": true,
+      "raw_frame": 2391
+    },
+    "probe_duration_s": 20.3,
+    "probe_frames": 2030,
+    "raw_echo_onset_frame": 251,
+    "ref_active_first_frame": 20,
+    "ref_base_frames": 2000,
+    "ref_correlation": 0.999697,
+    "ref_lag_channel_samples": 110848,
+    "sample_rate": 48000,
+    "schema": "diis.aec-poc.alignment.v1",
+    "tail_frames": 30,
+    "trim_start_channel_sample": 110848
+  },
+  "analyzed_at_unix": 1798300555.595701,
+  "evidence_kind": "non-TEST-ID POC evaluation evidence (OQ-07/ADR-021)",
+  "material": {
+    "channels": 2,
+    "description": "deterministic synthetic speech-like far-end material + -52 dBFS ambient noise + near-end alignment pilot; not recorded zh-barge speech and not a physical acoustic path",
+    "files": {
+      "noise.pcm": {
+        "bytes": 5760000,
+        "frames": 1440000,
+        "rms_dbfs": -52.044,
+        "sha256": "49e5d261caa6265bab8e61b03701fcac73880d30bc567b90776c3903a9c6635e"
+      },
+      "pilot.pcm": {
+        "bytes": 38400,
+        "frames": 9600,
+        "rms_dbfs": -17.378,
+        "sha256": "72733e1da9fc7009695a4b51064195253a4283ac38713b18b2419878f88483bc"
+      },
+      "ref.pcm": {
+        "bytes": 3840000,
+        "frames": 960000,
+        "rms_dbfs": -22.488,
+        "sha256": "9ae41d0c064c74e0d9966cf6bd2e2b52966239610b85fc5a6a1ab391417820e1"
+      }
+    },
+    "format": "s16le",
+    "frame_ms": 10,
+    "noise_seconds": 30.0,
+    "pilot_seconds": 0.2,
+    "ref_seconds": 20.0,
+    "sample_rate": 48000,
+    "schema": "diis.aec-poc.material.v1",
+    "seed": 20261226
+  },
+  "non_test_id": true,
+  "probe_timeline": {
+    "duration_s": 20.3,
+    "echo_onset_ms": 200.667,
+    "frames": 2030
+  },
+  "route_a": {
+    "external_erle": {
+      "convergence_threshold_db": 33.331,
+      "digital_zero_windows": 0,
+      "echo_onset_ms": 200.667,
+      "erle_convergence_from_echo_onset_ms": 1049.333,
+      "erle_convergence_ms": 1250,
+      "max_db": 39.826,
+      "mean_db": 34.86,
+      "median_db": 36.331,
+      "min_db": 26.681,
+      "p10_db": 28.009,
+      "p90_db": 39.221,
+      "quantization_floor_cap_db": 101.101,
+      "windows": 250
+    },
+    "probe": {
+      "apm_internal": {
+        "health_label_current": "CONVERGED",
+        "last_erle_db_max": 6.19384,
+        "last_erle_db_p10": 0.175512,
+        "last_erle_db_p50": 6.19384
+      },
+      "audio_duration_s": 20.3,
+      "converged_frame": 230,
+      "convergence_ms": 2300,
+      "counters": {
+        "accepted_reference_frames": 2030,
+        "processed_frames": 2030,
+        "rejected_frames": 0,
+        "reset_count": 0,
+        "stale_reference_frames": 0
+      },
+      "cpu": {
+        "cpu_percent_of_audio_duration": 1.04019,
+        "frames": 2030,
+        "per_frame_us_max": 931.937,
+        "per_frame_us_mean": 98.9176,
+        "per_frame_us_p50": 100.469,
+        "per_frame_us_p95": 121.502,
+        "per_frame_us_p99": 141.711,
+        "total_cpu_ms": 211.159,
+        "wall_s": 0.211417
+      },
+      "estimated_health": false,
+      "frames": 2030,
+      "gate": {
+        "interrupt_count": 0,
+        "min_near_end_ms": 150,
+        "playing": true,
+        "reason_counts": {
+          "AEC_NOT_CONVERGED": 230,
+          "AEC_UNAVAILABLE": 0,
+          "NEAR_END_UNKNOWN": 0,
+          "NOT_PLAYING": 0,
+          "NO_NEAR_END": 1800,
+          "OK": 0,
+          "REFERENCE_GAP": 0,
+          "REVERSE_GENERATION_MISMATCH": 0,
+          "TOO_SHORT": 0
+        }
+      },
+      "health_basis": "engine_internal (WebRTC APM statistics)",
+      "health_counts": {
+        "ADAPTING": 230,
+        "CONVERGED": 1800,
+        "DEGRADED": 0,
+        "UNAVAILABLE": 0
+      },
+      "health_transitions": [
+        {
+          "frame": 0,
+          "health": "ADAPTING",
+          "health_label": "ADAPTING",
+          "t_ms": 0
+        },
+        {
+          "frame": 230,
+          "health": "CONVERGED",
+          "health_label": "CONVERGED",
+          "t_ms": 2300
+        }
+      ],
+      "memory": {
+        "budget_mb": 70,
+        "pss_after_init_kb": 2458,
+        "pss_after_kb": 3617,
+        "pss_before_kb": 886,
+        "pss_delta_kb": 2731,
+        "pss_init_delta_kb": 1572,
+        "rss_after_init_kb": 5720,
+        "rss_after_kb": 6940,
+        "rss_before_kb": 3652,
+        "rss_delta_kb": 3288,
+        "rss_init_delta_kb": 2068,
+        "rss_sampled_max_kb": 6940
+      },
+      "near_end_counts": {
+        "ECHO_ONLY": 1433,
+        "NEAR_END": 1,
+        "SILENCE": 582,
+        "UNKNOWN": 14
+      },
+      "near_end_source": "dual_source (APM VAD + energy)",
+      "near_end_transitions_count": 46,
+      "provider_id": "webrtc-apm",
+      "pw_probe": null,
+      "reference_attached_frame": 0
+    },
+    "route": "in-process WebRTC APM (DIIS_BUILD_AEC, libwebrtc-audio-processing v1.3)"
+  },
+  "route_b": {
+    "external_erle": {
+      "convergence_threshold_db": 77.097,
+      "digital_zero_windows": 0,
+      "echo_onset_ms": 200.667,
+      "erle_convergence_from_echo_onset_ms": 5349.333,
+      "erle_convergence_ms": 5550,
+      "max_db": 84.368,
+      "mean_db": 78.299,
+      "median_db": 80.097,
+      "min_db": 12.303,
+      "p10_db": 71.684,
+      "p90_db": 82.984,
+      "quantization_floor_cap_db": 101.101,
+      "windows": 250
+    },
+    "live_runtime": {
+      "idle": {
+        "processes": [
+          {
+            "cmdline": "/usr/bin/pipewire",
+            "comm": "pipewire",
+            "cpu_ms": 20.0,
+            "cpu_percent": 0.9805,
+            "pid": 2926,
+            "pss_after_kb": 18460,
+            "pss_before_kb": 18460,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 25904,
+            "rss_before_kb": 25904,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/wireplumber",
+            "comm": "wireplumber",
+            "cpu_ms": 0.0,
+            "cpu_percent": 0.0,
+            "pid": 2931,
+            "pss_after_kb": 6529,
+            "pss_before_kb": 6529,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 23256,
+            "rss_before_kb": 23256,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire -c filter-chain.conf",
+            "comm": "pipewire",
+            "cpu_ms": 0.0,
+            "cpu_percent": 0.0,
+            "pid": 2932,
+            "pss_after_kb": 2043,
+            "pss_before_kb": 2043,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 7780,
+            "rss_before_kb": 7780,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire-pulse",
+            "comm": "pipewire-pulse",
+            "cpu_ms": 40.0,
+            "cpu_percent": 1.9611,
+            "pid": 2935,
+            "pss_after_kb": 21441,
+            "pss_before_kb": 21441,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 29788,
+            "rss_before_kb": 29788,
+            "rss_delta_kb": 0
+          }
+        ],
+        "total_cpu_ms": 60.0,
+        "total_cpu_percent": 2.9416,
+        "total_pss_delta_kb": 0,
+        "total_rss_delta_kb": 0,
+        "wall_ms": 2039.704
+      },
+      "memory_load": {
+        "processes": [
+          {
+            "cmdline": "/usr/bin/pipewire",
+            "comm": "pipewire",
+            "cpu_ms": 570.0,
+            "cpu_percent": 2.0408,
+            "pid": 2926,
+            "pss_after_kb": 29979,
+            "pss_before_kb": 7178,
+            "pss_delta_kb": 22801,
+            "rss_after_kb": 37980,
+            "rss_before_kb": 14576,
+            "rss_delta_kb": 23404
+          },
+          {
+            "cmdline": "/usr/bin/wireplumber",
+            "comm": "wireplumber",
+            "cpu_ms": 180.0,
+            "cpu_percent": 0.6445,
+            "pid": 2931,
+            "pss_after_kb": 6430,
+            "pss_before_kb": 6553,
+            "pss_delta_kb": -123,
+            "rss_after_kb": 23256,
+            "rss_before_kb": 23256,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire -c filter-chain.conf",
+            "comm": "pipewire",
+            "cpu_ms": 0.0,
+            "cpu_percent": 0.0,
+            "pid": 2932,
+            "pss_after_kb": 1928,
+            "pss_before_kb": 2057,
+            "pss_delta_kb": -129,
+            "rss_after_kb": 7780,
+            "rss_before_kb": 7780,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire-pulse",
+            "comm": "pipewire-pulse",
+            "cpu_ms": 1680.0,
+            "cpu_percent": 6.0149,
+            "pid": 2935,
+            "pss_after_kb": 28438,
+            "pss_before_kb": 17363,
+            "pss_delta_kb": 11075,
+            "rss_after_kb": 37420,
+            "rss_before_kb": 25636,
+            "rss_delta_kb": 11784
+          }
+        ],
+        "total_cpu_ms": 2430.0,
+        "total_cpu_percent": 8.7001,
+        "total_pss_delta_kb": 33624,
+        "total_rss_delta_kb": 35188,
+        "wall_ms": 27930.576
+      },
+      "module_cpu_delta_vs_idle_percent": 5.8434,
+      "note": "route B DSP runs in the PipeWire server process (module-echo-cancel loaded via pactl in pipewire-pulse), not in the audio-worker client",
+      "pipewire_pulse_playback": {
+        "cmdline": "/usr/bin/pipewire-pulse",
+        "comm": "pipewire-pulse",
+        "cpu_ms": 1460.0,
+        "cpu_percent": 6.8957,
+        "pid": 2935,
+        "pss_after_kb": 28438,
+        "pss_before_kb": 28050,
+        "pss_delta_kb": 388,
+        "rss_after_kb": 37420,
+        "rss_before_kb": 37032,
+        "rss_delta_kb": 388
+      },
+      "playback": {
+        "processes": [
+          {
+            "cmdline": "/usr/bin/pipewire",
+            "comm": "pipewire",
+            "cpu_ms": 370.0,
+            "cpu_percent": 1.7476,
+            "pid": 2926,
+            "pss_after_kb": 29979,
+            "pss_before_kb": 29930,
+            "pss_delta_kb": 49,
+            "rss_after_kb": 37980,
+            "rss_before_kb": 37944,
+            "rss_delta_kb": 36
+          },
+          {
+            "cmdline": "/usr/bin/wireplumber",
+            "comm": "wireplumber",
+            "cpu_ms": 30.0,
+            "cpu_percent": 0.1417,
+            "pid": 2931,
+            "pss_after_kb": 6430,
+            "pss_before_kb": 6417,
+            "pss_delta_kb": 13,
+            "rss_after_kb": 23256,
+            "rss_before_kb": 23256,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire -c filter-chain.conf",
+            "comm": "pipewire",
+            "cpu_ms": 0.0,
+            "cpu_percent": 0.0,
+            "pid": 2932,
+            "pss_after_kb": 1928,
+            "pss_before_kb": 1928,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 7780,
+            "rss_before_kb": 7780,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire-pulse",
+            "comm": "pipewire-pulse",
+            "cpu_ms": 1460.0,
+            "cpu_percent": 6.8957,
+            "pid": 2935,
+            "pss_after_kb": 28438,
+            "pss_before_kb": 28050,
+            "pss_delta_kb": 388,
+            "rss_after_kb": 37420,
+            "rss_before_kb": 37032,
+            "rss_delta_kb": 388
+          }
+        ],
+        "total_cpu_ms": 1860.0,
+        "total_cpu_percent": 8.785,
+        "total_pss_delta_kb": 450,
+        "total_rss_delta_kb": 424,
+        "wall_ms": 21172.489
+      },
+      "post_unload": {
+        "processes": [
+          {
+            "cmdline": "/usr/bin/pipewire",
+            "comm": "pipewire",
+            "cpu_ms": 650.0,
+            "cpu_percent": 2.1598,
+            "pid": 2926,
+            "pss_after_kb": 7093,
+            "pss_before_kb": 7178,
+            "pss_delta_kb": -85,
+            "rss_after_kb": 14516,
+            "rss_before_kb": 14576,
+            "rss_delta_kb": -60
+          },
+          {
+            "cmdline": "/usr/bin/wireplumber",
+            "comm": "wireplumber",
+            "cpu_ms": 240.0,
+            "cpu_percent": 0.7975,
+            "pid": 2931,
+            "pss_after_kb": 6528,
+            "pss_before_kb": 6553,
+            "pss_delta_kb": -25,
+            "rss_after_kb": 23256,
+            "rss_before_kb": 23256,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire -c filter-chain.conf",
+            "comm": "pipewire",
+            "cpu_ms": 0.0,
+            "cpu_percent": 0.0,
+            "pid": 2932,
+            "pss_after_kb": 2057,
+            "pss_before_kb": 2057,
+            "pss_delta_kb": 0,
+            "rss_after_kb": 7780,
+            "rss_before_kb": 7780,
+            "rss_delta_kb": 0
+          },
+          {
+            "cmdline": "/usr/bin/pipewire-pulse",
+            "comm": "pipewire-pulse",
+            "cpu_ms": 1820.0,
+            "cpu_percent": 6.0473,
+            "pid": 2935,
+            "pss_after_kb": 15862,
+            "pss_before_kb": 17363,
+            "pss_delta_kb": -1501,
+            "rss_after_kb": 24136,
+            "rss_before_kb": 25636,
+            "rss_delta_kb": -1500
+          }
+        ],
+        "total_cpu_ms": 2710.0,
+        "total_cpu_percent": 9.0046,
+        "total_pss_delta_kb": -1611,
+        "total_rss_delta_kb": -1560,
+        "wall_ms": 30095.883
+      }
+    },
+    "probe": {
+      "apm_internal": null,
+      "audio_duration_s": 20.3,
+      "converged_frame": 499,
+      "convergence_ms": 4990,
+      "counters": {
+        "accepted_reference_frames": 2030,
+        "processed_frames": 2030,
+        "rejected_frames": 0,
+        "reset_count": 0,
+        "stale_reference_frames": 0
+      },
+      "cpu": {
+        "cpu_percent_of_audio_duration": 0.0378988,
+        "frames": 2030,
+        "per_frame_us_max": 13.165,
+        "per_frame_us_mean": 1.91545,
+        "per_frame_us_p50": 1.854,
+        "per_frame_us_p95": 2.124,
+        "per_frame_us_p99": 2.2911,
+        "total_cpu_ms": 7.69345,
+        "wall_s": 0.00806569
+      },
+      "estimated_health": true,
+      "frames": 2030,
+      "gate": {
+        "interrupt_count": 0,
+        "min_near_end_ms": 150,
+        "playing": true,
+        "reason_counts": {
+          "AEC_NOT_CONVERGED": 499,
+          "AEC_UNAVAILABLE": 0,
+          "NEAR_END_UNKNOWN": 0,
+          "NOT_PLAYING": 0,
+          "NO_NEAR_END": 1531,
+          "OK": 0,
+          "REFERENCE_GAP": 0,
+          "REVERSE_GENERATION_MISMATCH": 0,
+          "TOO_SHORT": 0
+        }
+      },
+      "health_basis": "estimated: module-echo-cancel exposes no convergence/residual state",
+      "health_counts": {
+        "ADAPTING": 499,
+        "CONVERGED": 1531,
+        "DEGRADED": 0,
+        "UNAVAILABLE": 0
+      },
+      "health_transitions": [
+        {
+          "frame": 0,
+          "health": "ADAPTING",
+          "health_label": "ADAPTING (estimated)",
+          "t_ms": 0
+        },
+        {
+          "frame": 499,
+          "health": "CONVERGED",
+          "health_label": "CONVERGED (estimated)",
+          "t_ms": 4990
+        }
+      ],
+      "memory": {
+        "budget_mb": 70,
+        "pss_after_init_kb": 879,
+        "pss_after_kb": 938,
+        "pss_before_kb": 863,
+        "pss_delta_kb": 75,
+        "pss_init_delta_kb": 16,
+        "rss_after_init_kb": 4052,
+        "rss_after_kb": 4284,
+        "rss_before_kb": 3820,
+        "rss_delta_kb": 464,
+        "rss_init_delta_kb": 232,
+        "rss_sampled_max_kb": 4284
+      },
+      "near_end_counts": {
+        "ECHO_ONLY": 1081,
+        "NEAR_END": 0,
+        "SILENCE": 450,
+        "UNKNOWN": 499
+      },
+      "near_end_source": "energy_single_source (module exposes no VAD)",
+      "near_end_transitions_count": 32,
+      "provider_id": "pw-echo-cancel-probe",
+      "pw_probe": {
+        "estimated_residual_dbfs_p10": -51.5982,
+        "estimated_residual_dbfs_p50": -49.3093,
+        "health_label_final": "CONVERGED (estimated)",
+        "load_count": 1,
+        "unload_count": 1
+      },
+      "reference_attached_frame": 0
+    },
+    "route": "PipeWire module-echo-cancel runtime POC (system module, estimated health)"
+  },
+  "run_meta": {
+    "build_git_head": "c5043b78205463d9e4159b6209b16574d8fd5f99",
+    "finished_at_unix": 1798299743,
+    "finished_at_utc": "2026-12-26T15:42:23Z",
+    "loops": 1,
+    "module_id": "536870918",
+    "module_load": "pactl load-module module-echo-cancel (maps to PipeWire libpipewire-module-echo-cancel.so; avoids one-shot pw-cli client-local module teardown)",
+    "ref_seconds": 20,
+    "schema": "diis.aec-poc.run-meta.v1",
+    "server_info": "Server String: /run/user/1000/pulse/native;Library Protocol Version: 35;Server Protocol Version: 35;Is Local: yes;Client Index: 3164;Tile Size: 65472;",
+    "smoke": false,
+    "snapshot_diff_exit": 0,
+    "started_at_unix": 1798299713,
+    "started_at_utc": "2026-12-26T15:41:53Z"
+  },
+  "schema": "diis.aec-poc.summary.v1",
+  "snapshot_diff": {
+    "all_ok": true,
+    "assertions": [
+      {
+        "detail": "alsa_output.pci-0000_03_00.6.analog-stereo -> alsa_output.pci-0000_03_00.6.analog-stereo",
+        "name": "default_sink_restored",
+        "ok": true
+      },
+      {
+        "detail": "alsa_input.pci-0000_03_00.6.analog-stereo -> alsa_input.pci-0000_03_00.6.analog-stereo",
+        "name": "default_source_restored",
+        "ok": true
+      },
+      {
+        "detail": "{\"before\": 58, \"after\": 58}",
+        "name": "modules_restored",
+        "ok": true
+      },
+      {
+        "detail": "{\"before\": 12, \"after\": 12, \"unexpected_new_graph_nodes\": [], \"unrelated_client_streams\": []}",
+        "name": "nodes_restored",
+        "ok": true
+      },
+      {
+        "detail": "[]",
+        "name": "zero_residual_nodes",
+        "ok": true
+      },
+      {
+        "detail": "[]",
+        "name": "zero_residual_modules",
+        "ok": true
+      },
+      {
+        "detail": "{\"modified\": [], \"added\": [], \"removed\": [], \"digest_before\": \"fe486945521d73c15fce45564101d7f4b1bbe48db21039e4b031eb3476085cfc\", \"digest_after\": \"fe486945521d73c15fce45564101d7f4b1bbe48db21039e4b031eb3476085cfc\"}",
+        "name": "config_files_unchanged",
+        "ok": true
+      },
+      {
+        "detail": "[]",
+        "name": "preexisting_nodes_preserved",
+        "ok": true
+      }
+    ],
+    "config_digest_after": "fe486945521d73c15fce45564101d7f4b1bbe48db21039e4b031eb3476085cfc",
+    "config_digest_before": "fe486945521d73c15fce45564101d7f4b1bbe48db21039e4b031eb3476085cfc",
+    "defaults_after": {
+      "sink": "alsa_output.pci-0000_03_00.6.analog-stereo",
+      "source": "alsa_input.pci-0000_03_00.6.analog-stereo"
+    },
+    "defaults_before": {
+      "sink": "alsa_output.pci-0000_03_00.6.analog-stereo",
+      "source": "alsa_input.pci-0000_03_00.6.analog-stereo"
+    },
+    "module_count_after": 58,
+    "module_count_before": 58,
+    "node_count_after": 12,
+    "node_count_before": 12,
+    "schema": "diis.aec-poc.snapshot-diff.v1"
+  }
+}

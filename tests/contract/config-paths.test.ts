@@ -5,7 +5,9 @@ import {
   expandWhitelistVars, hasHardcodedUserHome, redactHome, isUnderTmp,
   resolvePortablePath, resolveCommand, type PathFS,
 } from "../../src/config/paths.ts";
-import { validateAgentProfile, validateMainConfig } from "../../src/config/profile.ts";
+import {
+  DEFAULT_BARGEIN_CONFIG, resolveBargeInConfig, validateAgentProfile, validateMainConfig,
+} from "../../src/config/profile.ts";
 
 const ENV = { HOME: "/home/alice", DIIS_ROOT: "/opt/diis" };
 
@@ -61,4 +63,22 @@ test("Agent Profile 与主配置校验", () => {
   assert.equal(validateMainConfig({ privacy: { allow_cloud_audio: false } }).ok, true);
   assert.equal(validateMainConfig({ privacy: { allow_cloud_audio: true } }).ok, false);
   assert.equal(validateMainConfig({ privacy: { allow_cloud_audio: false }, llm: { model: "/home/bob/m" } }).ok, false);
+});
+
+test("bargein 内部配置节：默认 150/explicit_stop_only，非法值拒绝且主配置校验透传", () => {
+  assert.deepEqual(DEFAULT_BARGEIN_CONFIG, {
+    min_near_end_ms: 150,
+    when_aec_unavailable: "explicit_stop_only",
+  });
+  assert.deepEqual(resolveBargeInConfig(undefined).config, DEFAULT_BARGEIN_CONFIG);
+  const custom = resolveBargeInConfig({ min_near_end_ms: 200, when_aec_unavailable: "explicit_stop_only" });
+  assert.equal(custom.ok, true);
+  assert.equal(custom.config?.min_near_end_ms, 200);
+  assert.equal(resolveBargeInConfig({ min_near_end_ms: 0 }).ok, false);
+  assert.equal(resolveBargeInConfig({ when_aec_unavailable: "auto_stop" }).ok, false);
+  assert.equal(validateMainConfig({ privacy: { allow_cloud_audio: false }, bargein: { min_near_end_ms: -1 } }).ok, false);
+  assert.equal(validateMainConfig({
+    privacy: { allow_cloud_audio: false },
+    bargein: { min_near_end_ms: 150, when_aec_unavailable: "explicit_stop_only" },
+  }).ok, true);
 });

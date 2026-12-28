@@ -28,6 +28,47 @@ export interface ConfigValidation {
   profile?: AgentProfile;
 }
 
+/** docs/04:132 / docs/22 §门控与状态机 internal barge-in configuration. */
+export type WhenAecUnavailable = "explicit_stop_only";
+
+export interface BargeInConfig {
+  min_near_end_ms: number;
+  when_aec_unavailable: WhenAecUnavailable;
+}
+
+export const DEFAULT_BARGEIN_CONFIG: Readonly<BargeInConfig> = Object.freeze({
+  min_near_end_ms: 150,
+  when_aec_unavailable: "explicit_stop_only",
+});
+
+/**
+ * Resolves the internal `bargein` section with the frozen docs/04 defaults.
+ * Missing fields take defaults; present fields must be valid (unknown
+ * `when_aec_unavailable` values are refused rather than silently ignored).
+ */
+export function resolveBargeInConfig(raw: unknown): ConfigValidation & { config?: BargeInConfig } {
+  const errors: string[] = [];
+  if (raw === undefined) return { ok: true, errors, config: { ...DEFAULT_BARGEIN_CONFIG } };
+  if (!isRecord(raw)) return { ok: false, errors: ["bargein: must be an object"] };
+  const minNearEnd = raw.min_near_end_ms ?? DEFAULT_BARGEIN_CONFIG.min_near_end_ms;
+  if (!isPositiveInt(minNearEnd)) {
+    errors.push("bargein.min_near_end_ms: must be a positive integer");
+  }
+  const whenUnavailable = raw.when_aec_unavailable ?? DEFAULT_BARGEIN_CONFIG.when_aec_unavailable;
+  if (whenUnavailable !== "explicit_stop_only") {
+    errors.push("bargein.when_aec_unavailable: must be explicit_stop_only");
+  }
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    errors,
+    config: {
+      min_near_end_ms: minNearEnd as number,
+      when_aec_unavailable: whenUnavailable as WhenAecUnavailable,
+    },
+  };
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 const isPositiveInt = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
@@ -76,6 +117,8 @@ export function validateMainConfig(raw: unknown): { ok: boolean; errors: string[
   if (isRecord(llm) && typeof llm.model === "string" && llm.model.length === 0) {
     errors.push("llm.model must not be empty; no code default (Q17)");
   }
+  const bargein = resolveBargeInConfig(raw.bargein);
+  errors.push(...bargein.errors);
   const scan = (v: unknown, path: string) => {
     if (typeof v === "string") { if (hasHardcodedUserHome(v)) errors.push(`${path}: hardcoded user home path forbidden`); return; }
     if (Array.isArray(v)) { v.forEach((x, i) => scan(x, `${path}[${i}]`)); return; }

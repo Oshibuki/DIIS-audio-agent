@@ -1,0 +1,814 @@
+{
+  "test": "TEST-BRG-003",
+  "env_level": "E3-sim",
+  "case": "003",
+  "claims_pass": false,
+  "frozen_at": "2026-12-27T08:47:35+08:00",
+  "freeze_dec": "DEC-P6-013",
+  "measurement": {
+    "aec": "disabled (health UNAVAILABLE)",
+    "interruptions_per_session": 20,
+    "stimulus": {
+      "probe_hz": 3000.0,
+      "present_dbfs": -56.0,
+      "source": "software simulation: fixture tone bursts injected into the diis-sim-mic null-sink; presence verified at diis-sim-mic.monitor capture boundary"
+    },
+    "simulation": {
+      "schema": "diis.brg-e4-sim.v1",
+      "evidence_level": "E3",
+      "formal_e4": false,
+      "playback_sink": "diis-sim-playback",
+      "mic_sink": "diis-sim-mic",
+      "capture_source": "diis-sim-mic.monitor",
+      "loopback_source": "diis-sim-playback.monitor",
+      "loopback_sink": "diis-sim-mic",
+      "loopback_latency_msec": 5,
+      "echo_path_gain": 0.25,
+      "echo_path_gain_db": -12.04,
+      "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+      "near_end_sink": "diis-sim-mic",
+      "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+      "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+    },
+    "path": "software-simulated acoustic loop (null-sinks + module-loopback)"
+  },
+  "interruptions_per_session": {
+    "web": 20,
+    "cli": 20
+  },
+  "auto_interrupts": 0,
+  "manual_review": {
+    "status": "pending_owner",
+    "note": "E3 software-simulation evidence: formal E4 owner listening review is not applicable; formal device runs remain separate and unchanged",
+    "sessions": [
+      {
+        "entry": "web",
+        "loopback_wav": {
+          "bytes": 2989484,
+          "sha256": "bd8ae9df4edd1b3c96372fa7611b0ef5fef1ea2119ed684e2acbbcd7d9383ab3"
+        },
+        "explicit_stop_silence_latency_ms": 99.285
+      },
+      {
+        "entry": "cli",
+        "loopback_wav": {
+          "bytes": 2968364,
+          "sha256": "421139bad5e7497877aa511cd7d51972b31b16999588c8ac704d6f39c52e5d0a"
+        },
+        "explicit_stop_silence_latency_ms": 97.436
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "entry": "web",
+      "windows_expected": 20,
+      "loopback_wav": {
+        "bytes": 2989484,
+        "sha256": "bd8ae9df4edd1b3c96372fa7611b0ef5fef1ea2119ed684e2acbbcd7d9383ab3"
+      },
+      "windows": [
+        {
+          "index": 1,
+          "onset_ns": "46542754697849",
+          "offset_ns": "46543040650259",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 2,
+          "onset_ns": "46543491168048",
+          "offset_ns": "46543780232236",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 3,
+          "onset_ns": "46544230806890",
+          "offset_ns": "46544518052647",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 4,
+          "onset_ns": "46544968491419",
+          "offset_ns": "46545255629206",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 5,
+          "onset_ns": "46545706137096",
+          "offset_ns": "46545990722702",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 6,
+          "onset_ns": "46546441201709",
+          "offset_ns": "46546727903136",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 7,
+          "onset_ns": "46547178156374",
+          "offset_ns": "46547467286613",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 8,
+          "onset_ns": "46547917810562",
+          "offset_ns": "46548202495793",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 9,
+          "onset_ns": "46548653100671",
+          "offset_ns": "46548939892556",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 10,
+          "onset_ns": "46549390157104",
+          "offset_ns": "46549673097310",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 11,
+          "onset_ns": "46550123658327",
+          "offset_ns": "46550409445149",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 12,
+          "onset_ns": "46550860103917",
+          "offset_ns": "46551144825685",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 13,
+          "onset_ns": "46551595419853",
+          "offset_ns": "46551881428726",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 14,
+          "onset_ns": "46552332095398",
+          "offset_ns": "46552617012618",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 15,
+          "onset_ns": "46553067623436",
+          "offset_ns": "46553351543808",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 16,
+          "onset_ns": "46553802113830",
+          "offset_ns": "46554086923651",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 17,
+          "onset_ns": "46554537125711",
+          "offset_ns": "46554822219007",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 18,
+          "onset_ns": "46555272882893",
+          "offset_ns": "46555549272747",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 19,
+          "onset_ns": "46555999910946",
+          "offset_ns": "46556285296062",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 20,
+          "onset_ns": "46556735901469",
+          "offset_ns": "46557019606932",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        }
+      ],
+      "stimulus_windows_detected": 20,
+      "gate_windows_ok": 20,
+      "reason_counts": {
+        "AEC_UNAVAILABLE": 1271
+      },
+      "interrupts_in_windows": 0,
+      "engine_auto_stops": 0,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46557809722500,
+        "confirmed_ns": 46557849759105,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "ledger_rows": 1544,
+      "ledger_identity": {
+        "submitted_frames": 1745,
+        "written_frames": 1544,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 201,
+        "drain_zero_frames": 6,
+        "ok": true
+      },
+      "accepted_ns": "46557750474069",
+      "silence_confirmed_ns": "46557849759105",
+      "explicit_stop_silence_latency_ms": 99.285,
+      "explicit_stop_within_250ms": true,
+      "command_to_accepted_ms": 6.045,
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    },
+    {
+      "entry": "cli",
+      "windows_expected": 20,
+      "loopback_wav": {
+        "bytes": 2968364,
+        "sha256": "421139bad5e7497877aa511cd7d51972b31b16999588c8ac704d6f39c52e5d0a"
+      },
+      "windows": [
+        {
+          "index": 1,
+          "onset_ns": "46558641985926",
+          "offset_ns": "46558919690867",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 2,
+          "onset_ns": "46559370281086",
+          "offset_ns": "46559657245658",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 3,
+          "onset_ns": "46560107839613",
+          "offset_ns": "46560384335673",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 4,
+          "onset_ns": "46560834994018",
+          "offset_ns": "46561111674961",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 5,
+          "onset_ns": "46561562102136",
+          "offset_ns": "46561848044844",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 6,
+          "onset_ns": "46562298992444",
+          "offset_ns": "46562587179261",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 7,
+          "onset_ns": "46563037369497",
+          "offset_ns": "46563321639826",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 8,
+          "onset_ns": "46563772091065",
+          "offset_ns": "46564059036131",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 9,
+          "onset_ns": "46564509618082",
+          "offset_ns": "46564796905532",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 10,
+          "onset_ns": "46565247086220",
+          "offset_ns": "46565534754286",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 11,
+          "onset_ns": "46565985100830",
+          "offset_ns": "46566261542428",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 12,
+          "onset_ns": "46566711604536",
+          "offset_ns": "46566999391221",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 13,
+          "onset_ns": "46567449507177",
+          "offset_ns": "46567738008356",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 14,
+          "onset_ns": "46568188599304",
+          "offset_ns": "46568476271696",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 15,
+          "onset_ns": "46568926886828",
+          "offset_ns": "46569213583032",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 16,
+          "onset_ns": "46569664187032",
+          "offset_ns": "46569950926736",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 17,
+          "onset_ns": "46570401167223",
+          "offset_ns": "46570693488642",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 18,
+          "onset_ns": "46571144109103",
+          "offset_ns": "46571424335725",
+          "stimulus_frames": 26,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 19,
+          "onset_ns": "46571875032867",
+          "offset_ns": "46572150567874",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 63,
+          "reasons": {
+            "AEC_UNAVAILABLE": 63
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        },
+        {
+          "index": 20,
+          "onset_ns": "46572601088309",
+          "offset_ns": "46572888518543",
+          "stimulus_frames": 25,
+          "stimulus_peak_dbfs": -0.92,
+          "observation_frames": 64,
+          "reasons": {
+            "AEC_UNAVAILABLE": 64
+          },
+          "interrupts": 0,
+          "stimulus_detected": true,
+          "gate_ok": true
+        }
+      ],
+      "stimulus_windows_detected": 20,
+      "gate_windows_ok": 20,
+      "reason_counts": {
+        "AEC_UNAVAILABLE": 1269
+      },
+      "interrupts_in_windows": 0,
+      "engine_auto_stops": 0,
+      "silence_recomputed": {
+        "confirmed": true,
+        "onset_ns": 46573618119375,
+        "confirmed_ns": 46573658135310,
+        "quiet_frames": 5,
+        "breaks": 0
+      },
+      "ledger_rows": 1531,
+      "ledger_identity": {
+        "submitted_frames": 1732,
+        "written_frames": 1531,
+        "discarded_stale_frames": 0,
+        "discarded_unwritten": 201,
+        "drain_zero_frames": 6,
+        "ok": true
+      },
+      "accepted_ns": "46573560699212",
+      "silence_confirmed_ns": "46573658135310",
+      "explicit_stop_silence_latency_ms": 97.436,
+      "explicit_stop_within_250ms": true,
+      "command_to_accepted_ms": 1.754,
+      "checks_summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "failed_checks": [],
+      "ok": true
+    }
+  ],
+  "checks_summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "failed_checks": [],
+  "verdict": "SIM_PASS",
+  "evidence_level": "E3",
+  "formal_e4": false,
+  "simulation": true,
+  "simulation_freeze_dec": "DEC-P6-013",
+  "simulation_freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+  "simulation_params": {
+    "schema": "diis.brg-e4-sim.v1",
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_source": "diis-sim-playback.monitor",
+    "loopback_sink": "diis-sim-mic",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "echo_path_gain_db": -12.04,
+    "echo_path_gain_applied_at": "playback source level: playback_tone_level 0.225 = formal 0.9 * 0.25 (linear-equivalent digital attenuation; module-loopback is unity; no device/stream volume API and no persistent audio config is touched)",
+    "near_end_sink": "diis-sim-mic",
+    "corpus_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/zh-barge-sim",
+    "raw_root_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-sim"
+  },
+  "verdict_raw": "PASS",
+  "claims_e4_pass": false,
+  "sim_pass": true,
+  "sim_checks": [
+    {
+      "name": "sim-schema",
+      "ok": true,
+      "detail": "schema='diis.brg-e4-sim-freeze.v1'"
+    },
+    {
+      "name": "sim-dec",
+      "ok": true,
+      "detail": "dec='DEC-P6-013'"
+    },
+    {
+      "name": "sim-evidence-level-e3",
+      "ok": true,
+      "detail": "evidence_level='E3' formal_e4=False"
+    },
+    {
+      "name": "sim-frozen-before-data",
+      "ok": true,
+      "detail": "recorded_at='2026-12-27T08:47:35+08:00' before=True"
+    },
+    {
+      "name": "sim-nodes-own-null-sinks",
+      "ok": true,
+      "detail": "playback='diis-sim-playback' capture='diis-sim-mic.monitor'"
+    },
+    {
+      "name": "sim-loopback-params",
+      "ok": true,
+      "detail": "gain=0.25 latency_msec=5"
+    },
+    {
+      "name": "sim-thresholds-not-widened",
+      "ok": true,
+      "detail": "thresholds={'BRG-003': {'auto_interrupts_max': 0}, 'BRG-007': {'p95_ms_max': 50.0, 'proposed_p95_ms_max': 50.0}, 'BRG-008': {'p95_ms_max': 250.0, 'proposed_p95_ms_max': 250.0}}"
+    },
+    {
+      "name": "sim-source-attenuation-equivalence",
+      "ok": true,
+      "detail": "tone_level=0.225 formal_level=0.9 gain=0.25"
+    }
+  ],
+  "governance": {
+    "case": "003",
+    "simulation": true,
+    "evidence_level": "E3",
+    "formal_e4": false,
+    "freeze_dec": "DEC-P6-013",
+    "freeze_recorded_at": "2026-12-27T08:47:35+08:00",
+    "out_dir_basename": "003-20261227-085329",
+    "playback_sink": "diis-sim-playback",
+    "mic_sink": "diis-sim-mic",
+    "capture_source": "diis-sim-mic.monitor",
+    "loopback_latency_msec": 5,
+    "echo_path_gain": 0.25,
+    "playback_tone_level": 0.225,
+    "default_sink_unchanged": true,
+    "default_source_unchanged": true,
+    "restored_on_drift": false,
+    "device_volumes_unchanged": true,
+    "foreign_modules_unchanged": true,
+    "residual_own_modules": 0,
+    "residual_sim_nodes": 0,
+    "residual_harness_procs": 0,
+    "driver_rc": 0
+  },
+  "isolation_ok": true,
+  "runner_exit": 0
+}

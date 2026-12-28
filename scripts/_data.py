@@ -43,13 +43,13 @@ ASR-006|4|Finalize 超时|注入无响应|finalize|超时错误|3 s±0.5 s 返�
 ASR-007|4|Release|已 claim|release 后查事件|不再产出|后续事件=0|n
 ASR-008|4|Reset|会话使用中|reset 后新 utterance|无残留文本|残留=0|n
 ASR-009|4|ASR 切换契约|两个实现|utterance 边界切换|无丢失无重复|utterance 丢失=0、重复=0|y
-TTS-001|5|Streaming|中文文本|逐段 speak|边合成边播|记录首包延迟 p50/p95|y
-TTS-002|5|Staging Buffer|慢/快合成|观察缓冲|有界不欠载|缓冲≤2 s，欠载次数记录|y
-TTS-003|5|Revision|段未提交|发新 revision|旧音频丢弃|旧 revision 提交数=0|n
+TTS-001|5|Streaming|中文文本|逐段 speak|边合成边播|记录首包 p50/p95；p95≤1.0 s（Frozen：2026-12-26T14:22:47+08:00 正式 E4 跑分前按 DEC-P5-005 一次性窗口冻结生效，保留 Proposed 值未调整，跑后禁放宽）|y
+TTS-002|5|Staging Buffer|慢/快合成|观察缓冲|有界、不丢样本（快合成无欠载）|缓冲≤2 s（逻辑水位≤200 帧）且 dropped=0；快合成欠载=0，慢合成欠载如实记录不设零判（DEC-P5-004）|y
+TTS-003|5|Revision|段未提交|发新 revision|旧音频丢弃|旧 revision 提交数=0（未发出 audio 前才允许替换，已发 audio 后改 revision 拒绝）|n
 TTS-004|5|Submitted Frontier|播放中|读取前沿|单调且不超已 stage|违例=0|y
-TTS-005|5|Cancel|合成中|cancel|零后续块|后续块=0|n
+TTS-005|5|Cancel|合成中|cancel|零后续块与零后续事件|cancel resolve 后后续块与 TtsEvent=0；正常取消 -15 不映射 UNAVAILABLE（DEC-P5-005）|n
 TTS-006|5|Audio Format|24k/48k 输出|协商与重采样|无变速|时长误差≤1%|y
-TTS-007|5|TTS 切换|两个实现|段边界切换|无重叠播放|重叠样本=0|y
+TTS-007|5|TTS 切换|两个实现|段边界切换|无重叠播放|重叠样本=0（新旧代设备写出墙钟窗口交集折算 48 kHz 样本数；harness pw_stream 逐帧写出时刻账本 wts_ns+写游标区间核对，P0-1 修正口径，非提交侧区间；逐行新代首写出后旧代写出样本亦须=0）|y
 BRG-001|6|Pure Echo|外放、AEC 收敛|仅播放，无人说话 30 min|不打断|误打断≤1 次/10 min（Proposed）|y
 BRG-002|6|Near-end Speech|播放中|人声插话 50 次|打断|漏检率≤10%，检测 p95≤300 ms（Proposed）|y
 BRG-003|6|AEC Unavailable|关闭 AEC|插话 20 次|不自动打断|自动打断=0；显式停止有效|y

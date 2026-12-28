@@ -1,0 +1,222 @@
+{
+  "schema": "diis.brg-e4-freeze.v1",
+  "dec": "DEC-P6-005",
+  "material_dec": "DEC-P6-010",
+  "revision": 2,
+  "recorded_at": "2026-12-27T00:12:48+08:00",
+  "recorded_before_formal_data": true,
+  "v10": {
+    "schema": "diis.brg-e4-freeze.v10",
+    "dec": "DEC-P6-008",
+    "method_dec": "DEC-P6-009",
+    "recorded_at": "2026-12-27T00:26:02+08:00",
+    "recorded_before_formal_data": true,
+    "aec": "apm",
+    "min_near_end_ms": 150,
+    "energy_enter_dbfs": -40.0,
+    "energy_exit_dbfs": -50.0,
+    "gap_max_missing_frames": 20,
+    "convergence_timeout_ms": 10000,
+    "max_observation_gap_ms": 500,
+    "manual_review_fraction": 0.10,
+    "stimulus": {
+      "baseline_ms": 1000,
+      "present_delta_db": 3.0,
+      "window_tail_ms": 350
+    },
+    "tts_playback": {
+      "dec": "DEC-P6-010",
+      "recorded_at": "2026-12-27T00:52:38+08:00",
+      "recorded_before_formal_data": true,
+      "source": "tts",
+      "engine": "ltvox",
+      "provider": "diis-tts-ltvox-service via src/tts TtsServiceProvider (real engine, fake excluded)",
+      "format": { "sample_rate": 48000, "channels": 1, "format": "s16le" },
+      "voice_id": "ltvox-01",
+      "style": 1,
+      "text_manifest": [
+        { "id": "tts-pb-01", "text": "今天天气很好，我们一起去公园散步。" },
+        { "id": "tts-pb-02", "text": "请帮我查一下明天到上海的高铁车次。" },
+        { "id": "tts-pb-03", "text": "这个故事讲述了一个小镇多年来的变化。" },
+        { "id": "tts-pb-04", "text": "播放一首轻松的音乐，然后提醒我十分钟后休息。" },
+        { "id": "tts-pb-05", "text": "现在是下午三点，会议室已经准备好了。" },
+        { "id": "tts-pb-06", "text": "图书馆里很安静，只能听到翻书的声音。" },
+        { "id": "tts-pb-07", "text": "外面下着小雨，记得出门带伞。" },
+        { "id": "tts-pb-08", "text": "菜单上有热汤、米饭和新鲜的蔬菜。" }
+      ],
+      "manifest_sha256": "c8f776a1a2c427488247454f0a96c094ddeda4bee334ea6f8e38a672d7917b76",
+      "sentence_gap_ms": 200,
+      "loop": true,
+      "pcm_dir_convention": "${XDG_DATA_HOME:-$HOME/.local/share}/diis/corpus/brg-playback-tts/",
+      "ready_metric": "broadband_rms",
+      "ready_baseline_frames": 10,
+      "ready_delta_db": 3.0,
+      "ready_hold_frames": 3,
+      "silence_metric": "broadband_rms",
+      "silence_delta_db": 2.0,
+      "silence_hold_frames": 5
+    },
+    "thresholds": {
+      "BRG-001": {
+        "interruptions_per_10min_max": 1,
+        "proposed_interruptions_per_10min_max": 1
+      },
+      "BRG-002": {
+        "miss_rate_max": 0.10,
+        "proposed_miss_rate_max": 0.10,
+        "p95_ms_max": 300.0,
+        "proposed_p95_ms_max": 300.0
+      },
+      "BRG-009": {
+        "report_only": true,
+        "pass_threshold": null
+      },
+      "BRG-010": {
+        "report_only": true,
+        "pass_threshold": null,
+        "cells_total": 60
+      }
+    },
+    "samples": {
+      "BRG-001": {
+        "rounds": 3,
+        "round_seconds": 600,
+        "restart_segment_on_auto_stop": true,
+        "playback_material": "real TTS synthesis (LtVox via src/tts) 48 kHz mono s16le PCM from the frozen text manifest, looped by diis-barge-in-harness --pcm through the physical default Sink (DEC-P6-010)"
+      },
+      "BRG-002": {
+        "interruptions": 50,
+        "min_gap_seconds": 5,
+        "schedule": [
+          {"id": "barge-true-01", "take": "take01"},
+          {"id": "barge-true-02", "take": "take01"},
+          {"id": "barge-true-03", "take": "take01"},
+          {"id": "barge-true-04", "take": "take01"},
+          {"id": "barge-true-05", "take": "take01"},
+          {"id": "barge-true-06", "take": "take01"},
+          {"id": "barge-true-07", "take": "take01"},
+          {"id": "barge-true-08", "take": "take01"},
+          {"id": "barge-true-09", "take": "take01"},
+          {"id": "barge-true-10", "take": "take01"},
+          {"id": "barge-true-11", "take": "take01"},
+          {"id": "barge-true-12", "take": "take01"},
+          {"id": "barge-true-13", "take": "take01"},
+          {"id": "barge-true-14", "take": "take01"},
+          {"id": "barge-true-15", "take": "take01"},
+          {"id": "barge-true-16", "take": "take01"},
+          {"id": "barge-true-17", "take": "take01"},
+          {"id": "barge-true-18", "take": "take01"},
+          {"id": "barge-true-19", "take": "take01"},
+          {"id": "barge-true-20", "take": "take01"},
+          {"id": "barge-true-01", "take": "take02"},
+          {"id": "barge-true-02", "take": "take02"},
+          {"id": "barge-true-03", "take": "take02"},
+          {"id": "barge-true-04", "take": "take02"},
+          {"id": "barge-true-05", "take": "take02"},
+          {"id": "barge-true-06", "take": "take02"},
+          {"id": "barge-true-07", "take": "take02"},
+          {"id": "barge-true-08", "take": "take02"},
+          {"id": "barge-true-09", "take": "take02"},
+          {"id": "barge-true-10", "take": "take02"},
+          {"id": "barge-true-11", "take": "take02"},
+          {"id": "barge-true-12", "take": "take02"},
+          {"id": "barge-true-13", "take": "take02"},
+          {"id": "barge-true-14", "take": "take02"},
+          {"id": "barge-true-15", "take": "take02"},
+          {"id": "barge-true-16", "take": "take02"},
+          {"id": "barge-true-17", "take": "take02"},
+          {"id": "barge-true-18", "take": "take02"},
+          {"id": "barge-true-19", "take": "take02"},
+          {"id": "barge-true-20", "take": "take02"},
+          {"id": "barge-true-01", "take": "take03"},
+          {"id": "barge-true-02", "take": "take03"},
+          {"id": "barge-true-03", "take": "take03"},
+          {"id": "barge-true-04", "take": "take03"},
+          {"id": "barge-true-05", "take": "take03"},
+          {"id": "barge-true-06", "take": "take03"},
+          {"id": "barge-true-07", "take": "take03"},
+          {"id": "barge-true-08", "take": "take03"},
+          {"id": "barge-true-09", "take": "take03"},
+          {"id": "barge-true-10", "take": "take03"}
+        ]
+      },
+      "BRG-009": {
+        "min_playback_seconds": 7200,
+        "bin_seconds": 1800,
+        "interference_subsets": ["barge-nonvoice", "barge-bg"],
+        "interference_items": 20,
+        "interference_take": "take01",
+        "interference_gap_ms": 2000,
+        "min_loop_rounds": 1
+      },
+      "BRG-010": {
+        "cells_total": 60,
+        "repetitions_per_cell": 1,
+        "sentences": [
+          "barge-true-01",
+          "barge-true-03",
+          "barge-true-05",
+          "barge-true-08",
+          "barge-true-10",
+          "barge-true-12",
+          "barge-true-13",
+          "barge-true-15",
+          "barge-true-17",
+          "barge-true-20"
+        ],
+        "volume_levels": ["low", "medium", "high"],
+        "distances_m": [0.5, 2.0],
+        "conditions": [
+          {"volume": "low", "distance_m": 0.5, "take": "low-0p5"},
+          {"volume": "low", "distance_m": 2.0, "take": "low-2"},
+          {"volume": "medium", "distance_m": 0.5, "take": "med-0p5"},
+          {"volume": "medium", "distance_m": 2.0, "take": "med-2"},
+          {"volume": "high", "distance_m": 0.5, "take": "high-0p5"},
+          {"volume": "high", "distance_m": 2.0, "take": "high-2"}
+        ],
+        "spl_required": true
+      }
+    }
+  },
+  "playback_tone_hz": 4000.0,
+  "playback_tone_level": 0.9,
+  "external_loopback_threshold_dbfs": -54.0,
+  "silence_hold_ms": 50,
+  "tone_present_dbfs": -52.0,
+  "tone_present_frames": 3,
+  "stimulus_probe_hz": 3000.0,
+  "stimulus_present_dbfs": -56.0,
+  "stimulus_amplitude": 0.9,
+  "stimulus_duration_ms": 250,
+  "stimulus_gap_ms": 450,
+  "stimulus_window_tail_ms": 350,
+  "levels": [
+    { "name": "low", "prime_frames": 40 },
+    { "name": "mid", "prime_frames": 110 },
+    { "name": "high", "prime_frames": 195 }
+  ],
+  "trials_per_level": 10,
+  "interruptions_per_session": 20,
+  "thresholds": {
+    "BRG-003": { "auto_interrupts_max": 0 },
+    "BRG-007": { "p95_ms_max": 50.0, "proposed_p95_ms_max": 50.0 },
+    "BRG-008": { "p95_ms_max": 250.0, "proposed_p95_ms_max": 250.0 }
+  },
+  "calibration": {
+    "smoke_run_basename": "probe4k-20261227-001234",
+    "note": "calibration-only smoke (not scored, never enters the acceptance table; docs/23 Q4/Q10); run at observed persistent sink volume 0.03 (read-only, never changed by DIIS)",
+    "external_loopback_metric": "per 10 ms frame Hann-windowed Goertzel amplitude at the registered 4 kHz playback probe frequency, dBFS (full scale 32768); broadband RMS also recorded for disclosure but is not the decision metric",
+    "playback_probe_rationale": "4 kHz gives the strongest physical microphone level at the observed sink volume (~-47.5 dBFS) versus ambient (~-61 dBFS max after silence) and is an integer number of cycles per 10 ms frame; 2 kHz / 3 kHz were calibrated and rejected as weaker under current room/speaker conditions",
+    "tone_present_dbfs_smoke": { "min": -48.09, "max": -47.22 },
+    "quiet_dbfs_smoke": { "p50": -67.4, "p90": -63.0, "max": -60.72 },
+    "chosen_threshold_dbfs": -54.0,
+    "threshold_margin_below_tone_min_db": 5.91,
+    "threshold_margin_above_quiet_max_db": 6.72,
+    "tone_present_threshold_dbfs": -52.0,
+    "smoke_stop_silence_onset_ms": { "min": 103.24, "max": 121.36 },
+    "smoke_stop_silence_confirmed_ms": { "min": 146.02, "max": 163.99 },
+    "stimulus_calibration": "pw-play 3000 Hz amplitude 0.9 at sink volume 0.03 measured -50.8 dBFS at the HDA capture boundary (ambient at 3 kHz ~-70 dBFS); stimulus_present_dbfs -56.0 gives ~5 dB below stimulus and ~14 dB above ambient",
+    "sink_buffer_change": "harness requests max_buffer_bytes=4096 (one 1024-sample quantum) per pw_buffer with every buffer filled to the bounded quantum; the default 49152-byte pw_buffer pre-queued ~250 ms and produced ~272 ms physical silence before this cap (DEC-P6-007); the initial cap variant that filled only the tiny pw_buffer resampler hint produced playback gaps and was fixed before this freeze",
+    "proposed_thresholds_frozen_not_widened": "007 p95<=50 ms and 008 p95<=250 ms (docs/23 threshold table, Q10)"
+  }
+}

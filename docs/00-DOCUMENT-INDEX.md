@@ -1,6 +1,6 @@
 # 文档索引
 
-> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-26 ｜ [索引](00-DOCUMENT-INDEX.md)
+> 文档版本 0.3.0 ｜ 状态：Draft ｜ 更新：2026-12-27 ｜ [索引](00-DOCUMENT-INDEX.md)
 
 **目录**：[全部文档](#全部文档)
 
@@ -33,6 +33,8 @@
 - [ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md](../adr/ADR-017-TEST-AUD-004-HOTPLUG-CRITERIA.md)
 - [ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md](../adr/ADR-018-PIPEWIRE-BACKEND-BINDING-AND-HOTPLUG-DESIGN.md)
 - [ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md](../adr/ADR-019-ASR-SERVICE-PROCESS-AND-DATA-PLANE.md)
+- [ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md](../adr/ADR-020-TTS-SERVICE-REVISION-AND-PLAYBACK.md)
+- [ADR-021-AEC-ENGINE-ROUTE.md](../adr/ADR-021-AEC-ENGINE-ROUTE.md)
 - [ADR-INDEX.md](../adr/ADR-INDEX.md)
 
 ### docs
@@ -57,6 +59,10 @@
 - [17-COMPATIBILITY-POLICY.md](17-COMPATIBILITY-POLICY.md)
 - [18-ASR-PROVIDER-DESIGN.md](18-ASR-PROVIDER-DESIGN.md)
 - [19-CHINESE-ASR-TEST-SPEC.md](19-CHINESE-ASR-TEST-SPEC.md)
+- [20-TTS-PROVIDER-DESIGN.md](20-TTS-PROVIDER-DESIGN.md)
+- [21-CHINESE-TTS-QUALITY-SPEC.md](21-CHINESE-TTS-QUALITY-SPEC.md)
+- [22-AEC-PROTECTED-BARGE-IN-DESIGN.md](22-AEC-PROTECTED-BARGE-IN-DESIGN.md)
+- [23-BARGE-IN-TEST-SPECIFICATION.md](23-BARGE-IN-TEST-SPECIFICATION.md)
 
 ### evidence
 
@@ -138,6 +144,29 @@
 - [05-RISK-ASSESSMENT-REPORT.md](../evidence/p0/05-RISK-ASSESSMENT-REPORT.md)
 - [06-PROJECT-BASELINE.md](../evidence/p0/06-PROJECT-BASELINE.md)
 
+### evidence/p6
+
+- [EV-BRG-001.md](../evidence/p6/EV-BRG-001.md)
+- [EV-BRG-002.md](../evidence/p6/EV-BRG-002.md)
+- [EV-BRG-003.md](../evidence/p6/EV-BRG-003.md)
+- [EV-BRG-004.md](../evidence/p6/EV-BRG-004.md)
+- [EV-BRG-005.md](../evidence/p6/EV-BRG-005.md)
+- [EV-BRG-006.md](../evidence/p6/EV-BRG-006.md)
+- [EV-BRG-007.md](../evidence/p6/EV-BRG-007.md)
+- [EV-BRG-008.md](../evidence/p6/EV-BRG-008.md)
+- [EV-BRG-009.md](../evidence/p6/EV-BRG-009.md)
+- [EV-BRG-010.md](../evidence/p6/EV-BRG-010.md)
+- [EV-BRG-BUILD-001.md](../evidence/p6/EV-BRG-BUILD-001.md)
+- [EV-BRG-HARNESS-001.md](../evidence/p6/EV-BRG-HARNESS-001.md)
+- [EV-BRG-POC-001.md](../evidence/p6/EV-BRG-POC-001.md)
+- [EV-BRG-SIM-001.md](../evidence/p6/EV-BRG-SIM-001.md)
+- [EV-BRG-SIM-002.md](../evidence/p6/EV-BRG-SIM-002.md)
+- [README.md](../evidence/p6/README.md)
+
+### evidence/p6/corpus
+
+- [README.md](../evidence/p6/corpus/README.md)
+
 ### evidence/performance
 
 - [README.md](../evidence/performance/README.md)
@@ -156,7 +185,25 @@
 
 ### evidence/tts
 
+- [EV-TTS-001.md](../evidence/tts/EV-TTS-001.md)
+- [EV-TTS-002.md](../evidence/tts/EV-TTS-002.md)
+- [EV-TTS-003.md](../evidence/tts/EV-TTS-003.md)
+- [EV-TTS-004.md](../evidence/tts/EV-TTS-004.md)
+- [EV-TTS-005.md](../evidence/tts/EV-TTS-005.md)
+- [EV-TTS-006.md](../evidence/tts/EV-TTS-006.md)
+- [EV-TTS-007.md](../evidence/tts/EV-TTS-007.md)
+- [EV-TTS-008.md](../evidence/tts/EV-TTS-008.md)
+- [EV-TTS-009.md](../evidence/tts/EV-TTS-009.md)
+- [EV-TTS-010.md](../evidence/tts/EV-TTS-010.md)
+- [P5-V11-EVAL-REPORT.md](../evidence/tts/P5-V11-EVAL-REPORT.md)
+- [P5-V12-QUALITY-REPORT.md](../evidence/tts/P5-V12-QUALITY-REPORT.md)
 - [README.md](../evidence/tts/README.md)
+- [blind-answer-sheet.md](../evidence/tts/blind-answer-sheet.md)
+- [blind-mos-summary.md](../evidence/tts/blind-mos-summary.md)
+
+### evidence/tts/raw/superseded-20261226
+
+- [README.md](../evidence/tts/raw/superseded-20261226/README.md)
 
 ### lifecycle
 
@@ -362,6 +409,7 @@
 - [examples/mock-realtime-provider.ts](../examples/mock-realtime-provider.ts)
 - [examples/mock-tts-provider.ts](../examples/mock-tts-provider.ts)
 - [examples/provider-switching-example.ts](../examples/provider-switching-example.ts)
+- [examples/tts-demo.ts](../examples/tts-demo.ts)
 - [schemas/agent-events.schema.json](../schemas/agent-events.schema.json)
 - [schemas/asr](../schemas/asr)
 - [schemas/audio-frame.schema.json](../schemas/audio-frame.schema.json)
@@ -370,14 +418,39 @@
 - [schemas/event-envelope.schema.json](../schemas/event-envelope.schema.json)
 - [schemas/provider-events.schema.json](../schemas/provider-events.schema.json)
 - [scripts/_data.py](../scripts/_data.py)
+- [scripts/acceptance/aec_poc_analyze.py](../scripts/acceptance/aec_poc_analyze.py)
+- [scripts/acceptance/aec_poc_prepare.py](../scripts/acceptance/aec_poc_prepare.py)
+- [scripts/acceptance/aec_poc_proc.py](../scripts/acceptance/aec_poc_proc.py)
+- [scripts/acceptance/aec_poc_signal.py](../scripts/acceptance/aec_poc_signal.py)
+- [scripts/acceptance/aec_poc_snapshot.py](../scripts/acceptance/aec_poc_snapshot.py)
 - [scripts/acceptance/analyze_e4.py](../scripts/acceptance/analyze_e4.py)
 - [scripts/acceptance/asr_e4_report.py](../scripts/acceptance/asr_e4_report.py)
 - [scripts/acceptance/asr_e4_tests.py](../scripts/acceptance/asr_e4_tests.py)
 - [scripts/acceptance/asr_metrics.py](../scripts/acceptance/asr_metrics.py)
 - [scripts/acceptance/asr_normalize.py](../scripts/acceptance/asr_normalize.py)
 - [scripts/acceptance/asr_paraformer_compare.py](../scripts/acceptance/asr_paraformer_compare.py)
+- [scripts/acceptance/brg-e4-sim-relink.py](../scripts/acceptance/brg-e4-sim-relink.py)
+- [scripts/acceptance/brg-e4.py](../scripts/acceptance/brg-e4.py)
+- [scripts/acceptance/brg_e4_lib.py](../scripts/acceptance/brg_e4_lib.py)
+- [scripts/acceptance/brg_e4_sim_lib.py](../scripts/acceptance/brg_e4_sim_lib.py)
+- [scripts/acceptance/brg_e4_trim_sim.py](../scripts/acceptance/brg_e4_trim_sim.py)
 - [scripts/acceptance/build_asr_corpus.py](../scripts/acceptance/build_asr_corpus.py)
 - [scripts/acceptance/profile_v_hotplug.py](../scripts/acceptance/profile_v_hotplug.py)
+- [scripts/acceptance/tts-blind-score.py](../scripts/acceptance/tts-blind-score.py)
+- [scripts/acceptance/tts-e4-007-stats.py](../scripts/acceptance/tts-e4-007-stats.py)
+- [scripts/acceptance/tts-e4-stats.py](../scripts/acceptance/tts-e4-stats.py)
+- [scripts/acceptance/tts-eval-build-corpus.py](../scripts/acceptance/tts-eval-build-corpus.py)
+- [scripts/acceptance/tts-eval-cer.py](../scripts/acceptance/tts-eval-cer.py)
+- [scripts/acceptance/tts-eval-loudnorm-blindpack.py](../scripts/acceptance/tts-eval-loudnorm-blindpack.py)
+- [scripts/acceptance/tts-eval-ltvox-batch.py](../scripts/acceptance/tts-eval-ltvox-batch.py)
+- [scripts/acceptance/tts-eval-melotts-batch.py](../scripts/acceptance/tts-eval-melotts-batch.py)
+- [scripts/acceptance/tts-eval-report.py](../scripts/acceptance/tts-eval-report.py)
+- [scripts/acceptance/tts-eval-verify.py](../scripts/acceptance/tts-eval-verify.py)
+- [scripts/acceptance/tts_playback_feed.py](../scripts/acceptance/tts_playback_feed.py)
+- [scripts/acceptance/tts_playback_verify.py](../scripts/acceptance/tts_playback_verify.py)
+- [scripts/acceptance/zh-barge-record.py](../scripts/acceptance/zh-barge-record.py)
+- [scripts/acceptance/zh-barge-verify.py](../scripts/acceptance/zh-barge-verify.py)
+- [scripts/acceptance/zh_barge_lib.py](../scripts/acceptance/zh_barge_lib.py)
 - [scripts/bootstrap/generate.py](../scripts/bootstrap/generate.py)
 - [scripts/finalize.py](../scripts/finalize.py)
 - [scripts/validate.py](../scripts/validate.py)

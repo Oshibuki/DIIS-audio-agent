@@ -1,0 +1,325 @@
+{
+  "computed_at": "2026-12-26T17:20:04+08:00",
+  "criteria": "重叠样本=0;切换后旧 generation 帧零输出(discarded 计数核对);两 session 各自独占 OS 进程(独立 scratch/ring memfd/RSS);cancel 与 kill -9 注入下无孤儿进程、临时目录零残留、客户端事件流终态唯一(引用 V3 语义);切换不使用 explicit_stop",
+  "env_level": "E4",
+  "failed_checks": [],
+  "global_checks": {
+    "driver_rc==0": true,
+    "no_orphan_service_pids_at_end": true,
+    "overlap_samples_all_phases==0": true,
+    "three_phase_switches_recorded": true
+  },
+  "listening_review": "段边界听测复核（无双重发声）留人工位：本机用户音量约 5%（只读观测），主观项不以机器判定冒充；账本 overlap=0 为机器判定口径。",
+  "metric": "dual independent-OS-process LtVox sessions switching at a segment boundary on one pw_stream; overlap = wall-clock intersection of the old/new write-out windows from the per-frame device-write-clock ledger (issue-55 §007 重叠样本度量, P0-1 fix round)",
+  "notes": "E3/Fake 数字未混入；真引擎、真双进程服务、真 PipeWire 输出。判定基于 harness 逐帧 pw_stream 写出时刻账本（wts_ns 设备写出墙钟 + 写游标样本区间）与终态统计计数器，非人工估算，亦不再由提交侧区间构造保证。",
+  "overlap_samples_total": 0,
+  "phases": [
+    {
+      "checks": {
+        "natural:a_completes_unaffected": true,
+        "natural:a_zero_error_events": true,
+        "natural:b_keeps_playing_after_switch": true,
+        "natural:b_segment_done": true,
+        "natural:b_zero_error_events": true,
+        "natural:both_pids_alive_at_switch": true,
+        "natural:clean_eof_exit": true,
+        "natural:controller_still_accepting": true,
+        "natural:discarded_count_matches_ledger": true,
+        "natural:distinct_scratch_dirs": true,
+        "natural:explicit_stop_not_used_for_switch": true,
+        "natural:frontier_violations==0": true,
+        "natural:generation_bumped_once": true,
+        "natural:late_old_chunks_rejected": true,
+        "natural:ledger_cursor_monotonic": true,
+        "natural:ledger_dense_write_cursor": true,
+        "natural:ledger_gens_only_old_new": true,
+        "natural:ledger_no_overflow": true,
+        "natural:ledger_rows==output_frames": true,
+        "natural:ledger_rows_have_write_clock": true,
+        "natural:ledger_total==output_samples": true,
+        "natural:no_orphan_or_tmp_leak": true,
+        "natural:old_gen_zero_output_after_switch": true,
+        "natural:one_process_per_session_spawned_two": true,
+        "natural:overlap_samples==0": true,
+        "natural:ring_dropped==0": true,
+        "natural:ring_memfd_disjoint": true,
+        "natural:rss_observed": true,
+        "natural:scratch_dirs_recorded": true,
+        "natural:stale_frames_discarded": true,
+        "natural:stale_written_samples_after_switch==0": true,
+        "natural:two_distinct_service_pids": true
+      },
+      "failed_checks": [],
+      "injection": "none",
+      "metrics": {
+        "a_segments_done": 12,
+        "a_supplied_audio_bytes": 1372800,
+        "b_supplied_samples_48k_equiv": 146400,
+        "discarded_expected_from_ledger": 200,
+        "gen1_rows": 386,
+        "gen2_output_samples": 146640,
+        "gen2_rows": 306,
+        "harness_discarded_stale_frames": 200,
+        "harness_stale_chunks": 622,
+        "injection": "none",
+        "isolation_summary": {
+          "memfd_inodes_a": [
+            "00:01:624233"
+          ],
+          "memfd_inodes_b": [
+            "00:01:633001"
+          ],
+          "pid_a": 1045109,
+          "pid_b": 1045116,
+          "socket_dir_a": "diis-tts-MX0eF4",
+          "socket_dir_b": "diis-tts-psUVUk",
+          "vm_rss_kb_a": 8504,
+          "vm_rss_kb_b": 8576
+        },
+        "leaked": {
+          "pid_a_gone": true,
+          "pid_b_gone": true,
+          "socket_dir_a_gone": true,
+          "socket_dir_b_gone": true,
+          "stray_service_pids": 0
+        },
+        "ledger_gap_samples": 0,
+        "ledger_rows": 692,
+        "output_frames": 692,
+        "output_samples": 331920,
+        "overlap_detail": {
+          "new_rows": 306,
+          "old_rows": 386
+        },
+        "overlap_samples": 0,
+        "phase": "natural",
+        "stale_gen1_rows_after_switch": 0,
+        "stale_written_samples_after_switch": 0,
+        "submitted_frames": 892,
+        "switch": {
+          "a_audio_bytes_at_switch": 1372800,
+          "a_audio_chunks_at_switch": 720,
+          "a_queued_chunks_at_switch": 624,
+          "a_segments_at_switch": 12,
+          "inject_t_ms": 0,
+          "injected": "none",
+          "t_switch_ms": 4038.86
+        },
+        "underrun_frames": 272,
+        "write_window_ns": {
+          "gap_gen1_last_to_gen2_first": 256029826,
+          "gen1": [
+            120345577514837,
+            120349417409352
+          ],
+          "gen2": [
+            120349673439178,
+            120355049304164
+          ]
+        }
+      },
+      "phase": "natural"
+    },
+    {
+      "checks": {
+        "cancel:b_keeps_playing_after_switch": true,
+        "cancel:b_segment_done": true,
+        "cancel:b_unaffected_by_a_cancel": true,
+        "cancel:cancel_zero_error_events": true,
+        "cancel:cancel_zero_events_after_terminal": true,
+        "cancel:clean_eof_exit": true,
+        "cancel:controller_still_accepting": true,
+        "cancel:discarded_count_matches_ledger": true,
+        "cancel:explicit_stop_not_used_for_switch": true,
+        "cancel:frontier_violations==0": true,
+        "cancel:generation_bumped_once": true,
+        "cancel:late_old_chunks_rejected": true,
+        "cancel:ledger_cursor_monotonic": true,
+        "cancel:ledger_dense_write_cursor": true,
+        "cancel:ledger_gens_only_old_new": true,
+        "cancel:ledger_no_overflow": true,
+        "cancel:ledger_rows==output_frames": true,
+        "cancel:ledger_rows_have_write_clock": true,
+        "cancel:ledger_total==output_samples": true,
+        "cancel:no_orphan_or_tmp_leak": true,
+        "cancel:old_gen_zero_output_after_switch": true,
+        "cancel:overlap_samples==0": true,
+        "cancel:ring_dropped==0": true,
+        "cancel:stale_frames_discarded": true,
+        "cancel:stale_written_samples_after_switch==0": true
+      },
+      "failed_checks": [],
+      "injection": "cancel",
+      "metrics": {
+        "a_segments_done": 12,
+        "a_supplied_audio_bytes": 1372800,
+        "b_supplied_samples_48k_equiv": 146400,
+        "discarded_expected_from_ledger": 180,
+        "gen1_rows": 412,
+        "gen2_output_samples": 146640,
+        "gen2_rows": 306,
+        "harness_discarded_stale_frames": 180,
+        "harness_stale_chunks": 621,
+        "injection": "cancel",
+        "isolation_summary": {
+          "memfd_inodes_a": [
+            "00:01:628206"
+          ],
+          "memfd_inodes_b": [
+            "00:01:626115"
+          ],
+          "pid_a": 1045362,
+          "pid_b": 1045366,
+          "socket_dir_a": "diis-tts-PUh87T",
+          "socket_dir_b": "diis-tts-2mHi6f",
+          "vm_rss_kb_a": 8572,
+          "vm_rss_kb_b": 8544
+        },
+        "leaked": {
+          "pid_a_gone": true,
+          "pid_b_gone": true,
+          "socket_dir_a_gone": true,
+          "socket_dir_b_gone": true,
+          "stray_service_pids": 0
+        },
+        "ledger_gap_samples": 0,
+        "ledger_rows": 718,
+        "output_frames": 718,
+        "output_samples": 344400,
+        "overlap_detail": {
+          "new_rows": 306,
+          "old_rows": 412
+        },
+        "overlap_samples": 0,
+        "phase": "cancel",
+        "stale_gen1_rows_after_switch": 0,
+        "stale_written_samples_after_switch": 0,
+        "submitted_frames": 898,
+        "switch": {
+          "a_audio_bytes_at_switch": 1372800,
+          "a_audio_chunks_at_switch": 720,
+          "a_queued_chunks_at_switch": 623,
+          "a_segments_at_switch": 12,
+          "inject_t_ms": 4035.93,
+          "injected": "cancel",
+          "t_switch_ms": 4035.89
+        },
+        "underrun_frames": 244,
+        "write_window_ns": {
+          "gap_gen1_last_to_gen2_first": 82673,
+          "gen1": [
+            120356883921879,
+            120360979899293
+          ],
+          "gen2": [
+            120360979981966,
+            120366355724743
+          ]
+        }
+      },
+      "phase": "cancel"
+    },
+    {
+      "checks": {
+        "kill9:b_keeps_playing_after_switch": true,
+        "kill9:b_segment_done": true,
+        "kill9:b_unaffected_by_a_kill": true,
+        "kill9:clean_eof_exit": true,
+        "kill9:controller_still_accepting": true,
+        "kill9:discarded_count_matches_ledger": true,
+        "kill9:explicit_stop_not_used_for_switch": true,
+        "kill9:frontier_violations==0": true,
+        "kill9:generation_bumped_once": true,
+        "kill9:kill_single_terminal_error": true,
+        "kill9:kill_zero_events_after_terminal": true,
+        "kill9:late_old_chunks_rejected": true,
+        "kill9:ledger_cursor_monotonic": true,
+        "kill9:ledger_dense_write_cursor": true,
+        "kill9:ledger_gens_only_old_new": true,
+        "kill9:ledger_no_overflow": true,
+        "kill9:ledger_rows==output_frames": true,
+        "kill9:ledger_rows_have_write_clock": true,
+        "kill9:ledger_total==output_samples": true,
+        "kill9:no_orphan_or_tmp_leak": true,
+        "kill9:old_gen_zero_output_after_switch": true,
+        "kill9:overlap_samples==0": true,
+        "kill9:ring_dropped==0": true,
+        "kill9:stale_frames_discarded": true,
+        "kill9:stale_written_samples_after_switch==0": true
+      },
+      "failed_checks": [],
+      "injection": "kill9",
+      "metrics": {
+        "a_segments_done": 12,
+        "a_supplied_audio_bytes": 1372800,
+        "b_supplied_samples_48k_equiv": 146400,
+        "discarded_expected_from_ledger": 180,
+        "gen1_rows": 412,
+        "gen2_output_samples": 146640,
+        "gen2_rows": 306,
+        "harness_discarded_stale_frames": 180,
+        "harness_stale_chunks": 621,
+        "injection": "kill9",
+        "isolation_summary": {
+          "memfd_inodes_a": [
+            "00:01:628217"
+          ],
+          "memfd_inodes_b": [
+            "00:01:613325"
+          ],
+          "pid_a": 1045564,
+          "pid_b": 1045567,
+          "socket_dir_a": "diis-tts-813xAo",
+          "socket_dir_b": "diis-tts-AnqN8H",
+          "vm_rss_kb_a": 8324,
+          "vm_rss_kb_b": 8332
+        },
+        "leaked": {
+          "pid_a_gone": true,
+          "pid_b_gone": true,
+          "socket_dir_a_gone": true,
+          "socket_dir_b_gone": true,
+          "stray_service_pids": 0
+        },
+        "ledger_gap_samples": 0,
+        "ledger_rows": 718,
+        "output_frames": 718,
+        "output_samples": 344400,
+        "overlap_detail": {
+          "new_rows": 306,
+          "old_rows": 412
+        },
+        "overlap_samples": 0,
+        "phase": "kill9",
+        "stale_gen1_rows_after_switch": 0,
+        "stale_written_samples_after_switch": 0,
+        "submitted_frames": 898,
+        "switch": {
+          "a_audio_bytes_at_switch": 1372800,
+          "a_audio_chunks_at_switch": 720,
+          "a_queued_chunks_at_switch": 623,
+          "a_segments_at_switch": 12,
+          "inject_t_ms": 4037.43,
+          "injected": "kill9",
+          "t_switch_ms": 4037.4
+        },
+        "underrun_frames": 244,
+        "write_window_ns": {
+          "gap_gen1_last_to_gen2_first": 281752,
+          "gen1": [
+            120368190365377,
+            120372286451256
+          ],
+          "gen2": [
+            120372286733008,
+            120377662149388
+          ]
+        }
+      },
+      "phase": "kill9"
+    }
+  ],
+  "run_started_at": "2026-12-26T09:19:30.252Z",
+  "test_id": "TEST-TTS-007",
+  "verdict": "PASS"
+}
