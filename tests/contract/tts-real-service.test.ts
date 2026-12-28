@@ -1070,7 +1070,9 @@ test("end() 提交窗真实链路：tts.end_ack 幂等且后续 speak 拒绝（�
       await connection.request("tts.open", { session_id: "ended", epoch: 3 });
       const ring = await connection.request<RingOkMessage>("tts.ring", {
         has_fd: false,
-        capacity: 4,
+        // The segment spans multiple chunks. Withhold reads until both end() calls
+        // so even a fast engine cannot finish before the draining acknowledgement.
+        capacity: 1,
         ring_bytes: 0,
         generation: 1,
       });
@@ -1095,16 +1097,22 @@ test("end() 提交窗真实链路：tts.end_ack 幂等且后续 speak 拒绝（�
       );
       // The snapshot accepted before end() still streams and finalizes, and only then
       // does the drained queue emit exactly one `tts.ended` (docs/20 §tts.end, #58).
-      await waitUntil(() => events.some((event) => event.type === "tts.ended"), 10_000, "tts.ended");
+      let cursor = 0;
+      let bytes = 0;
+      await waitUntil(() => {
+        while (cursor < events.length) {
+          const event = events[cursor++];
+          if (event.type !== "tts.audio_ready") continue;
+          const chunk = consumer!.readNext();
+          assert.ok(chunk, "advertised chunk is readable from the ring");
+          bytes += chunk.payloadBytes;
+        }
+        return events.some((event) => event.type === "tts.ended");
+      }, 10_000, "tts.ended");
       assert.equal(events.filter((event) => event.type === "tts.ended").length, 1,
         "tts.ended is emitted once");
       assert.equal(events.at(-1)?.type, "tts.ended", "the terminator is the last frame");
       assert.ok(events.some((event) => event.type === "tts.segment_done"), "terminal precedes ended");
-      await waitUntil(() => events.some((event) => event.type === "tts.segment_done"), 10_000, "before done");
-      let bytes = 0;
-      for (const event of events) {
-        if (event.type === "tts.audio_ready") bytes += consumer!.readNext()?.payloadBytes ?? 0;
-      }
       assert.ok(bytes > 0, "accepted segment kept its audio after end()");
       assert.equal(
         events.filter((event) => event.type === "tts.segment_done" && event.segment_id === "late").length,
